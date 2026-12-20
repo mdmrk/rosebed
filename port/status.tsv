@@ -56,7 +56,14 @@ GuiLogOutputHandler	na	-	Swing server console/logging
 GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
+IAnimals	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+IBlockAccess	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+ICrafting	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+IInventory	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+IMob	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 IProgressUpdate	ported	-	abstract; fat-pointer interface
+IRecipe	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+IWorldAccess	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
@@ -111,6 +118,12 @@ J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
 MCHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
 MCHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
+MapColor	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+Material	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+MaterialLiquid	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+MaterialLogic	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+MaterialPortal	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+MaterialTransparent	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 MathHelper	verified	parity:MathHelper	
 MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
 MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
@@ -150,6 +163,9 @@ ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
 ServerWindowAdapter	na	-	Swing server console/logging
 StatCollector	blocked	-	port-loop: failed twice, see port/logs/base-3.log
+StepSound	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+StepSoundSand	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+StepSoundStone	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 StringTranslate	blocked	-	port-loop: failed twice, see port/logs/base-3.log
 TerrainTextureManager	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
