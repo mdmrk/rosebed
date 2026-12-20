@@ -99,6 +99,7 @@ ChunkPosition	verified	parity:Coords
 ChunkProvider	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
 ChunkProviderGenerate	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderGenerate.log
 ChunkProviderHell	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderHell.log
+ChunkProviderLoadOrGenerate	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderLoadOrGenerate.log
 ChunkProviderSky	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderSky.log
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
 CompressedStreamTools	blocked	-	port-loop: failed twice, see port/logs/base-3.log
