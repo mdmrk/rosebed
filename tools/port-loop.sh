@@ -2,23 +2,26 @@
 # Autonomous porting loop: one fresh Claude session ports a unit, a second fresh
 # session reviews it, then this script verifies mechanically and commits.
 #
-#   tools/port-loop.sh [--verify] [--max N] [--skip a,b] [--model M]
+#   tools/port-loop.sh [--verify] [--max N] [--until-layer NN] [--skip a,b] [--model M]
 #
 #   --verify   work on `ported` units that still lack evidence (next --verify)
 #   --max N    stop after N units (default: until nothing is left)
+#   --until-layer NN  stop before the first unit of a later layer (e.g. 06)
 #   --skip     units to leave out (e.g. ones a parallel loop is doing)
 #
 # Requirements: run on main (the project works directly on main), clean tree. Phase 0 of
-# port/PLAN.md should be complete. Logs go to port/logs/ (gitignored).
+# port/PLAN.md should be complete. Logs go to port/logs/ (gitignored). Fixture generators the
+# sessions write in ../oracle are committed there (private repo) with the unit.
 # Parallel loops: one git worktree per loop, with disjoint --skip lists; rebase onto main serially.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-verify=""; max=100000; skip=""; model=()
+verify=""; max=100000; until=""; skip=""; model=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --verify) verify="--verify" ;;
     --max) max="$2"; shift ;;
+    --until-layer) until="$2"; shift ;;
     --skip) skip="$2"; shift ;;
     --model) model=(--model "$2"); shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
@@ -53,6 +56,11 @@ green() {
 reset_to() { # commit
   git reset --hard "$1" >/dev/null
   git clean -fdq -- src test port tools
+  git -C ../oracle checkout -q -- . && git -C ../oracle clean -fdq -- src
+}
+
+layer_of() { # unit
+  awk -F'\t' -v u="$1" '$2 == u { split($1, l, "-"); print l[1]; exit }' port/units.tsv
 }
 
 declare -A tries=()
@@ -60,7 +68,13 @@ for ((n = 0; n < max; n++)); do
   if ! git diff --quiet || ! git diff --cached --quiet; then
     echo "working tree is dirty; commit or stash first" >&2; exit 1
   fi
+  if [[ -n "$(git -C ../oracle status --porcelain)" ]]; then
+    echo "../oracle has uncommitted changes; commit them first" >&2; exit 1
+  fi
   unit="$(zig build port -- next $verify ${skip:+--skip "$skip"} 2>/dev/null)" || { echo "no units left"; break; }
+  if [[ -n "$until" ]] && (( 10#$(layer_of "$unit") > 10#$until )); then
+    echo "next unit $unit is past layer $until; stopping"; break
+  fi
   start="$(git rev-parse HEAD)"
   log="port/logs/$unit.log"
   tries[$unit]=$(( ${tries[$unit]:-0} + 1 ))
@@ -79,6 +93,9 @@ for ((n = 0; n < max; n++)); do
     git commit -q -m "port($unit): ${verify:+verify }$(zig build port -- show "$unit" 2>/dev/null | head -1)" \
       -m "Ported: $unit"
     echo "   committed $(git rev-parse --short HEAD)"
+    if [[ -n "$(git -C ../oracle status --porcelain)" ]]; then
+      git -C ../oracle add -A && git -C ../oracle commit -q -m "fixtures: $unit"
+    fi
   else
     echo "   failed (review or checks); resetting"
     reset_to "$start"

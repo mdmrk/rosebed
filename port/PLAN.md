@@ -55,6 +55,36 @@ game, with three properties:
 - [x] `src/mc/` skeleton: one module per side (`mc_options.side`), wired into `zig build test`
       and `parity` (client side). First unit, `base-1`, ported and verified by hand as the
       reference for the loop
+### Remaining Phase 0 work, one fresh session each
+
+Keep every session small: open a new `claude` session in `rosebed/`, paste the prompt, and let
+it end with a commit on main. Tick the box here in that commit. Sessions A, B and F do not
+depend on anything else; C needs B, D needs C, E needs D.
+
+- [ ] **A. Worldgen comparator.** Prompt: "Phase 0 session A from port/PLAN.md: a fixture
+      generator in ../oracle that dumps, for a few seeds and a small radius, the SHA-1 of each
+      chunk's blocks/data/skylight/blocklight/heightmap from ChunkProviderGenerate (and Hell),
+      plus a parity test skeleton that the 05-worldgen units will point at mc."
+- [ ] **B. Determinism patch.** Prompt: "Phase 0 session B: ../oracle/patch.sh that rebuilds
+      ../oracle/patched/ from build-artifacts with every new Random() and Math.random() routed
+      through one seedable hook and currentTimeMillis/nanoTime fixed, so the same input gives
+      the same run twice."
+- [ ] **C. Java trace runner.** Prompt: "Phase 0 session C: a headless runner on the patched
+      classes that creates a world from a seed, applies scripted actions, ticks N times and
+      writes JSONL (RNG calls with caller, block changes, entity snapshots per tick)."
+- [ ] **D. Zig trace hooks and tracediff.** Prompt: "Phase 0 session D: the same trace events
+      emitted from src/mc (comptime-disabled in release) and tools/tracediff, which prints the
+      first divergence with context."
+- [ ] **E. Scenarios.** Prompt: "Phase 0 session E: test/scenario/<name>.json (seed, setup
+      actions, ticks, what to dump) and `zig build scenario -- <name>` running both sides
+      through tracediff."
+- [ ] **F. java collections and Double.toString.** Prompt: "Phase 0 session F: java.HashMap
+      and java.HashSet with Java 8 iteration order, and Double.toString/Float.toString as JDK 8
+      prints them, each with a fixture; then unblock Vec3D.toString."
+
+The loop can already run layers 01–06 meanwhile (`tools/port-loop.sh --until-layer 06`).
+Layers 07+ wait for E.
+
 - [ ] **Trace oracle**: (a) a determinism patch for the Java side (seed every `new Random()` and
       `Math.random()` through one hook; fixed `System.currentTimeMillis` for the world tick);
       (b) a headless Java runner that loads or creates a world from a seed, applies scripted
