@@ -93,6 +93,7 @@ ChatAllowedCharacters	blocked	-	port-loop: failed twice, see port/logs/base-3.lo
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
+ChunkProviderGenerate	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderGenerate.log
 ChunkProviderHell	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderHell.log
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
 CompressedStreamTools	blocked	-	port-loop: failed twice, see port/logs/base-3.log
