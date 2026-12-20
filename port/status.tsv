@@ -19,6 +19,7 @@ BlockCrops	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
 BlockDeadBush	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
 BlockDetectorRail	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
 BlockDirt	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
+BlockDispenser	blocked	-	port-loop: failed twice, see port/logs/BlockDispenser.log
 BlockDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFarmland	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFence	blocked	-	port-loop: failed twice, see port/logs/BlockFence.log
