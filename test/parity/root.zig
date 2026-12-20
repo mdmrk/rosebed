@@ -2,6 +2,7 @@ pub const fixture = @import("fixture.zig");
 
 test {
     _ = @import("AxisAlignedBB.zig");
+    _ = @import("Block.zig");
     _ = @import("ChatAllowedCharacters.zig");
     _ = @import("CompressedStreamTools.zig");
     _ = @import("Coords.zig");

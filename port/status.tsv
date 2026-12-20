@@ -6,6 +6,55 @@ key	status	evidence	note
 AxisAlignedBB	verified	parity:AxisAlignedBB	
 AxisAlignedBB.<clinit>()V	na	-	static fields are initialised in their declarations (empty pool, counter 0)
 AxisAlignedBB.toString()Ljava/lang/String;	blocked	-	needs java Double.toString (shortest-repr formatting) in src/java; debug-only
+Block	ported	-	
+Block.<clinit>()V	blocked	-	needs every Block subclass (blocks-*), Item/ItemBlock and StatList, none ported yet; only the StepSound statics are in Block.zig
+Block.<init>(IILMaterial;)V	verified	parity:Block	
+Block.<init>(ILMaterial;)V	verified	parity:Block	
+Block.blockActivated(LWorld;IIILEntityPlayer;)Z	verified	parity:Block	
+Block.canBlockStay(LWorld;III)Z	verified	parity:Block	
+Block.canCollideCheck(IZ)Z	verified	parity:Block	
+Block.canProvidePower()Z	verified	parity:Block	
+Block.collisionRayTrace(LWorld;IIILVec3D;LVec3D;)LMovingObjectPosition;	verified	parity:Block	
+Block.colorMultiplier(LIBlockAccess;III)I	verified	parity:Block	
+Block.damageDropped(I)I	verified	parity:Block	
+Block.disableNeighborNotifyOnMetadataChange()LBlock;	verified	parity:Block	
+Block.disableStats()LBlock;	verified	parity:Block	
+Block.getBlockBrightness(LIBlockAccess;III)F	verified	parity:Block	
+Block.getBlockName()Ljava/lang/String;	verified	parity:Block	
+Block.getBlockTexture(LIBlockAccess;IIII)I	verified	parity:Block	
+Block.getBlockTextureFromSide(I)I	verified	parity:Block	
+Block.getBlockTextureFromSideAndMetadata(II)I	verified	parity:Block	
+Block.getCollidingBoundingBoxes(LWorld;IIILAxisAlignedBB;Ljava/util/ArrayList;)V	verified	parity:Block	
+Block.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:Block	
+Block.getEnableStats()Z	verified	parity:Block	
+Block.getExplosionResistance(LEntity;)F	verified	parity:Block	
+Block.getHardness()F	verified	parity:Block	
+Block.getIsBlockSolid(LIBlockAccess;IIII)Z	verified	parity:Block	
+Block.getMobilityFlag()I	verified	parity:Block	
+Block.getRenderBlockPass()I	verified	parity:Block	
+Block.getRenderColor(I)I	verified	parity:Block	
+Block.getRenderType()I	verified	parity:Block	
+Block.getSelectedBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:Block	
+Block.idDropped(ILjava/util/Random;)I	verified	parity:Block	
+Block.isCollidable()Z	verified	parity:Block	
+Block.isIndirectlyPoweringTo(LWorld;IIII)Z	verified	parity:Block	
+Block.isOpaqueCube()Z	verified	parity:Block	
+Block.isPoweringTo(LIBlockAccess;IIII)Z	verified	parity:Block	
+Block.isVecInsideXYBounds(LVec3D;)Z	verified	parity:Block	
+Block.isVecInsideXZBounds(LVec3D;)Z	verified	parity:Block	
+Block.isVecInsideYZBounds(LVec3D;)Z	verified	parity:Block	
+Block.quantityDropped(Ljava/util/Random;)I	verified	parity:Block	
+Block.renderAsNormalBlock()Z	verified	parity:Block	
+Block.setBlockBounds(FFFFFF)V	verified	parity:Block	
+Block.setBlockName(Ljava/lang/String;)LBlock;	verified	parity:Block	
+Block.setBlockUnbreakable()LBlock;	verified	parity:Block	
+Block.setHardness(F)LBlock;	verified	parity:Block	
+Block.setLightOpacity(I)LBlock;	verified	parity:Block	
+Block.setLightValue(F)LBlock;	verified	parity:Block	
+Block.setResistance(F)LBlock;	verified	parity:Block	
+Block.setTickOnLoad(Z)LBlock;	verified	parity:Block	
+Block.shouldSideBeRendered(LIBlockAccess;IIII)Z	verified	parity:Block	
+Block.tickRate()I	verified	parity:Block	
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
