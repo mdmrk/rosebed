@@ -158,9 +158,11 @@ OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Particle	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+PistonBlockTextures	blocked	-	port-loop: failed twice, see port/logs/blocks-1.log
 PlayerHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
 PlayerHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 PlayerListBox	na	-	Swing server console/logging
+RedstoneUpdateInfo	blocked	-	port-loop: failed twice, see port/logs/blocks-1.log
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
