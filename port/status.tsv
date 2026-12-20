@@ -336,12 +336,14 @@ Vec3D.toString()Ljava/lang/String;	blocked	-	needs java Double.toString
 WatchableObject	verified	fixture:DataWatcher	
 WorldChunkManager	blocked	-	port-loop: failed twice, see port/logs/biomes.log
 WorldChunkManagerHell	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+WorldGenBigTree	blocked	-	port-loop: failed twice, see port/logs/trees.log
 WorldGenCactus	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
 WorldGenClay	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
 WorldGenDeadBush	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
 WorldGenDungeons	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
 WorldGenFire	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
 WorldGenFlowers	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
+WorldGenForest	blocked	-	port-loop: failed twice, see port/logs/trees.log
 WorldGenGlowStone1	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
 WorldGenGlowStone2	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
 WorldGenHellLava	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
@@ -350,5 +352,8 @@ WorldGenLiquids	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
 WorldGenMinable	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
 WorldGenPumpkin	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
 WorldGenReed	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
+WorldGenTaiga1	blocked	-	port-loop: failed twice, see port/logs/trees.log
+WorldGenTaiga2	blocked	-	port-loop: failed twice, see port/logs/trees.log
 WorldGenTallGrass	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
+WorldGenTrees	blocked	-	port-loop: failed twice, see port/logs/trees.log
 WorldGenerator	blocked	-	port-loop: failed twice, see port/logs/WorldGenerator.log
