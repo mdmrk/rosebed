@@ -17,7 +17,13 @@ BlockDirt	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFarmland	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFence	blocked	-	port-loop: failed twice, see port/logs/BlockFence.log
+BlockFlower	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
 BlockFluid	blocked	-	port-loop: failed twice, see port/logs/BlockFluid.log
+BlockGlowStone	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
+BlockGrass	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
+BlockLadder	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
+BlockLeavesBase	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
+BlockLever	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
