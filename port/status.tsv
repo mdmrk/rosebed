@@ -8,6 +8,7 @@ Block	blocked	-	port-loop: failed twice, see port/logs/Block.log
 BlockBed	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
 BlockBookshelf	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
 BlockBreakable	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
+BlockButton	blocked	-	port-loop: failed twice, see port/logs/BlockButton.log
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
