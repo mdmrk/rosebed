@@ -115,6 +115,7 @@ DataWatcher	verified	fixture:DataWatcher
 DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	ported	-	unregistered item ids: Java NPEs in getItem(); needs Item
 Empty1	na	-	empty marker or exception type
 Empty2	na	-	empty marker or exception type
+EmptyChunk	blocked	-	port-loop: failed twice, see port/logs/EmptyChunk.log
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
