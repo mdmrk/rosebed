@@ -158,8 +158,11 @@ IChunkProvider	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
 ICrafting	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 IInventory	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 IMob	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+IPlayerFileData	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
 IProgressUpdate	ported	-	abstract; fat-pointer interface
 IRecipe	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+ISaveFormat	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
+ISaveHandler	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
 IWorldAccess	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
@@ -307,11 +310,18 @@ PistonBlockTextures	blocked	-	port-loop: failed twice, see port/logs/blocks-1.lo
 PlayerHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
 PlayerHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 PlayerListBox	na	-	Swing server console/logging
+PlayerNBTManager	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
 RailLogic	blocked	-	port-loop: failed twice, see port/logs/RailLogic.log
 RedstoneUpdateInfo	blocked	-	port-loop: failed twice, see port/logs/blocks-1.log
 RegionFile	blocked	-	port-loop: failed twice, see port/logs/regionfile.log
 RegionFileCache	blocked	-	port-loop: failed twice, see port/logs/regionfile.log
 RegionFileChunkBuffer	blocked	-	port-loop: failed twice, see port/logs/regionfile.log
+SaveConverterMcRegion	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
+SaveFormatComparator	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
+SaveFormatOld	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
+SaveHandler	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
+SaveHandlerMP	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
+SaveOldDir	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
