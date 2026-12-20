@@ -77,6 +77,7 @@ for ((n = 0; n < max; n++)); do
   fi
   start="$(git rev-parse HEAD)"
   log="port/logs/$unit.log"
+  : >"$log"
   tries[$unit]=$(( ${tries[$unit]:-0} + 1 ))
   echo "== $(date +%T) unit $unit (attempt ${tries[$unit]}) → $log"
 
@@ -85,7 +86,15 @@ for ((n = 0; n < max; n++)); do
   else
     run_claude "/port-unit $unit" "$log"
   fi
+  if grep -qiE "hit your .*limit|usage limit|rate limit|credit balance" "$log"; then
+    echo "   usage limit reached; resetting this unit and stopping (nothing marked)"
+    reset_to "$start"; exit 4
+  fi
   run_claude "/port-review $unit" "$log"
+  if grep -qiE "hit your .*limit|usage limit|rate limit|credit balance" "$log"; then
+    echo "   usage limit reached during review; resetting this unit and stopping (nothing marked)"
+    reset_to "$start"; exit 4
+  fi
 
   if tail -n 40 "$log" | grep -q "REVIEW: PASS" && green; then
     zig build port -- report >/dev/null 2>&1

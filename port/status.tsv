@@ -3,119 +3,20 @@
 # Most specific key wins: method id > class > longest prefix. Methods with no row are `todo`.
 # status: todo | ported | verified | replaced | na | blocked   evidence: how it was verified (verified only)
 key	status	evidence	note
-AxisAlignedBB	blocked	-	port-loop: failed twice, see port/logs/AxisAlignedBB.log
-BiomeGenBase	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-BiomeGenDesert	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-BiomeGenForest	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-BiomeGenHell	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-BiomeGenRainforest	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-BiomeGenSky	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-BiomeGenSwamp	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-BiomeGenTaiga	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-Block	blocked	-	port-loop: failed twice, see port/logs/Block.log
-BlockBed	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
-BlockBookshelf	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
-BlockBreakable	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
-BlockButton	blocked	-	port-loop: failed twice, see port/logs/BlockButton.log
-BlockCactus	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
-BlockCake	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
-BlockChest	blocked	-	port-loop: failed twice, see port/logs/BlockChest.log
-BlockClay	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
-BlockCloth	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
-BlockContainer	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
-BlockCrops	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
-BlockDeadBush	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
-BlockDetectorRail	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
-BlockDirt	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
-BlockDispenser	blocked	-	port-loop: failed twice, see port/logs/BlockDispenser.log
-BlockDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
-BlockFarmland	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
-BlockFence	blocked	-	port-loop: failed twice, see port/logs/BlockFence.log
-BlockFire	blocked	-	port-loop: failed twice, see port/logs/BlockFire.log
-BlockFlower	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
-BlockFlowing	blocked	-	port-loop: failed twice, see port/logs/BlockFlowing.log
-BlockFluid	blocked	-	port-loop: failed twice, see port/logs/BlockFluid.log
-BlockFurnace	blocked	-	port-loop: failed twice, see port/logs/blocks-13.log
-BlockGlass	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
-BlockGlowStone	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
-BlockGrass	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
-BlockGravel	blocked	-	port-loop: failed twice, see port/logs/blocks-12.log
-BlockIce	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
-BlockJukeBox	blocked	-	port-loop: failed twice, see port/logs/blocks-13.log
-BlockLadder	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
-BlockLeaves	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
-BlockLeavesBase	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
-BlockLever	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
-BlockLockedChest	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockLog	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockMobSpawner	blocked	-	port-loop: failed twice, see port/logs/blocks-13.log
-BlockMushroom	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
-BlockNetherrack	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockNote	blocked	-	port-loop: failed twice, see port/logs/blocks-13.log
-BlockObsidian	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
-BlockOre	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockOreStorage	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockPistonBase	blocked	-	port-loop: failed twice, see port/logs/BlockPistonBase.log
-BlockPistonExtension	blocked	-	port-loop: failed twice, see port/logs/blocks-8.log
-BlockPistonMoving	blocked	-	port-loop: failed twice, see port/logs/blocks-13.log
-BlockPortal	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
-BlockPressurePlate	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockPumpkin	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockRail	blocked	-	port-loop: failed twice, see port/logs/BlockRail.log
-BlockRedstoneOre	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockRedstoneRepeater	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
-BlockRedstoneTorch	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
-BlockRedstoneWire	blocked	-	port-loop: failed twice, see port/logs/BlockRedstoneWire.log
-BlockReed	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockSand	blocked	-	port-loop: failed twice, see port/logs/blocks-8.log
-BlockSandStone	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockSapling	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
-BlockSign	blocked	-	port-loop: failed twice, see port/logs/blocks-12.log
-BlockSnow	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockSnowBlock	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockSoulSand	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockSponge	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockStairs	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockStationary	blocked	-	port-loop: failed twice, see port/logs/blocks-12.log
-BlockStep	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockStone	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockTNT	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockTallGrass	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
-BlockTorch	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
-BlockTrapDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
-BlockWeb	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
-BlockWorkbench	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMojangLogo	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
-ChatAllowedCharacters	blocked	-	port-loop: failed twice, see port/logs/base-3.log
-Chunk	blocked	-	port-loop: failed twice, see port/logs/Chunk.log
-ChunkBlockMap	blocked	-	port-loop: failed twice, see port/logs/ChunkBlockMap.log
-ChunkCache	blocked	-	port-loop: failed twice, see port/logs/storage-1.log
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
-ChunkFile	blocked	-	port-loop: failed twice, see port/logs/alphasave.log
-ChunkFilePattern	blocked	-	port-loop: failed twice, see port/logs/alphasave.log
-ChunkFolderPattern	blocked	-	port-loop: failed twice, see port/logs/alphasave.log
-ChunkLoader	blocked	-	port-loop: failed twice, see port/logs/alphasave.log
 ChunkPosition	verified	parity:Coords	
-ChunkProvider	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
-ChunkProviderGenerate	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderGenerate.log
-ChunkProviderHell	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderHell.log
-ChunkProviderLoadOrGenerate	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderLoadOrGenerate.log
-ChunkProviderServer	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderServer.log
-ChunkProviderSky	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderSky.log
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
-CompressedStreamTools	blocked	-	port-loop: failed twice, see port/logs/base-3.log
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
-ConvertProgressUpdater	blocked	-	port-loop: failed twice, see port/logs/storage-1.log
 DataWatcher	verified	fixture:DataWatcher	
 DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	ported	-	unregistered item ids: Java NPEs in getItem(); needs Item
 Empty1	na	-	empty marker or exception type
 Empty2	na	-	empty marker or exception type
-EmptyChunk	blocked	-	port-loop: failed twice, see port/logs/EmptyChunk.log
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
@@ -152,64 +53,11 @@ GuiLogOutputHandler	na	-	Swing server console/logging
 GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
-IAnimals	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-IBlockAccess	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-IChunkLoader	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
-IChunkProvider	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
-ICrafting	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-IInventory	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-IMob	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-IPlayerFileData	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
 IProgressUpdate	ported	-	abstract; fat-pointer interface
-IRecipe	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-ISaveFormat	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
-ISaveHandler	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
-IWorldAccess	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
-Item	blocked	-	port-loop: failed twice, see port/logs/Item.log
-ItemArmor	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemAxe	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemBed	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemBlock	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemBoat	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemBow	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemBucket	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemCloth	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemCoal	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemCookie	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemDoor	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemDye	blocked	-	port-loop: failed twice, see port/logs/items-1.log
-ItemEgg	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemFishingRod	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemFlintAndSteel	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemFood	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemHoe	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemLeaves	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemLog	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemMap	blocked	-	port-loop: failed twice, see port/logs/ItemMap.log
-ItemMapBase	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemMinecart	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemPainting	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemPickaxe	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemPiston	blocked	-	port-loop: failed twice, see port/logs/items-4.log
-ItemRecord	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemRedstone	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemReed	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemSaddle	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemSapling	blocked	-	port-loop: failed twice, see port/logs/items-4.log
-ItemSeeds	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemShears	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemSign	blocked	-	port-loop: failed twice, see port/logs/items-2.log
-ItemSlab	blocked	-	port-loop: failed twice, see port/logs/items-4.log
-ItemSnowball	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemSoup	blocked	-	port-loop: failed twice, see port/logs/items-4.log
-ItemSpade	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemStack	blocked	-	port-loop: failed twice, see port/logs/ItemStack.log
-ItemSword	blocked	-	port-loop: failed twice, see port/logs/items-3.log
-ItemTool	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
 J_CompactJsonFormatter	na	-	bundled argo JSON library; rosebed uses std.json
@@ -257,45 +105,15 @@ J_ObjectNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_PositionTrackingPushbackReader	na	-	bundled argo JSON library; rosebed uses std.json
 J_SajParser	na	-	bundled argo JSON library; rosebed uses std.json
 J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
-MCHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
-MCHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
-MapColor	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-MapCoord	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
-MapData	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
-MapDataBase	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
-MapGenBase	blocked	-	port-loop: failed twice, see port/logs/caves.log
-MapGenCaves	blocked	-	port-loop: failed twice, see port/logs/caves.log
-MapGenCavesHell	blocked	-	port-loop: failed twice, see port/logs/caves.log
-MapInfo	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
-MapStorage	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
-Material	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-MaterialLiquid	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-MaterialLogic	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-MaterialPortal	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-MaterialTransparent	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 MathHelper	verified	parity:MathHelper	
 MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
-McRegionChunkLoader	blocked	-	port-loop: failed twice, see port/logs/McRegionChunkLoader.log
-MetadataChunkBlock	blocked	-	port-loop: failed twice, see port/logs/MetadataChunkBlock.log
 MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftError	na	-	empty marker or exception type
 MinecraftException	na	-	empty marker or exception type
 MovingObjectPosition	verified	fixture:MovingObjectPosition	
 MusInputStream	na	-	platform/JVM plumbing with no gameplay behaviour
-NBTBase	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagByte	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagByteArray	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagCompound	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagDouble	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagEnd	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagFloat	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagInt	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagList	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagLong	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagShort	blocked	-	port-loop: failed twice, see port/logs/nbt.log
-NBTTagString	blocked	-	port-loop: failed twice, see port/logs/nbt.log
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkMasterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkReaderThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
@@ -303,40 +121,15 @@ NetworkWriterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop
 NextTickListEntry	verified	parity:NextTickListEntry	
 NibbleArray	verified	parity:NibbleArray	
 NibbleArray.isValid()Z	verified	parity:NibbleArray	
-NoiseGenerator	blocked	-	port-loop: failed twice, see port/logs/noise.log
-NoiseGenerator2	blocked	-	port-loop: failed twice, see port/logs/noise.log
-NoiseGeneratorOctaves	blocked	-	port-loop: failed twice, see port/logs/noise.log
-NoiseGeneratorOctaves2	blocked	-	port-loop: failed twice, see port/logs/noise.log
-NoiseGeneratorPerlin	blocked	-	port-loop: failed twice, see port/logs/noise.log
 OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Particle	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
-PistonBlockTextures	blocked	-	port-loop: failed twice, see port/logs/blocks-1.log
-PlayerHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
-PlayerHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 PlayerListBox	na	-	Swing server console/logging
-PlayerNBTManager	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
-RailLogic	blocked	-	port-loop: failed twice, see port/logs/RailLogic.log
-RedstoneUpdateInfo	blocked	-	port-loop: failed twice, see port/logs/blocks-1.log
-RegionFile	blocked	-	port-loop: failed twice, see port/logs/regionfile.log
-RegionFileCache	blocked	-	port-loop: failed twice, see port/logs/regionfile.log
-RegionFileChunkBuffer	blocked	-	port-loop: failed twice, see port/logs/regionfile.log
-SaveConverterMcRegion	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
-SaveFormatComparator	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
-SaveFormatOld	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
-SaveHandler	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
-SaveHandlerMP	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
-SaveOldDir	blocked	-	port-loop: failed twice, see port/logs/savehandler.log
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
 ServerWindowAdapter	na	-	Swing server console/logging
-StatCollector	blocked	-	port-loop: failed twice, see port/logs/base-3.log
-StepSound	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-StepSoundSand	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-StepSoundStone	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
-StringTranslate	blocked	-	port-loop: failed twice, see port/logs/base-3.log
 TerrainTextureManager	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadCloseConnection	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
@@ -352,15 +145,6 @@ ThreadServerApplication	na	-	Java thread wrapper; rosebed owns its threading/IO 
 ThreadSleepForever	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadStatSyncherReceive	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadStatSyncherSend	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
-TileEntity	blocked	-	port-loop: failed twice, see port/logs/TileEntity.log
-TileEntityChest	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
-TileEntityDispenser	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
-TileEntityFurnace	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
-TileEntityMobSpawner	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
-TileEntityNote	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
-TileEntityPiston	blocked	-	port-loop: failed twice, see port/logs/TileEntityPiston.log
-TileEntityRecordPlayer	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
-TileEntitySign	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Vec3D	verified	parity:Vec3D	
 Vec3D.<clinit>()V	na	-	only creates the pool; Vec3D is a value type (PORTING.md 3.7)
@@ -368,28 +152,3 @@ Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
 Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
 Vec3D.toString()Ljava/lang/String;	blocked	-	needs java Double.toString
 WatchableObject	verified	fixture:DataWatcher	
-WorldBlockPositionType	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
-WorldChunkManager	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-WorldChunkManagerHell	blocked	-	port-loop: failed twice, see port/logs/biomes.log
-WorldGenBigTree	blocked	-	port-loop: failed twice, see port/logs/trees.log
-WorldGenCactus	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
-WorldGenClay	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
-WorldGenDeadBush	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
-WorldGenDungeons	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
-WorldGenFire	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
-WorldGenFlowers	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
-WorldGenForest	blocked	-	port-loop: failed twice, see port/logs/trees.log
-WorldGenGlowStone1	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
-WorldGenGlowStone2	blocked	-	port-loop: failed twice, see port/logs/worldgen-1.log
-WorldGenHellLava	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
-WorldGenLakes	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
-WorldGenLiquids	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
-WorldGenMinable	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
-WorldGenPumpkin	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
-WorldGenReed	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
-WorldGenTaiga1	blocked	-	port-loop: failed twice, see port/logs/trees.log
-WorldGenTaiga2	blocked	-	port-loop: failed twice, see port/logs/trees.log
-WorldGenTallGrass	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
-WorldGenTrees	blocked	-	port-loop: failed twice, see port/logs/trees.log
-WorldGenerator	blocked	-	port-loop: failed twice, see port/logs/WorldGenerator.log
-WorldInfo	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
