@@ -143,12 +143,15 @@ IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behav
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Item	blocked	-	port-loop: failed twice, see port/logs/Item.log
 ItemArmor	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemAxe	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 ItemBed	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemBlock	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemBoat	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemBow	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemBucket	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemCloth	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 ItemCoal	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemCookie	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 ItemDoor	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemDye	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemEgg	blocked	-	port-loop: failed twice, see port/logs/items-2.log
@@ -156,9 +159,12 @@ ItemFishingRod	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemFlintAndSteel	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemFood	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemHoe	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemLeaves	blocked	-	port-loop: failed twice, see port/logs/items-3.log
+ItemLog	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 ItemMapBase	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemMinecart	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemPainting	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemPickaxe	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 ItemRecord	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemRedstone	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemReed	blocked	-	port-loop: failed twice, see port/logs/items-2.log
@@ -166,7 +172,11 @@ ItemSaddle	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemSeeds	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemShears	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemSign	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemSnowball	blocked	-	port-loop: failed twice, see port/logs/items-3.log
+ItemSpade	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 ItemStack	blocked	-	port-loop: failed twice, see port/logs/ItemStack.log
+ItemSword	blocked	-	port-loop: failed twice, see port/logs/items-3.log
+ItemTool	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
 J_CompactJsonFormatter	na	-	bundled argo JSON library; rosebed uses std.json
