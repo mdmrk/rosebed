@@ -90,6 +90,7 @@ CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay be
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMojangLogo	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 ChatAllowedCharacters	blocked	-	port-loop: failed twice, see port/logs/base-3.log
+ChunkBlockMap	blocked	-	port-loop: failed twice, see port/logs/ChunkBlockMap.log
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
