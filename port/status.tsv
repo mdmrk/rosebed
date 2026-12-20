@@ -267,6 +267,7 @@ MaterialPortal	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 MaterialTransparent	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 MathHelper	verified	parity:MathHelper	
 MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
+McRegionChunkLoader	blocked	-	port-loop: failed twice, see port/logs/McRegionChunkLoader.log
 MetadataChunkBlock	blocked	-	port-loop: failed twice, see port/logs/MetadataChunkBlock.log
 MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
