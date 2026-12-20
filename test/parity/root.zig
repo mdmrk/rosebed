@@ -1,6 +1,7 @@
 pub const fixture = @import("fixture.zig");
 
 test {
+    _ = @import("AxisAlignedBB.zig");
     _ = @import("Coords.zig");
     _ = @import("DataWatcher.zig");
     _ = @import("Enums.zig");

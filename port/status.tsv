@@ -3,6 +3,9 @@
 # Most specific key wins: method id > class > longest prefix. Methods with no row are `todo`.
 # status: todo | ported | verified | replaced | na | blocked   evidence: how it was verified (verified only)
 key	status	evidence	note
+AxisAlignedBB	verified	parity:AxisAlignedBB	
+AxisAlignedBB.<clinit>()V	na	-	static fields are initialised in their declarations (empty pool, counter 0)
+AxisAlignedBB.toString()Ljava/lang/String;	blocked	-	needs java Double.toString (shortest-repr formatting) in src/java; debug-only
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour

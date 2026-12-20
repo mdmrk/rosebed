@@ -2,6 +2,7 @@ const std = @import("std");
 
 pub const side = @import("mc_options").side;
 
+pub const AxisAlignedBB = @import("util/AxisAlignedBB.zig");
 pub const ChunkCoordinates = @import("util/ChunkCoordinates.zig");
 pub const ChunkCoordIntPair = @import("util/ChunkCoordIntPair.zig");
 pub const ChunkPosition = @import("util/ChunkPosition.zig");
