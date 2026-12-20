@@ -60,7 +60,12 @@ GuiLogOutputHandler	na	-	Swing server console/logging
 GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
+IBlockAccess	ported	-	
+ICrafting	ported	-	
+IInventory	ported	-	
 IProgressUpdate	ported	-	abstract; fat-pointer interface
+IRecipe	ported	-	
+IWorldAccess	ported	-	
 ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
@@ -116,6 +121,12 @@ MCHash	verified	parity:MCHash
 MCHashEntry	ported	-	
 MCHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
+MapColor	verified	parity:Registry1	
+Material	verified	parity:Registry1	
+MaterialLiquid	verified	parity:Registry1	
+MaterialLogic	verified	parity:Registry1	
+MaterialPortal	verified	parity:Registry1	
+MaterialTransparent	verified	parity:Registry1	
 MathHelper	verified	parity:MathHelper	
 MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
 MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
@@ -162,6 +173,9 @@ ServerGuiFocusAdapter	na	-	Swing server console/logging
 ServerWindowAdapter	na	-	Swing server console/logging
 StatCollector	verified	parity:StatCollector	
 StatCollector.<init>()V	na	-	empty constructor, static class
+StepSound	verified	parity:Registry1	
+StepSoundSand	verified	parity:Registry1	
+StepSoundStone	verified	parity:Registry1	
 StringTranslate	verified	parity:StringTranslate	
 TerrainTextureManager	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)

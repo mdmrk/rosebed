@@ -1,0 +1,1 @@
+const IAnimals = @This();
