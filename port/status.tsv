@@ -315,3 +315,4 @@ Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
 Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
 Vec3D.toString()Ljava/lang/String;	blocked	-	needs java Double.toString
 WatchableObject	verified	fixture:DataWatcher	
+WorldGenerator	blocked	-	port-loop: failed twice, see port/logs/WorldGenerator.log
