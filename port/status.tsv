@@ -120,6 +120,23 @@ MinecraftError	na	-	empty marker or exception type
 MinecraftException	na	-	empty marker or exception type
 MovingObjectPosition	verified	fixture:MovingObjectPosition	
 MusInputStream	na	-	platform/JVM plumbing with no gameplay behaviour
+NBTBase	verified	parity:NBTBase	
+NBTBase.getType()B	na	-	abstract; every kind overrides it, the Zig stub only types the virtual call
+NBTBase.readTagContents(Ljava/io/DataInput;)V	na	-	abstract; see getType
+NBTBase.writeTagContents(Ljava/io/DataOutput;)V	na	-	abstract; see getType
+NBTTagByte	verified	parity:NBTBase	
+NBTTagByteArray	verified	parity:NBTBase	
+NBTTagCompound	verified	parity:NBTBase	
+NBTTagDouble	verified	parity:NBTBase	
+NBTTagDouble.toString()Ljava/lang/String;	ported	-	
+NBTTagEnd	verified	parity:NBTBase	
+NBTTagFloat	verified	parity:NBTBase	
+NBTTagFloat.toString()Ljava/lang/String;	ported	-	
+NBTTagInt	verified	parity:NBTBase	
+NBTTagList	verified	parity:NBTBase	
+NBTTagLong	verified	parity:NBTBase	
+NBTTagShort	verified	parity:NBTBase	
+NBTTagString	verified	parity:NBTBase	
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkMasterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkReaderThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)

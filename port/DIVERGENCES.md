@@ -16,6 +16,15 @@ difference on purpose, and say why and where it lives.
   example in HashMap iteration order or Math intrinsics, rosebed follows Java 8.
 
 ## Accepted divergences
+- NBT (`src/mc/nbt`).
+  - `NBTTagCompound` iterates in Java 8's `HashMap` order, including the `treeifyBin` resizes,
+    but not a treeified bin (a 9th colliding key at 64 slots, where Java moves the red-black root
+    to the front). Game NBT keys never collide that much.
+  - `NBTTagFloat/Double.toString` print the shortest round-trip digits in Java's layout. JDK 8's
+    `FloatingDecimal` is occasionally one digit longer. Nothing in the game reads the string.
+  - A wrong tag type in a getter (`ClassCastException`) panics instead of throwing.
+  - `NBTTagByteArray` borrows the array it is given, as Java shares it, and only frees the arrays
+    it read itself. `NBTTagString` copies its string.
 - `DataWatcher` (`src/mc/util/DataWatcher.zig`). None of these can be reached from b1.7.3 game
   code, which only watches ids 0 and 16–18 holding Byte, String and Integer:
   - `values()` order follows Java 8's `HashMap`, including the `treeifyBin` resizes, but not a

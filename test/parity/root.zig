@@ -12,6 +12,7 @@ test {
     _ = @import("JavaString.zig");
     _ = @import("MathHelper.zig");
     _ = @import("MovingObjectPosition.zig");
+    _ = @import("NBTBase.zig");
     _ = @import("NextTickListEntry.zig");
     _ = @import("NibbleArray.zig");
     _ = @import("Vec3D.zig");
