@@ -16,6 +16,7 @@ BlockCloth	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockContainer	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
 BlockCrops	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
 BlockDeadBush	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
+BlockDetectorRail	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
 BlockDirt	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFarmland	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
@@ -36,15 +37,18 @@ BlockLockedChest	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockLog	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockMushroom	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
 BlockNetherrack	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
+BlockObsidian	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
 BlockOre	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockOreStorage	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockPistonBase	blocked	-	port-loop: failed twice, see port/logs/BlockPistonBase.log
 BlockPistonExtension	blocked	-	port-loop: failed twice, see port/logs/blocks-8.log
+BlockPortal	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
 BlockPressurePlate	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockPumpkin	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRail	blocked	-	port-loop: failed twice, see port/logs/BlockRail.log
 BlockRedstoneOre	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRedstoneRepeater	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
+BlockRedstoneTorch	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
 BlockRedstoneWire	blocked	-	port-loop: failed twice, see port/logs/BlockRedstoneWire.log
 BlockReed	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockSand	blocked	-	port-loop: failed twice, see port/logs/blocks-8.log
@@ -58,6 +62,7 @@ BlockStairs	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockStep	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockStone	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockTNT	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockTallGrass	blocked	-	port-loop: failed twice, see port/logs/blocks-11.log
 BlockTorch	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockTrapDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
 BlockWeb	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
