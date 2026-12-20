@@ -18,6 +18,7 @@ BlockDirt	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFarmland	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFence	blocked	-	port-loop: failed twice, see port/logs/BlockFence.log
+BlockFire	blocked	-	port-loop: failed twice, see port/logs/BlockFire.log
 BlockFlower	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
 BlockFluid	blocked	-	port-loop: failed twice, see port/logs/BlockFluid.log
 BlockGlowStone	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
