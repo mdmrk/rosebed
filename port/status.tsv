@@ -106,6 +106,8 @@ J_ObjectNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_PositionTrackingPushbackReader	na	-	bundled argo JSON library; rosebed uses std.json
 J_SajParser	na	-	bundled argo JSON library; rosebed uses std.json
 J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
+MCHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
+MCHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
 MathHelper	verified	parity:MathHelper	
 MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
@@ -126,6 +128,8 @@ OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Particle	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+PlayerHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
+PlayerHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 PlayerListBox	na	-	Swing server console/logging
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
