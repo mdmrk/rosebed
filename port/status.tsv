@@ -242,6 +242,7 @@ TileEntityDispenser	blocked	-	port-loop: failed twice, see port/logs/blocks-9.lo
 TileEntityFurnace	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
 TileEntityMobSpawner	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
 TileEntityNote	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
+TileEntityPiston	blocked	-	port-loop: failed twice, see port/logs/TileEntityPiston.log
 TileEntityRecordPlayer	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
 TileEntitySign	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
