@@ -11,6 +11,7 @@ BlockBreakable	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
 BlockButton	blocked	-	port-loop: failed twice, see port/logs/BlockButton.log
 BlockCactus	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockCake	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
+BlockChest	blocked	-	port-loop: failed twice, see port/logs/BlockChest.log
 BlockClay	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockCloth	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockContainer	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
