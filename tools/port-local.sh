@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
-# Porting loop on a local model (Ollama). Same gate as tools/port-loop.sh: the port is
+# Porting loop on a local model (Ollama, or any OpenAI-compatible server such as Strata). Same gate as tools/port-loop.sh: the port is
 # committed only when build, tests, parity and `port -- check` pass. A unit the model cannot
 # get green in --rounds attempts is reset and listed in port/logs/local-failed.txt, which
 # tools/port-loop.sh (Claude) then picks up: run it with --skip "" as usual, these units are
 # still todo.
 #
 #   tools/port-local.sh [--max N] [--until-layer NN] [--max-lines L] [--rounds R]
-#                       [--model M] [--ctx TOKENS] [--host URL]
+#                       [--model M] [--ctx TOKENS] [--host URL] [--strata [PRESET]]
 #
 #   --max-lines L  leave units with more Java lines than L to Claude (default 400)
 #   --rounds R     attempts per unit, each one fed the previous errors (default 4)
 #   --model M      Ollama model (default qwen3-coder:30b)
 #   --ctx TOKENS   context window passed to Ollama (default 32768)
+#   --strata       use the Strata server instead: port and API key come from the launch preset in
+#                  ~/.config/strata/launch-presets (PRESET: file name; default the most recent),
+#                  the model name from its /v1/models. Any other OpenAI-compatible server: --host
+#                  URL --openai, with the key in $PORT_LOCAL_KEY.
 #
 # Requirements: on main, clean trees here and in ../oracle, `ollama serve` running with the model
 # pulled. Logs: port/logs/<unit>.local.log (the whole conversation, as JSON).
@@ -20,7 +24,7 @@ cd "$(dirname "$0")/.."
 source tools/port-lib.sh
 
 max=100000; until=""; max_lines=400; rounds=4
-model="qwen3-coder:30b"; ctx=32768; host="http://localhost:11434"
+model="qwen3-coder:30b"; ctx=32768; host="http://localhost:11434"; api=ollama; key="${PORT_LOCAL_KEY:-}"; strata=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --max) max="$2"; shift ;;
@@ -30,13 +34,28 @@ while [[ $# -gt 0 ]]; do
     --model) model="$2"; shift ;;
     --ctx) ctx="$2"; shift ;;
     --host) host="$2"; shift ;;
+    --openai) api=openai ;;
+    --strata) strata=1; if [[ "${2:-}" != "" && "${2:0:2}" != "--" ]]; then strata="$2"; shift; fi ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
 done
 
 [[ "$(git branch --show-current)" == "main" ]] || { echo "the port works on main" >&2; exit 2; }
-curl -sf "$host/api/tags" >/dev/null || { echo "ollama is not answering at $host (ollama serve)" >&2; exit 2; }
+if [[ -n "$strata" ]]; then
+  presets=~/.config/strata/launch-presets
+  if [[ "$strata" == 1 ]]; then preset="$(ls -t "$presets"/*.json | head -1)"; else preset="$presets/$strata"; fi
+  [[ -f "$preset" ]] || { echo "no Strata preset $preset" >&2; exit 2; }
+  api=openai; host="http://localhost:$(jq -r '.port // 8080' "$preset")"; key="$(jq -r '.api_key // empty' "$preset")"
+fi
+auth=(); [[ -n "$key" ]] && auth=(-H "Authorization: Bearer $key")
+if [[ "$api" == openai ]]; then
+  served="$(curl -sf "${auth[@]}" "$host/v1/models" | jq -r '.data[0].id // empty')" \
+    || { echo "no OpenAI-compatible server answering at $host (is the model launched?)" >&2; exit 2; }
+  [[ -n "$strata" || "$model" == "qwen3-coder:30b" ]] && model="${served:-$model}"
+else
+  curl -sf "$host/api/tags" >/dev/null || { echo "ollama is not answering at $host (ollama serve)" >&2; exit 2; }
+fi
 mkdir -p port/logs
 failed_file=port/logs/local-failed.txt
 touch "$failed_file"
@@ -123,6 +142,13 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
 }
 
 ask() { # messages-file reply-file
+  if [[ "$api" == openai ]]; then
+    jq -n --arg model "$model" --slurpfile msgs "$1" \
+      '{model: $model, messages: $msgs[0], stream: false, temperature: 0.2, max_tokens: 32768}' |
+      curl -sf "${auth[@]}" -H "Content-Type: application/json" "$host/v1/chat/completions" -d @- |
+      jq -r '.choices[0].message.content // empty' >"$2"
+    return
+  fi
   jq -n --arg model "$model" --argjson ctx "$ctx" --slurpfile msgs "$1" \
     '{model: $model, messages: $msgs[0], stream: false, options: {num_ctx: $ctx, temperature: 0.2}}' |
     curl -sf "$host/api/chat" -d @- | jq -r '.message.content' >"$2"
