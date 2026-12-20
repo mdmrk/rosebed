@@ -237,6 +237,13 @@ ThreadSleepForever	na	-	Java thread wrapper; rosebed owns its threading/IO loop 
 ThreadStatSyncherReceive	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadStatSyncherSend	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 TileEntity	blocked	-	port-loop: failed twice, see port/logs/TileEntity.log
+TileEntityChest	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
+TileEntityDispenser	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
+TileEntityFurnace	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
+TileEntityMobSpawner	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
+TileEntityNote	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
+TileEntityRecordPlayer	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
+TileEntitySign	blocked	-	port-loop: failed twice, see port/logs/blocks-9.log
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Vec3D	verified	parity:Vec3D	
 Vec3D.<clinit>()V	na	-	only creates the pool; Vec3D is a value type (PORTING.md 3.7)
