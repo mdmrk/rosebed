@@ -1,0 +1,111 @@
+# Porting status. Edit with `zig build port -- mark ...` (or by hand, keeping the format).
+# key: a method id (Class.method(desc)), a class name, or a class prefix ending in * (applies to all its methods).
+# Most specific key wins: method id > class > longest prefix. Methods with no row are `todo`.
+# status: todo | ported | verified | replaced | na | blocked   evidence: how it was verified (verified only)
+key	status	evidence	note
+CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+CanvasMojangLogo	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
+ConsoleLogFormatter	na	-	Swing server console/logging
+ConsoleLogManager	na	-	Swing server console/logging
+Empty1	na	-	empty marker or exception type
+Empty2	na	-	empty marker or exception type
+EnumJsonNodeType	na	-	bundled argo JSON library; rosebed uses std.json
+EnumJsonNodeTypeMappingHelper	na	-	bundled argo JSON library; rosebed uses std.json
+EnumOS1	na	-	platform/JVM plumbing with no gameplay behaviour
+EnumOS2	na	-	platform/JVM plumbing with no gameplay behaviour
+EnumOSMappingHelper	na	-	platform/JVM plumbing with no gameplay behaviour
+GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+GuiLogFormatter	na	-	Swing server console/logging
+GuiLogOutputHandler	na	-	Swing server console/logging
+GuiStatsComponent	na	-	Swing server console/logging
+GuiStatsListener	na	-	Swing server console/logging
+GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
+ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
+ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
+IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
+J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
+J_CompactJsonFormatter	na	-	bundled argo JSON library; rosebed uses std.json
+J_FieldNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
+J_Functor	na	-	bundled argo JSON library; rosebed uses std.json
+J_InvalidSyntaxException	na	-	bundled argo JSON library; rosebed uses std.json
+J_JdomParser	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonArray	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonArrayNodeBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonArrayNodeSelector	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonConstants	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonElementNodeSelector	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonEscapedString	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonFalseNodeBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonFieldBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonFieldNodeSelector	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonFormatter	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonListener	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonListenerToJdomAdapter	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNode	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeBuilders	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeDoesNotMatchChainedJsonNodeSelectorException	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeDoesNotMatchJsonNodeSelectorException	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeDoesNotMatchPathElementsException	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeFactories	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeList	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeSelector	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNodeSelectors	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNullNodeBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNumberNode	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonNumberNodeBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonObject	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonObjectNodeBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonObjectNodeList	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonObjectNodeSelector	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonRootNode	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonStringNode	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonStringNodeBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonStringNodeSelector	na	-	bundled argo JSON library; rosebed uses std.json
+J_JsonTrueNodeBuilder	na	-	bundled argo JSON library; rosebed uses std.json
+J_LeafFunctor	na	-	bundled argo JSON library; rosebed uses std.json
+J_NodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
+J_ObjectNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
+J_PositionTrackingPushbackReader	na	-	bundled argo JSON library; rosebed uses std.json
+J_SajParser	na	-	bundled argo JSON library; rosebed uses std.json
+J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
+MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
+MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+MinecraftError	na	-	empty marker or exception type
+MinecraftException	na	-	empty marker or exception type
+MusInputStream	na	-	platform/JVM plumbing with no gameplay behaviour
+NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+NetworkMasterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+NetworkReaderThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+NetworkWriterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
+OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
+PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+Particle	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+PlayerListBox	na	-	Swing server console/logging
+ServerGUI	na	-	Swing server console/logging
+ServerGuiCommandListener	na	-	Swing server console/logging
+ServerGuiFocusAdapter	na	-	Swing server console/logging
+ServerWindowAdapter	na	-	Swing server console/logging
+TerrainTextureManager	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadCloseConnection	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadCommandReader	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadConnectToServer	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadDownloadImage	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadDownloadImageData	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadDownloadResources	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadLoginVerifier	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadMonitorConnection	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadRunIsoClient	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+ThreadServerApplication	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadSleepForever	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadStatSyncherReceive	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+ThreadStatSyncherSend	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour

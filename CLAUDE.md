@@ -1,0 +1,39 @@
+# rosebed
+
+Minecraft b1.7.3 (client + dedicated server) in Zig 0.17 (`zig version` → 0.17.x).
+**Current mission: a function-by-function port of the decompiled game until the behaviour
+is 100% identical**, as idiomatic Zig. Everything else is secondary.
+
+Start here, in this order:
+1. `port/PLAN.md`: why, the decisions taken, the phases and the **Phase 0 checklist** (what is
+   left before the autonomous loop can run).
+2. `port/PORTING.md`: translation rules, tracking, verification, review checklist. Binding for
+   any code in `src/mc` and `src/java`.
+3. `port/REPORT.md`: current progress (`zig build port -- report` regenerates it).
+
+The Java reference lives **outside this repo**, in `../build-artifacts/minecraft{,_server}/src`
+(the decompiled game) and `../oracle` (fixture and manifest generators). See `../CLAUDE.md`.
+Never copy decompiled Java into this repo, because it is public. Ids, markers and recorded
+fixtures are fine.
+
+## Commands
+```sh
+zig build -Doptimize=fast        # client + server into zig-out/bin (debug builds are slow to play)
+zig build test                   # unit tests
+zig build parity                 # parity tests vs fixtures recorded from the real game
+zig build port -- check|report|next|show <unit>|mark …   # porting tracker
+tools/port-loop.sh               # autonomous loop (on main, clean tree; see the script header)
+../oracle/fixture.sh <Name>      # record fixtures from the real game (Java 8)
+../oracle/manifest.sh            # regenerate port/manifest.tsv + classes.tsv
+```
+
+## Rules that bite
+- Legacy modules (`src/game`, `src/world`, `src/render`, `src/client`, `src/server`, …) were
+  written by eye. **They are not a reference for behaviour.** Port from the Java. They are
+  retired at cutover (PLAN.md, phase 2).
+- Every ported function carries `/// java: Class.method(desc)`. `zig build port -- check` must
+  pass before anything is committed.
+- A failing parity test means the Zig is wrong. Never edit a fixture to make it pass.
+- Keep bugs from b1.7.3. Deliberate differences go in `port/DIVERGENCES.md`.
+- **Always work and commit directly on `main`** (owner's decision, 2026-12-20): no feature
+  branches and no PRs. One commit per unit, with the trailer `Ported: <unit>`.

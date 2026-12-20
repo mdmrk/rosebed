@@ -6,6 +6,7 @@ const Modules = struct {
     gl_bindings: *std.Build.Module,
     sdl3_dep: *std.Build.Dependency,
     sdl3_mod: *std.Build.Module,
+    java_mod: *std.Build.Module,
     math_mod: *std.Build.Module,
     core_mod: *std.Build.Module,
     net_mod: *std.Build.Module,
@@ -59,6 +60,11 @@ pub fn setupModules(
     });
     const sdl3_mod = sdl3_dep.module("sdl3");
 
+    const java_mod = b.createModule(.{
+        .root_source_file = b.path("src/java/root.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
     const math_mod = b.createModule(.{
         .root_source_file = b.path("src/math/root.zig"),
         .target = target,
@@ -160,6 +166,7 @@ pub fn setupModules(
         .gl_bindings = gl_bindings,
         .sdl3_dep = sdl3_dep,
         .sdl3_mod = sdl3_mod,
+        .java_mod = java_mod,
         .math_mod = math_mod,
         .core_mod = core_mod,
         .net_mod = net_mod,
@@ -283,6 +290,20 @@ pub fn build(b: *std.Build) void {
     const fetch_assets_step = b.step("fetch-assets", "Download the official Beta 1.7.3 client jar and extract its assets");
     fetch_assets_step.dependOn(&fetch_assets_run.step);
 
+    const port_tool = b.addExecutable(.{
+        .name = "port",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/port.zig"),
+            .target = b.graph.host,
+        }),
+    });
+    const port_run = b.addRunArtifact(port_tool);
+    port_run.setCwd(b.path("."));
+    port_run.addPassthruArgs();
+    port_run.has_side_effects = true;
+    const port_step = b.step("port", "Porting tracker: check | report | next | show <unit> | mark (see port/PORTING.md)");
+    port_step.dependOn(&port_run.step);
+
     addFetchAndroidSdl(b);
     addFetchIosSdl(b);
 
@@ -312,6 +333,7 @@ pub fn build(b: *std.Build) void {
     });
 
     const test_step = b.step("test", "Run unit tests");
+    test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.java_mod })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.math_mod })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.core_mod })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.net_mod })).step);
@@ -323,6 +345,23 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.render_mod })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.audio_mod })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.game_mod })).step);
+
+    // Parity: fixtures recorded from the real b1.7.3 code (see port/PORTING.md).
+    // TODO(port): add to `test` once the legacy failures are ported away.
+    const parity_mod = b.createModule(.{
+        .root_source_file = b.path("test/parity/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "java", .module = modules.java_mod },
+            .{ .name = "math", .module = modules.math_mod },
+            .{ .name = "world", .module = modules.world_mod },
+        },
+    });
+    const parity_filter = b.option([]const u8, "parity-filter", "Only run parity tests whose name contains this");
+    const parity_test = b.addTest(.{ .root_module = parity_mod, .filters = if (parity_filter) |f| &.{f} else &.{} });
+    const parity_step = b.step("parity", "Run parity tests against fixtures from the real game (-Dparity-filter=Name)");
+    parity_step.dependOn(&b.addRunArtifact(parity_test).step);
 }
 
 fn webBuildId(b: *std.Build) []const u8 {

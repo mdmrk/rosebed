@@ -4,3 +4,4 @@ zig-pkg/
 assets/
 android/sdl/
 ios/sdl/
+port/logs/

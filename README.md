@@ -74,6 +74,8 @@ zig build run                # run the client
 zig build run-server         # run the server
 zig build test               # run the tests
 zig build bench -Doptimize=fast   # time world generation, meshing and ticks
+zig build parity             # parity tests against fixtures recorded from the real game
+zig build port -- check      # porting tracker (see port/PORTING.md)
 zig build run-server -- --port 25566   # pass arguments after --
 ```
 
