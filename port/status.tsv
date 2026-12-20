@@ -117,6 +117,18 @@ MinecraftError	na	-	empty marker or exception type
 MinecraftException	na	-	empty marker or exception type
 MovingObjectPosition	verified	fixture:MovingObjectPosition	
 MusInputStream	na	-	platform/JVM plumbing with no gameplay behaviour
+NBTBase	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagByte	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagByteArray	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagCompound	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagDouble	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagEnd	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagFloat	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagInt	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagList	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagLong	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagShort	blocked	-	port-loop: failed twice, see port/logs/nbt.log
+NBTTagString	blocked	-	port-loop: failed twice, see port/logs/nbt.log
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkMasterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkReaderThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
