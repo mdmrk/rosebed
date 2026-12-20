@@ -92,6 +92,7 @@ CanvasMojangLogo	na	-	AWT applet/isometric preview/crash window; no gameplay beh
 ChatAllowedCharacters	blocked	-	port-loop: failed twice, see port/logs/base-3.log
 Chunk	blocked	-	port-loop: failed twice, see port/logs/Chunk.log
 ChunkBlockMap	blocked	-	port-loop: failed twice, see port/logs/ChunkBlockMap.log
+ChunkCache	blocked	-	port-loop: failed twice, see port/logs/storage-1.log
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
@@ -102,6 +103,7 @@ CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
 CompressedStreamTools	blocked	-	port-loop: failed twice, see port/logs/base-3.log
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
+ConvertProgressUpdater	blocked	-	port-loop: failed twice, see port/logs/storage-1.log
 DataWatcher	verified	fixture:DataWatcher	
 DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	ported	-	unregistered item ids: Java NPEs in getItem(); needs Item
 Empty1	na	-	empty marker or exception type
