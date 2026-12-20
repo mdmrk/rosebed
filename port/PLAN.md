@@ -44,18 +44,17 @@ game, with three properties:
       The first two fixtures already found real bugs: `Random.nextGaussian` (ulp, `@log` vs
       StrictMath) and `MathHelper.abs_max` (NaN)
 - [x] `src/java/oop.zig`: comptime virtual dispatch / super / casts / instanceof
-- [ ] `src/java`: `Random` (move `world/JavaRandom.zig`, fix `nextGaussian` via StrictMath),
-      `int` (d2i, f2i, shifts, idiv/irem), `StrictMath` (fdlibm: sin cos tan asin acos atan
-      atan2 exp log log10 pow sqrt cbrt…), `HashMap`/`HashSet` with Java 8 iteration order,
-      `String.hashCode`, UTF-16 helpers. Each one gets a fixture in
-      `../oracle/src/oracle/fixtures/client/Java*.java` (they test the JDK, which needs no game code)
-- [ ] Make `zig build parity` green: it fails today on purpose (legacy `nextGaussian`,
-      `abs_max` NaN, unchecked `sqrt_float`/`abs`/`bucketInt`). Retarget
-      `test/parity/{JavaRandom,MathHelper}.zig` to `java.Random` and `mc.MathHelper` once they
-      are ported. Until then `tools/port-loop.sh` cannot commit, because its green check
-      includes parity
-- [ ] `src/mc/` module skeleton + `side` build option + wiring in `build.zig` (tests, parity
-      imports `mc`)
+- [x] `src/java`: `Random` (replaces `world/JavaRandom.zig`; `nextGaussian` via StrictMath),
+      `int`, `Math` (HotSpot 8 x86_64 intrinsics: x87 emulated in f128/f80), `StrictMath`
+      (fdlibm sin cos log pow, plus atan atan2 sqrt), `string` (`hashCode`, UTF-16 length).
+      Fixtures `Java{Int,Math,Random,String}` match bit for bit
+- [ ] `src/java`: `HashMap`/`HashSet` with Java 8 iteration order, `Double.toString`
+      (blocks `Vec3D.toString`), and the remaining fdlibm functions (tan asin acos exp log10
+      cbrt…) as the ported code first needs them
+- [x] `zig build parity` green, `test/parity/MathHelper.zig` retargeted to `mc.MathHelper`
+- [x] `src/mc/` skeleton: one module per side (`mc_options.side`), wired into `zig build test`
+      and `parity` (client side). First unit, `base-1`, ported and verified by hand as the
+      reference for the loop
 - [ ] **Trace oracle**: (a) a determinism patch for the Java side (seed every `new Random()` and
       `Math.random()` through one hook; fixed `System.currentTimeMillis` for the world tick);
       (b) a headless Java runner that loads or creates a world from a seed, applies scripted
@@ -67,9 +66,9 @@ game, with three properties:
       dump) + `zig build scenario -- <name>`
 - [ ] Worldgen comparator: Java dumps the chunk byte arrays (blocks, meta, light, heightmap) for
       N seeds and radius R as hashes; a parity test compares them
-- [ ] CI: add `zig build parity` and `zig build port -- check` to `.github/workflows/ci.yml`
+- [x] CI: add `zig build parity` and `zig build port -- check` to `.github/workflows/ci.yml`
       (they need no Java)
-- [ ] `port/DIVERGENCES.md`: rosebed extras and accepted differences
+- [x] `port/DIVERGENCES.md`: rosebed extras and accepted differences
 
 ### Phase 1: bottom-up port (the autonomous loop)
 Units in `units.tsv` order, layer by layer: base → registry → blocks → items → worldgen →

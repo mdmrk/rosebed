@@ -77,7 +77,7 @@ for ((n = 0; n < max; n++)); do
     zig build port -- report >/dev/null 2>&1
     git add -A src test port tools build.zig .claude
     git commit -q -m "port($unit): ${verify:+verify }$(zig build port -- show "$unit" 2>/dev/null | head -1)" \
-      -m "Ported: $unit" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      -m "Ported: $unit"
     echo "   committed $(git rev-parse --short HEAD)"
   else
     echo "   failed (review or checks); resetting"
@@ -85,7 +85,7 @@ for ((n = 0; n < max; n++)); do
     if (( ${tries[$unit]} >= 2 )); then
       zig build port -- mark "$unit" blocked "port-loop: failed twice, see port/logs/$unit.log" >/dev/null 2>&1
       zig build port -- report >/dev/null 2>&1
-      git add -A port && git commit -q -m "port($unit): blocked after two failed attempts" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      git add -A port && git commit -q -m "port($unit): blocked after two failed attempts"
       skip="${skip:+$skip,}$unit"
     fi
   fi

@@ -37,3 +37,4 @@ tools/port-loop.sh               # autonomous loop (on main, clean tree; see the
 - Keep bugs from b1.7.3. Deliberate differences go in `port/DIVERGENCES.md`.
 - **Always work and commit directly on `main`** (owner's decision, 2026-12-20): no feature
   branches and no PRs. One commit per unit, with the trailer `Ported: <unit>`.
+- Never add Claude as co-author: no `Co-Authored-By` trailer in any commit.
