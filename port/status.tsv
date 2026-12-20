@@ -162,6 +162,7 @@ PistonBlockTextures	blocked	-	port-loop: failed twice, see port/logs/blocks-1.lo
 PlayerHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
 PlayerHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 PlayerListBox	na	-	Swing server console/logging
+RailLogic	blocked	-	port-loop: failed twice, see port/logs/RailLogic.log
 RedstoneUpdateInfo	blocked	-	port-loop: failed twice, see port/logs/blocks-1.log
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
