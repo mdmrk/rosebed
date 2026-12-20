@@ -161,6 +161,7 @@ ItemFood	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemHoe	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemLeaves	blocked	-	port-loop: failed twice, see port/logs/items-3.log
 ItemLog	blocked	-	port-loop: failed twice, see port/logs/items-3.log
+ItemMap	blocked	-	port-loop: failed twice, see port/logs/ItemMap.log
 ItemMapBase	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemMinecart	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemPainting	blocked	-	port-loop: failed twice, see port/logs/items-2.log
