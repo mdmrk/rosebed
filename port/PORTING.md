@@ -237,9 +237,15 @@ Naming:
   **unless** the Java mutates a shared instance. Watch `Vec3D.createVector` and
   `AxisAlignedBB.getBoundingBoxFromPool`: those pools return objects that are reset every tick
   and sometimes aliased.
-  `Vec3D` is a value type (unit base-1), so `Vec3D.initialize()` is a no-op. Known aliasing
-  site to resolve when its class is ported: `MovingObjectPosition.hitVec` holds a pooled
-  vector, which in Java is overwritten by later `createVector` calls after the pool is reset.
+  `Vec3D` is a value type (unit base-1), so `Vec3D.initialize()` is a no-op.
+  `MovingObjectPosition.hitVec` holds a pooled vector in Java, but nothing mutates a
+  MovingObjectPosition and every reader (EntityRenderer, the projectiles) uses `hitVec` in the
+  same call as the ray trace, before the pool can be reset. A copy is therefore faithful
+  (unit base-2). Re-check this if a new reader keeps a hit across ticks or frames.
+- Java enums become Zig `enum`s declared inside their file (`pub const EnumArt = enum {…}`,
+  re-exported from `mc/root.zig`), tags in snake_case and in ordinal order. Constructor
+  arguments live in a `std.EnumArray` built by a private `init` that carries the `<init>`
+  marker. `values()` is `std.enums.values`, and the compiler-generated `valueOf` is `na`.
 - Ownership follows the Java lifetime: whoever removes the object from its last list frees it
   (e.g. `World` frees entities when they leave `loadedEntityList`).
 - Mutable `static` fields → `pub var` in the class file (process-global, as in the JVM).

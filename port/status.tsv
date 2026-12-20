@@ -17,11 +17,36 @@ DataWatcher	verified	fixture:DataWatcher
 DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	ported	-	unregistered item ids: Java NPEs in getItem(); needs Item
 Empty1	na	-	empty marker or exception type
 Empty2	na	-	empty marker or exception type
+EnumArt.<clinit>()V	verified	fixture:Enums	
+EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
+EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
+EnumArt.values()[LEnumArt;	verified	fixture:Enums	
 EnumJsonNodeType	na	-	bundled argo JSON library; rosebed uses std.json
 EnumJsonNodeTypeMappingHelper	na	-	bundled argo JSON library; rosebed uses std.json
+EnumMobType.<clinit>()V	verified	fixture:Enums	
+EnumMobType.<init>(Ljava/lang/String;I)V	verified	fixture:Enums	
+EnumMobType.valueOf(Ljava/lang/String;)LEnumMobType;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
+EnumMobType.values()[LEnumMobType;	verified	fixture:Enums	
+EnumMovingObjectType.<clinit>()V	verified	fixture:Enums	
+EnumMovingObjectType.<init>(Ljava/lang/String;I)V	verified	fixture:Enums	
+EnumMovingObjectType.valueOf(Ljava/lang/String;)LEnumMovingObjectType;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
+EnumMovingObjectType.values()[LEnumMovingObjectType;	verified	fixture:Enums	
 EnumOS1	na	-	platform/JVM plumbing with no gameplay behaviour
 EnumOS2	na	-	platform/JVM plumbing with no gameplay behaviour
 EnumOSMappingHelper	na	-	platform/JVM plumbing with no gameplay behaviour
+EnumSkyBlock.<clinit>()V	verified	fixture:Enums	
+EnumSkyBlock.<init>(Ljava/lang/String;II)V	verified	fixture:Enums	
+EnumSkyBlock.valueOf(Ljava/lang/String;)LEnumSkyBlock;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
+EnumSkyBlock.values()[LEnumSkyBlock;	verified	fixture:Enums	
+EnumStatus.<clinit>()V	verified	fixture:Enums	
+EnumStatus.<init>(Ljava/lang/String;I)V	verified	fixture:Enums	
+EnumStatus.valueOf(Ljava/lang/String;)LEnumStatus;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
+EnumStatus.values()[LEnumStatus;	verified	fixture:Enums	
+EnumToolMaterial	verified	fixture:Enums	
+EnumToolMaterial.<clinit>()V	verified	fixture:Enums	
+EnumToolMaterial.<init>(Ljava/lang/String;IIIFI)V	verified	fixture:Enums	
+EnumToolMaterial.valueOf(Ljava/lang/String;)LEnumToolMaterial;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
+EnumToolMaterial.values()[LEnumToolMaterial;	verified	fixture:Enums	
 GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
@@ -87,6 +112,7 @@ MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay beha
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftError	na	-	empty marker or exception type
 MinecraftException	na	-	empty marker or exception type
+MovingObjectPosition	verified	fixture:MovingObjectPosition	
 MusInputStream	na	-	platform/JVM plumbing with no gameplay behaviour
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkMasterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
