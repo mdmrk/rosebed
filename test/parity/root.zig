@@ -2,6 +2,8 @@ pub const fixture = @import("fixture.zig");
 
 test {
     _ = @import("AxisAlignedBB.zig");
+    _ = @import("ChatAllowedCharacters.zig");
+    _ = @import("CompressedStreamTools.zig");
     _ = @import("Coords.zig");
     _ = @import("DataWatcher.zig");
     _ = @import("Enums.zig");
@@ -15,5 +17,7 @@ test {
     _ = @import("NBTBase.zig");
     _ = @import("NextTickListEntry.zig");
     _ = @import("NibbleArray.zig");
+    _ = @import("StatCollector.zig");
+    _ = @import("StringTranslate.zig");
     _ = @import("Vec3D.zig");
 }

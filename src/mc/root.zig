@@ -3,9 +3,11 @@ const std = @import("std");
 pub const side = @import("mc_options").side;
 
 pub const AxisAlignedBB = @import("util/AxisAlignedBB.zig");
+pub const ChatAllowedCharacters = @import("misc/ChatAllowedCharacters.zig");
 pub const ChunkCoordinates = @import("util/ChunkCoordinates.zig");
 pub const ChunkCoordIntPair = @import("util/ChunkCoordIntPair.zig");
 pub const ChunkPosition = @import("util/ChunkPosition.zig");
+pub const CompressedStreamTools = @import("misc/CompressedStreamTools.zig");
 pub const DataWatcher = @import("util/DataWatcher.zig");
 pub const Entity = @import("entity/Entity.zig");
 pub const EnumArt = @import("util/EnumArt.zig").EnumArt;
@@ -35,6 +37,8 @@ pub const NextTickListEntry = @import("util/NextTickListEntry.zig");
 pub const NibbleArray = @import("util/NibbleArray.zig");
 pub const PlayerHash = @import("util/PlayerHash.zig");
 pub const PlayerHashEntry = @import("util/PlayerHashEntry.zig");
+pub const StatCollector = @import("misc/StatCollector.zig");
+pub const StringTranslate = @import("misc/StringTranslate.zig");
 pub const Vec3D = @import("util/Vec3D.zig");
 pub const WatchableObject = @import("util/WatchableObject.zig");
 

@@ -28,6 +28,7 @@ fn mcModule(
     target: std.Build.ResolvedTarget,
     optimize: std.lang.Optimize,
     java_mod: *std.Build.Module,
+    assets_mod: *std.Build.Module,
     side: McSide,
 ) *std.Build.Module {
     const options = b.addOptions();
@@ -38,6 +39,7 @@ fn mcModule(
         .optimize = optimize,
         .imports = &.{
             .{ .name = "java", .module = java_mod },
+            .{ .name = "assets", .module = assets_mod },
             .{ .name = "mc_options", .module = options.createModule() },
         },
     });
@@ -192,8 +194,8 @@ pub fn setupModules(
         .sdl3_dep = sdl3_dep,
         .sdl3_mod = sdl3_mod,
         .java_mod = java_mod,
-        .mc_client_mod = mcModule(b, target, optimize, java_mod, .client),
-        .mc_server_mod = mcModule(b, target, optimize, java_mod, .server),
+        .mc_client_mod = mcModule(b, target, optimize, java_mod, assets_mod, .client),
+        .mc_server_mod = mcModule(b, target, optimize, java_mod, assets_mod, .server),
         .math_mod = math_mod,
         .core_mod = core_mod,
         .net_mod = net_mod,

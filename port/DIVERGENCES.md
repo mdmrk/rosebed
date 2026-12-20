@@ -37,3 +37,5 @@ difference on purpose, and say why and where it lives.
   - `writeWatchableObject` writes `itemID` where Java writes `getItem().shiftedIndex`. They
     are equal for registered items, and Java throws for unregistered ones. Revisit once
     `Item` is ported.
+
+- StringTranslate / ChatAllowedCharacters (base-3): the language tables are built at compile time from the embedded resources (`java.Properties.parse` rejects escapes and continuation lines, which the files do not use); `java.Format` only knows `%s`, `%d`, `%%`, `%n` and `%N$`. `CompressedStreamTools.func_1138_a` parses the gzip header like `GZIPInputStream` and, like Java, never reads the trailer. Strings are UTF-8 slices except `allowedCharacters` (UTF-16 code units).
