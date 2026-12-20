@@ -28,6 +28,7 @@ BlockFluid	blocked	-	port-loop: failed twice, see port/logs/BlockFluid.log
 BlockGlass	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
 BlockGlowStone	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
 BlockGrass	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
+BlockGravel	blocked	-	port-loop: failed twice, see port/logs/blocks-12.log
 BlockIce	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
 BlockLadder	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
 BlockLeaves	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
@@ -54,11 +55,13 @@ BlockReed	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockSand	blocked	-	port-loop: failed twice, see port/logs/blocks-8.log
 BlockSandStone	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockSapling	blocked	-	port-loop: failed twice, see port/logs/blocks-10.log
+BlockSign	blocked	-	port-loop: failed twice, see port/logs/blocks-12.log
 BlockSnow	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockSnowBlock	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockSoulSand	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockSponge	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockStairs	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockStationary	blocked	-	port-loop: failed twice, see port/logs/blocks-12.log
 BlockStep	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockStone	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockTNT	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
