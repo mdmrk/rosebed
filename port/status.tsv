@@ -96,6 +96,7 @@ ChunkCache	blocked	-	port-loop: failed twice, see port/logs/storage-1.log
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
+ChunkProvider	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
 ChunkProviderGenerate	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderGenerate.log
 ChunkProviderHell	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderHell.log
 ChunkProviderSky	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderSky.log
@@ -146,6 +147,8 @@ GuiStatsListener	na	-	Swing server console/logging
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
 IAnimals	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 IBlockAccess	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+IChunkLoader	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
+IChunkProvider	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
 ICrafting	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 IInventory	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 IMob	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
@@ -339,6 +342,7 @@ Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
 Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
 Vec3D.toString()Ljava/lang/String;	blocked	-	needs java Double.toString
 WatchableObject	verified	fixture:DataWatcher	
+WorldBlockPositionType	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
 WorldChunkManager	blocked	-	port-loop: failed twice, see port/logs/biomes.log
 WorldChunkManagerHell	blocked	-	port-loop: failed twice, see port/logs/biomes.log
 WorldGenBigTree	blocked	-	port-loop: failed twice, see port/logs/trees.log
@@ -362,3 +366,4 @@ WorldGenTaiga2	blocked	-	port-loop: failed twice, see port/logs/trees.log
 WorldGenTallGrass	blocked	-	port-loop: failed twice, see port/logs/worldgen-2.log
 WorldGenTrees	blocked	-	port-loop: failed twice, see port/logs/trees.log
 WorldGenerator	blocked	-	port-loop: failed twice, see port/logs/WorldGenerator.log
+WorldInfo	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
