@@ -151,6 +151,21 @@ ItemBucket	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemCoal	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemDoor	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemDye	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemEgg	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemFishingRod	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemFlintAndSteel	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemFood	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemHoe	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemMapBase	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemMinecart	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemPainting	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemRecord	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemRedstone	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemReed	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemSaddle	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemSeeds	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemShears	blocked	-	port-loop: failed twice, see port/logs/items-2.log
+ItemSign	blocked	-	port-loop: failed twice, see port/logs/items-2.log
 ItemStack	blocked	-	port-loop: failed twice, see port/logs/ItemStack.log
 J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
