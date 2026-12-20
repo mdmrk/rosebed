@@ -108,6 +108,9 @@ J_ObjectNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_PositionTrackingPushbackReader	na	-	bundled argo JSON library; rosebed uses std.json
 J_SajParser	na	-	bundled argo JSON library; rosebed uses std.json
 J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
+MCHash	verified	parity:MCHash	
+MCHashEntry	ported	-	
+MCHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
 MathHelper	verified	parity:MathHelper	
 MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
@@ -128,6 +131,9 @@ OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Particle	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+PlayerHash	verified	parity:PlayerHash	
+PlayerHashEntry	ported	-	
+PlayerHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
 PlayerListBox	na	-	Swing server console/logging
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging

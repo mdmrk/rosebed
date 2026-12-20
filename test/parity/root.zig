@@ -5,6 +5,7 @@ test {
     _ = @import("Coords.zig");
     _ = @import("DataWatcher.zig");
     _ = @import("Enums.zig");
+    _ = @import("Hash.zig");
     _ = @import("JavaInt.zig");
     _ = @import("JavaMath.zig");
     _ = @import("JavaRandom.zig");

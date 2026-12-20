@@ -16,9 +16,13 @@ pub const EnumStatus = @import("util/EnumStatus.zig").EnumStatus;
 pub const EnumToolMaterial = @import("util/EnumToolMaterial.zig").EnumToolMaterial;
 pub const IProgressUpdate = @import("util/IProgressUpdate.zig");
 pub const MathHelper = @import("util/MathHelper.zig");
+pub const MCHash = @import("util/MCHash.zig");
+pub const MCHashEntry = @import("util/MCHashEntry.zig");
 pub const MovingObjectPosition = @import("util/MovingObjectPosition.zig");
 pub const NextTickListEntry = @import("util/NextTickListEntry.zig");
 pub const NibbleArray = @import("util/NibbleArray.zig");
+pub const PlayerHash = @import("util/PlayerHash.zig");
+pub const PlayerHashEntry = @import("util/PlayerHashEntry.zig");
 pub const Vec3D = @import("util/Vec3D.zig");
 pub const WatchableObject = @import("util/WatchableObject.zig");
 
