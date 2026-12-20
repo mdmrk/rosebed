@@ -268,6 +268,11 @@ NetworkWriterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop
 NextTickListEntry	verified	parity:NextTickListEntry	
 NibbleArray	verified	parity:NibbleArray	
 NibbleArray.isValid()Z	verified	parity:NibbleArray	
+NoiseGenerator	blocked	-	port-loop: failed twice, see port/logs/noise.log
+NoiseGenerator2	blocked	-	port-loop: failed twice, see port/logs/noise.log
+NoiseGeneratorOctaves	blocked	-	port-loop: failed twice, see port/logs/noise.log
+NoiseGeneratorOctaves2	blocked	-	port-loop: failed twice, see port/logs/noise.log
+NoiseGeneratorPerlin	blocked	-	port-loop: failed twice, see port/logs/noise.log
 OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
