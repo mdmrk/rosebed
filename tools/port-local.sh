@@ -125,6 +125,7 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
     esac
     [[ "${path#../oracle/}" == *..* ]] && { echo "$path: not allowed"; continue; }
     mkdir -p "$(dirname "$path")"; cp "$body" "$path"
+    grep -qxF "$path" "$written" || echo "$path" >>"$written"
     case "$path" in
       *.java) fixtures+=("$(basename "$path" .java)") ;;
       src/mc/*) zigs+=("$path"); register "$path" ;;
@@ -187,27 +188,36 @@ for ((n = 0; n < max; n++)); do
   msgs="port/logs/$unit.local.json"
   echo "== $(date +%T) unit $unit ($lines Java lines) with $model"
   { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; } >"port/logs/$unit.brief.md"
+  written="port/logs/$unit.local.files"; : >"$written"; : >"$log"
   echo '[]' >"$msgs"
   add_msg "$msgs" user "port/logs/$unit.brief.md"
-  : >"$log"
 
+  # Each retry sends only the dossier, the files as they stand and the latest errors, so the
+  # context (and the server's memory) stays bounded however many rounds it takes.
   ok=""
   for ((round = 1; round <= rounds; round++)); do
     reply="$(mktemp)"; errors=""
     if ! ask "$msgs" "$reply" || [[ ! -s "$reply" ]]; then
-      echo "   round $round: no answer from ollama"; rm -f "$reply"; break
+      echo "   round $round: no answer from the model"; rm -f "$reply"; break
     fi
-    add_msg "$msgs" assistant "$reply"
+    { echo "### round $round: reply"; cat "$reply"; echo; } >>"$log"
     problems="$(apply_reply "$reply")"
     rm -f "$reply"
     zig build port -- mark "$unit" ported >/dev/null 2>&1
     if errors="$(first_failure)" && [[ -z "$problems" ]]; then ok=1; break; fi
     echo "   round $round: $(head -1 <<<"${problems:-$errors}" | cut -c1-120)"
-    fb="$(mktemp)"
+    current="$(mktemp)"; fb="$(mktemp)"
+    while read -r path; do
+      [[ -f "$path" ]] && { echo "=== FILE: $path"; cat "$path"; echo "=== END"; }
+    done <"$written" >"$current"
     { echo "The checks failed. Fix the port, never the fixture data."; echo; echo "${problems}"; echo "${errors:-}"; } >"$fb"
-    add_msg "$msgs" user "$fb"; rm -f "$fb"
+    { echo "### round $round: feedback"; cat "$fb"; echo; } >>"$log"
+    echo '[]' >"$msgs"
+    add_msg "$msgs" user "port/logs/$unit.brief.md"
+    add_msg "$msgs" assistant "$current"
+    add_msg "$msgs" user "$fb"
+    rm -f "$current" "$fb"
   done
-  jq -r '.[] | "### \(.role)\n\(.content)\n"' "$msgs" >"$log"
 
   if [[ -n "$ok" ]]; then
     mark_verified "$unit"
