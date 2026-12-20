@@ -13,6 +13,7 @@ BlockCactus	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockCake	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockClay	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockCloth	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
+BlockContainer	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
 BlockDirt	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFarmland	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
@@ -45,6 +46,9 @@ BlockStep	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockStone	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockTNT	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 BlockTorch	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockTrapDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
+BlockWeb	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
+BlockWorkbench	blocked	-	port-loop: failed twice, see port/logs/blocks-7.log
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
