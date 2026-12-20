@@ -2,7 +2,7 @@ const std = @import("std");
 
 const Block = @import("../block.zig").Block;
 const Chunk = @import("../Chunk.zig");
-const JavaRandom = @import("../JavaRandom.zig");
+const JavaRandom = @import("java").Random;
 const World = @import("../World.zig");
 const biome = @import("biome.zig");
 const caves = @import("caves.zig");

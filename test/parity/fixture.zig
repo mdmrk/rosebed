@@ -1,16 +1,3 @@
-//! Reader for parity fixtures produced by ../oracle/fixture.sh (format: oracle/src/oracle/Out.java).
-//!
-//!   var cov: fixture.Coverage = .{};
-//!   defer cov.deinit(gpa);
-//!   var it = fixture.iter(@embedFile("fixtures/MathHelper.tsv"));
-//!   while (it.next()) |r| {
-//!       try cov.handled(gpa, &r);
-//!       if (r.is("sin")) try r.expect(f32, 0, MathHelper.sin(r.arg(f32, 0)))
-//!       else ... else try cov.skip(gpa, &r);
-//!   }
-//!   try cov.finish(); // every method in the fixture must be checked
-//!
-//! Comparisons are bitwise (0.0 != -0.0); any NaN equals any NaN.
 const std = @import("std");
 
 pub const max_tokens = 24;
@@ -37,7 +24,6 @@ pub const Record = struct {
         return parse(T, r.rets[i]);
     }
 
-    /// Checks result `i` against `actual`; on mismatch prints the fixture line.
     pub fn expect(r: *const Record, comptime T: type, i: usize, actual: T) !void {
         const expected = r.ret(T, i);
         if (same(T, expected, actual)) return;
@@ -47,14 +33,12 @@ pub const Record = struct {
         return error.ParityMismatch;
     }
 
-    /// For results written with Out.hd (SHA-1 of little-endian f64 bits).
     pub fn expectHashDoubles(r: *const Record, i: usize, actual: []const f64) !void {
         var h = std.crypto.hash.Sha1.init(.{});
         for (actual) |x| h.update(std.mem.asBytes(&std.mem.nativeToLittle(u64, @bitCast(x))));
         try r.expectDigest(i, &h);
     }
 
-    /// For results written with Out.hb (SHA-1 of bytes).
     pub fn expectHashBytes(r: *const Record, i: usize, actual: []const u8) !void {
         var h = std.crypto.hash.Sha1.init(.{});
         h.update(actual);
@@ -101,7 +85,6 @@ pub fn parse(comptime T: type, tok: []const u8) T {
     };
 }
 
-/// Parses an array token (ai:/al:/af:/ad:/ab:) into `buf`; returns the filled slice.
 pub fn parseArray(comptime T: type, tok: []const u8, buf: []T) []T {
     var n: usize = 0;
     var it = std.mem.splitScalar(u8, tok[3..], ',');
@@ -151,7 +134,6 @@ pub fn iter(text: []const u8) Iterator {
     return .{ .lines = std.mem.splitScalar(u8, text, '\n') };
 }
 
-/// Fails the test if a fixture method was never handled (catches typos and new generator output).
 pub const Coverage = struct {
     seen: std.StringHashMapUnmanaged(void) = .empty,
     unhandled: std.StringHashMapUnmanaged(u32) = .empty,

@@ -2,7 +2,7 @@ const std = @import("std");
 
 const math = @import("math");
 
-const JavaRandom = @import("../JavaRandom.zig");
+const JavaRandom = @import("java").Random;
 
 const SimplexNoise = @This();
 

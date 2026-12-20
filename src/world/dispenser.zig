@@ -4,7 +4,7 @@ const block = @import("block.zig");
 const Stack = block.Stack;
 const BlockPos = @import("BlockPos.zig");
 const Item = @import("item.zig").Item;
-const JavaRandom = @import("JavaRandom.zig");
+const JavaRandom = @import("java").Random;
 const nbt = @import("nbt.zig");
 const tile = @import("tile.zig");
 

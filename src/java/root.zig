@@ -1,12 +1,15 @@
-//! Java semantics the port needs, bit for bit. Everything here is checked
-//! against the JVM by test/parity. See port/PORTING.md ("The `java` module").
-//!
-//! Planned (Phase 0 in port/PLAN.md): Random (from world/JavaRandom.zig),
-//! int (wrapping, d2i/f2i, idiv/irem, shifts), StrictMath (fdlibm sin/cos/log/
-//! atan2/pow/exp), HashMap/HashSet with Java 8 iteration order, String.hashCode,
-//! utf16 length helpers.
+pub const int = @import("int.zig");
+pub const Math = @import("Math.zig");
 pub const oop = @import("oop.zig");
+pub const Random = @import("Random.zig");
+pub const StrictMath = @import("StrictMath.zig");
+pub const string = @import("string.zig");
 
 test {
     _ = oop;
+    _ = Random;
+    _ = Math;
+    _ = StrictMath;
+    _ = int;
+    _ = string;
 }

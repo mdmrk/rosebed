@@ -6,7 +6,7 @@ const BlockPos = @import("BlockPos.zig");
 const farming = @import("farming.zig");
 const item = @import("item.zig");
 const Item = item.Item;
-const JavaRandom = @import("JavaRandom.zig");
+const JavaRandom = @import("java").Random;
 const random_tick = @import("random_tick.zig");
 const World = @import("World.zig");
 

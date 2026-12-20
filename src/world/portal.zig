@@ -4,7 +4,7 @@ const math = @import("math");
 
 const block = @import("block.zig");
 const Block = block.Block;
-const JavaRandom = @import("JavaRandom.zig");
+const JavaRandom = @import("java").Random;
 const World = @import("World.zig");
 const BlockPos = World.BlockPos;
 

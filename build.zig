@@ -88,6 +88,7 @@ pub fn setupModules(
         .target = target,
         .optimize = optimize,
         .imports = &.{
+            .{ .name = "java", .module = java_mod },
             .{ .name = "math", .module = math_mod },
             .{ .name = "assets", .module = assets_mod },
         },

@@ -1,8 +1,8 @@
-//! java: MathHelper (all static methods). Currently checks the legacy `math.util`;
-//! retarget to mc.MathHelper when the base-* units are ported.
 const std = @import("std");
-const fixture = @import("fixture.zig");
+
 const util = @import("math").util;
+
+const fixture = @import("fixture.zig");
 
 test "MathHelper matches b1.7.3" {
     const gpa = std.testing.allocator;
@@ -26,7 +26,6 @@ test "MathHelper matches b1.7.3" {
     }
 }
 
-/// Returns false for methods the legacy code has no counterpart for yet.
 fn check(rec: *const fixture.Record) !bool {
     if (rec.is("sin")) {
         try rec.expect(f32, 0, util.sin(rec.arg(f32, 0)));
@@ -36,7 +35,7 @@ fn check(rec: *const fixture.Record) !bool {
         try rec.expect(f32, 0, util.sqrtF(rec.arg(f64, 0)));
     } else if (rec.is("floor_double")) {
         const x = rec.arg(f64, 0);
-        // legacy floorDouble is UB outside i32 range / NaN: skip those until ported
+        // The legacy floorDouble hits @intFromFloat UB outside the int range, so those records wait for the port.
         if (std.math.isNan(x) or @abs(x) >= 2147483647.0) return true;
         try rec.expect(i32, 0, util.floorDouble(x));
     } else if (rec.is("floor_float")) {

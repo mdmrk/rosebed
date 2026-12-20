@@ -5,7 +5,7 @@ const Block = @import("../block.zig").Block;
 const BlockPos = @import("../BlockPos.zig");
 const chest = @import("../chest.zig");
 const entity_nbt = @import("../entity_nbt.zig");
-const JavaRandom = @import("../JavaRandom.zig");
+const JavaRandom = @import("java").Random;
 const World = @import("../World.zig");
 
 const room_height: i32 = 3;

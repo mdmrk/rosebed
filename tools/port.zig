@@ -1,13 +1,5 @@
-//! Porting tracker: cross-checks the Java manifest, the status table and the
-//! `/// java:` markers in the Zig sources. See port/PORTING.md.
-//!
-//!   zig build port -- check                  validate everything (CI / after each unit)
-//!   zig build port -- report                 regenerate port/REPORT.md
-//!   zig build port -- next [--verify] [--skip a,b]   print the next unit to work on
-//!   zig build port -- show <unit|Class>      worklist: methods, status, Java lines, markers
-//!   zig build port -- mark <key> <status> [--evidence what] [note...]
-//!   zig build port -- units                  list units with progress
 const std = @import("std");
+
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
@@ -91,7 +83,6 @@ const Db = struct {
     status_header: []const u8 = "",
     errors: std.ArrayList([]const u8) = .empty,
     warnings: std.ArrayList([]const u8) = .empty,
-    /// "Class.name(desc)" of a super method -> classes overriding it
     overriders: std.StringHashMapUnmanaged(std.ArrayList([]const u8)) = .empty,
 
     fn err(db: *Db, comptime fmt: []const u8, args: anytype) !void {
@@ -109,7 +100,6 @@ fn readFile(db: *Db, path: []const u8) ![]u8 {
     };
 }
 
-/// Iterates the data rows of a TSV file: skips `#` comments and the header line.
 const TsvIter = struct {
     lines: std.mem.SplitIterator(u8, .scalar),
     header_seen: bool = false,
@@ -139,7 +129,6 @@ const TsvIter = struct {
 };
 
 fn load(db: *Db) !void {
-    // classes
     {
         const text = try readFile(db, classes_path);
         var it = TsvIter.init(text);
@@ -154,7 +143,6 @@ fn load(db: *Db) !void {
             });
         }
     }
-    // methods
     {
         const text = try readFile(db, manifest_path);
         var it = TsvIter.init(text);
@@ -188,7 +176,6 @@ fn load(db: *Db) !void {
             }
         }
     }
-    // units
     {
         const text = try readFile(db, units_path);
         var it = TsvIter.init(text);
@@ -220,10 +207,8 @@ fn load(db: *Db) !void {
             if (c.unit == null) try db.err("units.tsv: class {s} is in no unit", .{c.name});
         }
     }
-    // status
     {
         const text = try readFile(db, status_path);
-        // keep the leading comment block verbatim for rewrites
         var header_end: usize = 0;
         var lines = std.mem.splitScalar(u8, text, '\n');
         while (lines.next()) |l| {
@@ -252,7 +237,6 @@ fn load(db: *Db) !void {
     try scanMarkers(db);
 }
 
-/// Most specific row wins: exact method id > class name > longest `Prefix*`.
 fn applyStatus(db: *Db) !void {
     var exact: std.StringHashMapUnmanaged(usize) = .empty;
     var class_rows: std.StringHashMapUnmanaged(usize) = .empty;
@@ -395,8 +379,6 @@ const Counts = struct {
     fn get(c: Counts, s: Status) u32 {
         return c.n[@backingInt(s)];
     }
-    /// Units are judged by method counts: any todo -> todo, else any blocked -> blocked,
-    /// else any ported (unverified) -> ported, else done.
     fn state(c: Counts) []const u8 {
         if (c.get(.todo) > 0) return if (c.get(.todo) == c.total()) "todo" else "partial";
         if (c.get(.blocked) > 0) return "blocked";
@@ -540,13 +522,9 @@ fn cmdUnits(db: *Db, w: *Io.Writer) !void {
 }
 
 fn cmdMark(db: *Db, key: []const u8, status: Status, evidence: []const u8, note: []const u8) !void {
-    // validate the key
     if (std.mem.findScalar(u8, key, '(') != null) {
         if (db.by_id.get(key) == null) return fail("unknown method id {s}", .{key});
-    } else if (std.mem.endsWith(u8, key, "*")) {
-        // prefix: ok
-    } else if (db.classes.get(key) == null) {
-        // allow Class.method without descriptor when unique
+    } else if (std.mem.endsWith(u8, key, "*")) {} else if (db.classes.get(key) == null) {
         if (std.mem.findScalar(u8, key, '.')) |dot| {
             const cls = db.classes.get(key[0..dot]) orelse return fail("unknown class in {s}", .{key});
             var hit: ?[]const u8 = null;
@@ -563,7 +541,6 @@ fn cmdMark(db: *Db, key: []const u8, status: Status, evidence: []const u8, note:
         return fail("{s} is not a method id, class, prefix or unit", .{key});
     }
     for (db.rows.items, 0..) |*r, i| if (std.mem.eql(u8, r.key, key)) {
-        // an explicit todo row on its own key is the default: drop it
         if (status == .todo and note.len == 0) {
             _ = db.rows.orderedRemove(i);
             return;

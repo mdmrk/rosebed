@@ -4,7 +4,7 @@ const math = @import("math");
 
 const Block = @import("../block.zig").Block;
 const Chunk = @import("../Chunk.zig");
-const JavaRandom = @import("../JavaRandom.zig");
+const JavaRandom = @import("java").Random;
 
 const chunk_radius: i32 = 8;
 

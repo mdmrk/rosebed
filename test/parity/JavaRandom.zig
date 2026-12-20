@@ -1,9 +1,10 @@
-//! java.util.Random, as every b1.7.3 system draws from it.
 const std = @import("std");
-const fixture = @import("fixture.zig");
-const Random = @import("world").JavaRandom; // TODO(port): move to the `java` module
 
-test "java.util.Random matches the JVM call for call" {
+const Random = @import("java").Random;
+
+const fixture = @import("fixture.zig");
+
+test "random draws match java.util.Random call for call" {
     const gpa = std.testing.allocator;
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);

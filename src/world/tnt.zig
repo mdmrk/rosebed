@@ -4,7 +4,7 @@ const assets = @import("assets");
 
 const block = @import("block.zig");
 const BlockPos = @import("BlockPos.zig");
-const JavaRandom = @import("JavaRandom.zig");
+const JavaRandom = @import("java").Random;
 const redstone = @import("redstone.zig");
 const testing_world = @import("testing.zig");
 const World = @import("World.zig");

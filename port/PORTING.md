@@ -126,7 +126,20 @@ integrated server, so the client binary only ever needs the client side.
 - **Where client and server differ** (`client==server:NO` in `show`), port both and pick at
   comptime with `side`. Otherwise port once.
 
-### 3.2 Naming (idiomatic Zig)
+### 3.2 Style and naming (match the existing rosebed code)
+- Code is almost comment-free. No `//!` file headers and no `///` doc comments, except the
+  required `/// java:` markers. Explanations belong in `port/*.md`, not in the code.
+- A `//` comment only explains a non-obvious *why*, usually a b1.7.3 quirk kept on purpose
+  (`// Kept: vanilla multiplies by prevPosX here, so …`).
+- File layout: `const std = @import("std");`, a blank line, module imports (`java`, `math`, …,
+  alphabetical), a blank line, relative imports, then `const Class = @This();`, constants in
+  snake_case, fields, functions.
+- Use decl literals (`.init(...)`, `.empty`, `@splat(0)`).
+- Test names are plain-language sentences about behaviour:
+  `test "a zombie in daylight catches fire unless it stands in water"`.
+- `zig fmt` clean.
+
+Naming:
 - Types and files: the Java class name (`EntityZombie.zig`, `const EntityZombie = @This();`).
 - Methods keep the MCP name (it is already camelCase). Rename `func_1234_a`-style names to
   something descriptive; the marker keeps the link.
@@ -146,7 +159,13 @@ integrated server, so the client binary only ever needs the client side.
 - A method declared with an ancestor's name **is an override**, exactly as in Java. Virtual
   calls go through `oop.virtual(StaticType, "name", obj, .{args})`, super calls through
   `oop.super(Self, "name", self, .{args})`, and casts through `oop.cast` and `oop.instanceOf`.
-  Do not write vtables by hand and do not use function-pointer fields as overrides. (Legacy
+  Do not write vtables by hand and do not use function-pointer fields as overrides.
+  ```zig
+  oop.virtual(Entity, "onUpdate", entity, .{});          // this.onUpdate()
+  oop.super(EntityZombie, "onLivingUpdate", self, .{});   // super.onLivingUpdate()
+  const zombie = oop.cast(EntityZombie, entity);          // (EntityZombie) entity
+  if (oop.instanceOf(EntityMob, entity)) {}               // entity instanceof EntityMob
+  ``` (Legacy
   rosebed does this, e.g. `Animal.Spec`; that is one source of today's discrepancies.)
 - A Java call that is not virtual (static, private, or `final` with no override) is a plain
   Zig call.
@@ -178,6 +197,14 @@ integrated server, so the client binary only ever needs the client side.
   against the JVM. Zig's `@sin`/`@log` differ in the last ulp (caught in `Random.nextGaussian`).
   `Math.sqrt` → `@sqrt` (both are correctly rounded).
 - Never use `@setFloatMode(.optimized)` in `mc/`.
+- What `java.Math` reproduces (the reference JVM is HotSpot 8 on x86_64, measured with fixtures):
+  `sin`/`cos` use x87 `fsin`/`fcos` for |x| <= pi/4 (80-bit result rounded to double) and
+  fdlibm beyond that. `log` is `fldln2; fyl2x`, i.e. ln2·log2(x) rounded to 80 bits.
+  `pow(x, 2.0)` is `x*x`. Otherwise `pow` is `fyl2x`, `frndint`, `f2xm1`, `fscale` at 64-bit
+  precision, falling back to fdlibm whenever that path yields NaN (x <= 0 with non-integer
+  y, the exponent out of range, infinities). `atan`/`atan2` are fdlibm. `round` is the JDK 8
+  bit-twiddling version. `StrictMath` is fdlibm 5.3. The x87 steps are emulated in f128 and
+  rounded to f80 wherever the FPU rounds.
 
 ### 3.5 Control flow and errors
 - Exceptions the original **catches** are behaviour (corrupt chunk → regenerate, NBT read
