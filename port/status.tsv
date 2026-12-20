@@ -4,6 +4,14 @@
 # status: todo | ported | verified | replaced | na | blocked   evidence: how it was verified (verified only)
 key	status	evidence	note
 AxisAlignedBB	blocked	-	port-loop: failed twice, see port/logs/AxisAlignedBB.log
+BiomeGenBase	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenDesert	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenForest	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenHell	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenRainforest	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenSky	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenSwamp	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenTaiga	blocked	-	port-loop: failed twice, see port/logs/biomes.log
 Block	blocked	-	port-loop: failed twice, see port/logs/Block.log
 BlockBed	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
 BlockBookshelf	blocked	-	port-loop: failed twice, see port/logs/blocks-2.log
@@ -324,4 +332,6 @@ Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
 Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
 Vec3D.toString()Ljava/lang/String;	blocked	-	needs java Double.toString
 WatchableObject	verified	fixture:DataWatcher	
+WorldChunkManager	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+WorldChunkManagerHell	blocked	-	port-loop: failed twice, see port/logs/biomes.log
 WorldGenerator	blocked	-	port-loop: failed twice, see port/logs/WorldGenerator.log
