@@ -30,7 +30,7 @@ echo
 echo "## Method list"
 echo
 echo '```'
-zig build port -- show "$unit" 2>/dev/null
+zig build port -- show "$unit" 2>/dev/null | cat
 echo '```'
 echo
 

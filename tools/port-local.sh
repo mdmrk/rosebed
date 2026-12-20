@@ -175,7 +175,7 @@ for ((n = 0; n < max; n++)); do
     problems="$(apply_reply "$reply")"
     rm -f "$reply"
     zig build port -- mark "$unit" ported >/dev/null 2>&1
-    if [[ -z "$problems" ]] && errors="$(first_failure)"; then ok=1; break; fi
+    if errors="$(first_failure)" && [[ -z "$problems" ]]; then ok=1; break; fi
     echo "   round $round: $(head -1 <<<"${problems:-$errors}" | cut -c1-120)"
     fb="$(mktemp)"
     { echo "The checks failed. Fix the port, never the fixture data."; echo; echo "${problems}"; echo "${errors:-}"; } >"$fb"
