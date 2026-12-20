@@ -13,6 +13,8 @@ ChunkPosition	verified	parity:Coords
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
+DataWatcher	verified	fixture:DataWatcher	
+DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	ported	-	unregistered item ids: Java NPEs in getItem(); needs Item
 Empty1	na	-	empty marker or exception type
 Empty2	na	-	empty marker or exception type
 EnumJsonNodeType	na	-	bundled argo JSON library; rosebed uses std.json
@@ -123,3 +125,4 @@ Vec3D.<clinit>()V	na	-	only creates the pool; Vec3D is a value type (PORTING.md 
 Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
 Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
 Vec3D.toString()Ljava/lang/String;	blocked	-	needs java Double.toString
+WatchableObject	verified	fixture:DataWatcher	

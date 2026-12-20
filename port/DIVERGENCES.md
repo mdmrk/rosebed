@@ -16,4 +16,15 @@ difference on purpose, and say why and where it lives.
   example in HashMap iteration order or Math intrinsics, rosebed follows Java 8.
 
 ## Accepted divergences
-None yet.
+- `DataWatcher` (`src/mc/util/DataWatcher.zig`). None of these can be reached from b1.7.3 game
+  code, which only watches ids 0 and 16–18 holding Byte, String and Integer:
+  - `values()` order follows Java 8's `HashMap`, including the `treeifyBin` resizes, but not a
+    treeified bin (a 9th id in one bucket of a 64-slot table). There Java moves the
+    red-black root to the front of the bin.
+  - `updateObject` with an `ItemStack`: Java compares identity (no `equals`), so passing the
+    same instance again is a no-op. Values have no identity, so every stack counts as changed.
+  - `getChangedObjects` returns copies. Java returns the live objects, and the network thread
+    can see later updates if it writes the packet after them.
+  - `writeWatchableObject` writes `itemID` where Java writes `getItem().shiftedIndex`. They
+    are equal for registered items, and Java throws for unregistered ones. Revisit once
+    `Item` is ported.

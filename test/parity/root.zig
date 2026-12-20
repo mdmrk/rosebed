@@ -2,6 +2,7 @@ pub const fixture = @import("fixture.zig");
 
 test {
     _ = @import("Coords.zig");
+    _ = @import("DataWatcher.zig");
     _ = @import("JavaInt.zig");
     _ = @import("JavaMath.zig");
     _ = @import("JavaRandom.zig");
