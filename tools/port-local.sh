@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# Porting loop on a local model (Ollama). Same gate as tools/port-loop.sh: the port is
+# committed only when build, tests, parity and `port -- check` pass. A unit the model cannot
+# get green in --rounds attempts is reset and listed in port/logs/local-failed.txt, which
+# tools/port-loop.sh (Claude) then picks up: run it with --skip "" as usual, these units are
+# still todo.
+#
+#   tools/port-local.sh [--max N] [--until-layer NN] [--max-lines L] [--rounds R]
+#                       [--model M] [--ctx TOKENS] [--host URL]
+#
+#   --max-lines L  leave units with more Java lines than L to Claude (default 400)
+#   --rounds R     attempts per unit, each one fed the previous errors (default 4)
+#   --model M      Ollama model (default qwen3-coder:30b)
+#   --ctx TOKENS   context window passed to Ollama (default 32768)
+#
+# Requirements: on main, clean trees here and in ../oracle, `ollama serve` running with the model
+# pulled. Logs: port/logs/<unit>.local.log (the whole conversation, as JSON).
+set -uo pipefail
+cd "$(dirname "$0")/.."
+source tools/port-lib.sh
+
+max=100000; until=""; max_lines=400; rounds=4
+model="qwen3-coder:30b"; ctx=32768; host="http://localhost:11434"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --max) max="$2"; shift ;;
+    --until-layer) until="$2"; shift ;;
+    --max-lines) max_lines="$2"; shift ;;
+    --rounds) rounds="$2"; shift ;;
+    --model) model="$2"; shift ;;
+    --ctx) ctx="$2"; shift ;;
+    --host) host="$2"; shift ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+[[ "$(git branch --show-current)" == "main" ]] || { echo "the port works on main" >&2; exit 2; }
+curl -sf "$host/api/tags" >/dev/null || { echo "ollama is not answering at $host (ollama serve)" >&2; exit 2; }
+mkdir -p port/logs
+failed_file=port/logs/local-failed.txt
+touch "$failed_file"
+
+read -r -d '' format <<'EOF'
+## Your task
+
+Port this unit. Reply with complete files only, each one in exactly this form and nothing
+else around them (no markdown fences, no explanations):
+
+=== FILE: <path>
+<the whole file>
+=== END
+
+Allowed paths:
+- `src/mc/<folder>/<Class>.zig` for each class of the unit (folder: the one the rules and the
+  method list imply; `util` for helpers and value types).
+- `../oracle/src/oracle/fixtures/client/<Class>.java`, the fixture generator, package
+  `oracle.fixtures`, shaped like the NibbleArray example.
+- `test/parity/<Class>.zig`, the parity test, shaped like the NibbleArray example.
+
+Registration in `src/mc/root.zig` and `test/parity/root.zig` is done for you. Every Java method
+in the method list needs its `/// java: <id>` marker with the exact id shown there. When you
+get errors back, answer with the corrected complete files (only the ones that change).
+EOF
+
+skip_list() { paste -sd, "$failed_file"; }
+
+register() { # zig file under src/mc
+  local f="$1" name rel
+  name="$(basename "$f" .zig)"; rel="${f#src/mc/}"
+  grep -q "@import(\"$rel\")" src/mc/root.zig && return
+  awk -v line="pub const $name = @import(\"$rel\");" '
+    !done && /^pub const [A-Z][A-Za-z0-9_]* = @import\("/ { block = 1
+      if (tolower($3) > tolower(substr(line, 11, index(line, " =") - 11))) { print line; done = 1 } }
+    !done && block && !/^pub const [A-Z]/ { print line; done = 1 }
+    { print }' src/mc/root.zig >src/mc/root.zig.new && mv src/mc/root.zig.new src/mc/root.zig
+}
+
+register_test() { # zig file under test/parity
+  local name; name="$(basename "$1")"
+  grep -q "@import(\"$name\")" test/parity/root.zig && return
+  awk -v line="    _ = @import(\"$name\");" '
+    !done && /^    _ = @import\("/ { block = 1; if ($0 > line) { print line; done = 1 } }
+    !done && block && /^}/ { print line; done = 1 }
+    { print }' test/parity/root.zig >test/parity/root.zig.new && mv test/parity/root.zig.new test/parity/root.zig
+}
+
+apply_reply() { # reply-file → writes files, prints problems; sets fixtures=() and zigs=()
+  local out; out="$(mktemp -d)"
+  awk -v dir="$out" '
+    /^=== FILE: / { path = substr($0, 11); gsub(/[ \t\r]+$/, "", path); n++; f = dir "/" n
+      print path > (dir "/" n ".path"); close(dir "/" n ".path"); printf "" > f; next }
+    /^=== END/ { close(f); f = ""; next }
+    f != "" { print >> f }' "$1"
+  fixtures=(); zigs=()
+  local p path
+  for p in "$out"/*.path; do
+    [[ -e "$p" ]] || { echo "the reply contained no === FILE: blocks"; break; }
+    path="$(cat "$p")"; body="${p%.path}"
+    sed -i -e '1{/^```/d}' -e '${/^```/d}' "$body"
+    case "$path" in
+      src/mc/root.zig|test/parity/root.zig|test/parity/fixture.zig) echo "$path: not allowed, registration is automatic"; continue ;;
+      src/mc/*.zig|test/parity/*.zig) ;;
+      ../oracle/src/oracle/fixtures/client/*.java) ;;
+      *) echo "$path: not an allowed path"; continue ;;
+    esac
+    [[ "${path#../oracle/}" == *..* ]] && { echo "$path: not allowed"; continue; }
+    mkdir -p "$(dirname "$path")"; cp "$body" "$path"
+    case "$path" in
+      *.java) fixtures+=("$(basename "$path" .java)") ;;
+      src/mc/*) zigs+=("$path"); register "$path" ;;
+      test/parity/*) zigs+=("$path"); register_test "$path" ;;
+    esac
+  done
+  rm -rf "$out"
+  ((${#zigs[@]})) && zig fmt "${zigs[@]}" 2>&1 | grep -v "^src/\|^test/" | head -20
+  local fx
+  for fx in "${fixtures[@]}"; do
+    ../oracle/fixture.sh "$fx" >/tmp/port-local-fixture.$$ 2>&1 || { echo "../oracle/fixture.sh $fx failed:"; head -40 /tmp/port-local-fixture.$$; }
+  done
+  rm -f /tmp/port-local-fixture.$$
+  return 0
+}
+
+ask() { # messages-file reply-file
+  jq -n --arg model "$model" --argjson ctx "$ctx" --slurpfile msgs "$1" \
+    '{model: $model, messages: $msgs[0], stream: false, options: {num_ctx: $ctx, temperature: 0.2}}' |
+    curl -sf "$host/api/chat" -d @- | jq -r '.message.content' >"$2"
+}
+
+add_msg() { # messages-file role content-file
+  jq --arg role "$2" --rawfile content "$3" '. + [{role: $role, content: $content}]' "$1" >"$1.new" && mv "$1.new" "$1"
+}
+
+mark_verified() { # unit: verified only where a passing fixture records the method by name
+  local cls id name tsv
+  while IFS=$'\t' read -r id cls name; do
+    for tsv in test/parity/fixtures/"$cls".tsv test/parity/fixtures/"$cls".server.tsv; do
+      [[ -f "$tsv" ]] || continue
+      if cut -f1 "$tsv" | grep -qxF -e "$name" -e "$cls.$name"; then
+        zig build port -- mark "$id" verified --evidence "parity:$cls" >/dev/null 2>&1; break
+      fi
+    done
+  done < <(zig build port -- show "$1" 2>/dev/null | awk '/^== /{c=$2} /^  \[/{id=$NF; m=id; sub(/^[^.]*\./,"",m); sub(/\(.*/,"",m); print id "\t" c "\t" m}')
+}
+
+for ((n = 0; n < max; n++)); do
+  require_clean
+  skip="$(skip_list)"
+  unit="$(zig build port -- next ${skip:+--skip "$skip"} 2>/dev/null)" || { echo "no units left"; break; }
+  if [[ -n "$until" ]] && (( 10#$(layer_of "$unit") > 10#$until )); then
+    echo "next unit $unit is past layer $until; stopping"; break
+  fi
+  lines="$(awk -F'\t' -v u="$unit" '$2 == u { print $3 }' port/units.tsv)"
+  if (( lines > max_lines )); then
+    echo "== $unit: $lines Java lines, left for Claude"; echo "$unit" >>"$failed_file"; continue
+  fi
+
+  start="$(git rev-parse HEAD)"
+  log="port/logs/$unit.local.log"
+  msgs="port/logs/$unit.local.json"
+  echo "== $(date +%T) unit $unit ($lines Java lines) with $model"
+  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; } >"port/logs/$unit.brief.md"
+  echo '[]' >"$msgs"
+  add_msg "$msgs" user "port/logs/$unit.brief.md"
+  : >"$log"
+
+  ok=""
+  for ((round = 1; round <= rounds; round++)); do
+    reply="$(mktemp)"; errors=""
+    if ! ask "$msgs" "$reply" || [[ ! -s "$reply" ]]; then
+      echo "   round $round: no answer from ollama"; rm -f "$reply"; break
+    fi
+    add_msg "$msgs" assistant "$reply"
+    problems="$(apply_reply "$reply")"
+    rm -f "$reply"
+    zig build port -- mark "$unit" ported >/dev/null 2>&1
+    if [[ -z "$problems" ]] && errors="$(first_failure)"; then ok=1; break; fi
+    echo "   round $round: $(head -1 <<<"${problems:-$errors}" | cut -c1-120)"
+    fb="$(mktemp)"
+    { echo "The checks failed. Fix the port, never the fixture data."; echo; echo "${problems}"; echo "${errors:-}"; } >"$fb"
+    add_msg "$msgs" user "$fb"; rm -f "$fb"
+  done
+  jq -r '.[] | "### \(.role)\n\(.content)\n"' "$msgs" >"$log"
+
+  if [[ -n "$ok" ]]; then
+    mark_verified "$unit"
+    if green; then
+      commit_unit "$unit" "$(zig build port -- show "$unit" 2>/dev/null | head -1)" -m "Ported-by: $model (local)"
+      continue
+    fi
+  fi
+  echo "   not green after $rounds rounds; reset, left for Claude"
+  reset_to "$start"
+  echo "$unit" >>"$failed_file"
+done

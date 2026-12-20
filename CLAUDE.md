@@ -4,7 +4,10 @@ Minecraft b1.7.3 (client + dedicated server) in Zig 0.17 (`zig version` → 0.17
 **Current mission: a function-by-function port of the decompiled game until the behaviour
 is 100% identical**, as idiomatic Zig. Everything else is secondary.
 
-Start here, in this order:
+Porting a unit (`/port-unit`, `tools/port-loop.sh`)? Its dossier `port/logs/<unit>.brief.md` and
+`port/RULES.md` are all you need: skip the reading list below.
+
+Otherwise start here, in this order:
 1. `port/PLAN.md`: why, the decisions taken, the phases and the **Phase 0 checklist** (what is
    left before the autonomous loop can run).
 2. `port/PORTING.md`: translation rules, tracking, verification, review checklist. Binding for

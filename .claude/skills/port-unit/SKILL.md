@@ -5,40 +5,24 @@ description: Port one work unit of Minecraft b1.7.3 Java (port/units.tsv) to idi
 
 # Port one unit
 
-Argument: a unit name from `port/units.tsv`. If none is given, take `zig build port -- next`.
+Argument: a unit name from `port/units.tsv` (default: `zig build port -- next`).
 
-You are one step of a long autonomous port. Your job is narrow: port **this unit**
-faithfully, prove what you can, and leave the tree green. Read `port/PORTING.md` first,
-every time. It is the law here. Then:
+Your input is the dossier `port/logs/<unit>.brief.md` (if it is missing:
+`tools/port-brief.sh <unit> > port/logs/<unit>.brief.md`). It holds the rules, the method list,
+the Java sources and the Zig surface of what is already ported. **Read it once and work from
+it.** Do not read PLAN.md or PORTING.md, do not explore the repo, and do not read big files
+(fixtures, legacy code) unless a concrete question needs one. Context is the budget.
 
-1. **Worklist.** Run `zig build port -- show <unit>`. It lists every method, its Java line, its
-   size, whether client and server differ, its overrides and overriders, and any existing
-   markers.
-2. **Read the Java.** Read the whole file for each class (`../build-artifacts/minecraft/src/...`;
-   for `cs` classes with `client==server:NO` methods, also the `minecraft_server/src` file at
-   `server_line`). Read the Zig of the direct superclasses already in `src/mc`. Do not port
-   from memory or from legacy rosebed code. Legacy code may show how rosebed consumes a
-   feature, never how it behaves.
-3. **Write the Zig** in `src/mc/<layer>/<Class>.zig` (layout in PORTING.md §2). Every Java
-   method becomes one Zig function with `/// java: <id>`, the statements in the same order,
-   and numerics per PORTING.md §3.4. Inheritance and virtual calls use `src/java/oop.zig`.
-   Dependencies in later units become minimal stubs with `// TODO(port: <unit>)` and **no
-   marker**. Small ones may move into this unit instead: edit `port/units.tsv`.
-4. **Fixtures.** For every method that is a function of its inputs (or of a small object you
-   can build in Java), write `../oracle/src/oracle/fixtures/client/<Class>.java` (see
-   `MathHelper.java` there), run `../oracle/fixture.sh <Class>` and write
-   `test/parity/<Class>.zig` using `fixture.Coverage`, so every recorded method is checked.
-   Register it in `test/parity/root.zig`.
-5. **Green.** `zig build`, `zig build test`, `zig build parity`, `zig build port -- check` must
-   all pass. Fix the port, never the fixture. If parity fails, the Zig is wrong.
-6. **Status.** `zig build port -- mark <unit> ported`. Then, for methods covered by a passing
-   fixture, `zig build port -- mark '<id or Class>' verified --evidence fixture:<Class>`
-   (marking a whole class is fine when the fixture covers it all). Leave methods that are
-   genuinely `na`/`replaced` with a note. Run `zig build port -- report`.
-7. **Do not commit.** The loop runs `/port-review` in a fresh context, then commits.
+1. Write the Zig for every method in the list (`src/mc/<folder>/<Class>.zig`) and register
+   each class in `src/mc/root.zig`.
+2. Write the fixture generator, record it (`../oracle/fixture.sh <Class>`), write the parity
+   test and register it in `test/parity/root.zig`. Use the shapes named in the rules.
+3. Get green: `zig build`, `zig build test`, `zig build parity`, `zig build port -- check`.
+   Read only the first errors of a failing command (`2>&1 | head -40`).
+4. Set the statuses as the rules say, then `zig build port -- report`.
+5. Self-review: go through the checklist at the end of the rules, method by method against
+   the Java in the dossier, and fix what you find.
 
-If something is impossible right now (it needs the trace oracle, an unported class far
-ahead, or a design decision), port what is sound, and mark the rest
-`zig build port -- mark '<id>' blocked "<concrete reason>"`. Finish with a short summary:
-what was ported, what was verified and how, what is blocked and why, and any rule in
-PORTING.md that was unclear (so a person can sharpen it).
+Do not commit: the loop commits. Finish with three short lines: what was verified, what is
+only ported, what is blocked and why. The last line must be `UNIT: DONE` if the tree is green
+and the port faithful as far as you can tell, or `UNIT: FAIL <reason>`.

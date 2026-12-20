@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Autonomous porting loop: one fresh Claude session ports a unit, a second fresh
-# session reviews it, then this script verifies mechanically and commits.
+# Autonomous porting loop: one fresh Claude session ports a unit from its dossier
+# (tools/port-brief.sh), then this script verifies mechanically and commits. --review adds a
+# second, independent session that reviews the port (costs about as much again).
 #
-#   tools/port-loop.sh [--verify] [--max N] [--until-layer NN] [--skip a,b] [--model M]
+#   tools/port-loop.sh [--verify] [--review] [--max N] [--until-layer NN] [--skip a,b] [--model M]
 #
 #   --verify   work on `ported` units that still lack evidence (next --verify)
 #   --max N    stop after N units (default: until nothing is left)
 #   --until-layer NN  stop before the first unit of a later layer (e.g. 06)
 #   --skip     units to leave out (e.g. ones a parallel loop is doing)
+#   --review   run /port-review in a second session before committing
+#   --model M  Claude model (default: sonnet)
 #
 # Requirements: run on main (the project works directly on main), clean tree. Phase 0 of
 # port/PLAN.md should be complete. Logs go to port/logs/ (gitignored). Fixture generators the
@@ -16,10 +19,11 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-verify=""; max=100000; until=""; skip=""; model=()
+verify=""; review=""; max=100000; until=""; skip=""; model=(--model sonnet)
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --verify) verify="--verify" ;;
+    --review) review=1 ;;
     --max) max="$2"; shift ;;
     --until-layer) until="$2"; shift ;;
     --skip) skip="$2"; shift ;;
@@ -32,11 +36,12 @@ done
 branch="$(git branch --show-current)"
 [[ "$branch" == "main" ]] || { echo "the port works on main; current branch is $branch" >&2; exit 2; }
 mkdir -p port/logs
+source tools/port-lib.sh
 
 allowed=(
   "Read" "Edit" "Write" "Glob" "Grep"
   "Bash(zig build:*)" "Bash(zig fmt:*)" "Bash(zig test:*)"
-  "Bash(../oracle/fixture.sh:*)" "Bash(../oracle/manifest.sh:*)"
+  "Bash(../oracle/fixture.sh:*)" "Bash(../oracle/manifest.sh:*)" "Bash(tools/port-brief.sh:*)"
   "Bash(git diff:*)" "Bash(git status:*)" "Bash(git log:*)" "Bash(git show:*)"
   "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(sed -n:*)" "Bash(grep:*)"
   "Bash(rg:*)" "Bash(find:*)" "Bash(wc:*)" "Bash(awk:*)" "Bash(sort:*)" "Bash(diff:*)"
@@ -48,29 +53,9 @@ run_claude() { # prompt logfile
     --allowedTools "${allowed[@]}" >>"$2" 2>&1
 }
 
-green() {
-  zig build >/dev/null 2>&1 && zig build test >/dev/null 2>&1 \
-    && zig build parity >/dev/null 2>&1 && zig build port -- check >/dev/null 2>&1
-}
-
-reset_to() { # commit
-  git reset --hard "$1" >/dev/null
-  git clean -fdq -- src test port tools
-  git -C ../oracle checkout -q -- . && git -C ../oracle clean -fdq -- src
-}
-
-layer_of() { # unit
-  awk -F'\t' -v u="$1" '$2 == u { split($1, l, "-"); print l[1]; exit }' port/units.tsv
-}
-
 declare -A tries=()
 for ((n = 0; n < max; n++)); do
-  if ! git diff --quiet || ! git diff --cached --quiet; then
-    echo "working tree is dirty; commit or stash first" >&2; exit 1
-  fi
-  if [[ -n "$(git -C ../oracle status --porcelain)" ]]; then
-    echo "../oracle has uncommitted changes; commit them first" >&2; exit 1
-  fi
+  require_clean
   unit="$(zig build port -- next $verify ${skip:+--skip "$skip"} 2>/dev/null)" || { echo "no units left"; break; }
   if [[ -n "$until" ]] && (( 10#$(layer_of "$unit") > 10#$until )); then
     echo "next unit $unit is past layer $until; stopping"; break
@@ -78,6 +63,7 @@ for ((n = 0; n < max; n++)); do
   start="$(git rev-parse HEAD)"
   log="port/logs/$unit.log"
   : >"$log"
+  tools/port-brief.sh "$unit" >"port/logs/$unit.brief.md"
   tries[$unit]=$(( ${tries[$unit]:-0} + 1 ))
   echo "== $(date +%T) unit $unit (attempt ${tries[$unit]}) → $log"
 
@@ -90,21 +76,15 @@ for ((n = 0; n < max; n++)); do
     echo "   usage limit reached; resetting this unit and stopping (nothing marked)"
     reset_to "$start"; exit 4
   fi
-  run_claude "/port-review $unit" "$log"
+  [[ -n "$review" ]] && run_claude "/port-review $unit" "$log"
   if grep -qiE "hit your .*limit|usage limit|rate limit|credit balance" "$log"; then
     echo "   usage limit reached during review; resetting this unit and stopping (nothing marked)"
     reset_to "$start"; exit 4
   fi
 
-  if tail -n 40 "$log" | grep -q "REVIEW: PASS" && green; then
-    zig build port -- report >/dev/null 2>&1
-    git add -A src test port tools build.zig .claude
-    git commit -q -m "port($unit): ${verify:+verify }$(zig build port -- show "$unit" 2>/dev/null | head -1)" \
-      -m "Ported: $unit"
-    echo "   committed $(git rev-parse --short HEAD)"
-    if [[ -n "$(git -C ../oracle status --porcelain)" ]]; then
-      git -C ../oracle add -A && git -C ../oracle commit -q -m "fixtures: $unit"
-    fi
+  verdict="UNIT: DONE"; [[ -n "$review" ]] && verdict="REVIEW: PASS"
+  if tail -n 40 "$log" | grep -q "$verdict" && green; then
+    commit_unit "$unit" "${verify:+verify }$(zig build port -- show "$unit" 2>/dev/null | head -1)"
   else
     echo "   failed (review or checks); resetting"
     reset_to "$start"
