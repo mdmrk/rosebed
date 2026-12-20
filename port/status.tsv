@@ -16,6 +16,7 @@ BlockCloth	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockDirt	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockDoor	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFarmland	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
+BlockFence	blocked	-	port-loop: failed twice, see port/logs/BlockFence.log
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
