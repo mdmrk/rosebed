@@ -8,10 +8,12 @@ CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay be
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMojangLogo	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+ChatAllowedCharacters	blocked	-	port-loop: failed twice, see port/logs/base-3.log
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
+CompressedStreamTools	blocked	-	port-loop: failed twice, see port/logs/base-3.log
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
 DataWatcher	verified	fixture:DataWatcher	
@@ -147,6 +149,8 @@ ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
 ServerWindowAdapter	na	-	Swing server console/logging
+StatCollector	blocked	-	port-loop: failed twice, see port/logs/base-3.log
+StringTranslate	blocked	-	port-loop: failed twice, see port/logs/base-3.log
 TerrainTextureManager	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadCloseConnection	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
