@@ -9,6 +9,7 @@ test {
     _ = @import("DataWatcher.zig");
     _ = @import("Enums.zig");
     _ = @import("Hash.zig");
+    _ = @import("Item.zig");
     _ = @import("JavaInt.zig");
     _ = @import("JavaMath.zig");
     _ = @import("JavaRandom.zig");

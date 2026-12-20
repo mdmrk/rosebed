@@ -119,6 +119,8 @@ ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+Item	verified	parity:Item	
+Item.<clinit>()V	blocked	-	builds every Item subclass instance (items-1..4, ItemMap, ItemBlock...) and calls StatList.func_25151_b; none ported yet; only itemRand/itemsList are in Item.zig
 J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
 J_CompactJsonFormatter	na	-	bundled argo JSON library; rosebed uses std.json
