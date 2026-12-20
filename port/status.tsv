@@ -20,6 +20,7 @@ BlockFarmland	blocked	-	port-loop: failed twice, see port/logs/blocks-3.log
 BlockFence	blocked	-	port-loop: failed twice, see port/logs/BlockFence.log
 BlockFire	blocked	-	port-loop: failed twice, see port/logs/BlockFire.log
 BlockFlower	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
+BlockFlowing	blocked	-	port-loop: failed twice, see port/logs/BlockFlowing.log
 BlockFluid	blocked	-	port-loop: failed twice, see port/logs/BlockFluid.log
 BlockGlowStone	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
 BlockGrass	blocked	-	port-loop: failed twice, see port/logs/blocks-4.log
