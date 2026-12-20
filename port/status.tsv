@@ -33,6 +33,7 @@ BlockPressurePlate	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockPumpkin	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRedstoneOre	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRedstoneRepeater	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
+BlockRedstoneWire	blocked	-	port-loop: failed twice, see port/logs/BlockRedstoneWire.log
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
