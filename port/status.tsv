@@ -142,6 +142,15 @@ ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Item	blocked	-	port-loop: failed twice, see port/logs/Item.log
+ItemArmor	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemBed	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemBlock	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemBoat	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemBow	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemBucket	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemCoal	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemDoor	blocked	-	port-loop: failed twice, see port/logs/items-1.log
+ItemDye	blocked	-	port-loop: failed twice, see port/logs/items-1.log
 ItemStack	blocked	-	port-loop: failed twice, see port/logs/ItemStack.log
 J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
