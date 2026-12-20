@@ -260,9 +260,14 @@ MCHash	blocked	-	port-loop: failed twice, see port/logs/hash.log
 MCHashEntry	blocked	-	port-loop: failed twice, see port/logs/hash.log
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
 MapColor	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
+MapCoord	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
+MapData	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
+MapDataBase	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
 MapGenBase	blocked	-	port-loop: failed twice, see port/logs/caves.log
 MapGenCaves	blocked	-	port-loop: failed twice, see port/logs/caves.log
 MapGenCavesHell	blocked	-	port-loop: failed twice, see port/logs/caves.log
+MapInfo	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
+MapStorage	blocked	-	port-loop: failed twice, see port/logs/mapdata.log
 Material	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 MaterialLiquid	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
 MaterialLogic	blocked	-	port-loop: failed twice, see port/logs/registry-1.log
