@@ -4,6 +4,7 @@
 # status: todo | ported | verified | replaced | na | blocked   evidence: how it was verified (verified only)
 key	status	evidence	note
 AxisAlignedBB	blocked	-	port-loop: failed twice, see port/logs/AxisAlignedBB.log
+Block	blocked	-	port-loop: failed twice, see port/logs/Block.log
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
