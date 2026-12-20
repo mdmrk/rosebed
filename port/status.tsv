@@ -34,6 +34,7 @@ BlockOreStorage	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockPistonExtension	blocked	-	port-loop: failed twice, see port/logs/blocks-8.log
 BlockPressurePlate	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockPumpkin	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
+BlockRail	blocked	-	port-loop: failed twice, see port/logs/BlockRail.log
 BlockRedstoneOre	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRedstoneRepeater	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRedstoneWire	blocked	-	port-loop: failed twice, see port/logs/BlockRedstoneWire.log
