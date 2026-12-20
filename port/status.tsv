@@ -34,6 +34,17 @@ BlockPumpkin	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRedstoneOre	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRedstoneRepeater	blocked	-	port-loop: failed twice, see port/logs/blocks-5.log
 BlockRedstoneWire	blocked	-	port-loop: failed twice, see port/logs/BlockRedstoneWire.log
+BlockReed	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockSandStone	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockSnow	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockSnowBlock	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockSoulSand	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockSponge	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockStairs	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockStep	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockStone	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockTNT	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
+BlockTorch	blocked	-	port-loop: failed twice, see port/logs/blocks-6.log
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
