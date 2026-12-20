@@ -7,6 +7,9 @@ CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay be
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMojangLogo	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+ChunkCoordIntPair	verified	parity:Coords	
+ChunkCoordinates	verified	parity:Coords	
+ChunkPosition	verified	parity:Coords	
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
@@ -23,6 +26,7 @@ GuiLogOutputHandler	na	-	Swing server console/logging
 GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
+IProgressUpdate	ported	-	abstract; fat-pointer interface
 ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
@@ -75,6 +79,8 @@ J_PositionTrackingPushbackReader	na	-	bundled argo JSON library; rosebed uses st
 J_SajParser	na	-	bundled argo JSON library; rosebed uses std.json
 J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
+MathHelper	verified	parity:MathHelper	
+MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
 MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftError	na	-	empty marker or exception type
@@ -84,6 +90,9 @@ NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop
 NetworkMasterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkReaderThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkWriterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+NextTickListEntry	verified	parity:NextTickListEntry	
+NibbleArray	verified	parity:NibbleArray	
+NibbleArray.isValid()Z	verified	parity:NibbleArray	
 OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
@@ -109,3 +118,8 @@ ThreadSleepForever	na	-	Java thread wrapper; rosebed owns its threading/IO loop 
 ThreadStatSyncherReceive	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadStatSyncherSend	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+Vec3D	verified	parity:Vec3D	
+Vec3D.<clinit>()V	na	-	only creates the pool; Vec3D is a value type (PORTING.md 3.7)
+Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
+Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
+Vec3D.toString()Ljava/lang/String;	blocked	-	needs java Double.toString

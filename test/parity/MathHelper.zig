@@ -1,49 +1,40 @@
 const std = @import("std");
 
-const util = @import("math").util;
+const MathHelper = @import("mc").MathHelper;
 
 const fixture = @import("fixture.zig");
 
-test "MathHelper matches b1.7.3" {
+test "MathHelper matches b1.7.3 on every static method" {
     const gpa = std.testing.allocator;
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
     var it = fixture.iter(@embedFile("fixtures/MathHelper.tsv"));
-    var failures: usize = 0;
     while (it.next()) |rec| {
-        const result = check(&rec);
-        if (result) |handled| {
-            if (handled) try cov.handled(gpa, &rec) else try cov.skip(gpa, &rec);
-        } else |_| {
-            failures += 1;
-            try cov.handled(gpa, &rec);
-        }
+        try cov.handled(gpa, &rec);
+        const r = &rec;
+        if (r.is("sin")) {
+            try r.expect(f32, 0, MathHelper.sin(r.arg(f32, 0)));
+        } else if (r.is("cos")) {
+            try r.expect(f32, 0, MathHelper.cos(r.arg(f32, 0)));
+        } else if (r.is("sqrt_float")) {
+            try r.expect(f32, 0, MathHelper.sqrtFloat(r.arg(f32, 0)));
+        } else if (r.is("sqrt_double")) {
+            try r.expect(f32, 0, MathHelper.sqrtDouble(r.arg(f64, 0)));
+        } else if (r.is("floor_float")) {
+            try r.expect(i32, 0, MathHelper.floorFloat(r.arg(f32, 0)));
+        } else if (r.is("floor_double")) {
+            try r.expect(i32, 0, MathHelper.floorDouble(r.arg(f64, 0)));
+        } else if (r.is("abs")) {
+            try r.expect(f32, 0, MathHelper.abs(r.arg(f32, 0)));
+        } else if (r.is("abs_max")) {
+            try r.expect(f64, 0, MathHelper.absMax(r.arg(f64, 0), r.arg(f64, 1)));
+        } else if (r.is("bucketInt")) {
+            try r.expect(i32, 0, MathHelper.bucketInt(r.arg(i32, 0), r.arg(i32, 1)));
+        } else if (r.is("stringNullOrLengthZero")) {
+            try r.expect(bool, 0, MathHelper.stringNullOrLengthZero(r.arg([]const u8, 0)));
+        } else if (r.is("stringNullOrLengthZeroNull")) {
+            try r.expect(bool, 0, MathHelper.stringNullOrLengthZero(null));
+        } else try cov.skip(gpa, &rec);
     }
     try cov.finish();
-    if (failures > 0) {
-        std.debug.print("MathHelper: {d} mismatching records\n", .{failures});
-        return error.ParityMismatch;
-    }
-}
-
-fn check(rec: *const fixture.Record) !bool {
-    if (rec.is("sin")) {
-        try rec.expect(f32, 0, util.sin(rec.arg(f32, 0)));
-    } else if (rec.is("cos")) {
-        try rec.expect(f32, 0, util.cos(rec.arg(f32, 0)));
-    } else if (rec.is("sqrt_double")) {
-        try rec.expect(f32, 0, util.sqrtF(rec.arg(f64, 0)));
-    } else if (rec.is("floor_double")) {
-        const x = rec.arg(f64, 0);
-        // The legacy floorDouble hits @intFromFloat UB outside the int range, so those records wait for the port.
-        if (std.math.isNan(x) or @abs(x) >= 2147483647.0) return true;
-        try rec.expect(i32, 0, util.floorDouble(x));
-    } else if (rec.is("floor_float")) {
-        const x = rec.arg(f32, 0);
-        if (std.math.isNan(x) or @abs(x) >= 2147483647.0) return true;
-        try rec.expect(i32, 0, util.floorFloat(x));
-    } else if (rec.is("abs_max")) {
-        try rec.expect(f64, 0, util.absMax(rec.arg(f64, 0), rec.arg(f64, 1)));
-    } else return false;
-    return true;
 }

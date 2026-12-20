@@ -196,6 +196,9 @@ Naming:
 - `Math.sin/cos/tan/atan/atan2/log/exp/pow`: use `java.StrictMath`, an fdlibm port checked
   against the JVM. Zig's `@sin`/`@log` differ in the last ulp (caught in `Random.nextGaussian`).
   `Math.sqrt` → `@sqrt` (both are correctly rounded).
+- **Operator precedence differs.** In Zig `&`, `^` and `|` share one level and associate left
+  (`a & b | c & d` is `((a & b) | c) & d`), and they bind tighter than `==`. In Java `&` > `^` > `|`,
+  all below `==`. Always parenthesise bitwise expressions as Java groups them.
 - Never use `@setFloatMode(.optimized)` in `mc/`.
 - What `java.Math` reproduces (the reference JVM is HotSpot 8 on x86_64, measured with fixtures):
   `sin`/`cos` use x87 `fsin`/`fcos` for |x| <= pi/4 (80-bit result rounded to double) and
@@ -234,6 +237,9 @@ Naming:
   **unless** the Java mutates a shared instance. Watch `Vec3D.createVector` and
   `AxisAlignedBB.getBoundingBoxFromPool`: those pools return objects that are reset every tick
   and sometimes aliased.
+  `Vec3D` is a value type (unit base-1), so `Vec3D.initialize()` is a no-op. Known aliasing
+  site to resolve when its class is ported: `MovingObjectPosition.hitVec` holds a pooled
+  vector, which in Java is overwritten by later `createVector` calls after the pool is reset.
 - Ownership follows the Java lifetime: whoever removes the object from its last list frees it
   (e.g. `World` frees entities when they leave `loadedEntityList`).
 - Mutable `static` fields → `pub var` in the class file (process-global, as in the JVM).
@@ -286,6 +292,7 @@ Fixtures are committed (they are data recorded from the game, not its code), so
 - [ ] Every statement of the Java body is present, in the same order (count the branches)
 - [ ] float vs double kept; casts and promotions as in Java; no `@intFromFloat` on raw input
 - [ ] Wrapping ops where Java can overflow; `@divTrunc`/`@rem`; shift semantics
+- [ ] Bitwise expressions parenthesised the way Java's precedence groups them
 - [ ] RNG calls: same generator instance, same method, same order, same bounds
 - [ ] Virtual calls go through `oop.virtual` (if the Java method can be overridden anywhere —
       `show` lists "overridden by"), super calls through `oop.super`

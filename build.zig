@@ -7,6 +7,8 @@ const Modules = struct {
     sdl3_dep: *std.Build.Dependency,
     sdl3_mod: *std.Build.Module,
     java_mod: *std.Build.Module,
+    mc_client_mod: *std.Build.Module,
+    mc_server_mod: *std.Build.Module,
     math_mod: *std.Build.Module,
     core_mod: *std.Build.Module,
     net_mod: *std.Build.Module,
@@ -18,6 +20,28 @@ const Modules = struct {
     game_mod: *std.Build.Module,
     render_mod: *std.Build.Module,
 };
+
+const McSide = enum { client, server };
+
+fn mcModule(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.lang.Optimize,
+    java_mod: *std.Build.Module,
+    side: McSide,
+) *std.Build.Module {
+    const options = b.addOptions();
+    options.addOption(McSide, "side", side);
+    return b.createModule(.{
+        .root_source_file = b.path("src/mc/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "java", .module = java_mod },
+            .{ .name = "mc_options", .module = options.createModule() },
+        },
+    });
+}
 
 pub fn setupModules(
     b: *std.Build,
@@ -168,6 +192,8 @@ pub fn setupModules(
         .sdl3_dep = sdl3_dep,
         .sdl3_mod = sdl3_mod,
         .java_mod = java_mod,
+        .mc_client_mod = mcModule(b, target, optimize, java_mod, .client),
+        .mc_server_mod = mcModule(b, target, optimize, java_mod, .server),
         .math_mod = math_mod,
         .core_mod = core_mod,
         .net_mod = net_mod,
@@ -335,6 +361,8 @@ pub fn build(b: *std.Build) void {
 
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.java_mod })).step);
+    test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.mc_client_mod })).step);
+    test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.mc_server_mod })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.math_mod })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.core_mod })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = modules.net_mod })).step);
@@ -356,6 +384,7 @@ pub fn build(b: *std.Build) void {
         .imports = &.{
             .{ .name = "java", .module = modules.java_mod },
             .{ .name = "math", .module = modules.math_mod },
+            .{ .name = "mc", .module = modules.mc_client_mod },
             .{ .name = "world", .module = modules.world_mod },
         },
     });
