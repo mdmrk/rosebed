@@ -69,6 +69,7 @@ ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+Item	blocked	-	port-loop: failed twice, see port/logs/Item.log
 J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
 J_CompactJsonFormatter	na	-	bundled argo JSON library; rosebed uses std.json
