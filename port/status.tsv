@@ -95,6 +95,10 @@ ChunkBlockMap	blocked	-	port-loop: failed twice, see port/logs/ChunkBlockMap.log
 ChunkCache	blocked	-	port-loop: failed twice, see port/logs/storage-1.log
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
+ChunkFile	blocked	-	port-loop: failed twice, see port/logs/alphasave.log
+ChunkFilePattern	blocked	-	port-loop: failed twice, see port/logs/alphasave.log
+ChunkFolderPattern	blocked	-	port-loop: failed twice, see port/logs/alphasave.log
+ChunkLoader	blocked	-	port-loop: failed twice, see port/logs/alphasave.log
 ChunkPosition	verified	parity:Coords	
 ChunkProvider	blocked	-	port-loop: failed twice, see port/logs/storage-2.log
 ChunkProviderGenerate	blocked	-	port-loop: failed twice, see port/logs/ChunkProviderGenerate.log
