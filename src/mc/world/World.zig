@@ -1,25 +1,293 @@
 const java = @import("java");
+const oop = java.oop;
+const client = @import("mc_options").side == .client;
 
+const Block = @import("../block/Block.zig");
+const Material = @import("../block/Material.zig");
 const Entity = @import("../entity/Entity.zig");
+const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EnumSkyBlock = @import("../util/EnumSkyBlock.zig").EnumSkyBlock;
 const IBlockAccess = @import("IBlockAccess.zig");
 
 const World = @This();
 
-// TODO(port: World): only what Block reads so far.
+const TileEntity = IBlockAccess.TileEntity;
+const WorldChunkManager = IBlockAccess.WorldChunkManager;
+
+// TODO(port: World): the surface the blocks use. Methods without a marker go to `hooks`, which
+// only the parity tests provide.
 multiplayer_world: bool = false, // client name
 singleplayer_world: bool = false, // server name
 rand: java.Random,
-// World implements IBlockAccess in Java; the real port builds this with IBlockAccess.from.
-access: IBlockAccess = undefined,
+hooks: ?Hooks = null,
+// Overrides the view the blocks get of this world (tests only).
+access: ?IBlockAccess = null,
+
+pub const Hooks = struct {
+    ptr: *anyopaque,
+    vtable: *const VTable,
+
+    pub const VTable = struct {
+        getBlockId: *const fn (*anyopaque, i32, i32, i32) i32,
+        getBlockMetadata: *const fn (*anyopaque, i32, i32, i32) i32,
+        getBlockTileEntity: *const fn (*anyopaque, i32, i32, i32) ?*TileEntity,
+        setBlock: *const fn (*anyopaque, i32, i32, i32, i32) bool,
+        setBlockWithNotify: *const fn (*anyopaque, i32, i32, i32, i32) bool,
+        setBlockAndMetadata: *const fn (*anyopaque, i32, i32, i32, i32, i32) bool,
+        setBlockAndMetadataWithNotify: *const fn (*anyopaque, i32, i32, i32, i32, i32) bool,
+        setBlockMetadata: *const fn (*anyopaque, i32, i32, i32, i32) bool,
+        setBlockMetadataWithNotify: *const fn (*anyopaque, i32, i32, i32, i32) void,
+        notifyBlocksOfNeighborChange: *const fn (*anyopaque, i32, i32, i32, i32) void,
+        markBlocksDirty: *const fn (*anyopaque, i32, i32, i32, i32, i32, i32) void,
+        markBlockNeedsUpdate: *const fn (*anyopaque, i32, i32, i32) void,
+        scheduleBlockUpdate: *const fn (*anyopaque, i32, i32, i32, i32, i32) void,
+        spawnParticle: *const fn (*anyopaque, []const u8, f64, f64, f64, f64, f64, f64) void,
+        playSoundEffect: *const fn (*anyopaque, f64, f64, f64, []const u8, f32, f32) void,
+        playRecord: *const fn (*anyopaque, ?[]const u8, i32, i32, i32) void,
+        playNoteAt: *const fn (*anyopaque, i32, i32, i32, i32, i32) void,
+        playAuxSFX: *const fn (*anyopaque, i32, i32, i32, i32, i32) void,
+        playAuxSFXFrom: *const fn (*anyopaque, ?*EntityPlayer, i32, i32, i32, i32, i32) void,
+        entityJoinedWorld: *const fn (*anyopaque, *Entity) bool,
+        getBlockLightValue: *const fn (*anyopaque, i32, i32, i32) i32,
+        getFullBlockLightValue: *const fn (*anyopaque, i32, i32, i32) i32,
+        getSavedLightValue: *const fn (*anyopaque, EnumSkyBlock, i32, i32, i32) i32,
+        canBlockSeeTheSky: *const fn (*anyopaque, i32, i32, i32) bool,
+        canBlockBeRainedOn: *const fn (*anyopaque, i32, i32, i32) bool,
+        isRaining: *const fn (*anyopaque) bool,
+        getWorldTime: *const fn (*anyopaque) i64,
+        getLightBrightness: *const fn (*anyopaque, i32, i32, i32) f32,
+        getBrightness: *const fn (*anyopaque, i32, i32, i32, i32) f32,
+        checkChunksExist: *const fn (*anyopaque, i32, i32, i32, i32, i32, i32) bool,
+        getWorldChunkManager: *const fn (*anyopaque) *WorldChunkManager,
+    };
+};
+
+fn hook(self: *World) Hooks {
+    return self.hooks orelse @panic("TODO(port: World)");
+}
 
 pub fn blockAccess(self: *World) IBlockAccess {
-    return self.access;
+    return self.access orelse .from(World, self);
 }
 
-pub fn getBlockId(_: *World, _: i32, _: i32, _: i32) i32 {
-    @panic("TODO(port: World)");
+// The field `multiplayerWorld` of the Java sources, whatever its side calls it.
+pub fn isMultiplayerWorld(self: *const World) bool {
+    return if (client) self.multiplayer_world else self.singleplayer_world;
 }
 
-pub fn entityJoinedWorld(_: *World, _: *Entity) bool {
-    @panic("TODO(port: World)");
+pub fn getBlockId(self: *World, x: i32, y: i32, z: i32) i32 {
+    const h = self.hook();
+    return h.vtable.getBlockId(h.ptr, x, y, z);
+}
+
+pub fn getBlockMetadata(self: *World, x: i32, y: i32, z: i32) i32 {
+    const h = self.hook();
+    return h.vtable.getBlockMetadata(h.ptr, x, y, z);
+}
+
+pub fn getBlockTileEntity(self: *World, x: i32, y: i32, z: i32) ?*TileEntity {
+    const h = self.hook();
+    return h.vtable.getBlockTileEntity(h.ptr, x, y, z);
+}
+
+pub fn setBlock(self: *World, x: i32, y: i32, z: i32, id: i32) bool {
+    const h = self.hook();
+    return h.vtable.setBlock(h.ptr, x, y, z, id);
+}
+
+pub fn setBlockWithNotify(self: *World, x: i32, y: i32, z: i32, id: i32) bool {
+    const h = self.hook();
+    return h.vtable.setBlockWithNotify(h.ptr, x, y, z, id);
+}
+
+pub fn setBlockAndMetadata(self: *World, x: i32, y: i32, z: i32, id: i32, meta: i32) bool {
+    const h = self.hook();
+    return h.vtable.setBlockAndMetadata(h.ptr, x, y, z, id, meta);
+}
+
+pub fn setBlockAndMetadataWithNotify(self: *World, x: i32, y: i32, z: i32, id: i32, meta: i32) bool {
+    const h = self.hook();
+    return h.vtable.setBlockAndMetadataWithNotify(h.ptr, x, y, z, id, meta);
+}
+
+pub fn setBlockMetadata(self: *World, x: i32, y: i32, z: i32, meta: i32) bool {
+    const h = self.hook();
+    return h.vtable.setBlockMetadata(h.ptr, x, y, z, meta);
+}
+
+pub fn setBlockMetadataWithNotify(self: *World, x: i32, y: i32, z: i32, meta: i32) void {
+    const h = self.hook();
+    return h.vtable.setBlockMetadataWithNotify(h.ptr, x, y, z, meta);
+}
+
+pub fn notifyBlocksOfNeighborChange(self: *World, x: i32, y: i32, z: i32, id: i32) void {
+    const h = self.hook();
+    return h.vtable.notifyBlocksOfNeighborChange(h.ptr, x, y, z, id);
+}
+
+pub fn markBlocksDirty(self: *World, x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32) void {
+    const h = self.hook();
+    return h.vtable.markBlocksDirty(h.ptr, x0, y0, z0, x1, y1, z1);
+}
+
+pub fn markBlockNeedsUpdate(self: *World, x: i32, y: i32, z: i32) void {
+    const h = self.hook();
+    return h.vtable.markBlockNeedsUpdate(h.ptr, x, y, z);
+}
+
+pub fn scheduleBlockUpdate(self: *World, x: i32, y: i32, z: i32, id: i32, delay: i32) void {
+    const h = self.hook();
+    return h.vtable.scheduleBlockUpdate(h.ptr, x, y, z, id, delay);
+}
+
+pub fn spawnParticle(self: *World, name: []const u8, x: f64, y: f64, z: f64, dx: f64, dy: f64, dz: f64) void {
+    const h = self.hook();
+    return h.vtable.spawnParticle(h.ptr, name, x, y, z, dx, dy, dz);
+}
+
+pub fn playSoundEffect(self: *World, x: f64, y: f64, z: f64, name: []const u8, volume: f32, pitch: f32) void {
+    const h = self.hook();
+    return h.vtable.playSoundEffect(h.ptr, x, y, z, name, volume, pitch);
+}
+
+pub fn playRecord(self: *World, name: ?[]const u8, x: i32, y: i32, z: i32) void {
+    const h = self.hook();
+    return h.vtable.playRecord(h.ptr, name, x, y, z);
+}
+
+pub fn playNoteAt(self: *World, x: i32, y: i32, z: i32, instrument: i32, note: i32) void {
+    const h = self.hook();
+    return h.vtable.playNoteAt(h.ptr, x, y, z, instrument, note);
+}
+
+// Java name: func_28106_e.
+pub fn playAuxSFX(self: *World, event: i32, x: i32, y: i32, z: i32, data: i32) void {
+    const h = self.hook();
+    return h.vtable.playAuxSFX(h.ptr, event, x, y, z, data);
+}
+
+// Java name: func_28107_a.
+pub fn playAuxSFXFrom(self: *World, player: ?*EntityPlayer, event: i32, x: i32, y: i32, z: i32, data: i32) void {
+    const h = self.hook();
+    return h.vtable.playAuxSFXFrom(h.ptr, player, event, x, y, z, data);
+}
+
+pub fn entityJoinedWorld(self: *World, entity: *Entity) bool {
+    const h = self.hook();
+    return h.vtable.entityJoinedWorld(h.ptr, entity);
+}
+
+pub fn getBlockLightValue(self: *World, x: i32, y: i32, z: i32) i32 {
+    const h = self.hook();
+    return h.vtable.getBlockLightValue(h.ptr, x, y, z);
+}
+
+pub fn getFullBlockLightValue(self: *World, x: i32, y: i32, z: i32) i32 {
+    const h = self.hook();
+    return h.vtable.getFullBlockLightValue(h.ptr, x, y, z);
+}
+
+pub fn getSavedLightValue(self: *World, kind: EnumSkyBlock, x: i32, y: i32, z: i32) i32 {
+    const h = self.hook();
+    return h.vtable.getSavedLightValue(h.ptr, kind, x, y, z);
+}
+
+pub fn canBlockSeeTheSky(self: *World, x: i32, y: i32, z: i32) bool {
+    const h = self.hook();
+    return h.vtable.canBlockSeeTheSky(h.ptr, x, y, z);
+}
+
+pub fn canBlockBeRainedOn(self: *World, x: i32, y: i32, z: i32) bool {
+    const h = self.hook();
+    return h.vtable.canBlockBeRainedOn(h.ptr, x, y, z);
+}
+
+// Java name: func_27161_C.
+pub fn isRaining(self: *World) bool {
+    const h = self.hook();
+    return h.vtable.isRaining(h.ptr);
+}
+
+pub fn getWorldTime(self: *World) i64 {
+    const h = self.hook();
+    return h.vtable.getWorldTime(h.ptr);
+}
+
+pub fn getLightBrightness(self: *World, x: i32, y: i32, z: i32) f32 {
+    const h = self.hook();
+    return h.vtable.getLightBrightness(h.ptr, x, y, z);
+}
+
+pub fn getBrightness(self: *World, x: i32, y: i32, z: i32, min_light: i32) f32 {
+    const h = self.hook();
+    return h.vtable.getBrightness(h.ptr, x, y, z, min_light);
+}
+
+pub fn checkChunksExist(self: *World, x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32) bool {
+    const h = self.hook();
+    return h.vtable.checkChunksExist(h.ptr, x0, y0, z0, x1, y1, z1);
+}
+
+pub fn getWorldChunkManager(self: *World) *WorldChunkManager {
+    const h = self.hook();
+    return h.vtable.getWorldChunkManager(h.ptr);
+}
+
+/// java: World.isAirBlock(III)Z
+pub fn isAirBlock(self: *World, x: i32, y: i32, z: i32) bool {
+    return self.getBlockId(x, y, z) == 0;
+}
+
+/// java: World.getBlockMaterial(III)LMaterial;
+pub fn getBlockMaterial(self: *World, x: i32, y: i32, z: i32) *Material {
+    const id = self.getBlockId(x, y, z);
+    return if (id == 0) Material.air else Block.blocksList[@intCast(id)].?.block_material;
+}
+
+/// java: World.isBlockOpaqueCube(III)Z (client only)
+pub fn isBlockOpaqueCube(self: *World, x: i32, y: i32, z: i32) bool {
+    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))];
+    return if (block == null) false else oop.virtual(Block, "isOpaqueCube", block.?, .{});
+}
+
+/// java: World.isBlockNormalCube(III)Z
+pub fn isBlockNormalCube(self: *World, x: i32, y: i32, z: i32) bool {
+    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))];
+    return if (block == null) false else block.?.block_material.getIsTranslucent() and oop.virtual(Block, "renderAsNormalBlock", block.?, .{});
+}
+
+/// java: World.isBlockProvidingPowerTo(IIII)Z
+pub fn isBlockProvidingPowerTo(self: *World, x: i32, y: i32, z: i32, face: i32) bool {
+    const id = self.getBlockId(x, y, z);
+    return if (id == 0) false else oop.virtual(Block, "isIndirectlyPoweringTo", Block.blocksList[@intCast(id)].?, .{ self, x, y, z, face });
+}
+
+/// java: World.isBlockGettingPowered(III)Z
+pub fn isBlockGettingPowered(self: *World, x: i32, y: i32, z: i32) bool {
+    return self.isBlockProvidingPowerTo(x, y - 1, z, 0) or
+        self.isBlockProvidingPowerTo(x, y + 1, z, 1) or
+        self.isBlockProvidingPowerTo(x, y, z - 1, 2) or
+        self.isBlockProvidingPowerTo(x, y, z + 1, 3) or
+        self.isBlockProvidingPowerTo(x - 1, y, z, 4) or
+        self.isBlockProvidingPowerTo(x + 1, y, z, 5);
+}
+
+/// java: World.isBlockIndirectlyProvidingPowerTo(IIII)Z
+pub fn isBlockIndirectlyProvidingPowerTo(self: *World, x: i32, y: i32, z: i32, face: i32) bool {
+    if (self.isBlockNormalCube(x, y, z)) {
+        return self.isBlockGettingPowered(x, y, z);
+    } else {
+        const id = self.getBlockId(x, y, z);
+        return if (id == 0) false else oop.virtual(Block, "isPoweringTo", Block.blocksList[@intCast(id)].?, .{ self.blockAccess(), x, y, z, face });
+    }
+}
+
+/// java: World.isBlockIndirectlyGettingPowered(III)Z
+pub fn isBlockIndirectlyGettingPowered(self: *World, x: i32, y: i32, z: i32) bool {
+    return self.isBlockIndirectlyProvidingPowerTo(x, y - 1, z, 0) or
+        self.isBlockIndirectlyProvidingPowerTo(x, y + 1, z, 1) or
+        self.isBlockIndirectlyProvidingPowerTo(x, y, z - 1, 2) or
+        self.isBlockIndirectlyProvidingPowerTo(x, y, z + 1, 3) or
+        self.isBlockIndirectlyProvidingPowerTo(x - 1, y, z, 4) or
+        self.isBlockIndirectlyProvidingPowerTo(x + 1, y, z, 5);
 }

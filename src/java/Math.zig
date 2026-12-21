@@ -1,5 +1,7 @@
 const std = @import("std");
 
+const Random = @import("Random.zig");
+
 const StrictMath = @import("StrictMath.zig");
 
 pub const PI: f64 = 3.141592653589793;
@@ -120,4 +122,11 @@ pub fn min(a: anytype, b: @TypeOf(a)) @TypeOf(a) {
         if (a == 0 and b == 0) return if (std.math.signbit(b)) b else a;
     }
     return if (a <= b) a else b;
+}
+
+// Java seeds this generator from the clock; whoever runs the game seeds it here.
+pub var random_source: Random = .init(0);
+
+pub fn random() f64 {
+    return random_source.nextDouble();
 }

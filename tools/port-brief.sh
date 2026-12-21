@@ -87,8 +87,10 @@ done
 missing=()
 for d in "${deps[@]}"; do
   f="$(zig_file_of "$d")"
+  note="public surface"
+  if [[ -z "$f" ]]; then f="$(find src/mc -name "$d.zig" | head -1)"; note="partly a stub, public surface"; fi
   if [[ -z "$f" ]]; then missing+=("$d ($(unit_of "$d"))"); continue; fi
-  echo "### $d: \`$f\` (public surface)"
+  echo "### $d: \`$f\` ($note)"
   echo '```zig'
   grep -nE '^(pub |[a-z_][a-z0-9_]*: |    pub fn |pub const [A-Z])' "$f"
   echo '```'
@@ -115,6 +117,17 @@ echo 'java.HashMap(K, V, Ctx) / java.HashSet(K, Ctx), JDK 8 iteration order; `.e
 echo '```'
 echo
 
+if [[ "$layer" == 03-* ]]; then
+  echo "Block ids, \`Blocks.id.<name>\` (\`src/mc/block/Blocks.zig\`): $(sed -nE 's/^    pub const ([A-Za-z]+): i32 = ([0-9]+);/\1 \2/p' src/mc/block/Blocks.zig | paste -sd, | sed 's/,/, /g')"
+  echo
+fi
+
+if [[ "$examples" == "--examples" && "$layer" == 03-* ]]; then
+  echo "## Worked example: a block class"
+  echo
+  echo "### BlockCactus.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/BlockCactus.java
+  echo "### src/mc/block/BlockCactus.zig"; fence zig src/mc/block/BlockCactus.zig
+fi
 if [[ "$examples" == "--examples" ]]; then
   echo "## Worked example (unit base-1, NibbleArray): port, fixture generator, parity test"
   echo

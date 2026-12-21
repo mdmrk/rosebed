@@ -104,6 +104,29 @@ Allowed paths:
 Registration in `src/mc/root.zig` and `test/parity/root.zig` is done for you. Every Java method
 in the method list needs its `/// java: <id>` marker with the exact id shown there. When you
 get errors back, answer with the corrected complete files (only the ones that change).
+
+A file outside this unit cannot be replaced. When a stub (its file says `TODO(port: ...)`) lacks
+something you call, add it to the end of that file, with the body `@panic("TODO(port: <unit>)")`:
+
+=== APPEND: src/mc/<folder>/<Class>.zig
+<only the new declarations>
+=== END
+EOF
+
+read -r -d '' format_blocks <<'EOF'
+## Blocks: how they are checked
+
+`test/parity/BlockBehaviour.zig` already runs every block class against 18650 recorded calls of
+the real game (world changes, random draws, results, bounds), so for `Block*` classes write
+**only the Zig class**: no fixture generator, no parity test. `Block.Kind` gets its tag and
+`Blocks.zig` creates the instances by itself, calling `init(self, kind, <the Java constructor
+arguments>)`. So `init` always takes `kind: Block.Kind` second, passes it to the super
+constructor, and sets every field the class adds (the memory is not initialised). A `Block`
+field is `self.base.<field>` (one more `.base` per level). `Block.sand.blockID` is
+`Blocks.id.sand`; `Block.fire` is `Block.blocksList[Blocks.id.fire].?`. `var1.multiplayerWorld`
+is `world.isMultiplayerWorld()`. Calls on `this` that a subclass may override go through
+`oop.virtual`. Overrides need exactly the parameter and return types `Block.zig` declares.
+Classes of the unit that are not blocks still need their fixture and parity test.
 EOF
 
 skip_list() { paste -sd, "$failed_file"; }
@@ -119,6 +142,27 @@ register() { # zig file under src/mc
     { print }' src/mc/root.zig >src/mc/root.zig.new && mv src/mc/root.zig.new src/mc/root.zig
 }
 
+register_block() { # zig file of a class that Block.<clinit> instantiates: its tag in Block.Kind
+  local name; name="$(basename "$1" .zig)"
+  grep -q "has(\"$name\")" src/mc/block/Blocks.zig || return 0
+  grep -q "^    $name,$" src/mc/block/Block.zig && return
+  sed -i -e "/^pub const Kind = enum {/,/^};/{s/^    plain,\$/    plain,\n    $name,/;s/^            \.plain => Block,\$/            .plain => Block,\n            .$name => @import(\"$name.zig\"),/}" src/mc/block/Block.zig
+}
+
+own_file() { # path: may the model write this whole file? New ones and those of the unit's classes
+  local name; name="$(basename "$1" .zig)"
+  git cat-file -e "HEAD:$1" 2>/dev/null || return 0
+  awk -F'\t' -v u="$unit" '$2 == u { print $4 }' port/units.tsv | tr ',' '\n' | grep -qxF "$name"
+}
+
+apply_append() { # path body: the committed stub plus the declarations of the latest reply
+  if [[ "$1" != src/mc/*.zig || "$1" == *..* ]] || ! git show "HEAD:$1" 2>/dev/null | grep -q 'TODO(port'; then
+    echo "$1: APPEND only works on stub files under src/mc"; return
+  fi
+  { git show "HEAD:$1"; echo; cat "$2"; } >"$1"
+  { echo "=== APPEND: $1"; cat "$2"; echo "=== END"; } >"$appended/${1//\//_}"
+}
+
 register_test() { # zig file under test/parity
   local name; name="$(basename "$1")"
   grep -q "@import(\"$name\")" test/parity/root.zig && return
@@ -131,8 +175,8 @@ register_test() { # zig file under test/parity
 apply_reply() { # reply-file → writes files, prints problems; sets fixtures=() and zigs=()
   local out; out="$(mktemp -d)"
   awk -v dir="$out" '
-    /^=== FILE: / { path = substr($0, 11); gsub(/[ \t\r]+$/, "", path); n++; f = dir "/" n
-      print path > (dir "/" n ".path"); close(dir "/" n ".path"); printf "" > f; next }
+    /^=== (FILE|APPEND): / { mode = $2; path = $0; sub(/^=== [A-Z]+: /, "", path); gsub(/[ \t\r]+$/, "", path); n++; f = dir "/" n
+      print path > (dir "/" n ".path"); close(dir "/" n ".path"); print mode > (dir "/" n ".mode"); close(dir "/" n ".mode"); printf "" > f; next }
     /^=== END/ { close(f); f = ""; next }
     f != "" { print >> f }' "$1"
   fixtures=(); zigs=()
@@ -148,11 +192,13 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
       *) echo "$path: not an allowed path"; continue ;;
     esac
     [[ "${path#../oracle/}" == *..* ]] && { echo "$path: not allowed"; continue; }
+    if [[ "$(cat "$body.mode")" == APPEND: ]]; then apply_append "$path" "$body"; zigs+=("$path"); continue; fi
+    if [[ "$path" == *.zig ]] && ! own_file "$path"; then echo "$path: belongs to another unit, not replaced (use APPEND for a stub)"; continue; fi
     mkdir -p "$(dirname "$path")"; cp "$body" "$path"
     grep -qxF "$path" "$written" || echo "$path" >>"$written"
     case "$path" in
       *.java) fixtures+=("$(basename "$path" .java)") ;;
-      src/mc/*) zigs+=("$path"); register "$path" ;;
+      src/mc/*) zigs+=("$path"); register "$path"; register_block "$path" ;;
       test/parity/*) zigs+=("$path"); register_test "$path" ;;
     esac
   done
@@ -183,8 +229,11 @@ add_msg() { # messages-file role content-file
   jq --arg role "$2" --rawfile content "$3" '. + [{role: $role, content: $content}]' "$1" >"$1.new" && mv "$1.new" "$1"
 }
 
+block_static="<init> tickRate isOpaqueCube renderAsNormalBlock getRenderType isCollidable canProvidePower getRenderBlockPass getRenderColor getBlockTextureFromSide getBlockTextureFromSideAndMetadata idDropped quantityDropped damageDropped canCollideCheck"
+block_checked="$block_static updateTick randomDisplayTick onNeighborBlockChange onBlockAdded onBlockRemoval onBlockPlaced onBlockDestroyedByPlayer onBlockDestroyedByExplosion dropBlockAsItemWithChance playBlock setBlockBoundsBasedOnState setBlockBoundsForItemRender canPlaceBlockAt canPlaceBlockOnSide canBlockStay isPoweringTo isIndirectlyPoweringTo shouldSideBeRendered getIsBlockSolid getBlockTexture getBlockBrightness colorMultiplier getSelectedBoundingBoxFromPool getCollisionBoundingBoxFromPool getCollidingBoundingBoxes collisionRayTrace"
+
 mark_verified() { # unit: verified only where a passing fixture records the method by name
-  local cls id name tsv
+  local cls id name tsv block
   while IFS=$'\t' read -r id cls name; do
     for tsv in test/parity/fixtures/"$cls".tsv test/parity/fixtures/"$cls".server.tsv; do
       [[ -f "$tsv" ]] || continue
@@ -192,6 +241,14 @@ mark_verified() { # unit: verified only where a passing fixture records the meth
         zig build port -- mark "$id" verified --evidence "parity:$cls" >/dev/null 2>&1; break
       fi
     done
+    # Blocks: BlockBehaviour runs these methods on an instance of every class in Block.Kind.
+    if grep -q "^    $cls,$" src/mc/block/Block.zig && [[ " $block_checked " == *" $name "* ]]; then
+      block="$(sed -nE "s/.*new\(\"$cls\", \.\{ *id\.([A-Za-z]+).*/\1/p" src/mc/block/Blocks.zig | head -1)"
+      block="$(sed -nE "s/.*pub const ${block:-cloth}: i32 = ([0-9]+);/\1/p" src/mc/block/Blocks.zig)"
+      if [[ " $block_static " == *" $name "* ]] || grep -qP "^$name\ti:$block\t" test/parity/fixtures/BlockBehaviour.tsv; then
+        zig build port -- mark "$id" verified --evidence "parity:BlockBehaviour" >/dev/null 2>&1
+      fi
+    fi
   done < <(zig build port -- show "$1" 2>/dev/null | awk '/^== /{c=$2} /^  \[/{id=$NF; m=id; sub(/^[^.]*\./,"",m); sub(/\(.*/,"",m); print id "\t" c "\t" m}')
 }
 
@@ -211,8 +268,9 @@ for ((n = 0; n < max; n++)); do
   log="port/logs/$unit.local.log"
   msgs="port/logs/$unit.local.json"
   echo "== $(date +%T) unit $unit ($lines Java lines) with $model"
-  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; } >"port/logs/$unit.brief.md"
+  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; } >"port/logs/$unit.brief.md"
   written="port/logs/$unit.local.files"; : >"$written"; : >"$log"
+  appended="port/logs/$unit.local.appended"; rm -rf "$appended"; mkdir -p "$appended"
   echo '[]' >"$msgs"
   add_msg "$msgs" user "port/logs/$unit.brief.md"
 
@@ -238,6 +296,7 @@ for ((n = 0; n < max; n++)); do
     while read -r path; do
       [[ -f "$path" ]] && { echo "=== FILE: $path"; cat "$path"; echo "=== END"; }
     done <"$written" >"$current"
+    cat "$appended"/* >>"$current" 2>/dev/null
     { echo "The checks failed. Fix the port, never the fixture data."; echo; echo "${problems}"; echo "${errors:-}"; } >"$fb"
     { echo "### round $round: feedback"; cat "$fb"; echo; } >>"$log"
     echo '[]' >"$msgs"

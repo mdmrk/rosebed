@@ -4,12 +4,15 @@ pub const side = @import("mc_options").side;
 
 pub const AxisAlignedBB = @import("util/AxisAlignedBB.zig");
 pub const Block = @import("block/Block.zig");
+pub const BlockCactus = @import("block/BlockCactus.zig");
+pub const Blocks = @import("block/Blocks.zig");
 pub const ChatAllowedCharacters = @import("misc/ChatAllowedCharacters.zig");
 pub const ChunkCoordinates = @import("util/ChunkCoordinates.zig");
 pub const ChunkCoordIntPair = @import("util/ChunkCoordIntPair.zig");
 pub const ChunkPosition = @import("util/ChunkPosition.zig");
 pub const CompressedStreamTools = @import("misc/CompressedStreamTools.zig");
 pub const DataWatcher = @import("util/DataWatcher.zig");
+pub const EntityItem = @import("entity/EntityItem.zig");
 pub const EntityPlayer = @import("entity/EntityPlayer.zig");
 pub const Entity = @import("entity/Entity.zig");
 pub const EntityLiving = @import("entity/EntityLiving.zig");

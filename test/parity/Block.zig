@@ -166,7 +166,7 @@ test "plain blocks register, configure and answer queries like b1.7.3" {
             const y = r.arg(i32, 2);
             const z = r.arg(i32, 3);
             const face = r.arg(i32, 4);
-            const a = world.access;
+            const a = world.access.?;
             try r.expect(bool, 0, b.shouldSideBeRendered(a, x, y, z, face));
             try r.expect(bool, 1, b.getIsBlockSolid(a, x, y, z, face));
             try r.expect(i32, 2, b.getBlockTexture(a, x, y, z, face));

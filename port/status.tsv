@@ -55,6 +55,18 @@ Block.setResistance(F)LBlock;	verified	parity:Block
 Block.setTickOnLoad(Z)LBlock;	verified	parity:Block	
 Block.shouldSideBeRendered(LIBlockAccess;IIII)Z	verified	parity:Block	
 Block.tickRate()I	verified	parity:Block	
+BlockCactus.<init>(II)V	verified	parity:BlockBehaviour	
+BlockCactus.canBlockStay(LWorld;III)Z	verified	parity:BlockBehaviour	
+BlockCactus.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
+BlockCactus.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
+BlockCactus.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockCactus.getRenderType()I	verified	parity:BlockBehaviour	
+BlockCactus.getSelectedBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockCactus.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockCactus.onEntityCollidedWithBlock(LWorld;IIILEntity;)V	ported	-	
+BlockCactus.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockCactus.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
+BlockCactus.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
@@ -272,3 +284,11 @@ Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
 Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
 Vec3D.toString()Ljava/lang/String;	verified	parity:Vec3D	needs java Double.toString
 WatchableObject	verified	fixture:DataWatcher	
+World.getBlockMaterial(III)LMaterial;	ported	-	
+World.isAirBlock(III)Z	ported	-	
+World.isBlockGettingPowered(III)Z	ported	-	
+World.isBlockIndirectlyGettingPowered(III)Z	ported	-	
+World.isBlockIndirectlyProvidingPowerTo(IIII)Z	ported	-	
+World.isBlockNormalCube(III)Z	ported	-	
+World.isBlockOpaqueCube(III)Z	ported	-	
+World.isBlockProvidingPowerTo(IIII)Z	ported	-	

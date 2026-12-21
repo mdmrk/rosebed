@@ -3,9 +3,9 @@ const side = @import("mc_options").side;
 const Material = @import("../block/Material.zig");
 
 // TODO(port: TileEntity)
-const TileEntity = opaque {};
+pub const TileEntity = opaque {};
 // TODO(port: biomes)
-const WorldChunkManager = opaque {};
+pub const WorldChunkManager = opaque {};
 
 const IBlockAccess = @This();
 
