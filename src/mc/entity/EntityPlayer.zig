@@ -19,3 +19,7 @@ pub fn getCurrentPlayerStrVsBlock(_: *EntityPlayer, _: anytype) f32 {
 pub fn addStat(_: *EntityPlayer, _: ?*StatBase, _: i32) void {
     @panic("TODO(port: EntityPlayer)");
 }
+
+pub fn displayWorkbenchGUI(_: *EntityPlayer, _: i32, _: i32, _: i32) void {
+    @panic("TODO(port: BlockWorkbench)");
+}

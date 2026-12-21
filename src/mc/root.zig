@@ -26,6 +26,7 @@ pub const BlockSnowBlock = @import("block/BlockSnowBlock.zig");
 pub const BlockSoulSand = @import("block/BlockSoulSand.zig");
 pub const BlockStone = @import("block/BlockStone.zig");
 pub const BlockWeb = @import("block/BlockWeb.zig");
+pub const BlockWorkbench = @import("block/BlockWorkbench.zig");
 pub const ChatAllowedCharacters = @import("misc/ChatAllowedCharacters.zig");
 pub const ChunkCoordinates = @import("util/ChunkCoordinates.zig");
 pub const ChunkCoordIntPair = @import("util/ChunkCoordIntPair.zig");

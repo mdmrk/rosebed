@@ -134,6 +134,9 @@ BlockWeb.getRenderType()I	verified	parity:BlockBehaviour
 BlockWeb.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockWeb.isOpaqueCube()Z	verified	parity:BlockBehaviour	
 BlockWeb.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
+BlockWorkbench	ported	-	
+BlockWorkbench.<init>(I)V	verified	parity:BlockBehaviour	
+BlockWorkbench.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
 CanvasCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasIsomPreview	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
