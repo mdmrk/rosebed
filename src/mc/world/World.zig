@@ -291,3 +291,7 @@ pub fn isBlockIndirectlyGettingPowered(self: *World, x: i32, y: i32, z: i32) boo
         self.isBlockIndirectlyProvidingPowerTo(x - 1, y, z, 4) or
         self.isBlockIndirectlyProvidingPowerTo(x + 1, y, z, 5);
 }
+
+pub fn playAuxSFXFromPlayer(_: *World, _: ?*EntityPlayer, _: i32, _: i32, _: i32, _: i32, _: i32) void {
+    @panic("TODO(port: BlockDoor)");
+}
