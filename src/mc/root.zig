@@ -22,6 +22,7 @@ pub const BlockNetherrack = @import("block/BlockNetherrack.zig");
 pub const BlockObsidian = @import("block/BlockObsidian.zig");
 pub const BlockOre = @import("block/BlockOre.zig");
 pub const BlockOreStorage = @import("block/BlockOreStorage.zig");
+pub const BlockPumpkin = @import("block/BlockPumpkin.zig");
 pub const Blocks = @import("block/Blocks.zig");
 pub const BlockSandStone = @import("block/BlockSandStone.zig");
 pub const BlockSnowBlock = @import("block/BlockSnowBlock.zig");
