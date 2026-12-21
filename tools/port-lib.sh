@@ -1,15 +1,24 @@
 # Shared by tools/port-loop.sh and tools/port-local.sh. Sourced from the repo root.
 
+guard=() # command prefix for the checks, and extra `zig build` flags; port-local.sh sets both
+jobs=()
+trace() { :; }
+
 green() {
-  zig build >/dev/null 2>&1 && zig build test >/dev/null 2>&1 \
-    && zig build parity >/dev/null 2>&1 && zig build port -- check >/dev/null 2>&1
+  local step
+  for step in "" "test" "parity" "port -- check"; do
+    trace "green: zig build $step"
+    "${guard[@]}" zig build "${jobs[@]}" $step >/dev/null 2>&1 || return 1
+  done
 }
 
 first_failure() { # prints the first errors of the first failing check
-  local step
-  for step in "build" "build test" "build parity" "build port -- check"; do
-    if ! out="$(zig $step 2>&1)"; then
-      echo "\`zig $step\` failed:"
+  local step out code
+  for step in "" "test" "parity" "port -- check"; do
+    trace "check: zig build $step"
+    out="$("${guard[@]}" zig build "${jobs[@]}" $step 2>&1)"; code=$?
+    if ((code)); then
+      echo "\`zig build $step\` failed (exit $code; 124 is a timeout, 137 out of memory):"
       grep -vE "^\s*\+-|^Build Summary|^failed command|transitive failure" <<<"$out" | head -n 60
       return 1
     fi

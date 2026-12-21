@@ -57,6 +57,27 @@ else
   curl -sf "$host/api/tags" >/dev/null || { echo "ollama is not answering at $host (ollama serve)" >&2; exit 2; }
 fi
 mkdir -p port/logs
+
+# The checks run code the model wrote: cap their memory and time, and keep the CPU load low
+# while the model server holds the GPU.
+guard=(systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 nice -n 10 timeout -k 10 900)
+jobs=(-j2)
+"${guard[@]}" true || { echo "systemd-run --user --scope does not work in this session" >&2; exit 2; }
+
+# Synced to disk line by line, so the last lines survive a machine crash.
+trace_file=port/logs/local-trace.log
+trace() { echo "$(date +%T.%N | cut -c1-12) $*" >>"$trace_file"; sync -d "$trace_file"; }
+sample() {
+  local hw
+  hw="$(ls -d /sys/class/drm/card*/device/hwmon/hwmon* 2>/dev/null | head -1)"
+  while kill -0 $$ 2>/dev/null; do
+    trace "gpu $(($(cat "$hw/power1_average" 2>/dev/null || echo 0) / 1000000)) W, junction $(($(cat "$hw/temp2_input" 2>/dev/null || echo 0) / 1000)) C, cpu load $(cut -d' ' -f1 /proc/loadavg), free RAM $(awk '/MemAvailable/ { print int($2 / 1024) }' /proc/meminfo) MB"
+    sleep 1
+  done
+}
+[[ -s "$trace_file" ]] && mv "$trace_file" "$trace_file.old"
+sample & sampler=$!
+trap 'kill $sampler 2>/dev/null' EXIT
 failed_file=port/logs/local-failed.txt
 touch "$failed_file"
 
@@ -136,7 +157,7 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
   ((${#zigs[@]})) && zig fmt "${zigs[@]}" 2>&1 | grep -v "^src/\|^test/" | head -20
   local fx
   for fx in "${fixtures[@]}"; do
-    ../oracle/fixture.sh "$fx" >/tmp/port-local-fixture.$$ 2>&1 || { echo "../oracle/fixture.sh $fx failed:"; head -40 /tmp/port-local-fixture.$$; }
+    "${guard[@]}" ../oracle/fixture.sh "$fx" >/tmp/port-local-fixture.$$ 2>&1 || { echo "../oracle/fixture.sh $fx failed:"; head -40 /tmp/port-local-fixture.$$; }
   done
   rm -f /tmp/port-local-fixture.$$
   return 0
@@ -197,10 +218,14 @@ for ((n = 0; n < max; n++)); do
   ok=""
   for ((round = 1; round <= rounds; round++)); do
     reply="$(mktemp)"; errors=""
+    trace "$unit round $round: asking the model"
     if ! ask "$msgs" "$reply" || [[ ! -s "$reply" ]]; then
       echo "   round $round: no answer from the model"; rm -f "$reply"; break
     fi
     { echo "### round $round: reply"; cat "$reply"; echo; } >>"$log"
+    trace "$unit round $round: reply received"
+    sleep 5
+    trace "$unit round $round: applying files and recording fixtures"
     problems="$(apply_reply "$reply")"
     rm -f "$reply"
     zig build port -- mark "$unit" ported >/dev/null 2>&1
