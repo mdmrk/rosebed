@@ -135,6 +135,16 @@ BlockIce.getRenderBlockPass()I	verified	parity:BlockBehaviour
 BlockIce.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockIce.shouldSideBeRendered(LIBlockAccess;IIII)Z	verified	parity:BlockBehaviour	
 BlockIce.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
+BlockLadder.<init>(II)V	verified	parity:BlockBehaviour	
+BlockLadder.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
+BlockLadder.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockLadder.getRenderType()I	verified	parity:BlockBehaviour	
+BlockLadder.getSelectedBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockLadder.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockLadder.onBlockPlaced(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockLadder.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockLadder.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockLadder.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
 BlockLeavesBase	ported	-	
 BlockLockedChest.<init>(I)V	verified	parity:BlockBehaviour	
 BlockLockedChest.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
