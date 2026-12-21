@@ -45,6 +45,7 @@ pub const BlockSoulSand = @import("block/BlockSoulSand.zig");
 pub const BlockSponge = @import("block/BlockSponge.zig");
 pub const BlockStationary = @import("block/BlockStationary.zig");
 pub const BlockStone = @import("block/BlockStone.zig");
+pub const BlockTallGrass = @import("block/BlockTallGrass.zig");
 pub const BlockTrapDoor = @import("block/BlockTrapDoor.zig");
 pub const BlockWeb = @import("block/BlockWeb.zig");
 pub const BlockWorkbench = @import("block/BlockWorkbench.zig");
