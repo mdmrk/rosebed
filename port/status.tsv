@@ -138,6 +138,17 @@ BlockPumpkin.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour
 BlockPumpkin.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
 BlockPumpkin.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
 BlockPumpkin.onBlockAdded(LWorld;III)V	verified	parity:BlockBehaviour	
+BlockReed	ported	-	
+BlockReed.<init>(II)V	verified	parity:BlockBehaviour	
+BlockReed.canBlockStay(LWorld;III)Z	verified	parity:BlockBehaviour	
+BlockReed.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
+BlockReed.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockReed.getRenderType()I	verified	parity:BlockBehaviour	
+BlockReed.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockReed.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockReed.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockReed.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
+BlockReed.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockSandStone.<init>(I)V	verified	parity:BlockBehaviour	
 BlockSandStone.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
 BlockSnowBlock.<init>(II)V	verified	parity:BlockBehaviour	
