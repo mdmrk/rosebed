@@ -106,6 +106,10 @@ BlockGlowStone.<init>(IILMaterial;)V	verified	parity:BlockBehaviour
 BlockGlowStone.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockGlowStone.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockLeavesBase	ported	-	
+BlockMushroom	ported	-	
+BlockMushroom.<init>(II)V	verified	parity:BlockBehaviour	
+BlockMushroom.canBlockStay(LWorld;III)Z	verified	parity:BlockBehaviour	
+BlockMushroom.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockNetherrack.<init>(II)V	verified	parity:BlockBehaviour	
 BlockObsidian.<init>(II)V	verified	parity:BlockBehaviour	
 BlockObsidian.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
