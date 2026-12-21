@@ -98,6 +98,15 @@ BlockDeadBush.<init>(II)V	verified	parity:BlockBehaviour
 BlockDeadBush.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
 BlockDeadBush.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockDirt.<init>(II)V	verified	parity:BlockBehaviour	
+BlockFarmland	ported	-	
+BlockFarmland.<init>(I)V	verified	parity:BlockBehaviour	
+BlockFarmland.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
+BlockFarmland.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockFarmland.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockFarmland.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockFarmland.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockFarmland.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
+BlockFarmland.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockFence.<init>(II)V	verified	parity:BlockBehaviour	
 BlockFence.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
 BlockFence.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
