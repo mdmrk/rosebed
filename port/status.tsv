@@ -129,6 +129,9 @@ BlockSnowBlock.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBe
 BlockSoulSand	ported	-	
 BlockSoulSand.<init>(II)V	verified	parity:BlockBehaviour	
 BlockSoulSand.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockSponge.<init>(I)V	verified	parity:BlockBehaviour	
+BlockSponge.onBlockAdded(LWorld;III)V	verified	parity:BlockBehaviour	
+BlockSponge.onBlockRemoval(LWorld;III)V	verified	parity:BlockBehaviour	
 BlockStone.<init>(II)V	verified	parity:BlockBehaviour	
 BlockStone.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockWeb	ported	-	
