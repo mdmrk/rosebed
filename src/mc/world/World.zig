@@ -295,3 +295,5 @@ pub fn isBlockIndirectlyGettingPowered(self: *World, x: i32, y: i32, z: i32) boo
 pub fn playAuxSFXFromPlayer(_: *World, _: ?*EntityPlayer, _: i32, _: i32, _: i32, _: i32, _: i32) void {
     @panic("TODO(port: BlockDoor)");
 }
+
+pub var editing_blocks: bool = false;

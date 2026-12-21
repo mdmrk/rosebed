@@ -254,6 +254,10 @@ BlockSoulSand.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verifie
 BlockSponge.<init>(I)V	verified	parity:BlockBehaviour	
 BlockSponge.onBlockAdded(LWorld;III)V	verified	parity:BlockBehaviour	
 BlockSponge.onBlockRemoval(LWorld;III)V	verified	parity:BlockBehaviour	
+BlockStationary	ported	-	
+BlockStationary.<init>(ILMaterial;)V	verified	parity:BlockBehaviour	
+BlockStationary.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockStationary.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockStone.<init>(II)V	verified	parity:BlockBehaviour	
 BlockStone.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockTrapDoor	ported	-	
