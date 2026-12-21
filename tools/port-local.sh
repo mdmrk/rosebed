@@ -109,7 +109,7 @@ A file outside this unit cannot be replaced. When a stub (its file says `TODO(po
 something you call, add it to the end of that file, with the body `@panic("TODO(port: <unit>)")`:
 
 === APPEND: src/mc/<folder>/<Class>.zig
-<only the new declarations>
+<only new functions that exist in the Java class, no fields>
 === END
 EOF
 
@@ -164,6 +164,9 @@ own_file() { # path: may the model write this whole file? New ones and those of 
 apply_append() { # path body: the committed stub plus the declarations of the latest reply
   if [[ "$1" != src/mc/*.zig || "$1" == *..* ]] || ! git show "HEAD:$1" 2>/dev/null | grep -q 'TODO(port'; then
     echo "$1: APPEND only works on stub files under src/mc"; return
+  fi
+  if (( $(grep -c '^ *pub fn ' "$2") != $(grep -c '@panic("TODO(port' "$2") )) || grep -qE '^[a-z_0-9]+:' "$2"; then
+    echo "$1: APPEND takes only functions, each with the body \`@panic(\"TODO(port: <unit>)\")\` (never an empty or invented one), no fields"; return
   fi
   { git show "HEAD:$1"; echo; cat "$2"; } >"$1"
   { echo "=== APPEND: $1"; cat "$2"; echo "=== END"; } >"$appended/${1//\//_}"

@@ -30,7 +30,7 @@ surface() { # class file note
   echo '```'
   echo
 }
-common_classes=(Block Material World IBlockAccess AxisAlignedBB)
+common_classes=(Block Material World IBlockAccess AxisAlignedBB Entity EntityLiving EntityPlayer)
 
 if [[ "$examples" == "--blocks-common" ]]; then
   echo "You port Minecraft b1.7.3 block classes from Java to Zig."
