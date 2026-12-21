@@ -12,9 +12,7 @@ base: BlockBreakable,
 
 /// java: BlockGlass.<init>(IILMaterial;Z)V
 pub fn init(self: *BlockGlass, kind: Block.Kind, id: i32, texture: i32, material: *Material, local_flag: bool) void {
-    self.base.init(kind, id, material, local_flag);
-    // BlockBreakable has no texture constructor argument, the block index still comes from the Java ctor.
-    self.base.base.block_index_in_texture = texture;
+    self.base.init(kind, id, texture, material, local_flag);
 }
 
 /// java: BlockGlass.quantityDropped(Ljava/util/Random;)I

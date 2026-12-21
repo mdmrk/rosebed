@@ -12,8 +12,8 @@ base: Block,
 local_flag: bool = false,
 
 /// java: BlockBreakable.<init>(IILMaterial;Z)V
-pub fn init(self: *BlockBreakable, kind: Block.Kind, id: i32, material: *Material, local_flag: bool) void {
-    self.base.init(kind, id, material);
+pub fn init(self: *BlockBreakable, kind: Block.Kind, id: i32, texture: i32, material: *Material, local_flag: bool) void {
+    self.base.initWithTexture(kind, id, texture, material);
     self.local_flag = local_flag;
 }
 
