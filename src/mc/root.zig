@@ -31,6 +31,7 @@ pub const IProgressUpdate = @import("util/IProgressUpdate.zig");
 pub const IRecipe = @import("item/IRecipe.zig");
 pub const IWorldAccess = @import("world/IWorldAccess.zig");
 pub const Item = @import("item/Item.zig");
+pub const Items = @import("item/Items.zig");
 pub const ItemStack = @import("item/ItemStack.zig");
 pub const MapColor = @import("block/MapColor.zig");
 pub const Material = @import("block/Material.zig");

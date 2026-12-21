@@ -4,6 +4,9 @@
 #
 #   tools/port-brief.sh <unit> [--examples]
 #
+#   --blocks-common  only what every block unit needs (rules, surfaces, example); the same text
+#               for all of them, so the model server keeps it cached. <unit> is ignored.
+#   --block     the rest of the dossier for a unit with only Block* classes
 #   --examples  inline a complete worked example (port, fixture generator, parity test)
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -20,12 +23,42 @@ unit_of() { awk -F'\t' -v c="$1" 'NR > 1 { n = split($4, cs, ","); for (i = 1; i
 zig_file_of() { grep -rlE "^/// java: $1\.[^ ]+\(" src/mc 2>/dev/null | head -1; }
 fence() { printf '```%s\n' "$1"; cat "$2"; printf '```\n\n'; }
 
+surface() { # class file note
+  echo "### $1: \`$2\` ($3)"
+  echo '```zig'
+  grep -hE '^(pub |[a-z_][a-z0-9_]*: |    pub fn |pub const [A-Z])' "$2"
+  echo '```'
+  echo
+}
+common_classes=(Block Material World IBlockAccess AxisAlignedBB)
+
+if [[ "$examples" == "--blocks-common" ]]; then
+  echo "You port Minecraft b1.7.3 block classes from Java to Zig."
+  echo
+  cat port/RULES.md
+  echo
+  echo "## Ported Zig the blocks use"
+  echo
+  for c in "${common_classes[@]}"; do surface "$c" "$(find src/mc -name "$c.zig" | head -1)" "public surface"; done
+  echo "java.Random: $(grep -oE '^pub (inline )?fn [A-Za-z0-9_]+\([^)]*\)' src/java/Random.zig | sed -E 's/^pub (inline )?fn //' | paste -sd' ')"
+  echo
+  echo "Block ids, \`Blocks.id.<name>\` (\`src/mc/block/Blocks.zig\`): $(sed -nE 's/^    pub const ([A-Za-z]+): i32 = ([0-9]+);/\1/p' src/mc/block/Blocks.zig | paste -sd' ')"
+  echo
+  echo "\`Item.<name>.shiftedIndex\` is \`Items.id.<name>\` (\`src/mc/item/Items.zig\`)."
+  echo
+  echo "## Worked example"
+  echo
+  echo "### BlockCactus.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/BlockCactus.java
+  echo "### src/mc/block/BlockCactus.zig"; fence zig src/mc/block/BlockCactus.zig
+  exit
+fi
+
 echo "# Dossier: unit \`$unit\` (layer $layer)"
 echo
 echo "Classes: ${classes[*]}. Port them into \`src/mc/\` following the rules below; the method"
 echo "list says what each Java method is, where it is, and what is already done."
 echo
-cat port/RULES.md
+[[ "$examples" == "--block" ]] || cat port/RULES.md
 echo
 echo "## Method list"
 echo
@@ -45,6 +78,7 @@ echo
 
 declare -A seen=()
 for c in "${classes[@]}"; do seen[$c]=1; done
+[[ "$examples" == "--block" ]] && for c in "${common_classes[@]}"; do seen[$c]=1; done
 
 echo "## Java sources"
 echo
@@ -101,6 +135,8 @@ if ((${#missing[@]})); then
   printf -- '- %s\n' "${missing[@]}"
   echo
 fi
+
+[[ "$examples" == "--block" ]] && exit
 
 echo "## Test APIs"
 echo

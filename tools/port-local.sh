@@ -127,6 +127,12 @@ field is `self.base.<field>` (one more `.base` per level). `Block.sand.blockID` 
 is `world.isMultiplayerWorld()`. Calls on `this` that a subclass may override go through
 `oop.virtual`. Overrides need exactly the parameter and return types `Block.zig` declares.
 Classes of the unit that are not blocks still need their fixture and parity test.
+
+Zig errors to avoid: `@floatFromInt`/`@intCast` need a result type (`@as(f64, @floatFromInt(x)) + 0.5`);
+array indices are `usize` (`table[@intCast(dir)]`); a local that is never reassigned is `const`; an
+unused parameter is named `_` and an unused result is discarded with `_ =`; a parameter cannot be
+assigned to, copy it to a `var`; import every type a file names; Java `/` and `%` on ints are
+`@divTrunc` and `@rem`.
 EOF
 
 skip_list() { paste -sd, "$failed_file"; }
@@ -214,8 +220,8 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
 
 ask() { # messages-file reply-file
   if [[ "$api" == openai ]]; then
-    jq -n --arg model "$model" --argjson sampling "$sampling" --slurpfile msgs "$1" \
-      '{model: $model, messages: $msgs[0], stream: false, max_tokens: 32768} + $sampling' |
+    jq -n --arg model "$model" --argjson sampling "$sampling" --argjson extra "$extra" --slurpfile msgs "$1" \
+      '{model: $model, messages: $msgs[0], stream: false, max_tokens: 32768} + $sampling + $extra' |
       curl -sf "${auth[@]}" -H "Content-Type: application/json" "$host/v1/chat/completions" -d @- |
       jq -r '.choices[0].message.content // empty' >"$2"
     return
@@ -271,8 +277,21 @@ for ((n = 0; n < max; n++)); do
   { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; } >"port/logs/$unit.brief.md"
   written="port/logs/$unit.local.files"; : >"$written"; : >"$log"
   appended="port/logs/$unit.local.appended"; rm -rf "$appended"; mkdir -p "$appended"
-  echo '[]' >"$msgs"
-  add_msg "$msgs" user "port/logs/$unit.brief.md"
+  # Units with only blocks: the constant part goes first, as the system message, which the server
+  # keeps cached between units.
+  pure=1; IFS=, read -ra unit_classes <<<"$(awk -F'\t' -v u="$unit" '$2 == u { print $4 }' port/units.tsv)"
+  for c in "${unit_classes[@]}"; do [[ "$c" == Block* ]] || pure=""; done
+  common=port/logs/blocks.common.md
+  if [[ -n "$pure" ]]; then
+    { tools/port-brief.sh "$unit" --blocks-common; echo; echo "$format"; echo; echo "$format_blocks"; } >"$common"
+    { tools/port-brief.sh "$unit" --block; echo; echo "Port these classes now: ${unit_classes[*]}. Only the === FILE: (and === APPEND:) blocks."; } >"port/logs/$unit.brief.md"
+  fi
+  start_msgs() {
+    echo '[]' >"$msgs"
+    [[ -n "$pure" ]] && add_msg "$msgs" system "$common"
+    add_msg "$msgs" user "port/logs/$unit.brief.md"
+  }
+  start_msgs
 
   # Each retry sends only the dossier, the files as they stand and the latest errors, so the
   # context (and the server's memory) stays bounded however many rounds it takes.
@@ -280,6 +299,8 @@ for ((n = 0; n < max; n++)); do
   for ((round = 1; round <= rounds; round++)); do
     reply="$(mktemp)"; errors=""
     trace "$unit round $round: asking the model"
+    # Blocks are checked against the real game, so the first attempt goes without thinking.
+    extra='{}'; [[ -n "$pure" && "$sampling" == '{}' && $round == 1 ]] && extra='{"chat_template_kwargs": {"enable_thinking": false}, "temperature": 0.3}'
     if ! ask "$msgs" "$reply" || [[ ! -s "$reply" ]]; then
       echo "   round $round: no answer from the model"; rm -f "$reply"; break
     fi
@@ -299,8 +320,7 @@ for ((n = 0; n < max; n++)); do
     cat "$appended"/* >>"$current" 2>/dev/null
     { echo "The checks failed. Fix the port, never the fixture data."; echo; echo "${problems}"; echo "${errors:-}"; } >"$fb"
     { echo "### round $round: feedback"; cat "$fb"; echo; } >>"$log"
-    echo '[]' >"$msgs"
-    add_msg "$msgs" user "port/logs/$unit.brief.md"
+    start_msgs
     add_msg "$msgs" assistant "$current"
     add_msg "$msgs" user "$fb"
     rm -f "$current" "$fb"
