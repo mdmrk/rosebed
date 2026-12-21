@@ -290,6 +290,11 @@ BlockReed.renderAsNormalBlock()Z	verified	parity:BlockBehaviour
 BlockReed.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockSandStone.<init>(I)V	verified	parity:BlockBehaviour	
 BlockSandStone.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
+BlockSapling	ported	-	
+BlockSapling.<init>(II)V	verified	parity:BlockBehaviour	
+BlockSapling.damageDropped(I)I	verified	parity:BlockBehaviour	
+BlockSapling.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
+BlockSapling.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockSnowBlock.<init>(II)V	verified	parity:BlockBehaviour	
 BlockSnowBlock.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockSnowBlock.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
