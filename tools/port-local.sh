@@ -256,6 +256,11 @@ mark_verified() { # unit: verified only where a passing fixture records the meth
       fi
     fi
   done < <(zig build port -- show "$1" 2>/dev/null | awk '/^== /{c=$2} /^  \[/{id=$NF; m=id; sub(/^[^.]*\./,"",m); sub(/\(.*/,"",m); print id "\t" c "\t" m}')
+  # A class row with every method verified on its own applies to nothing, and `check` rejects it.
+  local row
+  while read -r row; do
+    awk -F'\t' -v r="$row" '$1 != r' port/status.tsv >port/status.tsv.new && mv port/status.tsv.new port/status.tsv
+  done < <(zig build port -- check 2>&1 | sed -nE "s/^error: status.tsv: row '([^']+)' applies to no method.*/\1/p")
 }
 
 for ((n = 0; n < max; n++)); do
@@ -332,6 +337,7 @@ for ((n = 0; n < max; n++)); do
       commit_unit "$unit" "$(zig build port -- show "$unit" 2>/dev/null | head -1)" -m "Ported-by: $model (local)"
       continue
     fi
+    echo "   green, but not after marking the methods verified: $(first_failure | sed -n 2,4p)"
   fi
   echo "   not green after $rounds rounds; reset, left for Claude"
   reset_to "$start"
