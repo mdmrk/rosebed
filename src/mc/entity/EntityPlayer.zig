@@ -23,3 +23,13 @@ pub fn addStat(_: *EntityPlayer, _: ?*StatBase, _: i32) void {
 pub fn displayWorkbenchGUI(_: *EntityPlayer, _: i32, _: i32, _: i32) void {
     @panic("TODO(port: BlockWorkbench)");
 }
+
+pub fn heal(self: *EntityPlayer, amount: i32) void {
+    self.base.base.heal(amount);
+    @panic("TODO(port: Entity)");
+}
+
+pub fn getHealth(self: *EntityPlayer) f32 {
+    _ = self;
+    @panic("TODO(port: Entity)");
+}

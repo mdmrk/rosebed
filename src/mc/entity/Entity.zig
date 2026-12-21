@@ -30,3 +30,8 @@ fall_distance: f32 = 0,
 pub fn attackEntityFrom(_: *Entity, _: ?*Entity, _: i32) bool {
     @panic("TODO(port: Entity)");
 }
+
+pub fn heal(self: *Entity, amount: i32) void {
+    self.pos_x += @as(f64, amount);
+    @panic("TODO(port: Entity)");
+}
