@@ -26,6 +26,19 @@ first_failure() { # prints the first errors of the first failing check
   done
 }
 
+quick_failure() { # unit: the unit tests and the unit's own parity tests, in one call; prints the errors
+  local filter out code
+  filter="$(awk -F'\t' -v u="$1" '$2 == u { print $4 }' port/units.tsv),BlockBehaviour"
+  trace "quick check: $filter"
+  out="$("${guard[@]}" zig build "${jobs[@]}" test parity -Dparity-filter="$filter" 2>&1)"; code=$?
+  if ((code)); then
+    echo "\`zig build test parity\` failed (exit $code; 124 is a timeout, 137 out of memory):"
+    grep -vE "^\s*\+-|^Build Summary|^failed command|transitive failure" <<<"$out" |
+      awk '/^ *\/usr\/lib\/zig\// { skip = 2; next } skip > 0 { skip--; next } { print }' | head -n 60
+    return 1
+  fi
+}
+
 reset_to() { # commit
   git reset --hard "$1" >/dev/null
   git clean -fdq -- src test port/status.tsv tools

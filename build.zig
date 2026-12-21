@@ -390,8 +390,13 @@ pub fn build(b: *std.Build) void {
             .{ .name = "world", .module = modules.world_mod },
         },
     });
-    const parity_filter = b.option([]const u8, "parity-filter", "Only run parity tests whose name contains this");
-    const parity_test = b.addTest(.{ .root_module = parity_mod, .filters = if (parity_filter) |f| &.{f} else &.{} });
+    const parity_filter = b.option([]const u8, "parity-filter", "Only run parity tests whose name contains one of these (comma separated)");
+    var filters: std.ArrayList([]const u8) = .empty;
+    if (parity_filter) |list| {
+        var it = std.mem.tokenizeScalar(u8, list, ',');
+        while (it.next()) |f| filters.append(b.allocator, f) catch @panic("OOM");
+    }
+    const parity_test = b.addTest(.{ .root_module = parity_mod, .filters = filters.items });
     const parity_step = b.step("parity", "Run parity tests against fixtures from the real game (-Dparity-filter=Name)");
     parity_step.dependOn(&b.addRunArtifact(parity_test).step);
 }

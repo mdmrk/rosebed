@@ -61,10 +61,10 @@ else
 fi
 mkdir -p port/logs
 
-# The checks run code the model wrote: cap their memory and time, and keep the CPU load low
-# while the model server holds the GPU.
-guard=(systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 nice -n 10 timeout -k 10 900)
-jobs=(-j2)
+# The checks run code the model wrote: cap their memory and time.
+# The model runs on the GPU and waits while the checks run, so they get the whole CPU.
+guard=(systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 timeout -k 10 900)
+jobs=()
 "${guard[@]}" true || { echo "systemd-run --user --scope does not work in this session" >&2; exit 2; }
 
 # Synced to disk line by line, so the last lines survive a machine crash.
@@ -319,7 +319,8 @@ for ((n = 0; n < max; n++)); do
     problems="$(apply_reply "$reply")"
     rm -f "$reply"
     zig build port -- mark "$unit" ported >/dev/null 2>&1
-    if errors="$(first_failure)" && [[ -z "$problems" ]]; then ok=1; break; fi
+    # The unit's own checks first (about 9 s), then everything (about 22 s) only when they pass.
+    if [[ -z "$problems" ]] && errors="$(quick_failure "$unit")" && errors="$(first_failure)"; then ok=1; break; fi
     echo "   round $round: $(head -1 <<<"${problems:-$errors}" | cut -c1-120)"
     current="$(mktemp)"; fb="$(mktemp)"
     while read -r path; do
