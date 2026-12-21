@@ -307,3 +307,7 @@ pub fn getEntitiesWithinAABBExcludingEntity(_: *World, _: ?*Entity, _: anytype) 
 pub fn getEntitiesWithinAABB(_: *World, _: type, _: anytype) []const *Entity {
     @panic("TODO(port: World)");
 }
+
+pub fn setBlockTileEntity(_: *World, _: i32, _: i32, _: i32, _: ?*TileEntity) void {
+    @panic("TODO(port: TileEntity)");
+}

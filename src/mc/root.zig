@@ -33,6 +33,7 @@ pub const BlockNetherrack = @import("block/BlockNetherrack.zig");
 pub const BlockObsidian = @import("block/BlockObsidian.zig");
 pub const BlockOre = @import("block/BlockOre.zig");
 pub const BlockOreStorage = @import("block/BlockOreStorage.zig");
+pub const BlockPistonBase = @import("block/BlockPistonBase.zig");
 pub const BlockPistonExtension = @import("block/BlockPistonExtension.zig");
 pub const BlockPortal = @import("block/BlockPortal.zig");
 pub const BlockPressurePlate = @import("block/BlockPressurePlate.zig");
