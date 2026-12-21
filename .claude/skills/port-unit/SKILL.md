@@ -7,19 +7,23 @@ description: Port one work unit of Minecraft b1.7.3 Java (port/units.tsv) to idi
 
 Argument: a unit name from `port/units.tsv` (default: `zig build port -- next`).
 
-Your input is the dossier `port/logs/<unit>.brief.md` (if it is missing:
-`tools/port-brief.sh <unit> > port/logs/<unit>.brief.md`). It holds the rules, the method list,
+Your input is the dossier `port/logs/<unit>.brief.md` (the loop puts it in the prompt; if it
+is missing: `tools/port-brief.sh <unit> > port/logs/<unit>.brief.md`). It holds the rules, the method list,
 the Java sources and the Zig surface of what is already ported. **Read it once and work from
 it.** Do not read PLAN.md or PORTING.md, do not explore the repo, and do not read big files
-(fixtures, legacy code) unless a concrete question needs one. Context is the budget.
+(fixtures, legacy code) unless a concrete question needs one. Context is the budget: every
+step re-reads all of it, so take few steps. Write all the files of the unit before the first
+check, make independent tool calls together, and fix every reported error before checking again.
 
 1. Write the Zig for every method in the list (`src/mc/<folder>/<Class>.zig`) and register
    each class in `src/mc/root.zig`.
-2. Write the fixture generator, record it (`../oracle/fixture.sh <Class>`), write the parity
-   test and register it in `test/parity/root.zig`. Use the shapes named in the rules.
-3. Get green: `zig build`, `zig build test`, `zig build parity`, `zig build port -- check`.
-   Read only the first errors of a failing command (`2>&1 | head -40`).
-4. Set the statuses as the rules say, then `zig build port -- report`.
+2. Write the fixture generator and the parity test, and register the test in
+   `test/parity/root.zig`. Use the shapes named in the rules.
+3. Mark the unit `ported`, then get green with `tools/port-check.sh <Class>...`. It formats,
+   records those fixtures and runs all the checks, with short output; do not run them one by
+   one.
+4. Set the final statuses as the rules say (several `mark` calls in one command) and run
+   `tools/port-check.sh` once more. The loop regenerates the report.
 5. Self-review: go through the checklist at the end of the rules, method by method against
    the Java in the dossier, and fix what you find.
 

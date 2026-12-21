@@ -41,16 +41,36 @@ source tools/port-lib.sh
 allowed=(
   "Read" "Edit" "Write" "Glob" "Grep"
   "Bash(zig build:*)" "Bash(zig fmt:*)" "Bash(zig test:*)"
-  "Bash(../oracle/fixture.sh:*)" "Bash(../oracle/manifest.sh:*)" "Bash(tools/port-brief.sh:*)"
+  "Bash(../oracle/fixture.sh:*)" "Bash(../oracle/manifest.sh:*)" "Bash(tools/port-brief.sh:*)" "Bash(tools/port-check.sh:*)"
   "Bash(git diff:*)" "Bash(git status:*)" "Bash(git log:*)" "Bash(git show:*)"
   "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(sed -n:*)" "Bash(grep:*)"
   "Bash(rg:*)" "Bash(find:*)" "Bash(wc:*)" "Bash(awk:*)" "Bash(sort:*)" "Bash(diff:*)"
 )
 
-run_claude() { # prompt logfile
-  claude -p "$1" "${model[@]}" --permission-mode acceptEdits \
-    --add-dir ../build-artifacts ../oracle \
-    --allowedTools "${allowed[@]}" >>"$2" 2>&1
+# Every step of a session re-reads its whole context, so the session starts bare: no MCP
+# servers, plugins or skills, four tools, and the instructions and dossier already in the prompt.
+# Token use per session goes to port/logs/usage.tsv.
+run_claude() { # skill unit logfile [note]
+  local out; out="$(mktemp)"
+  {
+    awk 'f >= 2; /^---$/ { f++ }' ".claude/skills/$1/SKILL.md"
+    echo; echo "The unit is \`$2\`. ${4:-}"
+    echo "Its dossier follows (also at port/logs/$2.brief.md; do not read it again)."; echo
+    cat "port/logs/$2.brief.md"
+  } | claude -p "${model[@]}" --permission-mode acceptEdits --output-format json \
+    --strict-mcp-config --disable-slash-commands --setting-sources project,local \
+    --tools "Read,Edit,Write,Bash" --add-dir ../build-artifacts ../oracle \
+    --allowedTools "${allowed[@]}" >"$out" 2>>"$3"
+  if jq -e .result "$out" >/dev/null 2>&1; then
+    jq -r .result "$out" >>"$3"
+    [[ -s port/logs/usage.tsv ]] || printf 'date\tunit\tskill\tmodel\tturns\tnew\tcache_read\toutput\tseconds\n' >port/logs/usage.tsv
+    jq -r --arg d "$(date +%FT%T)" --arg u "$2" --arg s "$1" --arg m "${model[1]}" \
+      '[$d, $u, $s, $m, .num_turns, (.usage.input_tokens + .usage.cache_creation_input_tokens), .usage.cache_read_input_tokens, .usage.output_tokens, (.duration_ms / 1000 | floor)] | @tsv' \
+      "$out" | tee -a port/logs/usage.tsv | awk -F'\t' '{ printf "   %s: %d turns, %dK new, %dK re-read, %dK written, %d s\n", $3, $5, $6/1000, $7/1000, $8/1000, $9 }'
+  else
+    cat "$out" >>"$3"
+  fi
+  rm -f "$out"
 }
 
 declare -A tries=()
@@ -68,15 +88,15 @@ for ((n = 0; n < max; n++)); do
   echo "== $(date +%T) unit $unit (attempt ${tries[$unit]}) → $log"
 
   if [[ -n "$verify" ]]; then
-    run_claude "/port-unit $unit (verification pass: the unit is already ported; add fixtures/evidence, fix any divergence found, and upgrade statuses to verified where proven)" "$log"
+    run_claude port-unit "$unit" "$log" "This is a verification pass: the unit is already ported. Add fixtures and evidence, fix any divergence you find, and upgrade statuses to verified where proven."
   else
-    run_claude "/port-unit $unit" "$log"
+    run_claude port-unit "$unit" "$log"
   fi
   if grep -qiE "hit your .*limit|usage limit|rate limit|credit balance" "$log"; then
     echo "   usage limit reached; resetting this unit and stopping (nothing marked)"
     reset_to "$start"; exit 4
   fi
-  [[ -n "$review" ]] && run_claude "/port-review $unit" "$log"
+  [[ -n "$review" ]] && run_claude port-review "$unit" "$log"
   if grep -qiE "hit your .*limit|usage limit|rate limit|credit balance" "$log"; then
     echo "   usage limit reached during review; resetting this unit and stopping (nothing marked)"
     reset_to "$start"; exit 4

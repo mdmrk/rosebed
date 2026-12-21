@@ -30,7 +30,16 @@ echo
 echo "## Method list"
 echo
 echo '```'
-zig build port -- show "$unit" 2>/dev/null | cat
+# One line per method: only what is not the default is spelled out.
+zig build port -- show "$unit" 2>/dev/null | awk '
+  function flush() { if (m != "") print m; m = "" }
+  /^  \[/ { flush(); st = $0; sub(/^  \[/, "", st); sub(/ *\].*/, "", st)
+    id = $0; sub(/^  \[[^]]*\] /, "", id); m = id (st == "todo" ? "" : "  [" st "]"); next }
+  /^ +(java|zig|over)/ && m != "" { l = $0; sub(/^ +/, "", l)
+    gsub(/ (client==server:yes|side:cs)/, "", l); m = m "  " l; next }
+  /^   (client|server)/ { next }
+  { flush(); if ($0 != "") print }
+  END { flush() }'
 echo '```'
 echo
 
@@ -46,11 +55,20 @@ for c in "${classes[@]}"; do
   fence java "$artifacts/$file"
   server="$artifacts/minecraft_server/src/net/minecraft/src/$c.java"
   if [[ "$(cut -f3 <<<"$row")" == "!=" && -f "$server" ]]; then
-    echo "### $c: server differences (\`diff client server\`; the server build follows the server side)"
-    echo '```diff'
-    diff -u "$artifacts/$file" "$server" | tail -n +3
-    echo '```'
-    echo
+    differing="$(awk -F'\t' -v c="$c" '$2 == c && ($6 == "!=" || $5 == "s") && $12 > 0 { print $12 "\t" $11 "\t" $1 }' port/manifest.tsv | sort -n)"
+    if [[ -n "$differing" ]]; then
+      echo "### $c: server versions of the methods that really differ (or exist only there)"
+      echo "The rest of \`$server\` is the same code under other names."
+      echo '```java'
+      while IFS=$'\t' read -r at _ id; do
+        echo "// $id"
+        # from the signature above the first statement to the brace that closes the method
+        awk -v at="$at" '{ l[NR] = $0 } END { s = at; while (s > 1 && l[s] !~ /^\t[^\t}]/) s--
+          for (i = s; i <= NR; i++) { print l[i]; if (l[i] ~ /^\t}/ || (i == s && l[i] ~ /;[ \t]*$/)) break } }' "$server"
+      done <<<"$differing"
+      echo '```'
+      echo
+    fi
   fi
 done
 
@@ -81,7 +99,19 @@ if ((${#missing[@]})); then
   printf -- '- %s\n' "${missing[@]}"
   echo
 fi
-echo "\`java\` module: \`Random\`, \`Math\`, \`StrictMath\`, \`int\`, \`string\`, \`oop\` (in \`src/java/\`)."
+
+echo "## Test APIs"
+echo
+echo '```'
+echo "// test/parity/fixture.zig"
+grep -hE '^\s*pub fn|^pub const' test/parity/fixture.zig
+echo "// ../oracle/src/oracle/Out.java (out.rec(name).i(1).ret().d(2.0).end())"
+grep -hE '^\s*(public )?(Out|Rec|void|static|public)[^;=]*\(.*\{' ../oracle/src/oracle/Out.java | sed 's/{.*//'
+echo "// src/java"
+for m in int Math StrictMath Random string oop; do
+  echo "java.$m: $(grep -oE '^pub (inline )?fn [A-Za-z0-9_]+\([^)]*\)' "src/java/$m.zig" | sed -E 's/^pub (inline )?fn //' | paste -sd' ')"
+done
+echo '```'
 echo
 
 if [[ "$examples" == "--examples" ]]; then
@@ -90,13 +120,4 @@ if [[ "$examples" == "--examples" ]]; then
   echo "### src/mc/util/NibbleArray.zig"; fence zig src/mc/util/NibbleArray.zig
   echo "### ../oracle/src/oracle/fixtures/client/NibbleArray.java"; fence java ../oracle/src/oracle/fixtures/client/NibbleArray.java
   echo "### test/parity/NibbleArray.zig"; fence zig test/parity/NibbleArray.zig
-  echo "### Fixture record API (\`test/parity/fixture.zig\`)"
-  echo '```zig'
-  grep -nE '^\s*pub fn|^pub const|^const Record|^pub const Record' test/parity/fixture.zig
-  echo '```'
-  echo
-  echo "### Out API (\`../oracle/src/oracle/Out.java\`)"
-  echo '```java'
-  grep -nE '^\s*public ' ../oracle/src/oracle/Out.java
-  echo '```'
 fi
