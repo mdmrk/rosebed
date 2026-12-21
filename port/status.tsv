@@ -120,6 +120,12 @@ BlockGlass.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour
 BlockGlowStone.<init>(IILMaterial;)V	verified	parity:BlockBehaviour	
 BlockGlowStone.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockGlowStone.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockIce	ported	-	
+BlockIce.<init>(II)V	verified	parity:BlockBehaviour	
+BlockIce.getRenderBlockPass()I	verified	parity:BlockBehaviour	
+BlockIce.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockIce.shouldSideBeRendered(LIBlockAccess;IIII)Z	verified	parity:BlockBehaviour	
+BlockIce.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockLeavesBase	ported	-	
 BlockLockedChest.<init>(I)V	verified	parity:BlockBehaviour	
 BlockLockedChest.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
