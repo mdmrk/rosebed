@@ -35,3 +35,13 @@ pub fn heal(self: *Entity, amount: i32) void {
     self.pos_x += @as(f64, amount);
     @panic("TODO(port: Entity)");
 }
+
+pub fn ridingEntity(_: *Entity) ?*Entity {
+    @panic("TODO(port: Entity)");
+}
+pub fn riddenByEntity(_: *Entity) ?*Entity {
+    @panic("TODO(port: Entity)");
+}
+pub fn setInPortal(_: *Entity) void {
+    @panic("TODO(port: Entity)");
+}

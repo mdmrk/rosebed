@@ -232,6 +232,17 @@ BlockOre.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour
 BlockOre.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockOreStorage.<init>(II)V	verified	parity:BlockBehaviour	
 BlockOreStorage.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
+BlockPortal	ported	-	
+BlockPortal.<init>(II)V	verified	parity:BlockBehaviour	
+BlockPortal.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockPortal.getRenderBlockPass()I	verified	parity:BlockBehaviour	
+BlockPortal.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockPortal.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockPortal.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockPortal.randomDisplayTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
+BlockPortal.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
+BlockPortal.setBlockBoundsBasedOnState(LIBlockAccess;III)V	verified	parity:BlockBehaviour	
+BlockPortal.shouldSideBeRendered(LIBlockAccess;IIII)Z	verified	parity:BlockBehaviour	
 BlockPressurePlate	ported	-	
 BlockPressurePlate.<init>(IILEnumMobType;LMaterial;)V	verified	parity:BlockBehaviour	
 BlockPressurePlate.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
