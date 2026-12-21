@@ -21,6 +21,7 @@ pub const BlockGlowStone = @import("block/BlockGlowStone.zig");
 pub const BlockIce = @import("block/BlockIce.zig");
 pub const BlockLadder = @import("block/BlockLadder.zig");
 pub const BlockLeavesBase = @import("block/BlockLeavesBase.zig");
+pub const BlockLever = @import("block/BlockLever.zig");
 pub const BlockLockedChest = @import("block/BlockLockedChest.zig");
 pub const BlockLog = @import("block/BlockLog.zig");
 pub const BlockMushroom = @import("block/BlockMushroom.zig");
