@@ -297,3 +297,13 @@ pub fn playAuxSFXFromPlayer(_: *World, _: ?*EntityPlayer, _: i32, _: i32, _: i32
 }
 
 pub var editing_blocks: bool = false;
+
+// TODO(port: World) the AABB entity queries below are not ported yet; the smallest form this unit
+// needs is the list of entities found, so nothing is ever near a block until they are.
+pub fn getEntitiesWithinAABBExcludingEntity(_: *World, _: ?*Entity, _: anytype) []const *Entity {
+    @panic("TODO(port: World)");
+}
+
+pub fn getEntitiesWithinAABB(_: *World, _: type, _: anytype) []const *Entity {
+    @panic("TODO(port: World)");
+}
