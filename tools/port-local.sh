@@ -123,7 +123,7 @@ the real game (world changes, random draws, results, bounds), so for `Block*` cl
 arguments>)`. So `init` always takes `kind: Block.Kind` second, passes it to the super
 constructor, and sets every field the class adds (the memory is not initialised). A `Block`
 field is `self.base.<field>` (one more `.base` per level). `Block.sand.blockID` is
-`Blocks.id.sand`; `Block.fire` is `Block.blocksList[Blocks.id.fire].?`. `var1.multiplayerWorld`
+`Blocks.id.sand` (ids keep the Java spelling: `Blocks.id.stairSingle`); `Block.fire` is `Block.blocksList[Blocks.id.fire].?`. `var1.multiplayerWorld`
 is `world.isMultiplayerWorld()`. Calls on `this` that a subclass may override go through
 `oop.virtual`. Overrides need exactly the parameter and return types `Block.zig` declares.
 Classes of the unit that are not blocks still need their fixture and parity test.
