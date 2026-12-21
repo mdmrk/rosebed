@@ -48,8 +48,10 @@ game, with three properties:
       `int`, `Math` (HotSpot 8 x86_64 intrinsics: x87 emulated in f128/f80), `StrictMath`
       (fdlibm sin cos log pow, plus atan atan2 sqrt), `string` (`hashCode`, UTF-16 length).
       Fixtures `Java{Int,Math,Random,String}` match bit for bit
-- [ ] `src/java`: `HashMap`/`HashSet` with Java 8 iteration order, `Double.toString`
-      (blocks `Vec3D.toString`), and the remaining fdlibm functions (tan asin acos exp log10
+- [x] `src/java`: `HashMap`/`HashSet` with Java 8 iteration order (treeified bins included)
+      and `FloatingDecimal` (`Double.toString`/`Float.toString`). Fixtures `JavaHashMap` and
+      `JavaFloating` match
+- [ ] `src/java`: the remaining fdlibm functions (tan asin acos exp log10
       cbrt…) as the ported code first needs them
 - [x] `zig build parity` green, `test/parity/MathHelper.zig` retargeted to `mc.MathHelper`
 - [x] `src/mc/` skeleton: one module per side (`mc_options.side`), wired into `zig build test`
@@ -78,7 +80,7 @@ depend on anything else; C needs B, D needs C, E needs D.
 - [ ] **E. Scenarios.** Prompt: "Phase 0 session E: test/scenario/<name>.json (seed, setup
       actions, ticks, what to dump) and `zig build scenario -- <name>` running both sides
       through tracediff."
-- [ ] **F. java collections and Double.toString.** Prompt: "Phase 0 session F: java.HashMap
+- [x] **F. java collections and Double.toString.** Prompt: "Phase 0 session F: java.HashMap
       and java.HashSet with Java 8 iteration order, and Double.toString/Float.toString as JDK 8
       prints them, each with a fixture; then unblock Vec3D.toString."
 

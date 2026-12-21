@@ -83,6 +83,10 @@ test "boxes keep b1.7.3's comparisons, NaN behaviour and ray hits" {
             var t: AxisAlignedBB = .getBoundingBox(9, 9, 9, 9, 9, 9);
             t.setBB(&a);
             try expectBox(r, t);
+        } else if (r.is("toString")) {
+            const text = try a.toString(gpa);
+            defer gpa.free(text);
+            try r.expect([]const u8, 0, text);
         } else try cov.skip(gpa, &rec);
     }
     try cov.finish();

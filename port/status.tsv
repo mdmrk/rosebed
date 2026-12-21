@@ -5,7 +5,7 @@
 key	status	evidence	note
 AxisAlignedBB	verified	parity:AxisAlignedBB	
 AxisAlignedBB.<clinit>()V	na	-	static fields are initialised in their declarations (empty pool, counter 0)
-AxisAlignedBB.toString()Ljava/lang/String;	blocked	-	needs java Double.toString (shortest-repr formatting) in src/java; debug-only
+AxisAlignedBB.toString()Ljava/lang/String;	verified	parity:AxisAlignedBB	needs java Double.toString (shortest-repr formatting) in src/java; debug-only
 Block	ported	-	
 Block.<clinit>()V	blocked	-	needs every Block subclass (blocks-*), Item/ItemBlock and StatList, none ported yet; only the StepSound statics are in Block.zig
 Block.<init>(IILMaterial;)V	verified	parity:Block	
@@ -270,5 +270,5 @@ Vec3D	verified	parity:Vec3D
 Vec3D.<clinit>()V	na	-	only creates the pool; Vec3D is a value type (PORTING.md 3.7)
 Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
 Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
-Vec3D.toString()Ljava/lang/String;	blocked	-	needs java Double.toString
+Vec3D.toString()Ljava/lang/String;	verified	parity:Vec3D	needs java Double.toString
 WatchableObject	verified	fixture:DataWatcher	

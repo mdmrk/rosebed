@@ -11,6 +11,8 @@ test {
     _ = @import("Hash.zig");
     _ = @import("Item.zig");
     _ = @import("ItemStack.zig");
+    _ = @import("JavaFloating.zig");
+    _ = @import("JavaHashMap.zig");
     _ = @import("JavaInt.zig");
     _ = @import("JavaMath.zig");
     _ = @import("JavaRandom.zig");

@@ -1,3 +1,7 @@
+const std = @import("std");
+
+const java = @import("java");
+
 const MathHelper = @import("MathHelper.zig");
 
 const Vec3D = @This();
@@ -148,4 +152,19 @@ pub fn rotateAroundY(self: *Vec3D, angle: f32) void {
     self.x_coord = x;
     self.y_coord = y;
     self.z_coord = z;
+}
+
+/// java: Vec3D.toString()Ljava/lang/String;
+pub fn toString(self: Vec3D, gpa: std.mem.Allocator) std.mem.Allocator.Error![]u8 {
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(gpa);
+    const parts = .{ self.x_coord, self.y_coord, self.z_coord };
+    const texts = .{ "(", ", ", ", " };
+    inline for (parts, texts) |value, text| {
+        const digits = try java.FloatingDecimal.toString(gpa, value);
+        defer gpa.free(digits);
+        try out.print(gpa, "{s}{s}", .{ text, digits });
+    }
+    try out.append(gpa, ')');
+    return out.toOwnedSlice(gpa);
 }

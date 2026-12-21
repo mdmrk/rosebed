@@ -61,6 +61,10 @@ test "vectors keep b1.7.3's signed zeros, rounding and misses" {
             var c = Vec3D.createVector(d(r, 0), d(r, 1), d(r, 2));
             c.rotateAroundY(r.arg(f32, 3));
             try expectVec(r, c);
+        } else if (r.is("toString")) {
+            const text = try a.toString(gpa);
+            defer gpa.free(text);
+            try r.expect([]const u8, 0, text);
         } else try cov.skip(gpa, &rec);
     }
     try cov.finish();

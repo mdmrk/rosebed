@@ -1,5 +1,7 @@
 const std = @import("std");
 
+const java = @import("java");
+
 const MovingObjectPosition = @import("MovingObjectPosition.zig");
 const Vec3D = @import("Vec3D.zig");
 
@@ -275,4 +277,19 @@ pub fn setBB(self: *AxisAlignedBB, other: *const AxisAlignedBB) void {
     self.max_x = other.max_x;
     self.max_y = other.max_y;
     self.max_z = other.max_z;
+}
+
+/// java: AxisAlignedBB.toString()Ljava/lang/String;
+pub fn toString(self: *const AxisAlignedBB, gpa: std.mem.Allocator) std.mem.Allocator.Error![]u8 {
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(gpa);
+    const parts = .{ self.min_x, self.min_y, self.min_z, self.max_x, self.max_y, self.max_z };
+    const texts = .{ "box[", ", ", ", ", " -> ", ", ", ", " };
+    inline for (parts, texts) |value, text| {
+        const digits = try java.FloatingDecimal.toString(gpa, value);
+        defer gpa.free(digits);
+        try out.print(gpa, "{s}{s}", .{ text, digits });
+    }
+    try out.append(gpa, ']');
+    return out.toOwnedSlice(gpa);
 }

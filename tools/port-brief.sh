@@ -108,9 +108,10 @@ grep -hE '^\s*pub fn|^pub const' test/parity/fixture.zig
 echo "// ../oracle/src/oracle/Out.java (out.rec(name).i(1).ret().d(2.0).end())"
 grep -hE '^\s*(public )?(Out|Rec|void|static|public)[^;=]*\(.*\{' ../oracle/src/oracle/Out.java | sed 's/{.*//'
 echo "// src/java"
-for m in int Math StrictMath Random string oop; do
+for m in int Math StrictMath Random string FloatingDecimal oop; do
   echo "java.$m: $(grep -oE '^pub (inline )?fn [A-Za-z0-9_]+\([^)]*\)' "src/java/$m.zig" | sed -E 's/^pub (inline )?fn //' | paste -sd' ')"
 done
+echo 'java.HashMap(K, V, Ctx) / java.HashSet(K, Ctx), JDK 8 iteration order; `.empty`, deinit(gpa), put(gpa, k, v) !?V (set: add !bool), get(k) ?V, getPtr, containsKey (set: contains), remove(gpa, k), clear(gpa), count(), iterator() with next() ?*Node (.key, .value) and remove(gpa). Ctx: java.StringContext, java.IntegerContext, or a struct with hashCode(k) i32 and equals(a, b) bool. Keys are not copied.'
 echo '```'
 echo
 

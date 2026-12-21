@@ -49,5 +49,5 @@ pub fn getType(_: *NBTTagFloat) i8 {
 
 /// java: NBTTagFloat.toString()Ljava/lang/String;
 pub fn toString(self: *const NBTTagFloat, gpa: std.mem.Allocator) std.mem.Allocator.Error![]u8 {
-    return java.string.floatingToString(gpa, self.float_value);
+    return java.FloatingDecimal.toString(gpa, self.float_value);
 }
