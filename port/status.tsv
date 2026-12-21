@@ -210,6 +210,13 @@ BlockPumpkin.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour
 BlockPumpkin.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
 BlockPumpkin.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
 BlockPumpkin.onBlockAdded(LWorld;III)V	verified	parity:BlockBehaviour	
+BlockRedstoneOre	ported	-	
+BlockRedstoneOre.<init>(IIZ)V	verified	parity:BlockBehaviour	
+BlockRedstoneOre.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockRedstoneOre.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockRedstoneOre.randomDisplayTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
+BlockRedstoneOre.tickRate()I	verified	parity:BlockBehaviour	
+BlockRedstoneOre.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockReed	ported	-	
 BlockReed.<init>(II)V	verified	parity:BlockBehaviour	
 BlockReed.canBlockStay(LWorld;III)Z	verified	parity:BlockBehaviour	
