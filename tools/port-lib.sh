@@ -19,7 +19,8 @@ first_failure() { # prints the first errors of the first failing check
     out="$("${guard[@]}" zig build "${jobs[@]}" $step 2>&1)"; code=$?
     if ((code)); then
       echo "\`zig build $step\` failed (exit $code; 124 is a timeout, 137 out of memory):"
-      grep -vE "^\s*\+-|^Build Summary|^failed command|transitive failure" <<<"$out" | head -n 60
+      grep -vE "^\s*\+-|^Build Summary|^failed command|transitive failure" <<<"$out" |
+        awk '/^ *\/usr\/lib\/zig\// { skip = 2; next } skip > 0 { skip--; next } { print }' | head -n 60
       return 1
     fi
   done

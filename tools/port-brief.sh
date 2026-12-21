@@ -128,7 +128,9 @@ if [[ "$examples" == "--examples" && "$layer" == 03-* ]]; then
   echo "### BlockCactus.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/BlockCactus.java
   echo "### src/mc/block/BlockCactus.zig"; fence zig src/mc/block/BlockCactus.zig
 fi
-if [[ "$examples" == "--examples" ]]; then
+only_blocks=1
+for c in "${classes[@]}"; do [[ "$c" == Block* ]] || only_blocks=""; done
+if [[ "$examples" == "--examples" && -z "$only_blocks" ]]; then
   echo "## Worked example (unit base-1, NibbleArray): port, fixture generator, parity test"
   echo
   echo "### src/mc/util/NibbleArray.zig"; fence zig src/mc/util/NibbleArray.zig
