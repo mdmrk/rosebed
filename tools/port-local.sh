@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Porting loop on a local model (Ollama, or any OpenAI-compatible server such as Strata). Same gate as tools/port-loop.sh: the port is
+# Porting loop on a local model (Ollama, or any OpenAI-compatible server such as llama.cpp or Strata). Same gate as tools/port-loop.sh: the port is
 # committed only when build, tests, parity and `port -- check` pass. A unit the model cannot
 # get green in --rounds attempts is reset and listed in port/logs/local-failed.txt, which
 # tools/port-loop.sh (Claude) then picks up: run it with --skip "" as usual, these units are
@@ -12,6 +12,8 @@
 #   --rounds R     attempts per unit, each one fed the previous errors (default 4)
 #   --model M      Ollama model (default qwen3-coder:30b)
 #   --ctx TOKENS   context window passed to Ollama (default 32768)
+#   --llama        use the llama.cpp server on port 8080 (`qwen4-serve cpu`), with the sampling
+#                  settings the server was started with
 #   --strata       use the Strata server instead: port and API key come from the launch preset in
 #                  ~/.config/strata/launch-presets (PRESET: file name; default the most recent),
 #                  the model name from its /v1/models. Any other OpenAI-compatible server: --host
@@ -24,7 +26,7 @@ cd "$(dirname "$0")/.."
 source tools/port-lib.sh
 
 max=100000; until=""; max_lines=400; rounds=4
-model="qwen3-coder:30b"; ctx=32768; host="http://localhost:11434"; api=ollama; key="${PORT_LOCAL_KEY:-}"; strata=""
+model="qwen3-coder:30b"; ctx=32768; host="http://localhost:11434"; api=ollama; sampling='{"temperature": 0.2}'; key="${PORT_LOCAL_KEY:-}"; strata=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --max) max="$2"; shift ;;
@@ -35,6 +37,7 @@ while [[ $# -gt 0 ]]; do
     --ctx) ctx="$2"; shift ;;
     --host) host="$2"; shift ;;
     --openai) api=openai ;;
+    --llama) api=openai; host="http://localhost:8080"; sampling='{}' ;;
     --strata) strata=1; if [[ "${2:-}" != "" && "${2:0:2}" != "--" ]]; then strata="$2"; shift; fi ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
@@ -165,8 +168,8 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
 
 ask() { # messages-file reply-file
   if [[ "$api" == openai ]]; then
-    jq -n --arg model "$model" --slurpfile msgs "$1" \
-      '{model: $model, messages: $msgs[0], stream: false, temperature: 0.2, max_tokens: 32768}' |
+    jq -n --arg model "$model" --argjson sampling "$sampling" --slurpfile msgs "$1" \
+      '{model: $model, messages: $msgs[0], stream: false, max_tokens: 32768} + $sampling' |
       curl -sf "${auth[@]}" -H "Content-Type: application/json" "$host/v1/chat/completions" -d @- |
       jq -r '.choices[0].message.content // empty' >"$2"
     return

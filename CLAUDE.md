@@ -25,7 +25,7 @@ zig build -Doptimize=fast        # client + server into zig-out/bin (debug build
 zig build test                   # unit tests
 zig build parity                 # parity tests vs fixtures recorded from the real game
 zig build port -- check|report|next|show <unit>|mark …   # porting tracker
-tools/port-local.sh              # loop on a local model (Ollama, qwen3-coder); failures go to Claude
+tools/port-local.sh              # loop on a local model (--llama: llama.cpp; --strata; default Ollama); failures go to Claude
 tools/port-loop.sh               # Claude loop, one session per unit (sonnet; see the script header)
 tools/port-brief.sh <unit>       # the dossier a porting session works from
 ../oracle/fixture.sh <Name>      # record fixtures from the real game (Java 8)
