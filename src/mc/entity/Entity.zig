@@ -12,11 +12,20 @@ pub const Kind = enum {
     }
 };
 
-// TODO(port: Entity): only the position MovingObjectPosition reads so far.
+// TODO(port: Entity): only the fields other classes read or write so far.
 kind: Kind = .plain,
 pos_x: f64 = 0,
 pos_y: f64 = 0,
 pos_z: f64 = 0,
+motion_x: f64 = 0,
+motion_y: f64 = 0,
+motion_z: f64 = 0,
+rotation_yaw: f32 = 0,
+rotation_pitch: f32 = 0,
+on_ground: bool = false,
+is_in_web: bool = false,
+is_dead: bool = false,
+fall_distance: f32 = 0,
 
 pub fn attackEntityFrom(_: *Entity, _: ?*Entity, _: i32) bool {
     @panic("TODO(port: Entity)");

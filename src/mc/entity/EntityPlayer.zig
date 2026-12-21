@@ -1,9 +1,12 @@
+const EntityLiving = @import("EntityLiving.zig");
 const StatBase = @import("../stats/StatBase.zig");
 
 const EntityPlayer = @This();
 
+pub const Base = EntityLiving;
+
 // TODO(port: EntityPlayer): only what Block reads so far.
-placeholder: u8 = 0,
+base: EntityLiving = .{},
 
 pub fn canHarvestBlock(_: *EntityPlayer, _: anytype) bool {
     @panic("TODO(port: EntityPlayer)");
