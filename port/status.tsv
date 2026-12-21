@@ -121,6 +121,28 @@ IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behav
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Item	verified	parity:Item	
 Item.<clinit>()V	blocked	-	builds every Item subclass instance (items-1..4, ItemMap, ItemBlock...) and calls StatList.func_25151_b; none ported yet; only itemRand/itemsList are in Item.zig
+ItemStack	ported	-	
+ItemStack.<init>(III)V	verified	parity:ItemStack	
+ItemStack.<init>(LNBTTagCompound;)V	verified	parity:ItemStack	
+ItemStack.areItemStacksEqual(LItemStack;LItemStack;)Z	verified	parity:ItemStack	
+ItemStack.copy()LItemStack;	verified	parity:ItemStack	
+ItemStack.getHasSubtypes()Z	verified	parity:ItemStack	
+ItemStack.getItem()LItem;	verified	parity:ItemStack	
+ItemStack.getItemDamage()I	verified	parity:ItemStack	
+ItemStack.getItemDamageForDisplay()I	verified	parity:ItemStack	
+ItemStack.getItemName()Ljava/lang/String;	verified	parity:ItemStack	
+ItemStack.getMaxDamage()I	verified	parity:ItemStack	
+ItemStack.getMaxStackSize()I	verified	parity:ItemStack	
+ItemStack.isItemDamaged()Z	verified	parity:ItemStack	
+ItemStack.isItemEqual(LItemStack;)Z	verified	parity:ItemStack	
+ItemStack.isItemStackDamageable()Z	verified	parity:ItemStack	
+ItemStack.isItemStackEqual(LItemStack;)Z	verified	parity:ItemStack	
+ItemStack.isStackEqual(LItemStack;)Z	verified	parity:ItemStack	
+ItemStack.isStackable()Z	verified	parity:ItemStack	
+ItemStack.readFromNBT(LNBTTagCompound;)V	verified	parity:ItemStack	
+ItemStack.splitStack(I)LItemStack;	verified	parity:ItemStack	
+ItemStack.toString()Ljava/lang/String;	verified	parity:ItemStack	
+ItemStack.writeToNBT(LNBTTagCompound;)LNBTTagCompound;	verified	parity:ItemStack	
 J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
 J_CompactJsonFormatter	na	-	bundled argo JSON library; rosebed uses std.json
