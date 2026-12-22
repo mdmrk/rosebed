@@ -11,6 +11,7 @@ pub const Kind = enum {
     liquids,
     dungeons,
     world_gen_pumpkin,
+    cactus,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -20,6 +21,7 @@ pub const Kind = enum {
             .liquids => @import("WorldGenLiquids.zig"),
             .dungeons => @import("WorldGenDungeons.zig"),
             .world_gen_pumpkin => @import("WorldGenPumpkin.zig"),
+            .cactus => @import("WorldGenCactus.zig"),
         };
     }
 };

@@ -897,6 +897,8 @@ World.isBlockIndirectlyProvidingPowerTo(IIII)Z	ported	-
 World.isBlockNormalCube(III)Z	ported	-	
 World.isBlockOpaqueCube(III)Z	ported	-	
 World.isBlockProvidingPowerTo(IIII)Z	ported	-	
+WorldGenCactus.<init>()V	verified	parity:WorldGenBehaviour	
+WorldGenCactus.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenDungeons.<init>()V	verified	parity:WorldGenBehaviour	
 WorldGenDungeons.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenDungeons.pickCheckLootItem(Ljava/util/Random;)LItemStack;	verified	parity:WorldGenBehaviour	
