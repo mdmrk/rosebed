@@ -23,6 +23,7 @@ pub const Kind = enum {
     lakes,
     trees,
     forest,
+    world_gen_taiga1,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -44,6 +45,7 @@ pub const Kind = enum {
             .lakes => @import("WorldGenLakes.zig"),
             .trees => @import("WorldGenTrees.zig"),
             .forest => @import("WorldGenForest.zig"),
+            .world_gen_taiga1 => @import("WorldGenTaiga1.zig"),
         };
     }
 };

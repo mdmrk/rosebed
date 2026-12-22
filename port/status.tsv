@@ -928,6 +928,8 @@ WorldGenPumpkin.<init>()V	verified	parity:WorldGenBehaviour
 WorldGenPumpkin.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenReed.<init>()V	verified	parity:WorldGenBehaviour	
 WorldGenReed.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
+WorldGenTaiga1.<init>()V	verified	parity:WorldGenBehaviour	
+WorldGenTaiga1.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenTallGrass.<init>(II)V	verified	parity:WorldGenBehaviour	
 WorldGenTallGrass.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenTrees.<init>()V	verified	parity:WorldGenBehaviour	
