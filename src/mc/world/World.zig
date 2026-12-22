@@ -39,6 +39,8 @@ provider: ?*WorldProvider = null,
 chunk_hooks: ?ChunkHooks = null,
 light_hooks: ?LightHooks = null,
 skylight_subtracted: i32 = 0,
+// TODO(port: World) loads it from the save handler.
+world_info: ?*WorldInfo = null,
 
 // What ChunkCache and MetadataChunkBlock call, apart from `Hooks` (tests only).
 pub const LightHooks = struct {
@@ -499,8 +501,8 @@ pub fn playerEntities(_: *World) []const *EntityPlayer {
     @panic("TODO(port: World)");
 }
 
-pub fn worldInfo(_: *World) *WorldInfo {
-    @panic("TODO(port: storage-2)");
+pub fn worldInfo(self: *World) *WorldInfo {
+    return self.world_info orelse @panic("TODO(port: World)");
 }
 
 pub fn worldProvider(self: *World) *WorldProvider {

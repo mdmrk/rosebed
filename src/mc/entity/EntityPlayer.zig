@@ -6,6 +6,7 @@ const EntityLiving = @import("EntityLiving.zig");
 const InventoryPlayer = @import("InventoryPlayer.zig");
 const IInventory = @import("../item/IInventory.zig");
 const ItemStack = @import("../item/ItemStack.zig");
+const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const StatBase = @import("../stats/StatBase.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
 const EnumStatus = @import("../util/EnumStatus.zig").EnumStatus;
@@ -18,6 +19,11 @@ pub const Base = EntityLiving;
 base: EntityLiving = .{},
 inventory: InventoryPlayer = .{},
 fish_entity: ?*EntityFish = null,
+
+// TODO(port: EntityPlayer)
+pub fn writeToNBT(_: *EntityPlayer, _: *NBTTagCompound) void {
+    @panic("TODO(port: EntityPlayer)");
+}
 
 pub fn swingItem(_: *EntityPlayer) void {
     @panic("TODO(port: EntityPlayer)");

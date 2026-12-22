@@ -604,6 +604,8 @@ ChunkCache.isBlockOpaqueCube(III)Z	verified	parity:ChunkCache
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
+ChunkProvider	verified	parity:ChunkProvider	
+ChunkProvider.<init>(LWorld;LIChunkLoader;LIChunkProvider;)V	ported	-	
 ChunkProviderGenerate	verified	parity:ChunkProviderGenerate	
 ChunkProviderGenerate.prepareChunk(II)LChunk;	ported	-	
 ChunkProviderGenerate.provideChunk(II)LChunk;	ported	-	
@@ -668,6 +670,8 @@ GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
 IBlockAccess	ported	-	
+IChunkLoader	verified	parity:ChunkProvider	
+IChunkProvider	verified	parity:ChunkProvider	
 ICrafting	ported	-	
 IInventory	ported	-	
 IProgressUpdate	ported	-	abstract; fat-pointer interface
@@ -971,6 +975,7 @@ World.isBlockIndirectlyProvidingPowerTo(IIII)Z	ported	-
 World.isBlockNormalCube(III)Z	ported	-	
 World.isBlockOpaqueCube(III)Z	ported	-	
 World.isBlockProvidingPowerTo(IIII)Z	ported	-	
+WorldBlockPositionType	verified	parity:WorldBlockPositionType	
 WorldChunkManager	verified	parity:WorldChunkManager	
 WorldChunkManagerHell	verified	parity:WorldChunkManager	
 WorldGenBigTree	verified	parity:WorldGenBehaviour	
@@ -1014,3 +1019,5 @@ WorldGenTallGrass.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldG
 WorldGenTrees.<init>()V	verified	parity:WorldGenBehaviour	
 WorldGenTrees.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenerator	ported	-	
+WorldInfo	verified	parity:WorldInfo	
+WorldInfo.getNBTTagCompoundWithPlayer(Ljava/util/List;)LNBTTagCompound;	ported	-	

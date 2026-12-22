@@ -9,6 +9,7 @@ test {
     _ = @import("Chunk.zig");
     _ = @import("ChunkBlockMap.zig");
     _ = @import("ChunkCache.zig");
+    _ = @import("ChunkProvider.zig");
     _ = @import("ChunkProviderGenerate.zig");
     _ = @import("ChunkProviderHell.zig");
     _ = @import("ChunkProviderSky.zig");
@@ -61,8 +62,10 @@ test {
     _ = @import("TileEntitySign.zig");
     _ = @import("Vec3D.zig");
     _ = @import("TerrainBehaviour.zig");
+    _ = @import("WorldBlockPositionType.zig");
     _ = @import("WorldChunkManager.zig");
     _ = @import("WorldGenBehaviour.zig");
     _ = @import("WorldGenFire.zig");
     _ = @import("WorldGenerator.zig");
+    _ = @import("WorldInfo.zig");
 }

@@ -96,7 +96,7 @@ test "the overworld is generated and decorated like b1.7.3" {
             g.salt = r.arg(i32, 3);
             world.random_seed = r.arg(i64, 2);
             world.scheduled_updates_are_immediate = false;
-            provider.populate(&g, r.arg(i32, 0), r.arg(i32, 1));
+            provider.populate(undefined, r.arg(i32, 0), r.arg(i32, 1));
             try r.expect(i32, 0, g.reads);
             try r.expect(i32, 1, g.sets);
             try r.expect(i32, 2, g.log);

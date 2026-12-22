@@ -109,7 +109,7 @@ test "the Nether is generated and decorated like b1.7.3" {
             ground.log = 0;
             ground.placed.clearRetainingCapacity();
             provider.hell_rng.setSeed(r.arg(i64, 2));
-            provider.populate(&ground, r.arg(i32, 0), r.arg(i32, 1));
+            provider.populate(undefined, r.arg(i32, 0), r.arg(i32, 1));
             try r.expect(i32, 0, ground.reads);
             try r.expect(i32, 1, ground.sets);
             try r.expect(i32, 2, ground.log);

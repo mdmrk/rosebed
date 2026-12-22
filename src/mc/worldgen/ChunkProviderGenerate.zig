@@ -8,6 +8,7 @@ const Blocks = @import("../block/Blocks.zig");
 const Material = @import("../block/Material.zig");
 const IProgressUpdate = @import("../util/IProgressUpdate.zig");
 const Chunk = @import("../world/Chunk.zig");
+const IChunkProvider = @import("../world/IChunkProvider.zig");
 const World = @import("../world/World.zig");
 const ChunkProviderSky = @import("ChunkProviderSky.zig");
 const MapGenBase = @import("MapGenBase.zig");
@@ -25,9 +26,6 @@ const WorldGenTallGrass = @import("WorldGenTallGrass.zig");
 const ChunkProviderGenerate = @This();
 
 const BiomeGenBase = WorldChunkManager.BiomeGenBase;
-
-// TODO(port: storage-2) the interface; nothing here reads the argument of that type.
-const IChunkProvider = *anyopaque;
 
 // The only size of noise field the game asks for.
 const field_x = 5;
