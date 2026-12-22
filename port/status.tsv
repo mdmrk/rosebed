@@ -248,6 +248,11 @@ BlockMushroom.<init>(II)V	verified	parity:BlockBehaviour
 BlockMushroom.canBlockStay(LWorld;III)Z	verified	parity:BlockBehaviour	
 BlockMushroom.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockNetherrack.<init>(II)V	verified	parity:BlockBehaviour	
+BlockNote	ported	-	
+BlockNote.<init>(I)V	verified	parity:BlockBehaviour	
+BlockNote.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
+BlockNote.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockNote.playBlock(LWorld;IIIII)V	verified	parity:BlockBehaviour	
 BlockObsidian.<init>(II)V	verified	parity:BlockBehaviour	
 BlockObsidian.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockObsidian.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	

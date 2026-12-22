@@ -34,6 +34,7 @@ pub const BlockLog = @import("block/BlockLog.zig");
 pub const BlockMobSpawner = @import("block/BlockMobSpawner.zig");
 pub const BlockMushroom = @import("block/BlockMushroom.zig");
 pub const BlockNetherrack = @import("block/BlockNetherrack.zig");
+pub const BlockNote = @import("block/BlockNote.zig");
 pub const BlockObsidian = @import("block/BlockObsidian.zig");
 pub const BlockOre = @import("block/BlockOre.zig");
 pub const BlockOreStorage = @import("block/BlockOreStorage.zig");
