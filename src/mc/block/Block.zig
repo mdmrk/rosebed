@@ -80,6 +80,7 @@ pub const Kind = enum {
     BlockStep,
     BlockSnow,
     BlockTorch,
+    BlockStairs,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -136,6 +137,7 @@ pub const Kind = enum {
             .BlockStep => @import("BlockStep.zig"),
             .BlockSnow => @import("BlockSnow.zig"),
             .BlockTorch => @import("BlockTorch.zig"),
+            .BlockStairs => @import("BlockStairs.zig"),
         };
     }
 };
