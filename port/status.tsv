@@ -370,6 +370,7 @@ BlockRedstoneTorch.onBlockRemoval(LWorld;III)V	verified	parity:BlockBehaviour
 BlockRedstoneTorch.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
 BlockRedstoneTorch.randomDisplayTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockRedstoneTorch.tickRate()I	verified	parity:BlockBehaviour	
+BlockRedstoneWire	verified	parity:BlockBehaviour	
 BlockReed	ported	-	
 BlockReed.<init>(II)V	verified	parity:BlockBehaviour	
 BlockReed.canBlockStay(LWorld;III)Z	verified	parity:BlockBehaviour	

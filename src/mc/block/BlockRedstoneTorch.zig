@@ -23,8 +23,7 @@ pub var torch_updates: std.ArrayList(RedstoneUpdateInfo) = .empty;
 /// java: BlockRedstoneTorch.getBlockTextureFromSideAndMetadata(II)I
 pub fn getBlockTextureFromSideAndMetadata(self: *BlockRedstoneTorch, face: i32, meta: i32) i32 {
     if (face == 1) {
-        // TODO(port: BlockRedstoneTorch): redstoneWire is not ported; 164 is the texture index it is built with.
-        const wire = Block.blocksList[Blocks.id.redstoneWire] orelse return 164;
+        const wire = Block.blocksList[Blocks.id.redstoneWire].?;
         return oop.virtual(Block, "getBlockTextureFromSideAndMetadata", wire, .{ face, meta });
     }
 

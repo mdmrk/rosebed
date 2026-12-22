@@ -154,7 +154,7 @@ pub fn onNeighborBlockChange(self: *BlockDoor, world: *World, x: i32, y: i32, z:
         if (world.getBlockId(x, y - 1, z) != self.base.block_id) {
             _ = world.setBlockWithNotify(x, y, z, 0);
         }
-        if (neighbor_id > 0 and neighbor_id < 256 and Block.blocksList[@intCast(neighbor_id)].?.canProvidePower()) {
+        if (neighbor_id > 0 and neighbor_id < 256 and oop.virtual(Block, "canProvidePower", Block.blocksList[@intCast(neighbor_id)].?, .{})) {
             oop.virtual(BlockDoor, "onNeighborBlockChange", self, .{ world, x, y - 1, z, neighbor_id });
         }
     } else {
@@ -174,7 +174,7 @@ pub fn onNeighborBlockChange(self: *BlockDoor, world: *World, x: i32, y: i32, z:
             if (!world.isMultiplayerWorld()) {
                 self.base.dropBlockAsItem(world, x, y, z, meta);
             }
-        } else if (neighbor_id > 0 and neighbor_id < 256 and Block.blocksList[@intCast(neighbor_id)].?.canProvidePower()) {
+        } else if (neighbor_id > 0 and neighbor_id < 256 and oop.virtual(Block, "canProvidePower", Block.blocksList[@intCast(neighbor_id)].?, .{})) {
             const powered = world.isBlockIndirectlyGettingPowered(x, y, z) or world.isBlockIndirectlyGettingPowered(x, y + 1, z);
             oop.virtual(BlockDoor, "onPoweredBlockChange", self, .{ world, x, y, z, powered });
         }

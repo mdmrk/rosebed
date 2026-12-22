@@ -85,6 +85,7 @@ pub const Kind = enum {
     BlockFlowing,
     BlockRedstoneTorch,
     BlockRedstoneRepeater,
+    BlockRedstoneWire,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -146,6 +147,7 @@ pub const Kind = enum {
             .BlockFlowing => @import("BlockFlowing.zig"),
             .BlockRedstoneTorch => @import("BlockRedstoneTorch.zig"),
             .BlockRedstoneRepeater => @import("BlockRedstoneRepeater.zig"),
+            .BlockRedstoneWire => @import("BlockRedstoneWire.zig"),
         };
     }
 };

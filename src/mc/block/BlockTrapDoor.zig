@@ -135,7 +135,7 @@ pub fn onNeighborBlockChange(self: *BlockTrapDoor, world: *World, x: i32, y: i32
             _ = world.setBlockWithNotify(x, y, z, 0);
             self.base.dropBlockAsItem(world, x, y, z, meta);
         }
-        if (neighbor_id > 0 and Block.blocksList[@intCast(neighbor_id)].?.canProvidePower()) {
+        if (neighbor_id > 0 and oop.virtual(Block, "canProvidePower", Block.blocksList[@intCast(neighbor_id)].?, .{})) {
             const powered = world.isBlockIndirectlyGettingPowered(x, y, z);
             oop.virtual(BlockTrapDoor, "onPoweredBlockChange", self, .{ world, x, y, z, powered });
         }

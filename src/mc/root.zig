@@ -48,6 +48,7 @@ pub const BlockPumpkin = @import("block/BlockPumpkin.zig");
 pub const BlockRail = @import("block/BlockRail.zig");
 pub const BlockRedstoneOre = @import("block/BlockRedstoneOre.zig");
 pub const BlockRedstoneTorch = @import("block/BlockRedstoneTorch.zig");
+pub const BlockRedstoneWire = @import("block/BlockRedstoneWire.zig");
 pub const BlockRedstoneRepeater = @import("block/BlockRedstoneRepeater.zig");
 pub const BlockReed = @import("block/BlockReed.zig");
 pub const Blocks = @import("block/Blocks.zig");
