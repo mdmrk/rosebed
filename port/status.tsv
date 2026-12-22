@@ -6,6 +6,14 @@ key	status	evidence	note
 AxisAlignedBB	verified	parity:AxisAlignedBB	
 AxisAlignedBB.<clinit>()V	na	-	static fields are initialised in their declarations (empty pool, counter 0)
 AxisAlignedBB.toString()Ljava/lang/String;	verified	parity:AxisAlignedBB	needs java Double.toString (shortest-repr formatting) in src/java; debug-only
+BiomeGenBase	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenDesert	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenForest	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenHell	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenRainforest	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenSky	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenSwamp	blocked	-	port-loop: failed twice, see port/logs/biomes.log
+BiomeGenTaiga	blocked	-	port-loop: failed twice, see port/logs/biomes.log
 Block	ported	-	
 Block.<clinit>()V	blocked	-	needs every Block subclass (blocks-*), Item/ItemBlock and StatList, none ported yet; only the StepSound statics are in Block.zig
 Block.<init>(IILMaterial;)V	verified	parity:Block	
@@ -854,6 +862,7 @@ ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
 ServerWindowAdapter	na	-	Swing server console/logging
+SpawnListEntry	blocked	-	port-loop: failed twice, see port/logs/biomes.log
 StatCollector	verified	parity:StatCollector	
 StatCollector.<init>()V	na	-	empty constructor, static class
 StepSound	verified	parity:Registry1	
