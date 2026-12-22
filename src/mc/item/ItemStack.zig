@@ -208,7 +208,7 @@ pub fn onDestroyBlock(self: *ItemStack, id: i32, x: i32, y: i32, z: i32, player:
 
 /// java: ItemStack.getDamageVsEntity(LEntity;)I
 pub fn getDamageVsEntity(self: *const ItemStack, entity: *Entity) i32 {
-    return self.getItem().getDamageVsEntity(entity);
+    return oop.virtual(Item, "getDamageVsEntity", self.getItem(), .{entity});
 }
 
 /// java: ItemStack.canHarvestBlock(LBlock;)Z

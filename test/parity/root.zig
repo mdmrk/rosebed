@@ -22,6 +22,7 @@ test {
     _ = @import("ItemDye.zig");
     _ = @import("ItemStack.zig");
     _ = @import("Items2.zig");
+    _ = @import("Items3.zig");
     _ = @import("JavaFloating.zig");
     _ = @import("JavaHashMap.zig");
     _ = @import("JavaInt.zig");

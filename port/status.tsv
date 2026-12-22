@@ -638,6 +638,7 @@ IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay be
 Item	verified	parity:Item	
 Item.<clinit>()V	blocked	-	builds every Item subclass instance (items-1..4, ItemMap, ItemBlock...) and calls StatList.func_25151_b; none ported yet; only itemRand/itemsList are in Item.zig
 ItemArmor	verified	parity:ItemArmor	
+ItemAxe	verified	parity:Items3	
 ItemBed	verified	parity:ItemBed	
 ItemBlock	verified	parity:ItemBlock	
 ItemBoat	ported	-	
@@ -646,7 +647,9 @@ ItemBow	ported	-
 ItemBow.<init>(I)V	verified	parity:ItemBow	
 ItemBucket	ported	-	
 ItemBucket.<init>(II)V	verified	parity:ItemBucket	
+ItemCloth	verified	parity:Items3	
 ItemCoal	verified	parity:ItemCoal	
+ItemCookie	verified	parity:Items3	
 ItemDoor	verified	parity:ItemDoor	
 ItemDye	ported	-	
 ItemDye.<clinit>()V	verified	parity:ItemDye	
@@ -662,12 +665,15 @@ ItemFood.<init>(IIZ)V	verified	parity:Items2
 ItemFood.getHealAmount()I	verified	parity:Items2	
 ItemFood.getIsWolfsFavoriteMeat()Z	verified	parity:Items2	
 ItemHoe	verified	parity:Items2	
+ItemLeaves	verified	parity:Items3	
+ItemLog	verified	parity:Items3	
 ItemMapBase	ported	-	
 ItemMapBase.<init>(I)V	verified	parity:Items2	
 ItemMinecart	ported	-	
 ItemMinecart.<init>(II)V	verified	parity:Items2	
 ItemPainting	ported	-	
 ItemPainting.<init>(I)V	verified	parity:Items2	
+ItemPickaxe	verified	parity:Items3	
 ItemRecord	verified	parity:Items2	
 ItemRedstone	verified	parity:Items2	
 ItemReed	verified	parity:Items2	
@@ -677,6 +683,9 @@ ItemSeeds	verified	parity:Items2
 ItemShears	verified	parity:Items2	
 ItemSign	ported	-	
 ItemSign.<init>(I)V	verified	parity:Items2	
+ItemSnowball	ported	-	
+ItemSnowball.<init>(I)V	verified	parity:Items3	
+ItemSpade	verified	parity:Items3	
 ItemStack	ported	-	
 ItemStack.<init>(III)V	verified	parity:ItemStack	
 ItemStack.<init>(LNBTTagCompound;)V	verified	parity:ItemStack	
@@ -699,6 +708,8 @@ ItemStack.readFromNBT(LNBTTagCompound;)V	verified	parity:ItemStack
 ItemStack.splitStack(I)LItemStack;	verified	parity:ItemStack	
 ItemStack.toString()Ljava/lang/String;	verified	parity:ItemStack	
 ItemStack.writeToNBT(LNBTTagCompound;)LNBTTagCompound;	verified	parity:ItemStack	
+ItemSword	verified	parity:Items3	
+ItemTool	verified	parity:Items3	
 J_ArrayNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_ChainedFunctor	na	-	bundled argo JSON library; rosebed uses std.json
 J_CompactJsonFormatter	na	-	bundled argo JSON library; rosebed uses std.json
