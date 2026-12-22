@@ -203,6 +203,7 @@ pub const WatchableObject = @import("util/WatchableObject.zig");
 pub const WorldGenFire = @import("worldgen/WorldGenFire.zig");
 pub const WorldGenerator = @import("worldgen/WorldGenerator.zig");
 pub const WorldGenFlowers = @import("worldgen/WorldGenFlowers.zig");
+pub const WorldGenLiquids = @import("worldgen/WorldGenLiquids.zig");
 pub const WorldInfo = @import("world/WorldInfo.zig");
 pub const WorldProvider = @import("world/WorldProvider.zig");
 
