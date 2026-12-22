@@ -28,6 +28,7 @@ const client = side == .client;
 // TODO(port: blocks-*): one tag per class Block.<clinit> instantiates (Blocks.zig), named after it.
 pub const Kind = enum {
     plain,
+    BlockFurnace,
     BlockDispenser,
     BlockSign,
     BlockPistonBase,
@@ -78,6 +79,7 @@ pub const Kind = enum {
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => Block,
+            .BlockFurnace => @import("BlockFurnace.zig"),
             .BlockDispenser => @import("BlockDispenser.zig"),
             .BlockSign => @import("BlockSign.zig"),
             .BlockPistonBase => @import("BlockPistonBase.zig"),
