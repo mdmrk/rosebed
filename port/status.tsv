@@ -575,6 +575,7 @@ ThreadServerApplication	na	-	Java thread wrapper; rosebed owns its threading/IO 
 ThreadSleepForever	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadStatSyncherReceive	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadStatSyncherSend	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+TileEntityPiston	ported	-	
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Vec3D	verified	parity:Vec3D	
 Vec3D.<clinit>()V	na	-	only creates the pool; Vec3D is a value type (PORTING.md 3.7)

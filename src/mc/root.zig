@@ -112,6 +112,7 @@ pub const StepSound = @import("block/StepSound.zig");
 pub const StepSoundSand = @import("block/StepSoundSand.zig");
 pub const StepSoundStone = @import("block/StepSoundStone.zig");
 pub const StringTranslate = @import("misc/StringTranslate.zig");
+pub const TileEntityPiston = @import("block/TileEntityPiston.zig");
 pub const Vec3D = @import("util/Vec3D.zig");
 pub const World = @import("world/World.zig");
 pub const WatchableObject = @import("util/WatchableObject.zig");
