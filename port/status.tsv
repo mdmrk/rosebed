@@ -809,6 +809,7 @@ NextTickListEntry	verified	parity:NextTickListEntry
 NibbleArray	verified	parity:NibbleArray	
 NibbleArray.isValid()Z	verified	parity:NibbleArray	
 NoiseGenerator.<init>()V	verified	parity:TerrainBehaviour	
+NoiseGenerator2.<init>()V	na	-	unseeded constructor, never called
 NoiseGeneratorOctaves.<init>(Ljava/util/Random;I)V	verified	parity:TerrainBehaviour	
 NoiseGeneratorOctaves.func_4109_a([DIIIIDDD)[D	verified	parity:TerrainBehaviour	
 NoiseGeneratorOctaves.func_806_a(DD)D	verified	parity:TerrainBehaviour	
