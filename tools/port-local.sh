@@ -110,6 +110,11 @@ Allowed paths:
   `oracle.fixtures`, shaped like the NibbleArray example.
 - `test/parity/<Class>.zig`, the parity test, shaped like the NibbleArray example.
 
+In the generator, call the game's class by its full name (`net.minecraft.src.<Class>`) when the
+generator has the same name. When it touches items, blocks, recipes or entities, the first line of
+`run` is `net.minecraft.src.Block.blocksList.getClass();`: the game crashes with an
+ExceptionInInitializerError when `Item` loads before `Block`.
+
 Registration in `src/mc/root.zig` and `test/parity/root.zig` is done for you. Every Java method
 in the method list needs its `/// java: <id>` marker with the exact id shown there. When you
 get errors back, answer with the corrected complete files (only the ones that change).
@@ -171,6 +176,9 @@ own_file() { # path: may the model write this whole file? New ones and those of 
 }
 
 apply_append() { # path body: the committed stub plus the declarations of the latest reply
+  if [[ "$1" == src/mc/*.zig ]] && ! git cat-file -e "HEAD:$1" 2>/dev/null; then
+    echo "$1: does not exist yet, so APPEND cannot extend it; send it whole with === FILE:"; return
+  fi
   if [[ "$1" != src/mc/*.zig || "$1" == *..* ]] || ! git show "HEAD:$1" 2>/dev/null | grep -q 'TODO(port'; then
     echo "$1: APPEND only works on stub files under src/mc"; return
   fi
@@ -224,10 +232,13 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
   done
   rm -rf "$out"
   ((${#zigs[@]})) && zig fmt "${zigs[@]}" 2>&1 | grep -v "^src/\|^test/" | head -20
-  local fx
-  for fx in "${fixtures[@]}"; do
-    "${guard[@]}" ../oracle/fixture.sh "$fx" >/tmp/port-local-fixture.$$ 2>&1 || { echo "../oracle/fixture.sh $fx failed:"; head -40 /tmp/port-local-fixture.$$; }
-  done
+  # Every generator of the unit, not only those of this reply: one that failed in an earlier round
+  # has no recorded file yet. One call, since they are all compiled together anyway.
+  mapfile -t fixtures < <(sed -nE 's|^\.\./oracle/.*/([^/]+)\.java$|\1|p' "$written")
+  if ((${#fixtures[@]})); then
+    "${guard[@]}" ../oracle/fixture.sh "${fixtures[@]}" >/tmp/port-local-fixture.$$ 2>&1 ||
+      { echo "../oracle/fixture.sh ${fixtures[*]} failed:"; grep -v '^Note: ' /tmp/port-local-fixture.$$ | head -60; }
+  fi
   rm -f /tmp/port-local-fixture.$$
   return 0
 }
