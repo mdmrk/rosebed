@@ -1,3 +1,5 @@
+const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
+
 const Entity = @This();
 
 pub const Kind = enum {
@@ -36,6 +38,12 @@ on_ground: bool = false,
 is_in_web: bool = false,
 is_dead: bool = false,
 fall_distance: f32 = 0,
+entity_id: i32 = 0,
+added_to_chunk: bool = false,
+chunk_coord_x: i32 = 0,
+chunk_coord_y: i32 = 0,
+chunk_coord_z: i32 = 0,
+bounding_box: AxisAlignedBB = .{ .min_x = 0, .min_y = 0, .min_z = 0, .max_x = 0, .max_y = 0, .max_z = 0 },
 
 pub fn attackEntityFrom(_: *Entity, _: ?*Entity, _: i32) bool {
     @panic("TODO(port: Entity)");

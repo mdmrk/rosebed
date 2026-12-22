@@ -6,6 +6,7 @@ test {
     _ = @import("Block.zig");
     _ = @import("BlockBehaviour.zig");
     _ = @import("ChatAllowedCharacters.zig");
+    _ = @import("Chunk.zig");
     _ = @import("ChunkBlockMap.zig");
     _ = @import("ChunkProviderGenerate.zig");
     _ = @import("ChunkProviderHell.zig");

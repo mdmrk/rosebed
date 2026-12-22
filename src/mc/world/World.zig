@@ -34,6 +34,26 @@ access: ?IBlockAccess = null,
 // `worldProvider.isHellWorld` and canMineBlock until their units are ported (tests only).
 hell_world: ?bool = null,
 mine_check: ?*const fn (*World, i32, i32, i32) bool = null,
+// The field `worldProvider` until its unit is ported (tests only).
+provider: ?*WorldProvider = null,
+chunk_hooks: ?ChunkHooks = null,
+
+// What Chunk calls, apart from `Hooks` (tests only).
+pub const ChunkHooks = struct {
+    ptr: *anyopaque,
+    vtable: *const VTable,
+
+    pub const VTable = struct {
+        scheduleLightingUpdate: *const fn (*anyopaque, EnumSkyBlock, i32, i32, i32, i32, i32, i32) void,
+        markBlocksDirtyVertical: *const fn (*anyopaque, i32, i32, i32, i32) void,
+        setBlockTileEntity: *const fn (*anyopaque, i32, i32, i32, ?*TileEntity) void,
+        removeBlockTileEntity: *const fn (*anyopaque, i32, i32, i32) void,
+        addLoadedTileEntity: *const fn (*anyopaque, *TileEntity) void,
+        func_31054_a: *const fn (*anyopaque, []const *TileEntity) void,
+        func_636_a: *const fn (*anyopaque, []const *Entity) void,
+        func_632_b: *const fn (*anyopaque, []const *Entity) void,
+    };
+};
 
 pub const Hooks = struct {
     ptr: *anyopaque,
@@ -88,6 +108,10 @@ pub fn findTopSolidBlock(self: *World, x: i32, z: i32) i32 {
 pub fn getHeightValue(self: *World, x: i32, z: i32) i32 {
     const h = self.hook();
     return h.vtable.getHeightValue(h.ptr, x, z);
+}
+
+fn chunkHook(self: *World) ChunkHooks {
+    return self.chunk_hooks orelse @panic("TODO(port: World)");
 }
 
 fn hook(self: *World) Hooks {
@@ -364,16 +388,52 @@ pub fn getClosestPlayer(_: *World, _: f64, _: f64, _: f64, _: f64) ?*EntityPlaye
     @panic("TODO(port: World)");
 }
 
-pub fn setBlockTileEntity(_: *World, _: i32, _: i32, _: i32, _: ?*TileEntity) void {
-    @panic("TODO(port: World)");
+pub fn setBlockTileEntity(self: *World, x: i32, y: i32, z: i32, tile: ?*TileEntity) void {
+    const h = self.chunkHook();
+    h.vtable.setBlockTileEntity(h.ptr, x, y, z, tile);
+}
+
+pub fn scheduleLightingUpdate(self: *World, kind: EnumSkyBlock, x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32) void {
+    const h = self.chunkHook();
+    h.vtable.scheduleLightingUpdate(h.ptr, kind, x0, y0, z0, x1, y1, z1);
+}
+
+pub fn markBlocksDirtyVertical(self: *World, x: i32, z: i32, y0: i32, y1: i32) void {
+    const h = self.chunkHook();
+    h.vtable.markBlocksDirtyVertical(h.ptr, x, z, y0, y1);
+}
+
+// `loadedTileEntityList.add`.
+pub fn addLoadedTileEntity(self: *World, tile: *TileEntity) void {
+    const h = self.chunkHook();
+    h.vtable.addLoadedTileEntity(h.ptr, tile);
+}
+
+// TODO(port: World) adds the tile entities of a loaded chunk.
+pub fn func_31054_a(self: *World, tiles: []const *TileEntity) void {
+    const h = self.chunkHook();
+    h.vtable.func_31054_a(h.ptr, tiles);
+}
+
+// TODO(port: World) adds the entities of a loaded chunk.
+pub fn func_636_a(self: *World, entities: []const *Entity) void {
+    const h = self.chunkHook();
+    h.vtable.func_636_a(h.ptr, entities);
+}
+
+// TODO(port: World) unloads the entities of a chunk.
+pub fn func_632_b(self: *World, entities: []const *Entity) void {
+    const h = self.chunkHook();
+    h.vtable.func_632_b(h.ptr, entities);
 }
 
 pub fn func_698_b(_: *World, _: i32, _: i32, _: i32, _: *TileEntity) void {
     @panic("TODO(port: World)");
 }
 
-pub fn removeBlockTileEntity(_: *World, _: i32, _: i32, _: i32) void {
-    @panic("TODO(port: World)");
+pub fn removeBlockTileEntity(self: *World, x: i32, y: i32, z: i32) void {
+    const h = self.chunkHook();
+    h.vtable.removeBlockTileEntity(h.ptr, x, y, z);
 }
 
 // TODO(port: worldprovider) `worldProvider.canRespawnHere`.
@@ -395,8 +455,8 @@ pub fn worldInfo(_: *World) *WorldInfo {
     @panic("TODO(port: storage-2)");
 }
 
-pub fn worldProvider(_: *World) *WorldProvider {
-    @panic("TODO(port: worldprovider)");
+pub fn worldProvider(self: *World) *WorldProvider {
+    return self.provider orelse @panic("TODO(port: worldprovider)");
 }
 
 pub fn loadItemData(_: *World, _: type, _: []const u8) ?*MapData {
@@ -412,7 +472,7 @@ pub fn getUniqueDataId(_: *World, _: []const u8) i32 {
 }
 
 pub fn getChunkFromBlockCoords(_: *World, _: i32, _: i32) *Chunk {
-    @panic("TODO(port: Chunk)");
+    @panic("TODO(port: World)");
 }
 
 pub fn getRandomSeed(self: *const World) i64 {
