@@ -321,6 +321,16 @@ BlockSapling.<init>(II)V	verified	parity:BlockBehaviour
 BlockSapling.damageDropped(I)I	verified	parity:BlockBehaviour	
 BlockSapling.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
 BlockSapling.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
+BlockSign	ported	-	
+BlockSign.<init>(ILjava/lang/Class;Z)V	verified	parity:BlockBehaviour	
+BlockSign.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockSign.getRenderType()I	verified	parity:BlockBehaviour	
+BlockSign.getSelectedBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
+BlockSign.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockSign.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockSign.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockSign.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
+BlockSign.setBlockBoundsBasedOnState(LIBlockAccess;III)V	verified	parity:BlockBehaviour	
 BlockSnowBlock.<init>(II)V	verified	parity:BlockBehaviour	
 BlockSnowBlock.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockSnowBlock.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
