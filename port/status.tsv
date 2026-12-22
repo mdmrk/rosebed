@@ -118,6 +118,12 @@ BlockCake.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour
 BlockCake.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
 BlockCake.setBlockBoundsBasedOnState(LIBlockAccess;III)V	verified	parity:BlockBehaviour	
 BlockCake.setBlockBoundsForItemRender()V	verified	parity:BlockBehaviour	
+BlockChest	ported	-	
+BlockChest.<init>(I)V	verified	parity:BlockBehaviour	
+BlockChest.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
+BlockChest.getBlockTexture(LIBlockAccess;IIII)I	verified	parity:BlockBehaviour	
+BlockChest.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
+BlockChest.isThereANeighborChest(LWorld;III)Z	verified	parity:BlockBehaviour	
 BlockClay.<init>(II)V	verified	parity:BlockBehaviour	
 BlockClay.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockClay.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	

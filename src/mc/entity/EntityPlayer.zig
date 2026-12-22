@@ -1,6 +1,7 @@
 const TileEntityDispenser = @import("../block/TileEntityDispenser.zig");
 const TileEntityFurnace = @import("../block/TileEntityFurnace.zig");
 const EntityLiving = @import("EntityLiving.zig");
+const IInventory = @import("../item/IInventory.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const StatBase = @import("../stats/StatBase.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
@@ -27,6 +28,10 @@ pub fn addStat(_: *EntityPlayer, _: ?*StatBase, _: i32) void {
 
 pub fn displayWorkbenchGUI(_: *EntityPlayer, _: i32, _: i32, _: i32) void {
     @panic("TODO(port: BlockWorkbench)");
+}
+
+pub fn displayGUIChest(_: *EntityPlayer, _: ?IInventory) void {
+    @panic("TODO(port: EntityPlayer)");
 }
 
 pub fn displayGUIFurnace(_: *EntityPlayer, _: *TileEntityFurnace) void {

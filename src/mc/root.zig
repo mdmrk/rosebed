@@ -10,6 +10,7 @@ pub const BlockBreakable = @import("block/BlockBreakable.zig");
 pub const BlockButton = @import("block/BlockButton.zig");
 pub const BlockCactus = @import("block/BlockCactus.zig");
 pub const BlockCake = @import("block/BlockCake.zig");
+pub const BlockChest = @import("block/BlockChest.zig");
 pub const BlockClay = @import("block/BlockClay.zig");
 pub const BlockCloth = @import("block/BlockCloth.zig");
 pub const BlockContainer = @import("block/BlockContainer.zig");
