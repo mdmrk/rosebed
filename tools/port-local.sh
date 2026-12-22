@@ -397,6 +397,7 @@ block_checked="$block_static updateTick randomDisplayTick onNeighborBlockChange 
 mark_verified() { # unit: verified only where a passing fixture records the method by name
   local cls id name tsv block
   while IFS=$'\t' read -r id cls name; do
+    grep -qF -- "$id"$'\tna\t' port/status.tsv && continue
     for tsv in test/parity/fixtures/"$cls".tsv test/parity/fixtures/"$cls".server.tsv; do
       [[ -f "$tsv" ]] || continue
       if cut -f1 "$tsv" | grep -qxF -e "$name" -e "$cls.$name"; then
