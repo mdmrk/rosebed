@@ -314,7 +314,11 @@ pub fn getEntitiesWithinAABBExcludingEntity(_: *World, _: ?*Entity, _: anytype) 
     @panic("TODO(port: World)");
 }
 
-pub fn getEntitiesWithinAABB(_: *World, _: type, _: anytype) []const *Entity {
+pub fn getEntitiesWithinAABB(_: *World, _: anytype, _: anytype) []const *Entity {
+    @panic("TODO(port: World)");
+}
+
+pub fn getClosestPlayer(_: *World, _: f64, _: f64, _: f64, _: f64) ?*EntityPlayer {
     @panic("TODO(port: World)");
 }
 

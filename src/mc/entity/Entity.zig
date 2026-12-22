@@ -49,6 +49,9 @@ pub fn ridingEntity(_: *Entity) ?*Entity {
 pub fn riddenByEntity(_: *Entity) ?*Entity {
     @panic("TODO(port: Entity)");
 }
+pub fn setLocationAndAngles(_: *Entity, _: f64, _: f64, _: f64, _: f32, _: f32) void {
+    @panic("TODO(port: Entity)");
+}
 pub fn setInPortal(_: *Entity) void {
     @panic("TODO(port: Entity)");
 }

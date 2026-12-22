@@ -28,7 +28,7 @@ pub fn initWithTexture(self: *BlockContainer, kind: Block.Kind, id: i32, texture
 /// java: BlockContainer.onBlockAdded(LWorld;III)V
 pub fn onBlockAdded(self: *BlockContainer, world: *World, x: i32, y: i32, z: i32) void {
     oop.super(BlockContainer, "onBlockAdded", self, .{ world, x, y, z });
-    world.setBlockTileEntity(x, y, z, self.getBlockEntity());
+    world.setBlockTileEntity(x, y, z, oop.virtual(BlockContainer, "getBlockEntity", self, .{}));
 }
 
 /// java: BlockContainer.onBlockRemoval(LWorld;III)V

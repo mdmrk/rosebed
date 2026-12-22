@@ -789,7 +789,22 @@ TileEntityFurnace.canInteractWith(LEntityPlayer;)Z	ported	-
 TileEntityFurnace.canSmelt()Z	ported	-	
 TileEntityFurnace.smeltItem()V	ported	-	
 TileEntityFurnace.updateEntity()V	ported	-	
+TileEntityMobSpawner	ported	-	
+TileEntityMobSpawner.<init>()V	verified	parity:TileEntityMobSpawner	
+TileEntityMobSpawner.getMobID()Ljava/lang/String;	verified	parity:TileEntityMobSpawner	
+TileEntityMobSpawner.readFromNBT(LNBTTagCompound;)V	verified	parity:TileEntityMobSpawner	
+TileEntityMobSpawner.setMobID(Ljava/lang/String;)V	verified	parity:TileEntityMobSpawner	
+TileEntityMobSpawner.updateDelay()V	verified	parity:TileEntityMobSpawner	
+TileEntityMobSpawner.writeToNBT(LNBTTagCompound;)V	verified	parity:TileEntityMobSpawner	
+TileEntityNote	verified	parity:TileEntityNote	
 TileEntityPiston	ported	-	
+TileEntityRecordPlayer	verified	parity:TileEntityRecordPlayer	
+TileEntitySign	ported	-	
+TileEntitySign.<init>()V	verified	parity:TileEntitySign	
+TileEntitySign.func_32001_a(Z)V	verified	parity:TileEntitySign	
+TileEntitySign.getIsEditAble()Z	verified	parity:TileEntitySign	
+TileEntitySign.readFromNBT(LNBTTagCompound;)V	verified	parity:TileEntitySign	
+TileEntitySign.writeToNBT(LNBTTagCompound;)V	verified	parity:TileEntitySign	
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Vec3D	verified	parity:Vec3D	
 Vec3D.<clinit>()V	na	-	only creates the pool; Vec3D is a value type (PORTING.md 3.7)

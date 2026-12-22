@@ -1,3 +1,5 @@
+const std = @import("std");
+
 const java = @import("java");
 const oop = java.oop;
 
@@ -7,6 +9,7 @@ const Block = @import("Block.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const Items = @import("../item/Items.zig");
 const Material = @import("Material.zig");
+const TileEntitySign = @import("TileEntitySign.zig");
 const World = @import("../world/World.zig");
 
 const BlockSign = @This();
@@ -80,10 +83,11 @@ pub fn isOpaqueCube(_: *BlockSign) bool {
     return false;
 }
 
+// Both signs are built with TileEntitySign.class.
 /// java: BlockSign.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockSign) ?*BlockContainer.TileEntity {
-    // TODO(port: blocks-9b) signEntityClass.newInstance() needs a comptime-known class, which cannot live in a runtime field
-    return null;
+    const tile = TileEntitySign.init(std.heap.smp_allocator) catch @panic("OOM");
+    return &tile.base;
 }
 
 /// java: BlockSign.idDropped(ILjava/util/Random;)I

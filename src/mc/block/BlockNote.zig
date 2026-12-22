@@ -1,3 +1,5 @@
+const std = @import("std");
+
 const java = @import("java");
 const oop = java.oop;
 
@@ -6,6 +8,7 @@ const World = @import("../world/World.zig");
 const Block = @import("Block.zig");
 const BlockContainer = @import("BlockContainer.zig");
 const Material = @import("Material.zig");
+const TileEntityNote = @import("TileEntityNote.zig");
 
 const BlockNote = @This();
 
@@ -13,22 +16,8 @@ pub const Base = BlockContainer;
 
 base: BlockContainer,
 
-// TODO(port: TileEntityNote) minimal stand-in until the tile entity is ported
-pub const TileEntityNote = struct {
-    previous_redstone_state: bool = false,
-
-    pub fn triggerNote(_: *TileEntityNote, _: *World, _: i32, _: i32, _: i32) void {}
-
-    pub fn changePitch(_: *TileEntityNote) void {}
-};
-
-// TODO(port: TileEntityNote) stand-in used for the tile entity at a position
-var placeholder_note: TileEntityNote = .{};
-
-// TODO(port: TileEntityNote) java casts the block's tile entity to TileEntityNote
 fn noteTile(world: *World, x: i32, y: i32, z: i32) *TileEntityNote {
-    _ = world.getBlockTileEntity(x, y, z);
-    return &placeholder_note;
+    return oop.cast(TileEntityNote, world.getBlockTileEntity(x, y, z).?);
 }
 
 /// java: BlockNote.<init>(I)V
@@ -86,8 +75,8 @@ pub fn onBlockClicked(self: *BlockNote, world: *World, x: i32, y: i32, z: i32, _
 
 /// java: BlockNote.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockNote) ?*BlockContainer.TileEntity {
-    // TODO(port: TileEntityNote) java returns a fresh TileEntityNote
-    return null;
+    const tile = TileEntityNote.init(std.heap.smp_allocator) catch @panic("OOM");
+    return &tile.base;
 }
 
 /// java: BlockNote.playBlock(LWorld;IIIII)V

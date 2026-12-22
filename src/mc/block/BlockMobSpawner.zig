@@ -1,6 +1,9 @@
+const std = @import("std");
+
 const Block = @import("Block.zig");
 const BlockContainer = @import("BlockContainer.zig");
 const Material = @import("Material.zig");
+const TileEntityMobSpawner = @import("TileEntityMobSpawner.zig");
 
 const BlockMobSpawner = @This();
 
@@ -15,8 +18,8 @@ pub fn init(self: *BlockMobSpawner, kind: Block.Kind, id: i32, texture: i32) voi
 
 /// java: BlockMobSpawner.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockMobSpawner) ?*BlockContainer.TileEntity {
-    // TODO(port: TileEntityMobSpawner)
-    return null;
+    const tile = TileEntityMobSpawner.init(std.heap.smp_allocator) catch @panic("OOM");
+    return &tile.base;
 }
 
 /// java: BlockMobSpawner.idDropped(ILjava/util/Random;)I

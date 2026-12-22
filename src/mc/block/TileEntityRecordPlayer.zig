@@ -8,16 +8,26 @@ const TileEntityRecordPlayer = @This();
 pub const Base = TileEntity;
 
 base: TileEntity,
+record: i32 = 0,
 
-// TODO(port: blocks-9b) only what TileEntity dispatches to.
-pub fn init(_: std.mem.Allocator) std.mem.Allocator.Error!*TileEntityRecordPlayer {
-    @panic("TODO(port: blocks-9b)");
+/// java: TileEntityRecordPlayer.<init>()V
+pub fn init(gpa: std.mem.Allocator) std.mem.Allocator.Error!*TileEntityRecordPlayer {
+    const self = try gpa.create(TileEntityRecordPlayer);
+    self.* = .{ .base = .init() };
+    self.base.kind = .record_player;
+    return self;
 }
 
-pub fn readFromNBT(_: *TileEntityRecordPlayer, _: *NBTTagCompound) void {
-    @panic("TODO(port: blocks-9b)");
+/// java: TileEntityRecordPlayer.readFromNBT(LNBTTagCompound;)V
+pub fn readFromNBT(self: *TileEntityRecordPlayer, var1: *NBTTagCompound) void {
+    self.base.readFromNBT(var1);
+    self.record = var1.getInteger("Record");
 }
 
-pub fn writeToNBT(_: *TileEntityRecordPlayer, _: *NBTTagCompound) void {
-    @panic("TODO(port: blocks-9b)");
+/// java: TileEntityRecordPlayer.writeToNBT(LNBTTagCompound;)V
+pub fn writeToNBT(self: *TileEntityRecordPlayer, var1: *NBTTagCompound) void {
+    self.base.writeToNBT(var1);
+    if (self.record > 0) {
+        var1.setInteger("Record", self.record) catch @panic("OOM");
+    }
 }

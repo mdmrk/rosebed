@@ -33,6 +33,10 @@ test {
     _ = @import("TileEntityChest.zig");
     _ = @import("TileEntityDispenser.zig");
     _ = @import("TileEntityFurnace.zig");
+    _ = @import("TileEntityMobSpawner.zig");
+    _ = @import("TileEntityNote.zig");
     _ = @import("TileEntityPiston.zig");
+    _ = @import("TileEntityRecordPlayer.zig");
+    _ = @import("TileEntitySign.zig");
     _ = @import("Vec3D.zig");
 }

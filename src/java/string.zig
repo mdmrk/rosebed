@@ -19,7 +19,8 @@ pub const Utf16Iterator = struct {
             it.i = it.bytes.len;
             return 0xFFFD;
         }
-        const cp = std.unicode.utf8Decode(it.bytes[it.i..][0..len]) catch {
+        // WTF-8, because a Java String may hold a lone surrogate.
+        const cp = std.unicode.wtf8Decode(it.bytes[it.i..][0..len]) catch {
             it.i += 1;
             return 0xFFFD;
         };
