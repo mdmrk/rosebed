@@ -898,4 +898,6 @@ World.isBlockNormalCube(III)Z	ported	-
 World.isBlockOpaqueCube(III)Z	ported	-	
 World.isBlockProvidingPowerTo(IIII)Z	ported	-	
 WorldGenFire	verified	parity:WorldGenFire	
+WorldGenFlowers.<init>(I)V	verified	parity:WorldGenBehaviour	
+WorldGenFlowers.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenerator	ported	-	
