@@ -124,8 +124,10 @@ A file outside this unit cannot be replaced. When a stub (its file says `TODO(po
 something you call, add it to the end of that file, with the body `@panic("TODO(port: <unit>)")`:
 
 === APPEND: src/mc/<folder>/<Class>.zig
-<only new functions that exist in the Java class, no fields>
+<only new functions that exist in the Java class, no fields; the imports are added for you>
 === END
+
+A type those functions name that has no file yet is a new stub: send it whole with === FILE:.
 EOF
 
 read -r -d '' format_blocks <<'EOF'
@@ -191,13 +193,19 @@ apply_append() { # path body: the committed stub plus the declarations of the la
   if [[ "$1" != src/mc/*.zig || "$1" == *..* ]] || ! git show "HEAD:$1" 2>/dev/null | grep -q 'TODO(port'; then
     echo "$1: APPEND only works on stub files under src/mc"; return
   fi
-  # Only signatures and panics: no fields, no globals, no statement before the panic.
-  if (( $(grep -c '^ *pub fn ' "$2") != $(grep -c '@panic("TODO(port' "$2") )) ||
-     grep -vE '^\s*(pub fn .*\{|@panic\("TODO\(port[^"]*"\);|\}|//.*)?\s*$' "$2" | grep -q .; then
-    echo "$1: APPEND takes only functions, each with the body \`@panic(\"TODO(port: <unit>)\")\` (never an empty or invented one), no fields"; return
-  fi
-  { git show "HEAD:$1"; echo; cat "$2"; } >"$1"
-  { echo "=== APPEND: $1"; cat "$2"; echo "=== END"; } >"$appended/${1//\//_}"
+  # Kept here and applied after every file of the reply is in place: imports look for them.
+  { echo "=== APPEND: $1"; cat "$2"; echo; echo "=== END"; } >"$appended/${1//\//_}"
+}
+
+apply_appends() { # every APPEND of the unit, again: the type an earlier one lacked may be here now
+  local f body path; body="$(mktemp)"
+  for f in "$appended"/*; do
+    [[ -f "$f" ]] || continue
+    path="$(sed -n '1s/^=== APPEND: //p' "$f")"
+    sed '1d;$d' "$f" >"$body"
+    python3 tools/port-append.py "$path" "$body" 2>&1
+  done
+  rm -f "$body"
 }
 
 register_test() { # zig file under test/parity
@@ -257,6 +265,7 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
     esac
   done
   rm -rf "$out"
+  apply_appends
   # Formatted before the fixes, which expect it, and after them; only the second one may complain.
   ((${#zigs[@]})) && zig fmt "${zigs[@]}" >/dev/null 2>&1
   local own=(); mapfile -t own < <(grep '\.zig$' "$written")
