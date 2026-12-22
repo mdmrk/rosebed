@@ -19,7 +19,7 @@ pub fn func_1138_a(gpa: std.mem.Allocator, in: *std.Io.Reader) ReadError!*NBTTag
 }
 
 // GZIPInputStream.readHeader
-fn readGzipHeader(in: *std.Io.Reader) ReadError!void {
+pub fn readGzipHeader(in: *std.Io.Reader) ReadError!void {
     var crc: std.hash.Crc32 = .init();
     const fixed = try in.takeArray(10);
     crc.update(fixed);

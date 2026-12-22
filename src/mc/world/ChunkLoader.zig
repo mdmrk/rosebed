@@ -141,14 +141,14 @@ fn readChunk(self: *ChunkLoader, gpa: std.mem.Allocator, world: *World, path: []
 }
 
 // Stands in for the garbage collector: a chunk that never reached the world.
-fn discard(chunk: *Chunk) void {
+pub fn discard(chunk: *Chunk) void {
     var it = chunk.chunk_tile_entity_map.iterator();
     while (it.next()) |node| node.value.destroy(chunk.gpa);
     chunk.deinit();
 }
 
 // Java's cast of a tag of another class throws, where the Zig getters would panic.
-fn checkType(tag: *const NBTTagCompound, key: []const u8, kind: NBTBase.Kind) error{ClassCast}!void {
+pub fn checkType(tag: *const NBTTagCompound, key: []const u8, kind: NBTBase.Kind) error{ClassCast}!void {
     for (tag.values()) |entry| {
         if (std.mem.eql(u8, entry.key, key) and entry.tag.kind != kind) return error.ClassCast;
     }

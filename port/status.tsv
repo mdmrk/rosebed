@@ -848,6 +848,10 @@ MaterialPortal	verified	parity:Registry1
 MaterialTransparent	verified	parity:Registry1	
 MathHelper	verified	parity:MathHelper	
 MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
+McRegionChunkLoader	ported	-	
+McRegionChunkLoader.<init>(Ljava/io/File;)V	verified	parity:RegionFile	
+McRegionChunkLoader.loadChunk(LWorld;II)LChunk;	verified	parity:RegionFile	
+McRegionChunkLoader.saveChunk(LWorld;LChunk;)V	verified	parity:RegionFile	
 MetadataChunkBlock	verified	parity:MetadataChunkBlock	
 MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
@@ -916,6 +920,29 @@ RailLogic.isConnectedTo(LRailLogic;)Z	verified	parity:RailLogic
 RailLogic.isInTrack(III)Z	verified	parity:RailLogic	
 RailLogic.setConnections(I)V	verified	parity:RailLogic	
 RedstoneUpdateInfo	ported	-	
+RegionFile	ported	-	
+RegionFile.<clinit>()V	verified	parity:RegionFile	
+RegionFile.<init>(Ljava/io/File;)V	verified	parity:RegionFile	
+RegionFile.func_22196_b()V	verified	parity:RegionFile	
+RegionFile.func_22202_c(II)Z	verified	parity:RegionFile	
+RegionFile.func_22208_b(III)V	verified	parity:RegionFile	
+RegionFile.func_22209_a()I	verified	parity:RegionFile	
+RegionFile.getChunkDataInputStream(II)Ljava/io/DataInputStream;	verified	parity:RegionFile	
+RegionFile.getChunkDataOutputStream(II)Ljava/io/DataOutputStream;	verified	parity:RegionFile	
+RegionFile.getOffset(II)I	verified	parity:RegionFile	
+RegionFile.outOfBounds(II)Z	verified	parity:RegionFile	
+RegionFile.setOffset(III)V	verified	parity:RegionFile	
+RegionFile.write(II[BI)V	verified	parity:RegionFile	
+RegionFile.write(I[BI)V	verified	parity:RegionFile	
+RegionFileCache.<clinit>()V	verified	parity:RegionFile	
+RegionFileCache.<init>()V	na	-	implicit constructor of a class with only static members
+RegionFileCache.func_22192_a()V	verified	parity:RegionFile	
+RegionFileCache.func_22193_a(Ljava/io/File;II)LRegionFile;	verified	parity:RegionFile	
+RegionFileCache.getChunkInputStream(Ljava/io/File;II)Ljava/io/DataInputStream;	verified	parity:RegionFile	
+RegionFileCache.getChunkOutputStream(Ljava/io/File;II)Ljava/io/DataOutputStream;	verified	parity:RegionFile	
+RegionFileCache.getSizeDelta(Ljava/io/File;II)I	verified	parity:RegionFile	
+RegionFileChunkBuffer.<init>(LRegionFile;II)V	verified	parity:RegionFile	
+RegionFileChunkBuffer.close()V	verified	parity:RegionFile	
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging

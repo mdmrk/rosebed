@@ -52,6 +52,7 @@ test {
     _ = @import("PistonBlockTextures.zig");
     _ = @import("RailLogic.zig");
     _ = @import("RedstoneUpdateInfo.zig");
+    _ = @import("RegionFile.zig");
     _ = @import("Registry1.zig");
     _ = @import("StatCollector.zig");
     _ = @import("StringTranslate.zig");
