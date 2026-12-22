@@ -814,7 +814,12 @@ NextTickListEntry	verified	parity:NextTickListEntry
 NibbleArray	verified	parity:NibbleArray	
 NibbleArray.isValid()Z	verified	parity:NibbleArray	
 NoiseGenerator.<init>()V	verified	parity:TerrainBehaviour	
+NoiseGenerator2.<clinit>()V	verified	parity:TerrainBehaviour	
 NoiseGenerator2.<init>()V	na	-	unseeded constructor, never called
+NoiseGenerator2.<init>(Ljava/util/Random;)V	verified	parity:TerrainBehaviour	
+NoiseGenerator2.func_4156_a([IDD)D	verified	parity:TerrainBehaviour	
+NoiseGenerator2.func_4157_a([DDDIIDDD)V	verified	parity:TerrainBehaviour	
+NoiseGenerator2.wrap(D)I	verified	parity:TerrainBehaviour	
 NoiseGeneratorOctaves.<init>(Ljava/util/Random;I)V	verified	parity:TerrainBehaviour	
 NoiseGeneratorOctaves.func_4109_a([DIIIIDDD)[D	verified	parity:TerrainBehaviour	
 NoiseGeneratorOctaves.func_806_a(DD)D	verified	parity:TerrainBehaviour	
