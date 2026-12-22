@@ -20,6 +20,7 @@ pub const Kind = enum {
     glow_stone,
     world_gen_glow_stone2,
     hellLava,
+    lakes,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -38,6 +39,7 @@ pub const Kind = enum {
             .glow_stone => @import("WorldGenGlowStone1.zig"),
             .world_gen_glow_stone2 => @import("WorldGenGlowStone2.zig"),
             .hellLava => @import("WorldGenHellLava.zig"),
+            .lakes => @import("WorldGenLakes.zig"),
         };
     }
 };
