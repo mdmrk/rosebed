@@ -208,6 +208,7 @@ pub const WorldGenFire = @import("worldgen/WorldGenFire.zig");
 pub const WorldGenerator = @import("worldgen/WorldGenerator.zig");
 pub const WorldGenFlowers = @import("worldgen/WorldGenFlowers.zig");
 pub const WorldGenGlowStone1 = @import("worldgen/WorldGenGlowStone1.zig");
+pub const WorldGenGlowStone2 = @import("worldgen/WorldGenGlowStone2.zig");
 pub const WorldGenLiquids = @import("worldgen/WorldGenLiquids.zig");
 pub const WorldGenMinable = @import("worldgen/WorldGenMinable.zig");
 pub const WorldGenPumpkin = @import("worldgen/WorldGenPumpkin.zig");
