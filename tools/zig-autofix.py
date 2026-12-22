@@ -87,6 +87,13 @@ def compiled(path, log):
         if (d := re.match(r"(remainder )?division with ", msg)) and i + 2 < len(log):
             if under := re.fullmatch(r" *([~^]+)", log[i + 2]):
                 new = (remainder if d[1] else divide)(line, under.start(1), under.end(1))
+        elif re.match(r"expected integer type, found '(f32|f64|comptime_float)'", msg) and i + 2 < len(log):
+            # Java's (double) of a float: @floatFromInt(<float>) is @floatCast(<float>).
+            under = re.fullmatch(r" *([~^]+)", log[i + 2])
+            if under and line[:under.start(1)].endswith("@floatFromInt("):
+                new = line[:under.start(1) - len("@floatFromInt(")] + "@floatCast(" + line[under.start(1):]
+        elif re.match(r"expected type 'i(32|64)', found 'u\1'", msg) and line[col:].startswith("@abs("):
+            new = line[:col] + "java.Math.abs(" + line[col + len("@abs("):]
         elif msg.startswith("variable of type 'comptime_int'"):
             new = re.sub(r"\bvar (\w+) = ", r"var \1: i32 = ", line, count=1)
         elif re.match(r"value of type '.*' ignored", msg):

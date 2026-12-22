@@ -188,6 +188,20 @@ elif [[ "$examples" == "--examples" && "${classes[*]}" == WorldGen?* ]]; then
   echo
   echo "### WorldGenFlowers.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/WorldGenFlowers.java
   echo "### src/mc/worldgen/WorldGenFlowers.zig"; fence zig src/mc/worldgen/WorldGenFlowers.zig
+elif [[ "$examples" == "--examples" && "${classes[*]}" == NoiseGenerator?* ]]; then
+  echo "## Worked example: two noise generators"
+  echo
+  for c in NoiseGeneratorPerlin NoiseGeneratorOctaves; do
+    echo "### $c.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/$c.java
+    echo "### src/mc/worldgen/$c.zig"; fence zig src/mc/worldgen/$c.zig
+  done
+elif [[ "$examples" == "--examples" && "${classes[*]}" == MapGen?* ]]; then
+  echo "## Worked example: the base class, and a class with the same kind of float arithmetic"
+  echo
+  echo "### MapGenBase.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/MapGenBase.java
+  echo "### src/mc/worldgen/MapGenBase.zig"; fence zig src/mc/worldgen/MapGenBase.zig
+  echo "### WorldGenMinable.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/WorldGenMinable.java
+  echo "### src/mc/worldgen/WorldGenMinable.zig"; fence zig src/mc/worldgen/WorldGenMinable.zig
 elif [[ "$examples" == "--examples" && -z "$only_blocks" ]]; then
   echo "## Worked example (unit base-1, NibbleArray): port, fixture generator, parity test"
   echo

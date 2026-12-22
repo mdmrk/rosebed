@@ -768,6 +768,9 @@ MCHashEntry	ported	-
 MCHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
 MapColor	verified	parity:Registry1	
+MapGenBase.<init>()V	verified	parity:TerrainBehaviour	
+MapGenBase.func_867_a(LIChunkProvider;LWorld;II[B)V	verified	parity:TerrainBehaviour	
+MapGenBase.func_868_a(LWorld;IIII[B)V	verified	parity:TerrainBehaviour	
 Material	verified	parity:Registry1	
 MaterialLiquid	verified	parity:Registry1	
 MaterialLogic	verified	parity:Registry1	

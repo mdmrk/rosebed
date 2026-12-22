@@ -52,6 +52,7 @@ test {
     _ = @import("TileEntityRecordPlayer.zig");
     _ = @import("TileEntitySign.zig");
     _ = @import("Vec3D.zig");
+    _ = @import("TerrainBehaviour.zig");
     _ = @import("WorldGenBehaviour.zig");
     _ = @import("WorldGenFire.zig");
     _ = @import("WorldGenerator.zig");

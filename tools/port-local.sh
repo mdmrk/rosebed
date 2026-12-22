@@ -167,6 +167,39 @@ about them above). The shape is that of the WorldGenFlowers example:
 - Java computes in `float` until something is a `double`: keep every cast where Java has it.
 EOF
 
+read -r -d '' format_terrain <<'EOF'
+## Noise generators and MapGen classes: how they are checked
+
+`test/parity/TerrainBehaviour.zig` already compares these classes with 816 recorded results of the
+real game, bit for bit, so write **only `src/mc/worldgen/<Class>.zig`**: no fixture generator, no
+parity test (this replaces what is said about them above). It calls exactly these functions:
+- `NoiseGenerator2`: `init(rand: *java.Random) NoiseGenerator2`, the fields `x_coord`, `y_coord`,
+  `z_coord` (`field_4292_a`, `field_4291_b`, `field_4297_c`), and `populateNoiseArray(self: *const
+  NoiseGenerator2, out: []f64, x: f64, z: f64, x_size: i32, z_size: i32, x_scale: f64, z_scale: f64,
+  amplitude: f64) void` (`func_4157_a`, which adds to what `out` holds).
+- `NoiseGeneratorOctaves2`: `init(rand: *java.Random, count: i32) NoiseGeneratorOctaves2`,
+  `generateNoise(self: *const NoiseGeneratorOctaves2, out: []f64, x: f64, z: f64, x_size: i32, z_size:
+  i32, x_scale: f64, z_scale: f64, lacunarity: f64) void` (`func_4112_a`) and `generateNoiseGain`, the
+  same with `gain: f64` at the end (`func_4111_a`). The caller always passes `out`, so nothing is
+  allocated: it is cleared with `@memset(out, 0.0)`. The generators are an array of 16 in the struct.
+- `MapGenCaves`, `MapGenCavesHell`: `pub const Base = MapGenBase;`, the field `base: MapGenBase`,
+  `init(self: *MapGenCaves) void` (it calls `self.base.init()` and then sets `self.base.kind = .<name>`;
+  the tag is added for you), and an override `recursiveGenerate(self: *MapGenCaves, world: *World, x:
+  i32, z: i32, chunk_x: i32, chunk_z: i32, blocks: []i8) void` (`func_868_a`) with exactly those
+  types. The other two methods are functions of the class: give them names that say what they do
+  (`carveRoom`, `carveTunnel`). `this.rand` is `self.base.rand`, `field_1306_a` is `self.base.range`.
+Translate the arithmetic literally, one Java statement per Zig statement, with the Java's order and
+parentheses: another order gives other bits.
+- A `float` expression stays `f32` until Java casts it or mixes it with a `double`:
+  `(double)(a * b)` is `@as(f64, a * b)` for f32 `a`, `b` (f32 widens to f64 by itself; `@floatFromInt` is
+  only for ints). `(float)Math.PI` is `@as(f32, std.math.pi)`. `x *= 0.92F` is `x *= 0.92` for an f32 `x`.
+- `(int)d` is `java.int.d2i(d)`. `MathHelper.floor_double` is `MathHelper.floorDouble`.
+- Parameters Java changes are copied to a `var` first. A Java `for` whose body changes the counter is
+  a `while` with `: (i += 1)`. A labelled exit or `break` leaves the same loop as in Java.
+- Blocks are `[]i8`: `blocks[@intCast(index)] == Blocks.id.stone` compares directly; to store an id,
+  `blocks[@intCast(index)] = @intCast(Blocks.id.lavaMoving)`.
+EOF
+
 read -r -d '' format_zig <<'EOF'
 ## Zig
 
@@ -206,10 +239,22 @@ own_file() { # path: may the model write this whole file? New ones and those of 
   own_class "$1"
 }
 
-only_worldgen() { # unit: only WorldGen* classes, which WorldGenBehaviour checks?
-  local c; for c in $(awk -F'\t' -v u="$1" '$2 == u { print $4 }' port/units.tsv | tr ',' ' '); do
-    grep -q "^$c"$'\t' test/parity/fixtures/WorldGenBehaviour.tsv || return 1
+# The recorded test that already runs all the classes of a unit, if there is one: such a unit is just
+# the Zig classes.
+common_test() { # unit
+  local t c ok
+  for t in WorldGenBehaviour TerrainBehaviour; do
+    ok=1
+    for c in $(awk -F'\t' -v u="$1" '$2 == u { print $4 }' port/units.tsv | tr ',' ' '); do
+      grep -q "^$c"$'\t' "test/parity/fixtures/$t.tsv" || ok=""
+    done
+    [[ -n "$ok" ]] && { echo "$t"; return 0; }
   done
+  return 1
+}
+
+common_format() { # test
+  case "$1" in WorldGenBehaviour) echo "$format_worldgen" ;; TerrainBehaviour) echo "$format_terrain" ;; esac
 }
 
 own_class() { # path: is it the file of a class of the unit?
@@ -280,7 +325,7 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
     sed -i -e '1{/^```/d}' -e '${/^```/d}' "$body"
     case "$path" in
       src/mc/root.zig|test/parity/root.zig|test/parity/fixture.zig) echo "$path: not allowed, registration is automatic"; continue ;;
-      test/parity/*|../oracle/*) [[ -n "$worldgen" ]] && continue ;;& # WorldGenBehaviour does that
+      test/parity/*|../oracle/*) [[ -n "$common_test" ]] && continue ;;& # the common test does that
       src/mc/*.zig|test/parity/*.zig) ;;
       ../oracle/src/oracle/fixtures/client/*.java) ;;
       *) echo "$path: not an allowed path"; continue ;;
@@ -358,10 +403,10 @@ mark_verified() { # unit: verified only where a passing fixture records the meth
         zig build port -- mark "$id" verified --evidence "parity:$cls" >/dev/null 2>&1; break
       fi
     done
-    # WorldGenBehaviour runs generate, and with it every method, of each class it has records of.
-    if [[ "$cls" == WorldGen?* ]] && grep -q "^$cls"$'\t' test/parity/fixtures/WorldGenBehaviour.tsv; then
-      zig build port -- mark "$id" verified --evidence "parity:WorldGenBehaviour" >/dev/null 2>&1
-    fi
+    # The common tests run every method of each class they have records of.
+    for tsv in WorldGenBehaviour TerrainBehaviour; do
+      grep -q "^$cls"$'\t' "test/parity/fixtures/$tsv.tsv" && zig build port -- mark "$id" verified --evidence "parity:$tsv" >/dev/null 2>&1
+    done
     # Blocks: BlockBehaviour runs these methods on an instance of every class in Block.Kind.
     if grep -q "^    $cls,$" src/mc/block/Block.zig && [[ " $block_checked " == *" $name "* ]]; then
       block="$(sed -nE "s/.*new\(\"$cls\", \.\{ *id\.([A-Za-z]+).*/\1/p" src/mc/block/Blocks.zig | head -1)"
@@ -381,7 +426,7 @@ mark_verified() { # unit: verified only where a passing fixture records the meth
 ask_claude() { # unit: 0 when Claude ported and committed it
   [[ -n "$claude" ]] || return 1
   (( $(date +%s) >= claude_after )) || { echo "   Claude is paused until $(date -d "@$claude_after" +%H:%M) (usage limit)"; return 1; }
-  local note="port/logs/$1.claude-note.md" code
+  local note="port/logs/$1.claude-note.md" code common
   {
     if [[ -s "port/logs/$1.local.log" ]]; then
       echo "A local model already failed at this unit and its files were discarded. Its last errors (the whole conversation is in port/logs/$1.local.log, long):"
@@ -392,9 +437,9 @@ ask_claude() { # unit: 0 when Claude ported and committed it
       echo; echo "$format_blocks"; echo
       echo "In this session nothing is registered for you: add the class to \`src/mc/root.zig\` and, when \`Blocks.zig\` instantiates it, its tag to \`Block.Kind\` in \`Block.zig\`. Methods BlockBehaviour exercises are verified with the evidence \`parity:BlockBehaviour\`."
     fi
-    if only_worldgen "$1"; then
-      echo; echo "$format_worldgen"; echo
-      echo "In this session nothing is registered for you: add the class to \`src/mc/root.zig\` and its tag to \`WorldGenerator.Kind\`. Its methods are verified with the evidence \`parity:WorldGenBehaviour\`."
+    if common="$(common_test "$1")"; then
+      echo; common_format "$common"; echo
+      echo "In this session nothing is registered for you: add the class to \`src/mc/root.zig\` and, when its root class has a \`Kind\`, its tag there. Its methods are verified with the evidence \`parity:$common\`."
     fi
   } >"$note"
   trace "$1: asking Claude"
@@ -437,8 +482,8 @@ for (( ; n < max; n++)); do
   log="port/logs/$unit.local.log"
   msgs="port/logs/$unit.local.json"
   echo "== $(date +%T) unit $unit ($lines Java lines) with $model"
-  worldgen=""; only_worldgen "$unit" && worldgen=1
-  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; [[ -n "$worldgen" ]] && { echo; echo "$format_worldgen"; }; echo; echo "$format_zig"; } >"port/logs/$unit.brief.md"
+  common_test="$(common_test "$unit")" || common_test=""
+  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; [[ -n "$common_test" ]] && { echo; common_format "$common_test"; }; echo; echo "$format_zig"; } >"port/logs/$unit.brief.md"
   written="port/logs/$unit.local.files"; : >"$written"; : >"$log"
   appended="port/logs/$unit.local.appended"; rm -rf "$appended"; mkdir -p "$appended"
   # Units with only blocks: the constant part goes first, as the system message, which the server
@@ -464,7 +509,7 @@ for (( ; n < max; n++)); do
     reply="$(mktemp)"; errors=""
     trace "$unit round $round: asking the model"
     # Blocks are checked against the real game, so the first attempt goes without thinking.
-    extra='{}'; [[ -n "$pure$worldgen" && "$sampling" == '{}' && $round == 1 || -n "$quick" ]] && extra='{"chat_template_kwargs": {"enable_thinking": false}, "temperature": 0.3}'
+    extra='{}'; [[ -n "$pure$common_test" && "$sampling" == '{}' && $round == 1 || -n "$quick" ]] && extra='{"chat_template_kwargs": {"enable_thinking": false}, "temperature": 0.3}'
     if ! ask "$msgs" "$reply" || [[ ! -s "$reply" ]]; then
       echo "   round $round: no answer from the model"; rm -f "$reply"
       # A dead server must not send every unit left to Claude.

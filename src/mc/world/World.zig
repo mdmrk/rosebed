@@ -27,6 +27,7 @@ singleplayer_world: bool = false, // server name
 rand: java.Random,
 editing_blocks: bool = false,
 scheduled_updates_are_immediate: bool = false,
+random_seed: i64 = 0, // the world info's
 hooks: ?Hooks = null,
 // Overrides the view the blocks get of this world (tests only).
 access: ?IBlockAccess = null,
@@ -399,4 +400,8 @@ pub fn getUniqueDataId(_: *World, _: []const u8) i32 {
 
 pub fn getChunkFromBlockCoords(_: *World, _: i32, _: i32) *Chunk {
     @panic("TODO(port: Chunk)");
+}
+
+pub fn getRandomSeed(self: *const World) i64 {
+    return self.random_seed;
 }
