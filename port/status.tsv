@@ -584,6 +584,11 @@ PlayerHash	verified	parity:PlayerHash
 PlayerHashEntry	ported	-	
 PlayerHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
 PlayerListBox	na	-	Swing server console/logging
+RailLogic	ported	-	
+RailLogic.handleKeyPress(LRailLogic;)Z	verified	parity:RailLogic	
+RailLogic.isConnectedTo(LRailLogic;)Z	verified	parity:RailLogic	
+RailLogic.isInTrack(III)Z	verified	parity:RailLogic	
+RailLogic.setConnections(I)V	verified	parity:RailLogic	
 RedstoneUpdateInfo	ported	-	
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
