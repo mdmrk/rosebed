@@ -667,6 +667,7 @@ ItemFood.getIsWolfsFavoriteMeat()Z	verified	parity:Items2
 ItemHoe	verified	parity:Items2	
 ItemLeaves	verified	parity:Items3	
 ItemLog	verified	parity:Items3	
+ItemMap	ported	-	
 ItemMapBase	ported	-	
 ItemMapBase.<init>(I)V	verified	parity:Items2	
 ItemMinecart	ported	-	

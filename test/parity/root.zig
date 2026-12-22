@@ -20,6 +20,7 @@ test {
     _ = @import("ItemCoal.zig");
     _ = @import("ItemDoor.zig");
     _ = @import("ItemDye.zig");
+    _ = @import("ItemMap.zig");
     _ = @import("ItemStack.zig");
     _ = @import("Items2.zig");
     _ = @import("Items3.zig");
