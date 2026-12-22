@@ -178,6 +178,7 @@ pub const NBTTagShort = @import("nbt/NBTTagShort.zig");
 pub const NBTTagString = @import("nbt/NBTTagString.zig");
 pub const NextTickListEntry = @import("util/NextTickListEntry.zig");
 pub const NibbleArray = @import("util/NibbleArray.zig");
+pub const NoiseGenerator = @import("worldgen/NoiseGenerator.zig");
 pub const Packet131MapData = @import("net/Packet131MapData.zig");
 pub const PistonBlockTextures = @import("util/PistonBlockTextures.zig");
 pub const PlayerHash = @import("util/PlayerHash.zig");
