@@ -11,6 +11,7 @@ pub const BlockCactus = @import("block/BlockCactus.zig");
 pub const BlockCake = @import("block/BlockCake.zig");
 pub const BlockClay = @import("block/BlockClay.zig");
 pub const BlockCloth = @import("block/BlockCloth.zig");
+pub const BlockContainer = @import("block/BlockContainer.zig");
 pub const BlockDeadBush = @import("block/BlockDeadBush.zig");
 pub const BlockDirt = @import("block/BlockDirt.zig");
 pub const BlockDoor = @import("block/BlockDoor.zig");

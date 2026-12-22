@@ -311,3 +311,11 @@ pub fn getEntitiesWithinAABB(_: *World, _: type, _: anytype) []const *Entity {
 pub fn setBlockTileEntity(_: *World, _: i32, _: i32, _: i32, _: ?*TileEntity) void {
     @panic("TODO(port: TileEntity)");
 }
+
+pub fn removeBlockTileEntity(self: *World, x: i32, y: i32, z: i32) void {
+    _ = self;
+    _ = x;
+    _ = y;
+    _ = z;
+    @panic("TODO(port: TileEntity)");
+}

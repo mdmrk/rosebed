@@ -110,6 +110,7 @@ BlockCloth	ported	-
 BlockCloth.<init>()V	verified	parity:BlockBehaviour	
 BlockCloth.damageDropped(I)I	verified	parity:BlockBehaviour	
 BlockCloth.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
+BlockContainer	ported	-	
 BlockDeadBush	ported	-	
 BlockDeadBush.<init>(II)V	verified	parity:BlockBehaviour	
 BlockDeadBush.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
