@@ -223,6 +223,16 @@ BlockLadder.onBlockPlaced(LWorld;IIII)V	verified	parity:BlockBehaviour
 BlockLadder.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
 BlockLadder.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockLadder.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
+BlockLeaves	ported	-	
+BlockLeaves.<init>(II)V	verified	parity:BlockBehaviour	
+BlockLeaves.damageDropped(I)I	verified	parity:BlockBehaviour	
+BlockLeaves.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
+BlockLeaves.getRenderColor(I)I	verified	parity:BlockBehaviour	
+BlockLeaves.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockLeaves.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockLeaves.onBlockRemoval(LWorld;III)V	verified	parity:BlockBehaviour	
+BlockLeaves.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockLeaves.removeLeaves(LWorld;III)V	verified	parity:BlockBehaviour	
 BlockLeavesBase	ported	-	
 BlockLever	ported	-	
 BlockLever.<init>(II)V	verified	parity:BlockBehaviour	

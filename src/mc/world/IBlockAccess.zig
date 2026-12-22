@@ -4,7 +4,19 @@ const Material = @import("../block/Material.zig");
 
 pub const TileEntity = @import("../block/TileEntity.zig");
 // TODO(port: biomes)
-pub const WorldChunkManager = opaque {};
+pub const WorldChunkManager = opaque {
+    pub fn func_4069_a(_: *WorldChunkManager, _: i32, _: i32, _: i32, _: i32) void {
+        @panic("TODO(port: biomes)");
+    }
+
+    pub fn temperature(_: *WorldChunkManager, _: usize) f64 {
+        @panic("TODO(port: biomes)");
+    }
+
+    pub fn humidity(_: *WorldChunkManager, _: usize) f64 {
+        @panic("TODO(port: biomes)");
+    }
+};
 
 const IBlockAccess = @This();
 
