@@ -897,4 +897,5 @@ World.isBlockIndirectlyProvidingPowerTo(IIII)Z	ported	-
 World.isBlockNormalCube(III)Z	ported	-	
 World.isBlockOpaqueCube(III)Z	ported	-	
 World.isBlockProvidingPowerTo(IIII)Z	ported	-	
+WorldGenFire	verified	parity:WorldGenFire	
 WorldGenerator	ported	-	

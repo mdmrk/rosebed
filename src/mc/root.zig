@@ -200,6 +200,7 @@ pub const TileEntity = @import("block/TileEntity.zig");
 pub const Vec3D = @import("util/Vec3D.zig");
 pub const World = @import("world/World.zig");
 pub const WatchableObject = @import("util/WatchableObject.zig");
+pub const WorldGenFire = @import("worldgen/WorldGenFire.zig");
 pub const WorldGenerator = @import("worldgen/WorldGenerator.zig");
 pub const WorldInfo = @import("world/WorldInfo.zig");
 pub const WorldProvider = @import("world/WorldProvider.zig");

@@ -6,17 +6,13 @@ const WorldGenerator = @import("mc").WorldGenerator;
 
 const fixture = @import("fixture.zig");
 
-fn baseSetGeneratorPosition(_: *anyopaque, _: f64, _: f64, _: f64) void {
-    // The fixture subclass inherits WorldGenerator.func_517_a, which does nothing.
-}
-
 const vtable = WorldGenerator.VTable{
     .generate = struct {
         fn f(_: *anyopaque, _: *World, _: *java.Random, _: i32, _: i32, _: i32) bool {
             return false;
         }
     }.f,
-    .setGeneratorPosition = baseSetGeneratorPosition,
+    .setGeneratorPosition = WorldGenerator.baseSetGeneratorPosition,
 };
 
 test "the base func_517_a is a no-op for every double the fixture throws at it" {
