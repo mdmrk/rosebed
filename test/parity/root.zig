@@ -53,6 +53,7 @@ test {
     _ = @import("TileEntitySign.zig");
     _ = @import("Vec3D.zig");
     _ = @import("TerrainBehaviour.zig");
+    _ = @import("WorldChunkManager.zig");
     _ = @import("WorldGenBehaviour.zig");
     _ = @import("WorldGenFire.zig");
     _ = @import("WorldGenerator.zig");

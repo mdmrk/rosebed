@@ -47,9 +47,9 @@ pub fn colorMultiplier(_: *BlockLeaves, access: IBlockAccess, x: i32, y: i32, z:
     } else if ((meta & 2) == 2) {
         return ColorizerFoliage.getFoliageColorBirch();
     } else {
-        access.getWorldChunkManager().func_4069_a(x, z, 1, 1);
-        const temperature = access.getWorldChunkManager().temperature(0);
-        const humidity = access.getWorldChunkManager().humidity(0);
+        _ = oop.virtual(IBlockAccess.WorldChunkManager, "getBiomes", access.getWorldChunkManager(), .{ x, z, 1, 1 });
+        const temperature = access.getWorldChunkManager().temperature[0];
+        const humidity = access.getWorldChunkManager().humidity[0];
         return ColorizerFoliage.getFoliageColor(temperature, humidity);
     }
 }
