@@ -275,6 +275,7 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
   # has no recorded file yet. One call, since they are all compiled together anyway.
   mapfile -t fixtures < <(sed -nE 's|^\.\./oracle/.*/([^/]+)\.java$|\1|p' "$written")
   if ((${#fixtures[@]})); then
+    python3 tools/java-autofix.py $(grep "\.java$" "$written") 2>/dev/null
     "${guard[@]}" ../oracle/fixture.sh "${fixtures[@]}" >/tmp/port-local-fixture.$$ 2>&1 ||
       { echo "../oracle/fixture.sh ${fixtures[*]} failed:"; grep -v '^Note: ' /tmp/port-local-fixture.$$ | head -60; }
   fi

@@ -71,6 +71,9 @@ for m in re.finditer(r"error: (?:no field(?: or member function)? named '(\w+)' 
                      r"|(?:root source file )?(?:struct|enum) '([^']+)' has no member named '(\w+)')", text):
     wanted.setdefault(("zig", m[2] or m[3]), []).append(m[1] or m[4])
 
+for m in re.finditer(r"error: (\w+) has (?:private|protected) access in (\w+)", text):
+    wanted.setdefault(("method", m[2]), []).append(m[1])
+
 left = 10
 for (language, cls), names in wanted.items():
     for name in dict.fromkeys(names):
@@ -91,7 +94,7 @@ for (language, cls), names in wanted.items():
             continue
         if members and name not in members.values():
             left -= 1
-            show(f"- {cls or 'net.minecraft.src'} has no `{name}`", name, members, 14 if language == "variable" else 8)
+            show(f"- {cls or 'net.minecraft.src'} has no `{name}` you can use", name, members, 14 if language == "variable" else 8)
 
 # An exception of the real game: what its code does there. The innermost frames say the most.
 frames = re.findall(r"^\s+at net\.minecraft\.src\.[\w.$]+\.[\w<>$]+\((\w+)\.java:(\d+)\)", text, re.M)
