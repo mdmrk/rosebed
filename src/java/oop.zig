@@ -16,7 +16,8 @@ pub fn cast(comptime T: type, ptr: anytype) *T {
     if (T == P) return ptr;
     if (comptime isAncestor(T, P)) return cast(T, &ptr.base);
     const parent = cast(T.Base, ptr);
-    return @fieldParentPtr("base", parent);
+    // A root with small fields only is less aligned than a subclass; parent sits in a whole C.
+    return @alignCast(@fieldParentPtr("base", parent));
 }
 
 fn Root(comptime T: type) type {

@@ -26,6 +26,7 @@ multiplayer_world: bool = false, // client name
 singleplayer_world: bool = false, // server name
 rand: java.Random,
 editing_blocks: bool = false,
+scheduled_updates_are_immediate: bool = false,
 hooks: ?Hooks = null,
 // Overrides the view the blocks get of this world (tests only).
 access: ?IBlockAccess = null,

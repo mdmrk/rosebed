@@ -41,7 +41,8 @@ test "nether fire is scattered like b1.7.3" {
     var vtable: World.Hooks.VTable = undefined;
     vtable.getBlockId = Ground.getBlockId;
     vtable.setBlockWithNotify = Ground.set;
-    var generator: mc.WorldGenFire = .init();
+    var generator: mc.WorldGenFire = undefined;
+    generator.init();
     var it = fixture.iter(@embedFile("fixtures/WorldGenFire.tsv"));
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);
@@ -50,7 +51,7 @@ test "nether fire is scattered like b1.7.3" {
             var ground: Ground = .{ .salt = r.arg(i32, 4) };
             var world: World = .{ .rand = .init(0), .hooks = .{ .ptr = &ground, .vtable = &vtable } };
             var rand: java.Random = .init(r.arg(i64, 0));
-            const result = generator.base.generate(&world, &rand, r.arg(i32, 1), r.arg(i32, 2), r.arg(i32, 3));
+            const result = generator.generate(&world, &rand, r.arg(i32, 1), r.arg(i32, 2), r.arg(i32, 3));
             try r.expect(bool, 0, result);
             try r.expect(i32, 1, ground.reads);
             try r.expect(i64, 2, rand.nextLong());

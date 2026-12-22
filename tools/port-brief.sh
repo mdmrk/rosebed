@@ -163,7 +163,7 @@ echo 'java.HashMap(K, V, Ctx) / java.HashSet(K, Ctx), JDK 8 iteration order; `.e
 echo '```'
 echo
 
-if [[ "$layer" == 03-* ]]; then
+if [[ "$layer" == 03-* || "$layer" == 05-* ]]; then
   echo "Block ids, \`Blocks.id.<name>\` (\`src/mc/block/Blocks.zig\`): $(sed -nE 's/^    pub const ([A-Za-z]+): i32 = ([0-9]+);/\1 \2/p' src/mc/block/Blocks.zig | paste -sd, | sed 's/,/, /g')"
   echo
 fi
@@ -183,6 +183,11 @@ if [[ "$examples" == "--examples" && "$layer" == 04-* ]]; then
   echo "### src/mc/item/ItemBed.zig"; fence zig src/mc/item/ItemBed.zig
   echo "### ../oracle/src/oracle/fixtures/client/ItemBed.java"; fence java ../oracle/src/oracle/fixtures/client/ItemBed.java
   echo "### test/parity/ItemBed.zig"; fence zig test/parity/ItemBed.zig
+elif [[ "$examples" == "--examples" && "${classes[*]}" == WorldGen?* ]]; then
+  echo "## Worked example: a WorldGen class"
+  echo
+  echo "### WorldGenFlowers.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/WorldGenFlowers.java
+  echo "### src/mc/worldgen/WorldGenFlowers.zig"; fence zig src/mc/worldgen/WorldGenFlowers.zig
 elif [[ "$examples" == "--examples" && -z "$only_blocks" ]]; then
   echo "## Worked example (unit base-1, NibbleArray): port, fixture generator, parity test"
   echo

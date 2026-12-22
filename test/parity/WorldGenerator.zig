@@ -1,25 +1,15 @@
 const std = @import("std");
 
-const java = @import("java");
-const World = @import("mc").World;
 const WorldGenerator = @import("mc").WorldGenerator;
 
 const fixture = @import("fixture.zig");
-
-const vtable = WorldGenerator.VTable{
-    .generate = struct {
-        fn f(_: *anyopaque, _: *World, _: *java.Random, _: i32, _: i32, _: i32) bool {
-            return false;
-        }
-    }.f,
-    .setGeneratorPosition = WorldGenerator.baseSetGeneratorPosition,
-};
 
 test "the base func_517_a is a no-op for every double the fixture throws at it" {
     const gpa = std.testing.allocator;
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
-    var generator: WorldGenerator = .init(&vtable);
+    var generator: WorldGenerator = undefined;
+    generator.init();
     var it = fixture.iter(@embedFile("fixtures/WorldGenerator.tsv"));
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);

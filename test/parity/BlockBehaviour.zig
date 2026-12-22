@@ -90,7 +90,7 @@ const FakeWorld = struct {
         var v: World.Hooks.VTable = undefined;
         for (std.meta.fieldNames(World.Hooks.VTable)) |name| {
             const Fn = std.meta.Child(@FieldType(World.Hooks.VTable, name));
-            @field(v, name) = &Thunk(name, Fn).call;
+            @field(v, name) = &Thunk(FakeWorld, name, Fn).call;
         }
         break :blk v;
     };
@@ -181,56 +181,58 @@ fn className(comptime T: type) []const u8 {
 }
 
 // Logs the calls Java's FakeWorld logs and forwards the ones FakeWorld implements.
-fn Thunk(comptime name: []const u8, comptime Fn: type) type {
+// Fake is the world: its `from`, `record` and the methods it has.
+pub fn Thunk(comptime Fake: type, comptime name: []const u8, comptime Fn: type) type {
     const info = @typeInfo(Fn).@"fn";
     const R = info.return_type.?;
     // playSoundAtEntity only reaches the world accesses, and Java's FakeWorld has none.
     const logged = (std.mem.startsWith(u8, name, "set") or R == void) and !std.mem.eql(u8, name, "playSoundAtEntity");
     const S = struct {
         fn run(p: *anyopaque, args: anytype) R {
-            const w = FakeWorld.from(p);
+            const w = Fake.from(p);
             if (logged) {
                 if (comptime std.mem.eql(u8, name, "playAuxSFXFrom")) {
                     w.record(name, .{ args[1], args[2], args[3], args[4], args[5] });
                 } else w.record(name, args);
             }
-            if (@hasDecl(FakeWorld, name)) return @call(.auto, @field(FakeWorld, name), .{w} ++ args);
+            if (@hasDecl(Fake, name)) return @call(.auto, @field(Fake, name), .{w} ++ args);
+            if (R != void) @panic("the recorded world does not answer " ++ name);
         }
     };
     const P = info.param_types;
     return switch (P.len) {
         1 => struct {
-            fn call(p: *anyopaque) R {
+            pub fn call(p: *anyopaque) R {
                 return S.run(p, .{});
             }
         },
         2 => struct {
-            fn call(p: *anyopaque, a: P[1].?) R {
+            pub fn call(p: *anyopaque, a: P[1].?) R {
                 return S.run(p, .{a});
             }
         },
         4 => struct {
-            fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?) R {
+            pub fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?) R {
                 return S.run(p, .{ a, b, c });
             }
         },
         5 => struct {
-            fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?, d: P[4].?) R {
+            pub fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?, d: P[4].?) R {
                 return S.run(p, .{ a, b, c, d });
             }
         },
         6 => struct {
-            fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?, d: P[4].?, e: P[5].?) R {
+            pub fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?, d: P[4].?, e: P[5].?) R {
                 return S.run(p, .{ a, b, c, d, e });
             }
         },
         7 => struct {
-            fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?, d: P[4].?, e: P[5].?, f: P[6].?) R {
+            pub fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?, d: P[4].?, e: P[5].?, f: P[6].?) R {
                 return S.run(p, .{ a, b, c, d, e, f });
             }
         },
         8 => struct {
-            fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?, d: P[4].?, e: P[5].?, f: P[6].?, g: P[7].?) R {
+            pub fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?, d: P[4].?, e: P[5].?, f: P[6].?, g: P[7].?) R {
                 return S.run(p, .{ a, b, c, d, e, f, g });
             }
         },

@@ -28,7 +28,7 @@ first_failure() { # prints the first errors of the first failing check
 
 quick_failure() { # unit: the unit tests and the unit's own parity tests, in one call; prints the errors
   local filter out code
-  filter="$(awk -F'\t' -v u="$1" '$2 == u { print $4 }' port/units.tsv),BlockBehaviour"
+  filter="$(awk -F'\t' -v u="$1" '$2 == u { print $4 }' port/units.tsv),BlockBehaviour,WorldGenBehaviour"
   trace "quick check: $filter"
   out="$("${guard[@]}" zig build "${jobs[@]}" test parity -Dparity-filter="$filter" 2>&1)"; code=$?
   if ((code)); then

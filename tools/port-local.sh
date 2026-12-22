@@ -146,6 +146,27 @@ is `world.isMultiplayerWorld()`. Calls on `this` that a subclass may override go
 Classes of the unit that are not blocks still need their fixture and parity test.
 EOF
 
+read -r -d '' format_worldgen <<'EOF'
+## WorldGen classes: how they are checked
+
+`test/parity/WorldGenBehaviour.zig` already runs every `WorldGen*` class in 1120 recorded worlds of
+the real game (world changes, random draws, result, chests), so write **only
+`src/mc/worldgen/<Class>.zig`**: no fixture generator, no parity test (this replaces what is said
+about them above). The shape is that of the WorldGenFlowers example:
+- `pub const Base = WorldGenerator;`, the field `base: WorldGenerator`, and `init(self, <the Java
+  constructor arguments>) void`, which calls `self.base.init()`, sets `self.base.kind = .<name>` (the
+  tag is added for you) and every field the class adds: the memory is not initialised.
+- `generate(self, world: *World, rand: *java.Random, x: i32, y: i32, z: i32) bool`, also when Java
+  changes its parameters: copy them to a `var`. `func_517_a` is `setGeneratorPosition(self, f64, f64, f64) void`.
+- Draw the random numbers in Java's order, also inside conditions: `a() && b()` draws b only when a holds.
+- Methods of blocks and materials go through `oop.virtual`, or air and liquids answer wrong:
+  `oop.virtual(Material, "isSolid", world.getBlockMaterial(x, y, z), .{})`,
+  `oop.virtual(Block, "canBlockStay", Block.blocksList[@intCast(id)].?, .{ world, x, y, z })`.
+- `Block.stone.blockID` is `Blocks.id.stone`; `Material.water` compares as a pointer;
+  `scheduledUpdatesAreImmediate` is `world.scheduled_updates_are_immediate`.
+- Java computes in `float` until something is a `double`: keep every cast where Java has it.
+EOF
+
 read -r -d '' format_zig <<'EOF'
 ## Zig
 
@@ -183,6 +204,12 @@ register_block() { # zig file of a class that Block.<clinit> instantiates: its t
 own_file() { # path: may the model write this whole file? New ones and those of the unit's classes
   git cat-file -e "HEAD:$1" 2>/dev/null || return 0
   own_class "$1"
+}
+
+only_worldgen() { # unit: only WorldGen* classes, which WorldGenBehaviour checks?
+  local c; for c in $(awk -F'\t' -v u="$1" '$2 == u { print $4 }' port/units.tsv | tr ',' ' '); do
+    grep -q "^$c"$'\t' test/parity/fixtures/WorldGenBehaviour.tsv || return 1
+  done
 }
 
 own_class() { # path: is it the file of a class of the unit?
@@ -253,6 +280,7 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
     sed -i -e '1{/^```/d}' -e '${/^```/d}' "$body"
     case "$path" in
       src/mc/root.zig|test/parity/root.zig|test/parity/fixture.zig) echo "$path: not allowed, registration is automatic"; continue ;;
+      test/parity/*|../oracle/*) [[ -n "$worldgen" ]] && continue ;;& # WorldGenBehaviour does that
       src/mc/*.zig|test/parity/*.zig) ;;
       ../oracle/src/oracle/fixtures/client/*.java) ;;
       *) echo "$path: not an allowed path"; continue ;;
@@ -330,6 +358,10 @@ mark_verified() { # unit: verified only where a passing fixture records the meth
         zig build port -- mark "$id" verified --evidence "parity:$cls" >/dev/null 2>&1; break
       fi
     done
+    # WorldGenBehaviour runs generate, and with it every method, of each class it has records of.
+    if [[ "$cls" == WorldGen?* ]] && grep -q "^$cls"$'\t' test/parity/fixtures/WorldGenBehaviour.tsv; then
+      zig build port -- mark "$id" verified --evidence "parity:WorldGenBehaviour" >/dev/null 2>&1
+    fi
     # Blocks: BlockBehaviour runs these methods on an instance of every class in Block.Kind.
     if grep -q "^    $cls,$" src/mc/block/Block.zig && [[ " $block_checked " == *" $name "* ]]; then
       block="$(sed -nE "s/.*new\(\"$cls\", \.\{ *id\.([A-Za-z]+).*/\1/p" src/mc/block/Blocks.zig | head -1)"
@@ -359,6 +391,10 @@ ask_claude() { # unit: 0 when Claude ported and committed it
     if [[ "$(layer_of "$1")" == 03 ]]; then
       echo; echo "$format_blocks"; echo
       echo "In this session nothing is registered for you: add the class to \`src/mc/root.zig\` and, when \`Blocks.zig\` instantiates it, its tag to \`Block.Kind\` in \`Block.zig\`. Methods BlockBehaviour exercises are verified with the evidence \`parity:BlockBehaviour\`."
+    fi
+    if only_worldgen "$1"; then
+      echo; echo "$format_worldgen"; echo
+      echo "In this session nothing is registered for you: add the class to \`src/mc/root.zig\` and its tag to \`WorldGenerator.Kind\`. Its methods are verified with the evidence \`parity:WorldGenBehaviour\`."
     fi
   } >"$note"
   trace "$1: asking Claude"
@@ -401,7 +437,8 @@ for (( ; n < max; n++)); do
   log="port/logs/$unit.local.log"
   msgs="port/logs/$unit.local.json"
   echo "== $(date +%T) unit $unit ($lines Java lines) with $model"
-  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; echo; echo "$format_zig"; } >"port/logs/$unit.brief.md"
+  worldgen=""; only_worldgen "$unit" && worldgen=1
+  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; [[ -n "$worldgen" ]] && { echo; echo "$format_worldgen"; }; echo; echo "$format_zig"; } >"port/logs/$unit.brief.md"
   written="port/logs/$unit.local.files"; : >"$written"; : >"$log"
   appended="port/logs/$unit.local.appended"; rm -rf "$appended"; mkdir -p "$appended"
   # Units with only blocks: the constant part goes first, as the system message, which the server
@@ -427,7 +464,7 @@ for (( ; n < max; n++)); do
     reply="$(mktemp)"; errors=""
     trace "$unit round $round: asking the model"
     # Blocks are checked against the real game, so the first attempt goes without thinking.
-    extra='{}'; [[ -n "$pure" && "$sampling" == '{}' && $round == 1 || -n "$quick" ]] && extra='{"chat_template_kwargs": {"enable_thinking": false}, "temperature": 0.3}'
+    extra='{}'; [[ -n "$pure$worldgen" && "$sampling" == '{}' && $round == 1 || -n "$quick" ]] && extra='{"chat_template_kwargs": {"enable_thinking": false}, "temperature": 0.3}'
     if ! ask "$msgs" "$reply" || [[ ! -s "$reply" ]]; then
       echo "   round $round: no answer from the model"; rm -f "$reply"
       # A dead server must not send every unit left to Claude.

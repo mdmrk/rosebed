@@ -6,22 +6,14 @@ const WorldGenerator = @import("WorldGenerator.zig");
 
 const WorldGenFire = @This();
 
+pub const Base = WorldGenerator;
+
 base: WorldGenerator,
 
-const vtable = WorldGenerator.VTable{
-    .generate = generateVirtual,
-    .setGeneratorPosition = WorldGenerator.baseSetGeneratorPosition,
-};
-
 /// java: WorldGenFire.<init>()V
-pub fn init() WorldGenFire {
-    return .{ .base = .init(&vtable) };
-}
-
-fn generateVirtual(ptr: *anyopaque, world: *World, rand: *java.Random, x: i32, y: i32, z: i32) bool {
-    const base: *WorldGenerator = @ptrCast(@alignCast(ptr));
-    const self: *WorldGenFire = @fieldParentPtr("base", base);
-    return self.generate(world, rand, x, y, z);
+pub fn init(self: *WorldGenFire) void {
+    self.base.init();
+    self.base.kind = .fire;
 }
 
 /// java: WorldGenFire.generate(LWorld;Ljava/util/Random;III)Z
