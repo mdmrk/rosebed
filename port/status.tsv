@@ -111,6 +111,16 @@ BlockCloth.<init>()V	verified	parity:BlockBehaviour
 BlockCloth.damageDropped(I)I	verified	parity:BlockBehaviour	
 BlockCloth.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
 BlockContainer	ported	-	
+BlockCrops	ported	-	
+BlockCrops.<init>(II)V	verified	parity:BlockBehaviour	
+BlockCrops.canThisPlantGrowOnThisBlockID(I)Z	verified	parity:BlockBehaviour	
+BlockCrops.dropBlockAsItemWithChance(LWorld;IIIIF)V	verified	parity:BlockBehaviour	
+BlockCrops.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
+BlockCrops.getGrowthRate(LWorld;III)F	verified	parity:BlockBehaviour	
+BlockCrops.getRenderType()I	verified	parity:BlockBehaviour	
+BlockCrops.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockCrops.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockCrops.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockDeadBush	ported	-	
 BlockDeadBush.<init>(II)V	verified	parity:BlockBehaviour	
 BlockDeadBush.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
