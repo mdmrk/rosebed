@@ -36,6 +36,8 @@ when this page does not settle a question.
   for sin/cos/pow/log. `java.util.Random` → `java.Random`. `String.hashCode` → `java.string`.
 - Float literals keep their Java type: `1.0E-7F` used in a double context is
   `@as(f64, @as(f32, 1.0e-7))`.
+- Constant expressions: bare literals are `comptime_float` (128 bits), so `0.5 * (@sqrt(3.0) - 1.0)`
+  rounds once and Java rounds every step. Type them: `@sqrt(@as(f64, 3.0))`.
 
 ## Proof
 - For every method that is a function of its inputs (or of a small object you can build),

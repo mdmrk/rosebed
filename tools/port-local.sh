@@ -210,7 +210,9 @@ assigned to, copy it to a `var`; import every type a file names; Java `/` and `%
 `@divTrunc` and `@rem`.
 A `*EntityPlayer` where an `*Entity` is expected is `&player.base.base`, an `*EntityLiving` is
 `&player.base` (one `.base` per level; the same for items and blocks). Float arithmetic uses plain
-`+ - * /`; the wrapping `+% -% *%` are only for ints. Call only functions the listed surfaces
+`+ - * /`; the wrapping `+% -% *%` are only for ints. An expression of bare literals
+is a `comptime_float`, more precise than Java's `double`, and its last bits differ: type one operand of
+each operation (`@sqrt(@as(f64, 3.0))`, `@as(f32, 0.5) * x`). Call only functions the listed surfaces
 declare. Only the file's own struct has `@This()`; no two members share a name.
 EOF
 
