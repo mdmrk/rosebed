@@ -381,9 +381,9 @@ pub fn canRespawnHere(_: *World) bool {
     @panic("TODO(port: worldprovider)");
 }
 
-// TODO(port: Explosion)
+// TODO(port: explosion-teleporter)
 pub fn newExplosion(_: *World, _: ?*Entity, _: f64, _: f64, _: f64, _: f32, _: bool) void {
-    @panic("TODO(port: Explosion)");
+    @panic("TODO(port: explosion-teleporter)");
 }
 
 // TODO(port: World) the field `playerEntities`.

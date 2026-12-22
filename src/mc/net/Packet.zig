@@ -2,7 +2,7 @@ const std = @import("std");
 
 const java = @import("java");
 
-// TODO(port: Packet): only the string helpers DataWatcher needs so far.
+// TODO(port: packet-base): only the string helpers DataWatcher needs so far.
 
 pub fn writeString(text: []const u8, w: *std.Io.Writer) !void {
     if (java.string.length(text) > std.math.maxInt(i16)) return error.StringTooBig;

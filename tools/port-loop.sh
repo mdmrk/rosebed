@@ -10,7 +10,7 @@
 #   --until-layer NN  stop before the first unit of a later layer (e.g. 06)
 #   --skip     units to leave out (e.g. ones a parallel loop is doing)
 #   --unit U   one attempt at unit U and nothing else (tools/port-local.sh --claude calls this):
-#              exit 0 committed, 1 failed (reset, not marked blocked), 4 usage limit
+#              exit 0 committed, 1 failed (reset, not marked blocked), 4 usage limit, 5 no answer
 #   --note F   file whose text is added to the prompt
 #   --review   run /port-review in a second session before committing
 #   --model M  Claude model (default: sonnet)
@@ -54,18 +54,20 @@ allowed=(
 
 # Every step of a session re-reads its whole context, so the session starts bare: no MCP
 # servers, plugins or skills, four tools, and the instructions and dossier already in the prompt.
+# What is the same for every unit goes in the system prompt, which stays cached between sessions.
 # Token use per session goes to port/logs/usage.tsv.
 run_claude() { # skill unit logfile [note]
-  local out; out="$(mktemp)"
+  local out common; out="$(mktemp)"
+  common="$(awk 'f >= 2; /^---$/ { f++ }' ".claude/skills/$1/SKILL.md"; echo; tools/port-brief.sh "$2" --session-common)"
   {
-    awk 'f >= 2; /^---$/ { f++ }' ".claude/skills/$1/SKILL.md"
-    echo; echo "The unit is \`$2\`. ${4:-}"
+    echo "The unit is \`$2\`. ${4:-}"
     echo "Its dossier follows (also at port/logs/$2.brief.md; do not read it again)."; echo
     cat "port/logs/$2.brief.md"
-  } | claude -p "${model[@]}" --permission-mode acceptEdits --output-format json \
+  } | claude -p "${model[@]}" --append-system-prompt "$common" --permission-mode acceptEdits --output-format json \
     --strict-mcp-config --disable-slash-commands --setting-sources project,local \
     --tools "Read,Edit,Write,Bash" --add-dir ../build-artifacts ../oracle \
     --allowedTools "${allowed[@]}" >"$out" 2>>"$3"
+  jq -e '.is_error and .usage.output_tokens == 0' "$out" >/dev/null 2>&1 && ran=""
   if jq -e .result "$out" >/dev/null 2>&1; then
     jq -r .result "$out" >>"$3"
     [[ -s port/logs/usage.tsv ]] || printf 'date\tunit\tskill\tmodel\tturns\tnew\tcache_read\toutput\tseconds\n' >port/logs/usage.tsv
@@ -74,8 +76,19 @@ run_claude() { # skill unit logfile [note]
       "$out" | tee -a port/logs/usage.tsv | awk -F'\t' '{ printf "   %s: %d turns, %dK new, %dK re-read, %dK written, %d s\n", $3, $5, $6/1000, $7/1000, $8/1000, $9 }'
   else
     cat "$out" >>"$3"
+    ran=""
   fi
   rm -f "$out"
+}
+
+# Ctrl+C reaches Claude too, which ends as if nothing happened: without this the unit would count as
+# failed and, the second time, stay blocked.
+start=""
+interrupted() {
+  trap - INT TERM
+  echo; echo "   interrupted; resetting this unit and stopping (nothing marked)"
+  [[ -n "$start" ]] && reset_to "$start"
+  exit 130
 }
 
 declare -A tries=()
@@ -87,10 +100,11 @@ for ((n = 0; n < max; n++)); do
   if [[ -n "$until" ]] && (( 10#$(layer_of "$unit") > 10#$until )); then
     echo "next unit $unit is past layer $until; stopping"; break
   fi
-  start="$(git rev-parse HEAD)"
+  start="$(git rev-parse HEAD)"; ran=1
+  trap interrupted INT TERM
   log="port/logs/$unit.log"
   : >"$log"
-  tools/port-brief.sh "$unit" >"port/logs/$unit.brief.md"
+  tools/port-brief.sh "$unit" --session >"port/logs/$unit.brief.md"
   tries[$unit]=$(( ${tries[$unit]:-0} + 1 ))
   echo "== $(date +%T) unit $unit (attempt ${tries[$unit]}) → $log"
 
@@ -102,6 +116,10 @@ for ((n = 0; n < max; n++)); do
   if grep -qiE "hit your .*limit|usage limit|rate limit|credit balance" "$log"; then
     echo "   usage limit reached; resetting this unit and stopping (nothing marked)"
     reset_to "$start"; exit 4
+  fi
+  if [[ -z "$ran" ]]; then # no answer at all (killed, no network, bad login): not the unit's fault
+    echo "   the session did not finish, see $log; resetting this unit and stopping (nothing marked)"
+    reset_to "$start"; exit 5
   fi
   [[ -n "$review" ]] && run_claude port-review "$unit" "$log"
   if grep -qiE "hit your .*limit|usage limit|rate limit|credit balance" "$log"; then

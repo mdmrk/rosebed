@@ -74,3 +74,37 @@ commit_unit() { # unit message-suffix trailer...
     git -C ../oracle add -A && git -C ../oracle commit -q -m "fixtures: $unit"
   fi
 }
+
+register() { # zig file under src/mc
+  local f="$1" name rel inner=""
+  name="$(basename "$f" .zig)"; rel="${f#src/mc/}"
+  grep -q "@import(\"$rel\")" src/mc/root.zig && return
+  # An enum or a union is a declaration inside its file; a class is the file itself.
+  grep -q '@This()' "$f" || { grep -q "^pub const $name\b" "$f" && inner=".$name"; }
+  awk -v line="pub const $name = @import(\"$rel\")$inner;" '
+    !done && /^pub const [A-Z][A-Za-z0-9_]* = @import\("/ { block = 1
+      if (tolower($3) > tolower(substr(line, 11, index(line, " =") - 11))) { print line; done = 1 } }
+    !done && block && !/^pub const [A-Z]/ { print line; done = 1 }
+    { print }' src/mc/root.zig >src/mc/root.zig.new && mv src/mc/root.zig.new src/mc/root.zig
+}
+
+register_test() { # zig file under test/parity
+  local name; name="$(basename "$1")"
+  grep -q "@import(\"$name\")" test/parity/root.zig && return
+  awk -v line="    _ = @import(\"$name\");" '
+    !done && /^    _ = @import\("/ { block = 1; if ($0 > line) { print line; done = 1 } }
+    !done && block && /^}/ { print line; done = 1 }
+    { print }' test/parity/root.zig >test/parity/root.zig.new && mv test/parity/root.zig.new test/parity/root.zig
+}
+
+register_new() { # what the session added: root.zig of both trees, and the Kind of the root classes
+  local f new=()
+  while read -r f; do
+    case "$f" in
+      src/mc/*.zig) register "$f"; new+=("$f") ;;
+      test/parity/*.zig) register_test "$f" ;;
+    esac
+  done < <(git ls-files -o --exclude-standard -- src/mc test/parity)
+  ((${#new[@]})) && python3 tools/register-kind.py "${new[@]}"
+  return 0
+}

@@ -25,7 +25,7 @@ pub fn colorMultiplier(_: *BlockGrass, access: IBlockAccess, x: i32, _: i32, z: 
     _ = access.getWorldChunkManager();
     _ = x;
     _ = z;
-    // TODO(port: render-2) ColorizerGrass.getGrassColor(temperature[0], humidity[0])
+    // TODO(port: render-1) ColorizerGrass.getGrassColor(temperature[0], humidity[0])
     return 0;
 }
 

@@ -129,14 +129,14 @@ fn dispenseItem(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand:
     } else {
         const item_id = stack.?.item_id;
         if (item_id == Items.id.arrow) {
-            // TODO(port: EntityArrow)
-            @panic("TODO(port: EntityArrow)");
+            // TODO(port: entities-arrows)
+            @panic("TODO(port: entities-arrows)");
         } else if (item_id == Items.id.egg) {
-            // TODO(port: EntityEgg)
-            @panic("TODO(port: EntityEgg)");
+            // TODO(port: entities-thrown)
+            @panic("TODO(port: entities-thrown)");
         } else if (item_id == Items.id.snowball) {
-            // TODO(port: EntitySnowball)
-            @panic("TODO(port: EntitySnowball)");
+            // TODO(port: entities-thrown)
+            @panic("TODO(port: entities-thrown)");
         } else {
             const entity_item = EntityItem.create(world, pos_x, pos_y - 0.3, pos_z, stack.?.*);
             const spread: f64 = rand.nextDouble() * 0.1 + 0.2;

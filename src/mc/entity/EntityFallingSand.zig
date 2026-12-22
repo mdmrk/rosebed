@@ -7,7 +7,7 @@ const EntityFallingSand = @This();
 
 pub const Base = Entity;
 
-// TODO(port: EntityFallingSand): only what BlockSand.tryToFall needs so far.
+// TODO(port: entities-objects): only what BlockSand.tryToFall needs so far.
 base: Entity,
 block_id: i32,
 

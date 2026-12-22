@@ -8,6 +8,10 @@
 #               for all of them, so the model server keeps it cached. <unit> is ignored.
 #   --block     the rest of the dossier for a unit with only Block* classes
 #   --examples  inline a complete worked example (port, fixture generator, parity test)
+#   --session   what tools/port-loop.sh gives Claude: without what --session-common has, and with what
+#               sessions used to look up themselves (World's hooks, stand-ins left for this unit)
+#   --session-common  the part of it that is the same for every unit, for the system prompt, where it
+#               stays cached from one session to the next. <unit> is ignored.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,6 +31,22 @@ surface() { # class file note
   echo "### $1: \`$2\` ($3)"
   echo '```zig'
   grep -hE '^(pub |[a-z_][a-z0-9_]*: |    pub fn |pub const [A-Z])' "$2"
+  echo '```'
+  echo
+}
+test_apis() {
+  echo "## Test APIs"
+  echo
+  echo '```'
+  echo "// test/parity/fixture.zig"
+  grep -hE '^\s*pub fn|^pub const' test/parity/fixture.zig
+  echo "// ../oracle/src/oracle/Out.java (out.rec(name).i(1).ret().d(2.0).end())"
+  grep -hE '^\s*(public )?(Out|Rec|void|static|public)[^;=]*\(.*\{' ../oracle/src/oracle/Out.java | sed 's/{.*//'
+  echo "// src/java"
+  for m in int Math StrictMath Random string FloatingDecimal oop; do
+    echo "java.$m: $(grep -oE '^pub (inline )?fn [A-Za-z0-9_]+\([^)]*\)' "src/java/$m.zig" | sed -E 's/^pub (inline )?fn //' | paste -sd' ')"
+  done
+  echo 'java.HashMap(K, V, Ctx) / java.HashSet(K, Ctx), JDK 8 iteration order; `.empty`, deinit(gpa), put(gpa, k, v) !?V (set: add !bool), get(k) ?V, getPtr, containsKey (set: contains), remove(gpa, k), clear(gpa), count(), iterator() with next() ?*Node (.key, .value) and remove(gpa). Ctx: java.StringContext, java.IntegerContext, or a struct with hashCode(k) i32 and equals(a, b) bool. Keys are not copied.'
   echo '```'
   echo
 }
@@ -53,12 +73,27 @@ if [[ "$examples" == "--blocks-common" ]]; then
   exit
 fi
 
+if [[ "$examples" == "--session-common" ]]; then
+  cat port/RULES.md
+  echo
+  test_apis
+  echo "## src/java/oop.zig"; echo; fence zig src/java/oop.zig
+  echo "## Worked example: a class that needs a world, its fixture generator and its parity test"
+  echo
+  echo "A generator makes a world without running its constructor (\`Unsafe.allocateInstance\` of a subclass"
+  echo "that overrides what the class asks for). In Zig, \`World.hooks\` plays that part."
+  echo
+  echo "### ../oracle/src/oracle/fixtures/client/WorldChunkManager.java"; fence java ../oracle/src/oracle/fixtures/client/WorldChunkManager.java
+  echo "### test/parity/WorldChunkManager.zig"; fence zig test/parity/WorldChunkManager.zig
+  exit
+fi
+
 echo "# Dossier: unit \`$unit\` (layer $layer)"
 echo
 echo "Classes: ${classes[*]}. Port them into \`src/mc/\` following the rules below; the method"
 echo "list says what each Java method is, where it is, and what is already done."
 echo
-[[ "$examples" == "--block" ]] || cat port/RULES.md
+[[ "$examples" == "--block" || "$examples" == "--session" ]] || cat port/RULES.md
 echo
 echo "## Method list"
 echo
@@ -148,20 +183,28 @@ fi
 
 [[ "$examples" == "--block" ]] && exit
 
-echo "## Test APIs"
-echo
-echo '```'
-echo "// test/parity/fixture.zig"
-grep -hE '^\s*pub fn|^pub const' test/parity/fixture.zig
-echo "// ../oracle/src/oracle/Out.java (out.rec(name).i(1).ret().d(2.0).end())"
-grep -hE '^\s*(public )?(Out|Rec|void|static|public)[^;=]*\(.*\{' ../oracle/src/oracle/Out.java | sed 's/{.*//'
-echo "// src/java"
-for m in int Math StrictMath Random string FloatingDecimal oop; do
-  echo "java.$m: $(grep -oE '^pub (inline )?fn [A-Za-z0-9_]+\([^)]*\)' "src/java/$m.zig" | sed -E 's/^pub (inline )?fn //' | paste -sd' ')"
-done
-echo 'java.HashMap(K, V, Ctx) / java.HashSet(K, Ctx), JDK 8 iteration order; `.empty`, deinit(gpa), put(gpa, k, v) !?V (set: add !bool), get(k) ?V, getPtr, containsKey (set: contains), remove(gpa, k), clear(gpa), count(), iterator() with next() ?*Node (.key, .value) and remove(gpa). Ctx: java.StringContext, java.IntegerContext, or a struct with hashCode(k) i32 and equals(a, b) bool. Keys are not copied.'
-echo '```'
-echo
+if [[ "$examples" == "--session" ]]; then
+  # What other units left for this one: stubs with its name, by unit or by class.
+  left="$(for n in "$unit" "${classes[@]}"; do grep -rnF "TODO(port: $n)" src/mc; done | sort -u | cut -c1-220)"
+  if [[ -n "$left" ]]; then
+    echo "## Left for this unit by others"
+    echo
+    echo "Stubs and stand-ins to replace now, together with what uses them:"
+    echo '```'; echo "$left"; echo '```'
+    echo
+  fi
+  if [[ -n "${seen[World]:-}" ]]; then
+    echo "## How a test answers for the world: \`World.hooks\`"
+    echo
+    echo "A test sets the entries it needs (\`var vtable: World.Hooks.VTable = undefined;\`)."
+    echo '```zig'
+    awk '/pub const Hooks = struct/ { p = 1 } p { print } p && /^};/ { exit }' src/mc/world/World.zig
+    echo '```'
+    echo
+  fi
+fi
+
+[[ "$examples" == "--session" ]] || test_apis
 
 # What a person decided for this unit: names, representation, how to prove it.
 if [[ -f "port/notes/$unit.md" ]]; then cat "port/notes/$unit.md"; echo; fi

@@ -24,6 +24,13 @@ The nine classes go together because `BiomeGenBase` creates its own subclasses.
   i = 0 (b,t,p), 1 (q,b,p), 2 (p,b,t), 3 (p,q,b), 4 (t,p,b), 5 (b,p,q); each is `(int)(v * 255 + 0.5)`; the
   result is `0xff000000 | r << 16 | g << 8 | b` as an i32.
 
+- Other units already needed biomes and left stand-ins. Replace them and their uses: `BiomeGenBase` as an
+  enum in `WorldChunkManager.zig` becomes the real class (`*BiomeGenBase`, compared by pointer, as in
+  Java); `topBlock`, `fillerBlock` and `plantTree` in `ChunkProviderSky.zig` (also used by
+  `ChunkProviderGenerate.zig`) become the fields and `getRandomWorldGenForTrees`; `BlockGrass` and
+  `BlockTallGrass` read `temperature` and `humidity`. Their parity tests must stay green; a test that needs
+  the biomes calls `BiomeGenBase.clinit()`. Print only the parts of those files that name a biome.
+
 Proof: one fixture `BiomeGenBase.tsv` for all the classes. It needs no world. Record for every biome
 (by name) the fields, `getEnableSnow`, `canSpawnLightningBolt`, the three lists as text
 (`Spider:10,Zombie:10,...` from `entityClass.getSimpleName()` without `Entity`), `getSkyColorByTemp`

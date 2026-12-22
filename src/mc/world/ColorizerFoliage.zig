@@ -1,6 +1,6 @@
-// TODO(port: render-2): only what BlockLeaves needs; the colours are constant returns.
+// TODO(port: render-1): only what BlockLeaves needs; the colours are constant returns.
 pub fn getFoliageColor(_: f64, _: f64) i32 {
-    @panic("TODO(port: render-2)");
+    @panic("TODO(port: render-1)");
 }
 
 pub fn getFoliageColorPine() i32 {

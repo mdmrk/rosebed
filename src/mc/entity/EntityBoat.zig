@@ -5,9 +5,9 @@ const EntityBoat = @This();
 
 pub const Base = Entity;
 
-// TODO(port: EntityBoat)
+// TODO(port: entities-objects)
 base: Entity = .{},
 
 pub fn init(_: *World, _: f64, _: f64, _: f64) *EntityBoat {
-    @panic("TODO(port: EntityBoat)");
+    @panic("TODO(port: entities-objects)");
 }

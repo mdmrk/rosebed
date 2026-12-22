@@ -6,9 +6,9 @@ const EntitySnowball = @This();
 
 pub const Base = Entity;
 
-// TODO(port: EntitySnowball)
+// TODO(port: entities-thrown)
 base: Entity = .{},
 
 pub fn init(_: *World, _: *EntityLiving) *EntitySnowball {
-    @panic("TODO(port: EntitySnowball)");
+    @panic("TODO(port: entities-thrown)");
 }

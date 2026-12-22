@@ -10,7 +10,7 @@ const EntityItem = @This();
 
 pub const Base = Entity;
 
-// TODO(port: EntityItem): only what Block.dropBlockAsItem_do reads so far.
+// TODO(port: entities-objects): only what Block.dropBlockAsItem_do reads so far.
 base: Entity,
 item: ItemStack,
 delay_before_can_pickup: i32 = 0,

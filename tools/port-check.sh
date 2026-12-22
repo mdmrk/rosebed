@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Everything a porting session has to run, in one call with short output: formats the changed
-# Zig, records the given fixtures, then build, test, parity and port check. Stops at the first
+# Everything a porting session has to run, in one call with short output: registers the new files
+# (root.zig of src/mc and test/parity, `Kind` of the root class), formats the changed Zig, records the given fixtures, then build, test, parity and port check. Stops at the first
 # failure.
 #
 #   tools/port-check.sh [FixtureName]...
@@ -8,6 +8,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/port-lib.sh
 
+register_new
 { git diff --name-only --diff-filter=d HEAD; git ls-files -o --exclude-standard; } | grep '\.zig$' | sort -u |
   xargs -r zig fmt 2>&1 | grep "error" | head -20
 for name in "$@"; do

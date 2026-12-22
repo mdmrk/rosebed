@@ -6,9 +6,9 @@ const EntityEgg = @This();
 
 pub const Base = Entity;
 
-// TODO(port: EntityEgg)
+// TODO(port: entities-thrown)
 base: Entity = .{},
 
 pub fn init(_: *World, _: *EntityLiving) *EntityEgg {
-    @panic("TODO(port: EntityEgg)");
+    @panic("TODO(port: entities-thrown)");
 }

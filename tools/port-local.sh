@@ -218,17 +218,6 @@ EOF
 
 skip_list() { paste -sd, "$failed_file"; }
 
-register() { # zig file under src/mc
-  local f="$1" name rel
-  name="$(basename "$f" .zig)"; rel="${f#src/mc/}"
-  grep -q "@import(\"$rel\")" src/mc/root.zig && return
-  awk -v line="pub const $name = @import(\"$rel\");" '
-    !done && /^pub const [A-Z][A-Za-z0-9_]* = @import\("/ { block = 1
-      if (tolower($3) > tolower(substr(line, 11, index(line, " =") - 11))) { print line; done = 1 } }
-    !done && block && !/^pub const [A-Z]/ { print line; done = 1 }
-    { print }' src/mc/root.zig >src/mc/root.zig.new && mv src/mc/root.zig.new src/mc/root.zig
-}
-
 register_block() { # zig file of a class that Block.<clinit> instantiates: its tag in Block.Kind
   local name; name="$(basename "$1" .zig)"
   grep -q "has(\"$name\")" src/mc/block/Blocks.zig || return 0
@@ -284,15 +273,6 @@ apply_appends() { # every APPEND of the unit, again: the type an earlier one lac
     python3 tools/port-append.py "$path" "$body" 2>&1
   done
   rm -f "$body"
-}
-
-register_test() { # zig file under test/parity
-  local name; name="$(basename "$1")"
-  grep -q "@import(\"$name\")" test/parity/root.zig && return
-  awk -v line="    _ = @import(\"$name\");" '
-    !done && /^    _ = @import\("/ { block = 1; if ($0 > line) { print line; done = 1 } }
-    !done && block && /^}/ { print line; done = 1 }
-    { print }' test/parity/root.zig >test/parity/root.zig.new && mv test/parity/root.zig.new test/parity/root.zig
 }
 
 hollow() { # prints what would pass the checks without proving anything

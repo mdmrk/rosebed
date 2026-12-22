@@ -6,9 +6,9 @@ const EntityArrow = @This();
 
 pub const Base = Entity;
 
-// TODO(port: EntityArrow)
+// TODO(port: entities-arrows)
 base: Entity = .{},
 
 pub fn init(_: *World, _: *EntityLiving) *EntityArrow {
-    @panic("TODO(port: EntityArrow)");
+    @panic("TODO(port: entities-arrows)");
 }

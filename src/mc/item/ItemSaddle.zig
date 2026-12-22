@@ -33,7 +33,7 @@ pub fn hitEntity(self: *ItemSaddle, stack: *ItemStack, target: *EntityLiving, _:
     return true;
 }
 
-// TODO(port: entities-4) `entity instanceof EntityPig`.
+// TODO(port: entities-3) `entity instanceof EntityPig`.
 fn asPig(_: *EntityLiving) ?*EntityPig {
-    @panic("TODO(port: entities-4)");
+    @panic("TODO(port: entities-3)");
 }

@@ -39,7 +39,7 @@ pub fn colorMultiplier(_: *BlockTallGrass, access: IBlockAccess, x: i32, y: i32,
         const ny: i32 = @truncate(@as(i64, y) + (hash >> 19 & 31));
         const nz: i32 = @truncate(@as(i64, z) + (hash >> 24 & 31));
         // TODO(port: biomes) - worldChunkManager.func_4069_a(nx, nz, 1, 1), then read temperature[0] / humidity[0]
-        // TODO(port: render-2) - ColorizerGrass.getGrassColor(temperature, humidity)
+        // TODO(port: render-1) - ColorizerGrass.getGrassColor(temperature, humidity)
         _ = ny;
         _ = nx;
         _ = nz;
