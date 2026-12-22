@@ -240,6 +240,10 @@ BlockIce.getRenderBlockPass()I	verified	parity:BlockBehaviour
 BlockIce.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockIce.shouldSideBeRendered(LIBlockAccess;IIII)Z	verified	parity:BlockBehaviour	
 BlockIce.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
+BlockJukeBox	ported	-	
+BlockJukeBox.<init>(II)V	verified	parity:BlockBehaviour	
+BlockJukeBox.dropBlockAsItemWithChance(LWorld;IIIIF)V	verified	parity:BlockBehaviour	
+BlockJukeBox.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
 BlockLadder.<init>(II)V	verified	parity:BlockBehaviour	
 BlockLadder.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
 BlockLadder.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	
