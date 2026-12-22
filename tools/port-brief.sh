@@ -106,6 +106,16 @@ for c in "${classes[@]}"; do
   fi
 done
 
+# What `super(...)` does with its arguments: the Zig surface below does not show it.
+if [[ "$examples" != "--block" ]]; then
+  for super in $(for c in "${classes[@]}"; do cut -f5 <<<"$(class_row "$c")"; done | sort -u); do
+    file="$artifacts/minecraft/src/net/minecraft/src/$super.java"
+    [[ -n "${seen[$super]:-}" || "$super" == Block || "$super" == Item || ! -f "$file" ]] && continue
+    body="$(awk -v c="$super" '$0 ~ "^\t[a-z ]*" c "\\(.*\\{" { p = 1 } p { print } /^\t}/ { p = 0 }' "$file")"
+    [[ -n "$body" ]] && { echo "### Constructors of the parent class $super (already ported)"; fence java /dev/stdin <<<"$body"; }
+  done
+fi
+
 echo "## Already ported Zig this unit uses"
 echo
 deps=()

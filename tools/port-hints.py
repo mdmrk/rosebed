@@ -92,3 +92,12 @@ for (language, cls), names in wanted.items():
         if members and name not in members.values():
             left -= 1
             show(f"- {cls or 'net.minecraft.src'} has no `{name}`", name, members, 14 if language == "variable" else 8)
+
+# An exception of the real game: what its code does there. The innermost frames say the most.
+frames = re.findall(r"^\s+at net\.minecraft\.src\.[\w.$]+\.[\w<>$]+\((\w+)\.java:(\d+)\)", text, re.M)
+for cls, line in list(dict.fromkeys(frames))[:3]:
+    path = f"../build-artifacts/minecraft/src/net/minecraft/src/{cls}.java"
+    if os.path.exists(path):
+        source, at = open(path, encoding="utf-8").read().split("\n"), int(line) - 1
+        print(f"- the game's {cls}.java, line {line}:")
+        print("\n".join(("> " if i == at else "  ") + source[i] for i in range(max(0, at - 4), min(len(source), at + 3))))
