@@ -10,6 +10,10 @@ const EnumSkyBlock = @import("../util/EnumSkyBlock.zig").EnumSkyBlock;
 const MovingObjectPosition = @import("../util/MovingObjectPosition.zig");
 const Vec3D = @import("../util/Vec3D.zig");
 const IBlockAccess = @import("IBlockAccess.zig");
+const Chunk = @import("Chunk.zig");
+const MapData = @import("../mapdata/MapData.zig");
+const WorldInfo = @import("WorldInfo.zig");
+const WorldProvider = @import("WorldProvider.zig");
 
 const World = @This();
 
@@ -370,4 +374,28 @@ pub fn newExplosion(_: *World, _: ?*Entity, _: f64, _: f64, _: f64, _: f32, _: b
 // TODO(port: World) the field `playerEntities`.
 pub fn playerEntities(_: *World) []const *EntityPlayer {
     @panic("TODO(port: World)");
+}
+
+pub fn worldInfo(_: *World) *WorldInfo {
+    @panic("TODO(port: storage-2)");
+}
+
+pub fn worldProvider(_: *World) *WorldProvider {
+    @panic("TODO(port: worldprovider)");
+}
+
+pub fn loadItemData(_: *World, _: type, _: []const u8) ?*MapData {
+    @panic("TODO(port: mapdata)");
+}
+
+pub fn setItemData(_: *World, _: []const u8, _: *MapData) void {
+    @panic("TODO(port: mapdata)");
+}
+
+pub fn getUniqueDataId(_: *World, _: []const u8) i32 {
+    @panic("TODO(port: mapdata)");
+}
+
+pub fn getChunkFromBlockCoords(_: *World, _: i32, _: i32) *Chunk {
+    @panic("TODO(port: Chunk)");
 }
