@@ -53,6 +53,7 @@ pub const Kind = enum {
     sapling,
     slab,
     soup,
+    map,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -94,6 +95,7 @@ pub const Kind = enum {
             .sapling => @import("ItemSapling.zig"),
             .slab => @import("ItemSlab.zig"),
             .soup => @import("ItemSoup.zig"),
+            .map => @import("ItemMap.zig"),
         };
     }
 };

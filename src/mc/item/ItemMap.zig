@@ -24,6 +24,7 @@ base: ItemMapBase,
 /// java: ItemMap.<init>(I)V
 pub fn init(self: *ItemMap, id: i32) void {
     self.base.init(id);
+    self.base.base.kind = .map;
     _ = self.base.base.setMaxStackSize(1);
 }
 
