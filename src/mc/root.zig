@@ -82,6 +82,7 @@ pub const Chunk = @import("world/Chunk.zig");
 pub const ChunkCoordinates = @import("util/ChunkCoordinates.zig");
 pub const ChunkCoordIntPair = @import("util/ChunkCoordIntPair.zig");
 pub const ChunkPosition = @import("util/ChunkPosition.zig");
+pub const ChunkProviderGenerate = @import("worldgen/ChunkProviderGenerate.zig");
 pub const ChunkProviderHell = @import("worldgen/ChunkProviderHell.zig");
 pub const ChunkProviderSky = @import("worldgen/ChunkProviderSky.zig");
 pub const ColorizerFoliage = @import("world/ColorizerFoliage.zig");

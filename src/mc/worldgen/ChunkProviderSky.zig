@@ -153,11 +153,11 @@ pub fn generateTerrain(self: *ChunkProviderSky, chunk_x: i32, chunk_z: i32, bloc
 }
 
 // TODO(port: biomes) BiomeGenBase.topBlock and fillerBlock.
-fn topBlock(biome: BiomeGenBase) i8 {
+pub fn topBlock(biome: BiomeGenBase) i8 {
     return java.int.i2b(if (biome == .desert or biome == .ice_desert) Blocks.id.sand else Blocks.id.grass);
 }
 
-fn fillerBlock(biome: BiomeGenBase) i8 {
+pub fn fillerBlock(biome: BiomeGenBase) i8 {
     return java.int.i2b(if (biome == .desert or biome == .ice_desert) Blocks.id.sand else Blocks.id.dirt);
 }
 
@@ -347,7 +347,7 @@ fn plant(comptime Tree: type, world: *World, rand: *java.Random, x: i32, z: i32)
 
 // TODO(port: biomes) BiomeGenBase.getRandomWorldGenForTrees and its overrides, together with the
 // setGeneratorPosition and generate calls made on what it returns.
-fn plantTree(biome: BiomeGenBase, world: *World, rand: *java.Random, x: i32, z: i32) void {
+pub fn plantTree(biome: BiomeGenBase, world: *World, rand: *java.Random, x: i32, z: i32) void {
     switch (biome) {
         .forest => if (rand.nextIntBound(5) == 0)
             plant(WorldGenForest, world, rand, x, z)
@@ -370,25 +370,25 @@ fn plantTree(biome: BiomeGenBase, world: *World, rand: *java.Random, x: i32, z: 
     }
 }
 
-fn lake(world: *World, rand: *java.Random, block_id: i32, x: i32, y: i32, z: i32) void {
+pub fn lake(world: *World, rand: *java.Random, block_id: i32, x: i32, y: i32, z: i32) void {
     var generator: WorldGenLakes = undefined;
     generator.init(block_id);
     _ = generator.generate(world, rand, x, y, z);
 }
 
-fn vein(world: *World, rand: *java.Random, block_id: i32, size: i32, x: i32, y: i32, z: i32) void {
+pub fn vein(world: *World, rand: *java.Random, block_id: i32, size: i32, x: i32, y: i32, z: i32) void {
     var generator: WorldGenMinable = undefined;
     generator.init(block_id, size);
     _ = generator.generate(world, rand, x, y, z);
 }
 
-fn flowers(world: *World, rand: *java.Random, block_id: i32, x: i32, y: i32, z: i32) void {
+pub fn flowers(world: *World, rand: *java.Random, block_id: i32, x: i32, y: i32, z: i32) void {
     var generator: WorldGenFlowers = undefined;
     generator.init(block_id);
     _ = generator.generate(world, rand, x, y, z);
 }
 
-fn spring(world: *World, rand: *java.Random, block_id: i32, x: i32, y: i32, z: i32) void {
+pub fn spring(world: *World, rand: *java.Random, block_id: i32, x: i32, y: i32, z: i32) void {
     var generator: WorldGenLiquids = undefined;
     generator.init(block_id);
     _ = generator.generate(world, rand, x, y, z);

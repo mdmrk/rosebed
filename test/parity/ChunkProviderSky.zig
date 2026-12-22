@@ -10,7 +10,7 @@ const WorldChunkManager = mc.WorldChunkManager;
 const fixture = @import("fixture.zig");
 
 // Java's FakeWorld in the generator of this fixture.
-const Ground = struct {
+pub const Ground = struct {
     gpa: std.mem.Allocator,
     arena: std.mem.Allocator,
     manager: *WorldChunkManager = undefined,
@@ -149,7 +149,35 @@ const Ground = struct {
         return from(p).manager;
     }
 
-    fn clear(self: *Ground) void {
+    pub fn vtable() World.Hooks.VTable {
+        var table: World.Hooks.VTable = undefined;
+        table.getBlockId = getBlockId;
+        table.getBlockMetadata = getBlockMetadata;
+        table.getBlockTileEntity = getBlockTileEntity;
+        table.setBlock = set;
+        table.setBlockWithNotify = set;
+        table.setBlockAndMetadata = setAndMetadata;
+        table.setBlockAndMetadataWithNotify = setAndMetadata;
+        table.setBlockMetadata = setBlockMetadata;
+        table.setBlockMetadataWithNotify = setBlockMetadataWithNotify;
+        table.notifyBlocksOfNeighborChange = notifyBlocksOfNeighborChange;
+        table.markBlocksDirty = markBlocksDirty;
+        table.markBlockNeedsUpdate = markBlockNeedsUpdate;
+        table.scheduleBlockUpdate = scheduleBlockUpdate;
+        table.playSoundEffect = playSoundEffect;
+        table.spawnParticle = spawnParticle;
+        table.getBlockLightValue = getBlockLightValue;
+        table.getFullBlockLightValue = getFullBlockLightValue;
+        table.getSavedLightValue = getSavedLightValue;
+        table.canBlockSeeTheSky = canBlockSeeTheSky;
+        table.checkChunksExist = checkChunksExist;
+        table.findTopSolidBlock = findTopSolidBlock;
+        table.getHeightValue = getHeightValue;
+        table.getWorldChunkManager = getWorldChunkManager;
+        return table;
+    }
+
+    pub fn clear(self: *Ground) void {
         self.reads = 0;
         self.sets = 0;
         self.log = 0;
@@ -158,14 +186,14 @@ const Ground = struct {
         self.tiles.clearRetainingCapacity();
     }
 
-    fn deinit(self: *Ground) void {
+    pub fn deinit(self: *Ground) void {
         self.placed.deinit(self.gpa);
         self.metas.deinit(self.gpa);
         self.tiles.deinit(self.gpa);
     }
 };
 
-fn climate(s: *java.Random, array: []f64) void {
+pub fn climate(s: *java.Random, array: []f64) void {
     for (array) |*a| {
         const n = s.nextIntBound(20);
         a.* = if (n == 0) std.math.nan(f64) else if (n == 1) 0.0 else if (n == 2) 1.0 else s.nextDouble() * 2.0 - 0.5;
@@ -190,30 +218,7 @@ test "the Sky is generated and decorated like b1.7.3" {
     defer arena.deinit();
     var g: Ground = .{ .gpa = gpa, .arena = arena.allocator() };
     defer g.deinit();
-    var vtable: World.Hooks.VTable = undefined;
-    vtable.getBlockId = Ground.getBlockId;
-    vtable.getBlockMetadata = Ground.getBlockMetadata;
-    vtable.getBlockTileEntity = Ground.getBlockTileEntity;
-    vtable.setBlock = Ground.set;
-    vtable.setBlockWithNotify = Ground.set;
-    vtable.setBlockAndMetadata = Ground.setAndMetadata;
-    vtable.setBlockAndMetadataWithNotify = Ground.setAndMetadata;
-    vtable.setBlockMetadata = Ground.setBlockMetadata;
-    vtable.setBlockMetadataWithNotify = Ground.setBlockMetadataWithNotify;
-    vtable.notifyBlocksOfNeighborChange = Ground.notifyBlocksOfNeighborChange;
-    vtable.markBlocksDirty = Ground.markBlocksDirty;
-    vtable.markBlockNeedsUpdate = Ground.markBlockNeedsUpdate;
-    vtable.scheduleBlockUpdate = Ground.scheduleBlockUpdate;
-    vtable.playSoundEffect = Ground.playSoundEffect;
-    vtable.spawnParticle = Ground.spawnParticle;
-    vtable.getBlockLightValue = Ground.getBlockLightValue;
-    vtable.getFullBlockLightValue = Ground.getFullBlockLightValue;
-    vtable.getSavedLightValue = Ground.getSavedLightValue;
-    vtable.canBlockSeeTheSky = Ground.canBlockSeeTheSky;
-    vtable.checkChunksExist = Ground.checkChunksExist;
-    vtable.findTopSolidBlock = Ground.findTopSolidBlock;
-    vtable.getHeightValue = Ground.getHeightValue;
-    vtable.getWorldChunkManager = Ground.getWorldChunkManager;
+    var vtable = Ground.vtable();
     var world: World = .{ .rand = .init(1), .hell_world = false, .hooks = .{ .ptr = &g, .vtable = &vtable } };
     const provider = try gpa.create(mc.ChunkProviderSky);
     defer gpa.destroy(provider);

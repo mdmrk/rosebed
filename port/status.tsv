@@ -588,6 +588,9 @@ ChatAllowedCharacters.<init>()V	na	-	empty constructor, static class
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
+ChunkProviderGenerate	verified	parity:ChunkProviderGenerate	
+ChunkProviderGenerate.prepareChunk(II)LChunk;	ported	-	
+ChunkProviderGenerate.provideChunk(II)LChunk;	ported	-	
 ChunkProviderHell	ported	-	
 ChunkProviderHell.<init>(LWorld;J)V	verified	parity:ChunkProviderHell	
 ChunkProviderHell.canSave()Z	verified	parity:ChunkProviderHell	
