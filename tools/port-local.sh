@@ -10,7 +10,8 @@
 #                       [--model M] [--ctx TOKENS] [--host URL] [--strata [PRESET]]
 #
 #   --max-lines L  leave units with more Java lines than L to Claude (default 400)
-#   --rounds R     attempts per unit, each one fed the previous errors (default 4)
+#   --rounds R     at most R attempts per unit, each one fed the previous errors (default 12); the
+#                  unit is given up earlier when the same error comes back three times
 #   --claude [MODEL]  hand a unit the local model cannot do to Claude at once (one session of
 #                  tools/port-loop.sh --unit; default claude-sonnet-5-6). What Claude cannot do
 #                  either stays in local-failed.txt. When the usage limit is reached the local
@@ -32,7 +33,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/port-lib.sh
 
-max=100000; until=""; max_lines=400; rounds=4; claude=""; pending=""; claude_after=0
+max=100000; until=""; max_lines=400; rounds=12; claude=""; pending=""; claude_after=0
 model="qwen3-coder:30b"; ctx=32768; host="http://localhost:11434"; api=ollama; sampling='{"temperature": 0.2}'; key="${PORT_LOCAL_KEY:-}"; strata=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -141,12 +142,20 @@ field is `self.base.<field>` (one more `.base` per level). `Block.sand.blockID` 
 is `world.isMultiplayerWorld()`. Calls on `this` that a subclass may override go through
 `oop.virtual`. Overrides need exactly the parameter and return types `Block.zig` declares.
 Classes of the unit that are not blocks still need their fixture and parity test.
+EOF
+
+read -r -d '' format_zig <<'EOF'
+## Zig
 
 Zig errors to avoid: `@floatFromInt`/`@intCast` need a result type (`@as(f64, @floatFromInt(x)) + 0.5`);
 array indices are `usize` (`table[@intCast(dir)]`); a local that is never reassigned is `const`; an
 unused parameter is named `_` and an unused result is discarded with `_ =`; a parameter cannot be
 assigned to, copy it to a `var`; import every type a file names; Java `/` and `%` on ints are
 `@divTrunc` and `@rem`.
+A `*EntityPlayer` where an `*Entity` is expected is `&player.base.base`, an `*EntityLiving` is
+`&player.base` (one `.base` per level; the same for items and blocks). Float arithmetic uses plain
+`+ - * /`; the wrapping `+% -% *%` are only for ints. Call only functions the listed surfaces
+declare. Only the file's own struct has `@This()`; no two members share a name.
 EOF
 
 skip_list() { paste -sd, "$failed_file"; }
@@ -232,6 +241,8 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
   done
   rm -rf "$out"
   ((${#zigs[@]})) && zig fmt "${zigs[@]}" 2>&1 | grep -v "^src/\|^test/" | head -20
+  local own=(); mapfile -t own < <(grep '\.zig$' "$written")
+  ((${#own[@]})) && python3 tools/zig-autofix.py "${own[@]}"
   # Every generator of the unit, not only those of this reply: one that failed in an earlier round
   # has no recorded file yet. One call, since they are all compiled together anyway.
   mapfile -t fixtures < <(sed -nE 's|^\.\./oracle/.*/([^/]+)\.java$|\1|p' "$written")
@@ -343,7 +354,7 @@ for (( ; n < max; n++)); do
   log="port/logs/$unit.local.log"
   msgs="port/logs/$unit.local.json"
   echo "== $(date +%T) unit $unit ($lines Java lines) with $model"
-  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; } >"port/logs/$unit.brief.md"
+  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; echo; echo "$format_zig"; } >"port/logs/$unit.brief.md"
   written="port/logs/$unit.local.files"; : >"$written"; : >"$log"
   appended="port/logs/$unit.local.appended"; rm -rf "$appended"; mkdir -p "$appended"
   # Units with only blocks: the constant part goes first, as the system message, which the server
@@ -352,7 +363,7 @@ for (( ; n < max; n++)); do
   for c in "${unit_classes[@]}"; do [[ "$c" == Block* ]] || pure=""; done
   common=port/logs/blocks.common.md
   if [[ -n "$pure" ]]; then
-    { tools/port-brief.sh "$unit" --blocks-common; echo; echo "$format"; echo; echo "$format_blocks"; } >"$common"
+    { tools/port-brief.sh "$unit" --blocks-common; echo; echo "$format"; echo; echo "$format_blocks"; echo; echo "$format_zig"; } >"$common"
     { tools/port-brief.sh "$unit" --block; echo; echo "Port these classes now: ${unit_classes[*]}. Only the === FILE: (and === APPEND:) blocks."; } >"port/logs/$unit.brief.md"
   fi
   start_msgs() {
@@ -364,12 +375,12 @@ for (( ; n < max; n++)); do
 
   # Each retry sends only the dossier, the files as they stand and the latest errors, so the
   # context (and the server's memory) stays bounded however many rounds it takes.
-  ok=""
+  ok=""; key=""; stuck=0; quick=""
   for ((round = 1; round <= rounds; round++)); do
     reply="$(mktemp)"; errors=""
     trace "$unit round $round: asking the model"
     # Blocks are checked against the real game, so the first attempt goes without thinking.
-    extra='{}'; [[ -n "$pure" && "$sampling" == '{}' && $round == 1 ]] && extra='{"chat_template_kwargs": {"enable_thinking": false}, "temperature": 0.3}'
+    extra='{}'; [[ -n "$pure" && "$sampling" == '{}' && $round == 1 || -n "$quick" ]] && extra='{"chat_template_kwargs": {"enable_thinking": false}, "temperature": 0.3}'
     if ! ask "$msgs" "$reply" || [[ ! -s "$reply" ]]; then
       echo "   round $round: no answer from the model"; rm -f "$reply"
       # A dead server must not send every unit left to Claude.
@@ -387,7 +398,17 @@ for (( ; n < max; n++)); do
     zig build port -- mark "$unit" ported >/dev/null 2>&1
     # The unit's own checks first (about 9 s), then everything (about 22 s) only when they pass.
     if [[ -z "$problems" ]] && errors="$(quick_failure "$unit")" && errors="$(first_failure)"; then ok=1; break; fi
-    echo "   round $round: $(head -1 <<<"${problems:-$errors}" | cut -c1-120)"
+    # The first real error, without its position: the same one three times means no progress. A new
+    # compile error is answered without thinking; one that came back, or a wrong value, with it.
+    last="$key"
+    key="$(grep -m1 -E 'error: |^error|Exception|expected .*found' <<<"${problems:-$errors}" || head -1 <<<"${problems:-$errors}")"
+    echo "   round $round: $(cut -c1-150 <<<"$key")"
+    key="$(sed -E 's/:[0-9]+:[0-9]+:/:/' <<<"$key")"
+    quick=""
+    if [[ "$key" == "$last" ]]; then ((++stuck)); else stuck=1; [[ "$sampling" == '{}' && "$key" == *.zig:*"error: "* ]] && quick=1; fi
+    if ((stuck >= 3)); then
+      { echo "### round $round: feedback"; echo "${problems}"; echo "${errors:-}"; } >>"$log"; break
+    fi
     current="$(mktemp)"; fb="$(mktemp)"
     while read -r path; do
       [[ -f "$path" ]] && { echo "=== FILE: $path"; cat "$path"; echo "=== END"; }
@@ -409,7 +430,7 @@ for (( ; n < max; n++)); do
     fi
     echo "   green, but not after marking the methods verified: $(first_failure | sed -n 2,4p)"
   fi
-  echo "   not green after $rounds rounds; reset, left for Claude"
+  echo "   not green after $((round > rounds ? rounds : round)) rounds; reset, left for Claude"
   reset_to "$start"
   give_up "$unit"
 done

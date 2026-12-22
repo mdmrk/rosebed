@@ -166,7 +166,14 @@ if [[ "$examples" == "--examples" && "$layer" == 03-* ]]; then
 fi
 only_blocks=1
 for c in "${classes[@]}"; do [[ "$c" == Block* ]] || only_blocks=""; done
-if [[ "$examples" == "--examples" && -z "$only_blocks" ]]; then
+if [[ "$examples" == "--examples" && "$layer" == 04-* ]]; then
+  echo "## Worked example (ItemBed): port, fixture generator, parity test"
+  echo
+  echo "### ItemBed.java"; fence java ../build-artifacts/minecraft/src/net/minecraft/src/ItemBed.java
+  echo "### src/mc/item/ItemBed.zig"; fence zig src/mc/item/ItemBed.zig
+  echo "### ../oracle/src/oracle/fixtures/client/ItemBed.java"; fence java ../oracle/src/oracle/fixtures/client/ItemBed.java
+  echo "### test/parity/ItemBed.zig"; fence zig test/parity/ItemBed.zig
+elif [[ "$examples" == "--examples" && -z "$only_blocks" ]]; then
   echo "## Worked example (unit base-1, NibbleArray): port, fixture generator, parity test"
   echo
   echo "### src/mc/util/NibbleArray.zig"; fence zig src/mc/util/NibbleArray.zig
