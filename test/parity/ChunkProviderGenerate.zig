@@ -9,6 +9,8 @@ const WorldChunkManager = mc.WorldChunkManager;
 const Sky = @import("ChunkProviderSky.zig");
 const fixture = @import("fixture.zig");
 const Ground = Sky.Ground;
+const Biome = mc.WorldChunkManager.BiomeGenBase;
+const biomeAt = @import("WorldChunkManager.zig").biomeAt;
 
 test "the overworld is generated and decorated like b1.7.3" {
     const gpa = std.testing.allocator;
@@ -21,6 +23,7 @@ test "the overworld is generated and decorated like b1.7.3" {
     Block.requiresSelfNotify = @splat(false);
     mc.Material.clinit();
     mc.Blocks.clinit();
+    Biome.clinit();
 
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
@@ -51,7 +54,7 @@ test "the overworld is generated and decorated like b1.7.3" {
             try r.expect(bool, 3, provider.canSave());
             try r.expect([]const u8, 4, provider.makeString());
         } else if (r.is("noiseField") or r.is("generateTerrain")) {
-            var manager: mc.WorldChunkManagerHell = .init(gpa, .plains, 0.5, 0.0);
+            var manager: mc.WorldChunkManagerHell = .init(gpa, Biome.plains, 0.5, 0.0);
             defer manager.base.deinit();
             manager.base.temperature = try gpa.alloc(f64, 256);
             manager.base.humidity = try gpa.alloc(f64, 256);
@@ -79,14 +82,14 @@ test "the overworld is generated and decorated like b1.7.3" {
                 }
             }
             var pick: java.Random = .init(seed +% 2);
-            var biomes: [256]WorldChunkManager.BiomeGenBase = undefined;
-            for (&biomes) |*b| b.* = @fromBackingInt(@intCast(pick.nextIntBound(13)));
+            var biomes: [256]*Biome = undefined;
+            for (&biomes) |*b| b.* = biomeAt(pick.nextIntBound(13));
             provider.rand.setSeed(seed);
             provider.replaceBlocksForBiome(r.arg(i32, 0), r.arg(i32, 1), &blocks, &biomes);
             try r.expectHashBytes(0, @ptrCast(&blocks));
             try r.expect(i64, 1, provider.rand.nextLong());
         } else if (r.is("populate")) {
-            var manager: mc.WorldChunkManagerHell = .init(gpa, @fromBackingInt(@intCast(r.arg(i32, 4))), r.arg(f64, 5), 0.5);
+            var manager: mc.WorldChunkManagerHell = .init(gpa, biomeAt(r.arg(i32, 4)), r.arg(f64, 5), 0.5);
             defer manager.base.deinit();
             g.manager = &manager.base;
             g.clear();

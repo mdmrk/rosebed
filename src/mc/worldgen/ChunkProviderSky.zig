@@ -13,21 +13,16 @@ const MapGenBase = @import("MapGenBase.zig");
 const MapGenCaves = @import("MapGenCaves.zig");
 const NoiseGeneratorOctaves = @import("NoiseGeneratorOctaves.zig");
 const WorldChunkManager = @import("WorldChunkManager.zig");
-const WorldGenBigTree = @import("WorldGenBigTree.zig");
 const WorldGenCactus = @import("WorldGenCactus.zig");
 const WorldGenClay = @import("WorldGenClay.zig");
 const WorldGenDungeons = @import("WorldGenDungeons.zig");
 const WorldGenerator = @import("WorldGenerator.zig");
 const WorldGenFlowers = @import("WorldGenFlowers.zig");
-const WorldGenForest = @import("WorldGenForest.zig");
 const WorldGenLakes = @import("WorldGenLakes.zig");
 const WorldGenLiquids = @import("WorldGenLiquids.zig");
 const WorldGenMinable = @import("WorldGenMinable.zig");
 const WorldGenPumpkin = @import("WorldGenPumpkin.zig");
 const WorldGenReed = @import("WorldGenReed.zig");
-const WorldGenTaiga1 = @import("WorldGenTaiga1.zig");
-const WorldGenTaiga2 = @import("WorldGenTaiga2.zig");
-const WorldGenTrees = @import("WorldGenTrees.zig");
 
 const ChunkProviderSky = @This();
 
@@ -57,7 +52,7 @@ field_28078_s: [256]f64,
 field_28077_t: [256]f64,
 field_28076_u: MapGenCaves,
 // This and field_28074_w are allocated by the world's chunk manager.
-field_28075_v: ?[]BiomeGenBase,
+field_28075_v: ?[]*BiomeGenBase,
 field_28093_d: [field_x * field_y * field_z]f64,
 field_28092_e: [field_x * field_y * field_z]f64,
 field_28091_f: [field_x * field_y * field_z]f64,
@@ -152,17 +147,8 @@ pub fn generateTerrain(self: *ChunkProviderSky, chunk_x: i32, chunk_z: i32, bloc
     }
 }
 
-// TODO(port: biomes) BiomeGenBase.topBlock and fillerBlock.
-pub fn topBlock(biome: BiomeGenBase) i8 {
-    return java.int.i2b(if (biome == .desert or biome == .ice_desert) Blocks.id.sand else Blocks.id.grass);
-}
-
-pub fn fillerBlock(biome: BiomeGenBase) i8 {
-    return java.int.i2b(if (biome == .desert or biome == .ice_desert) Blocks.id.sand else Blocks.id.dirt);
-}
-
 /// java: ChunkProviderSky.func_28072_a(II[B[LBiomeGenBase;)V
-pub fn replaceSurface(self: *ChunkProviderSky, chunk_x: i32, chunk_z: i32, blocks: []i8, biomes: []const BiomeGenBase) void {
+pub fn replaceSurface(self: *ChunkProviderSky, chunk_x: i32, chunk_z: i32, blocks: []i8, biomes: []const *BiomeGenBase) void {
     const scale: f64 = @as(f64, 1.0) / @as(f64, 32.0);
     const x: f64 = @floatFromInt(chunk_x *% 16);
     const z: f64 = @floatFromInt(chunk_z *% 16);
@@ -175,8 +161,8 @@ pub fn replaceSurface(self: *ChunkProviderSky, chunk_x: i32, chunk_z: i32, block
             const biome = biomes[i + k * 16];
             const depth = java.int.d2i(self.field_28077_t[i + k * 16] / 3.0 + 3.0 + self.field_28087_j.nextDouble() * 0.25);
             var remaining: i32 = -1;
-            var top = topBlock(biome);
-            var filler = fillerBlock(biome);
+            var top = biome.top_block;
+            var filler = biome.filler_block;
 
             var y: i32 = 127;
             while (y >= 0) : (y -= 1) {
@@ -338,36 +324,12 @@ pub fn chunkExists(_: *ChunkProviderSky, _: i32, _: i32) bool {
     return true;
 }
 
-fn plant(comptime Tree: type, world: *World, rand: *java.Random, x: i32, z: i32) void {
-    var tree: Tree = undefined;
-    tree.init();
-    oop.virtual(WorldGenerator, "setGeneratorPosition", &tree.base, .{ 1.0, 1.0, 1.0 });
-    _ = oop.virtual(WorldGenerator, "generate", &tree.base, .{ world, rand, x, world.getHeightValue(x, z), z });
-}
-
-// TODO(port: biomes) BiomeGenBase.getRandomWorldGenForTrees and its overrides, together with the
-// setGeneratorPosition and generate calls made on what it returns.
-pub fn plantTree(biome: BiomeGenBase, world: *World, rand: *java.Random, x: i32, z: i32) void {
-    switch (biome) {
-        .forest => if (rand.nextIntBound(5) == 0)
-            plant(WorldGenForest, world, rand, x, z)
-        else if (rand.nextIntBound(3) == 0)
-            plant(WorldGenBigTree, world, rand, x, z)
-        else
-            plant(WorldGenTrees, world, rand, x, z),
-        .rainforest => if (rand.nextIntBound(3) == 0)
-            plant(WorldGenBigTree, world, rand, x, z)
-        else
-            plant(WorldGenTrees, world, rand, x, z),
-        .taiga => if (rand.nextIntBound(3) == 0)
-            plant(WorldGenTaiga1, world, rand, x, z)
-        else
-            plant(WorldGenTaiga2, world, rand, x, z),
-        else => if (rand.nextIntBound(10) == 0)
-            plant(WorldGenBigTree, world, rand, x, z)
-        else
-            plant(WorldGenTrees, world, rand, x, z),
-    }
+// The calls both providers make on what getRandomWorldGenForTrees returns.
+pub fn plantTree(biome: *BiomeGenBase, world: *World, rand: *java.Random, x: i32, z: i32) void {
+    var tree = oop.virtual(BiomeGenBase, "getRandomWorldGenForTrees", biome, .{rand});
+    const generator = tree.generator();
+    oop.virtual(WorldGenerator, "setGeneratorPosition", generator, .{ 1.0, 1.0, 1.0 });
+    _ = oop.virtual(WorldGenerator, "generate", generator, .{ world, rand, x, world.getHeightValue(x, z), z });
 }
 
 pub fn lake(world: *World, rand: *java.Random, block_id: i32, x: i32, y: i32, z: i32) void {
@@ -504,31 +466,31 @@ pub fn populate(self: *ChunkProviderSky, _: IChunkProvider, chunk_x: i32, chunk_
         trees += 1;
     }
 
-    if (biome == .forest) {
+    if (biome == BiomeGenBase.forest) {
         trees +%= density +% 5;
     }
 
-    if (biome == .rainforest) {
+    if (biome == BiomeGenBase.rainforest) {
         trees +%= density +% 5;
     }
 
-    if (biome == .seasonal_forest) {
+    if (biome == BiomeGenBase.seasonalForest) {
         trees +%= density +% 2;
     }
 
-    if (biome == .taiga) {
+    if (biome == BiomeGenBase.taiga) {
         trees +%= density +% 5;
     }
 
-    if (biome == .desert) {
+    if (biome == BiomeGenBase.desert) {
         trees -%= 20;
     }
 
-    if (biome == .tundra) {
+    if (biome == BiomeGenBase.tundra) {
         trees -%= 20;
     }
 
-    if (biome == .plains) {
+    if (biome == BiomeGenBase.plains) {
         trees -%= 20;
     }
 
@@ -586,7 +548,7 @@ pub fn populate(self: *ChunkProviderSky, _: IChunkProvider, chunk_x: i32, chunk_
     }
 
     var cacti: i32 = 0;
-    if (biome == .desert) {
+    if (biome == BiomeGenBase.desert) {
         cacti += 10;
     }
 

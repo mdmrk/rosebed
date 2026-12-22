@@ -13,12 +13,12 @@ const BiomeGenBase = WorldChunkManager.BiomeGenBase;
 pub const Base = WorldChunkManager;
 
 base: WorldChunkManager,
-biome: BiomeGenBase,
+biome: *BiomeGenBase,
 fixed_temperature: f64,
 fixed_humidity: f64,
 
 /// java: WorldChunkManagerHell.<init>(LBiomeGenBase;DD)V
-pub fn init(gpa: std.mem.Allocator, biome: BiomeGenBase, temperature: f64, humidity: f64) WorldChunkManagerHell {
+pub fn init(gpa: std.mem.Allocator, biome: *BiomeGenBase, temperature: f64, humidity: f64) WorldChunkManagerHell {
     return .{
         .base = .initEmpty(gpa, .hell),
         .biome = biome,
@@ -28,12 +28,12 @@ pub fn init(gpa: std.mem.Allocator, biome: BiomeGenBase, temperature: f64, humid
 }
 
 /// java: WorldChunkManagerHell.getBiomeGenAtChunkCoord(LChunkCoordIntPair;)LBiomeGenBase;
-pub fn getBiomeGenAtChunkCoord(self: *WorldChunkManagerHell, _: ChunkCoordIntPair) BiomeGenBase {
+pub fn getBiomeGenAtChunkCoord(self: *WorldChunkManagerHell, _: ChunkCoordIntPair) *BiomeGenBase {
     return self.biome;
 }
 
 /// java: WorldChunkManagerHell.getBiomeGenAt(II)LBiomeGenBase;
-pub fn getBiomeGenAt(self: *WorldChunkManagerHell, _: i32, _: i32) BiomeGenBase {
+pub fn getBiomeGenAt(self: *WorldChunkManagerHell, _: i32, _: i32) *BiomeGenBase {
     return self.biome;
 }
 
@@ -43,9 +43,9 @@ pub fn getTemperature(self: *WorldChunkManagerHell, _: i32, _: i32) f64 {
 }
 
 /// java: WorldChunkManagerHell.func_4069_a(IIII)[LBiomeGenBase;
-pub fn getBiomes(self: *WorldChunkManagerHell, x: i32, z: i32, x_size: i32, z_size: i32) []BiomeGenBase {
+pub fn getBiomes(self: *WorldChunkManagerHell, x: i32, z: i32, x_size: i32, z_size: i32) []*BiomeGenBase {
     const manager = &self.base;
-    manager.biomes = oop.virtual(WorldChunkManager, "loadBlockGeneratorData", manager, .{ @as(?[]BiomeGenBase, manager.biomes), x, z, x_size, z_size });
+    manager.biomes = oop.virtual(WorldChunkManager, "loadBlockGeneratorData", manager, .{ @as(?[]*BiomeGenBase, manager.biomes), x, z, x_size, z_size });
     return manager.biomes;
 }
 
@@ -61,11 +61,11 @@ pub fn getTemperatures(self: *WorldChunkManagerHell, array: ?[]f64, _: i32, _: i
 }
 
 /// java: WorldChunkManagerHell.loadBlockGeneratorData([LBiomeGenBase;IIII)[LBiomeGenBase;
-pub fn loadBlockGeneratorData(self: *WorldChunkManagerHell, array: ?[]BiomeGenBase, _: i32, _: i32, x_size: i32, z_size: i32) []BiomeGenBase {
+pub fn loadBlockGeneratorData(self: *WorldChunkManagerHell, array: ?[]*BiomeGenBase, _: i32, _: i32, x_size: i32, z_size: i32) []*BiomeGenBase {
     const manager = &self.base;
-    var out: []BiomeGenBase = array orelse &.{};
+    var out: []*BiomeGenBase = array orelse &.{};
     if (array == null or out.len < x_size *% z_size) {
-        out = manager.newArray(BiomeGenBase, out, x_size *% z_size);
+        out = manager.newArray(*BiomeGenBase, out, x_size *% z_size);
     }
 
     if (manager.temperature.len == 0 or manager.temperature.len < x_size *% z_size) {

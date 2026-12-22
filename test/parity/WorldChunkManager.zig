@@ -9,8 +9,16 @@ const oop = java.oop;
 const Manager = mc.WorldChunkManager;
 const Biome = Manager.BiomeGenBase;
 
-fn biomeId(b: Biome) i32 {
-    return @backingInt(b);
+// The order the fixtures number the biomes in.
+pub fn biomeAt(i: i32) *Biome {
+    const all = [_]*Biome{ Biome.rainforest, Biome.swampland, Biome.seasonalForest, Biome.forest, Biome.savanna, Biome.shrubland, Biome.taiga, Biome.desert, Biome.plains, Biome.iceDesert, Biome.tundra, Biome.hell, Biome.sky };
+    return all[@intCast(i)];
+}
+
+fn biomeId(b: *Biome) i32 {
+    var i: i32 = 0;
+    while (biomeAt(i) != b) i += 1;
+    return i;
 }
 
 test "climate and biomes are those of b1.7.3" {
@@ -18,9 +26,11 @@ test "climate and biomes are those of b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
+    Biome.clinit();
+
     var plain: Manager = .initEmpty(gpa, .plain);
     defer plain.deinit();
-    var hell: mc.WorldChunkManagerHell = .init(gpa, .hell, 0, 0);
+    var hell: mc.WorldChunkManagerHell = .init(gpa, Biome.hell, 0, 0);
     defer hell.base.deinit();
     var manager: *Manager = &plain;
     var temps: ?[]f64 = null;
@@ -36,7 +46,7 @@ test "climate and biomes are those of b1.7.3" {
                 const t = (@as(f64, @floatFromInt(i % 64)) + 0.5) / 63.0;
                 const h = (@as(f64, @floatFromInt(i / 64)) + 0.5) / 63.0;
                 // The last row and column are past 1.0 and still truncate to 63.
-                id.* = @backingInt(Biome.getBiomeFromLookup(t, h));
+                id.* = @intCast(biomeId(Biome.getBiomeFromLookup(t, h)));
             }
             try r.expectHashBytes(0, &lookup);
         } else if (r.is("plain")) {
@@ -48,7 +58,7 @@ test "climate and biomes are those of b1.7.3" {
             temps = null;
         } else if (r.is("hell")) {
             hell.base.deinit();
-            hell = .init(gpa, @fromBackingInt(@intCast(r.arg(i32, 0))), r.arg(f64, 1), r.arg(f64, 2));
+            hell = .init(gpa, biomeAt(r.arg(i32, 0)), r.arg(f64, 1), r.arg(f64, 2));
             manager = &hell.base;
             if (temps) |t| gpa.free(t);
             temps = null;

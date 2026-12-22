@@ -1,4 +1,5 @@
 const java = @import("java");
+const oop = java.oop;
 
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const World = @import("../world/World.zig");
@@ -21,11 +22,12 @@ pub fn init(self: *BlockGrass, kind: Block.Kind, id: i32) void {
 
 /// java: BlockGrass.colorMultiplier(LIBlockAccess;III)I
 pub fn colorMultiplier(_: *BlockGrass, access: IBlockAccess, x: i32, _: i32, z: i32) i32 {
-    // TODO(port: biomes) access.getWorldChunkManager().func_4069_a(x, z, 1, 1); temperature[0], humidity[0]
-    _ = access.getWorldChunkManager();
-    _ = x;
-    _ = z;
-    // TODO(port: render-1) ColorizerGrass.getGrassColor(temperature[0], humidity[0])
+    _ = oop.virtual(IBlockAccess.WorldChunkManager, "getBiomes", access.getWorldChunkManager(), .{ x, z, 1, 1 });
+    const temperature = access.getWorldChunkManager().temperature[0];
+    const humidity = access.getWorldChunkManager().humidity[0];
+    // TODO(port: render-1) return ColorizerGrass.getGrassColor(temperature, humidity)
+    _ = temperature;
+    _ = humidity;
     return 0;
 }
 

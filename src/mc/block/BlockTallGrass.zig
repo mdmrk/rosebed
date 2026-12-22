@@ -38,11 +38,13 @@ pub fn colorMultiplier(_: *BlockTallGrass, access: IBlockAccess, x: i32, y: i32,
         const nx: i32 = @truncate(@as(i64, x) + (hash >> 14 & 31));
         const ny: i32 = @truncate(@as(i64, y) + (hash >> 19 & 31));
         const nz: i32 = @truncate(@as(i64, z) + (hash >> 24 & 31));
-        // TODO(port: biomes) - worldChunkManager.func_4069_a(nx, nz, 1, 1), then read temperature[0] / humidity[0]
-        // TODO(port: render-1) - ColorizerGrass.getGrassColor(temperature, humidity)
+        _ = oop.virtual(IBlockAccess.WorldChunkManager, "getBiomes", access.getWorldChunkManager(), .{ nx, nz, 1, 1 });
+        const temperature = access.getWorldChunkManager().temperature[0];
+        const humidity = access.getWorldChunkManager().humidity[0];
+        // TODO(port: render-1) return ColorizerGrass.getGrassColor(temperature, humidity)
+        _ = temperature;
+        _ = humidity;
         _ = ny;
-        _ = nx;
-        _ = nz;
         return 16777215;
     }
 }

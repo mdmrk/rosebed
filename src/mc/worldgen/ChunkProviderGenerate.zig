@@ -50,7 +50,7 @@ gravel_noise: [256]f64,
 stone_noise: [256]f64,
 field_902_u: MapGenCaves,
 // This and generated_temperatures are allocated by the world's chunk manager.
-biomes_for_generation: ?[]BiomeGenBase,
+biomes_for_generation: ?[]*BiomeGenBase,
 field_4185_d: [field_x * field_y * field_z]f64,
 field_4184_e: [field_x * field_y * field_z]f64,
 field_4183_f: [field_x * field_y * field_z]f64,
@@ -158,7 +158,7 @@ pub fn generateTerrain(self: *ChunkProviderGenerate, chunk_x: i32, chunk_z: i32,
 }
 
 /// java: ChunkProviderGenerate.replaceBlocksForBiome(II[B[LBiomeGenBase;)V
-pub fn replaceBlocksForBiome(self: *ChunkProviderGenerate, chunk_x: i32, chunk_z: i32, blocks: []i8, biomes: []const BiomeGenBase) void {
+pub fn replaceBlocksForBiome(self: *ChunkProviderGenerate, chunk_x: i32, chunk_z: i32, blocks: []i8, biomes: []const *BiomeGenBase) void {
     const sea_level: i32 = 64;
     const scale: f64 = @as(f64, 1.0) / @as(f64, 32.0);
     const x: f64 = @floatFromInt(chunk_x *% 16);
@@ -174,8 +174,8 @@ pub fn replaceBlocksForBiome(self: *ChunkProviderGenerate, chunk_x: i32, chunk_z
             const gravelly = self.gravel_noise[i + k * 16] + self.rand.nextDouble() * 0.2 > 3.0;
             const depth = java.int.d2i(self.stone_noise[i + k * 16] / 3.0 + 3.0 + self.rand.nextDouble() * 0.25);
             var remaining: i32 = -1;
-            var top = ChunkProviderSky.topBlock(biome);
-            var filler = ChunkProviderSky.fillerBlock(biome);
+            var top = biome.top_block;
+            var filler = biome.filler_block;
 
             var y: i32 = 127;
             while (y >= 0) : (y -= 1) {
@@ -192,8 +192,8 @@ pub fn replaceBlocksForBiome(self: *ChunkProviderGenerate, chunk_x: i32, chunk_z
                                 top = 0;
                                 filler = java.int.i2b(Blocks.id.stone);
                             } else if (y >= sea_level - 4 and y <= sea_level + 1) {
-                                top = ChunkProviderSky.topBlock(biome);
-                                filler = ChunkProviderSky.fillerBlock(biome);
+                                top = biome.top_block;
+                                filler = biome.filler_block;
                                 if (gravelly) {
                                     top = 0;
                                 }
@@ -475,31 +475,31 @@ pub fn populate(self: *ChunkProviderGenerate, _: IChunkProvider, chunk_x: i32, c
         trees += 1;
     }
 
-    if (biome == .forest) {
+    if (biome == BiomeGenBase.forest) {
         trees +%= density +% 5;
     }
 
-    if (biome == .rainforest) {
+    if (biome == BiomeGenBase.rainforest) {
         trees +%= density +% 5;
     }
 
-    if (biome == .seasonal_forest) {
+    if (biome == BiomeGenBase.seasonalForest) {
         trees +%= density +% 2;
     }
 
-    if (biome == .taiga) {
+    if (biome == BiomeGenBase.taiga) {
         trees +%= density +% 5;
     }
 
-    if (biome == .desert) {
+    if (biome == BiomeGenBase.desert) {
         trees -%= 20;
     }
 
-    if (biome == .tundra) {
+    if (biome == BiomeGenBase.tundra) {
         trees -%= 20;
     }
 
-    if (biome == .plains) {
+    if (biome == BiomeGenBase.plains) {
         trees -%= 20;
     }
 
@@ -511,19 +511,19 @@ pub fn populate(self: *ChunkProviderGenerate, _: IChunkProvider, chunk_x: i32, c
     }
 
     var yellow: i32 = 0;
-    if (biome == .forest) {
+    if (biome == BiomeGenBase.forest) {
         yellow = 2;
     }
 
-    if (biome == .seasonal_forest) {
+    if (biome == BiomeGenBase.seasonalForest) {
         yellow = 4;
     }
 
-    if (biome == .taiga) {
+    if (biome == BiomeGenBase.taiga) {
         yellow = 2;
     }
 
-    if (biome == .plains) {
+    if (biome == BiomeGenBase.plains) {
         yellow = 3;
     }
 
@@ -536,30 +536,30 @@ pub fn populate(self: *ChunkProviderGenerate, _: IChunkProvider, chunk_x: i32, c
     }
 
     var grass: i32 = 0;
-    if (biome == .forest) {
+    if (biome == BiomeGenBase.forest) {
         grass = 2;
     }
 
-    if (biome == .rainforest) {
+    if (biome == BiomeGenBase.rainforest) {
         grass = 10;
     }
 
-    if (biome == .seasonal_forest) {
+    if (biome == BiomeGenBase.seasonalForest) {
         grass = 2;
     }
 
-    if (biome == .taiga) {
+    if (biome == BiomeGenBase.taiga) {
         grass = 1;
     }
 
-    if (biome == .plains) {
+    if (biome == BiomeGenBase.plains) {
         grass = 10;
     }
 
     n = 0;
     while (n < grass) : (n += 1) {
         var meta: i32 = 1;
-        if (biome == .rainforest and rand.nextIntBound(3) != 0) {
+        if (biome == BiomeGenBase.rainforest and rand.nextIntBound(3) != 0) {
             meta = 2;
         }
 
@@ -572,7 +572,7 @@ pub fn populate(self: *ChunkProviderGenerate, _: IChunkProvider, chunk_x: i32, c
     }
 
     grass = 0;
-    if (biome == .desert) {
+    if (biome == BiomeGenBase.desert) {
         grass = 2;
     }
 
@@ -626,7 +626,7 @@ pub fn populate(self: *ChunkProviderGenerate, _: IChunkProvider, chunk_x: i32, c
     }
 
     var cacti: i32 = 0;
-    if (biome == .desert) {
+    if (biome == BiomeGenBase.desert) {
         cacti += 10;
     }
 

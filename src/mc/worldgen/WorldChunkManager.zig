@@ -10,35 +10,7 @@ const WorldChunkManagerHell = @import("WorldChunkManagerHell.zig");
 
 const WorldChunkManager = @This();
 
-// TODO(port: biomes) only the identity of a biome and the lookup by climate.
-pub const BiomeGenBase = enum {
-    rainforest,
-    swampland,
-    seasonal_forest,
-    forest,
-    savanna,
-    shrubland,
-    taiga,
-    desert,
-    plains,
-    ice_desert,
-    tundra,
-    hell,
-    sky,
-
-    pub fn getBiomeFromLookup(temperature: f64, humidity: f64) BiomeGenBase {
-        const i = java.int.d2i(temperature * 63.0);
-        const j = java.int.d2i(humidity * 63.0);
-        const index: usize = @intCast(i +% j *% 64);
-        std.debug.assert(index < 4096);
-        return getBiome(@as(f32, @floatFromInt(index % 64)) / 63.0, @as(f32, @floatFromInt(index / 64)) / 63.0);
-    }
-
-    fn getBiome(t: f32, h_in: f32) BiomeGenBase {
-        const h = h_in * t;
-        return if (t < 0.1) .tundra else if (h < 0.2) (if (t < 0.5) .tundra else if (t < 0.95) .savanna else .desert) else if (h > 0.5 and t < 0.7) .swampland else if (t < 0.5) .taiga else if (t < 0.97) (if (h < 0.35) .shrubland else .forest) else if (h < 0.45) .plains else if (h < 0.9) .seasonal_forest else .rainforest;
-    }
-};
+pub const BiomeGenBase = @import("BiomeGenBase.zig");
 
 pub const Kind = enum {
     plain,
@@ -62,7 +34,7 @@ detail_noise: NoiseGeneratorOctaves2 = undefined,
 temperature: []f64 = &.{},
 humidity: []f64 = &.{},
 detail: []f64 = &.{},
-biomes: []BiomeGenBase = &.{},
+biomes: []*BiomeGenBase = &.{},
 
 /// java: WorldChunkManager.<init>()V
 pub fn initEmpty(gpa: std.mem.Allocator, kind: Kind) WorldChunkManager {
@@ -103,12 +75,12 @@ fn generate(self: *WorldChunkManager, noise: *const NoiseGeneratorOctaves2, arra
 }
 
 /// java: WorldChunkManager.getBiomeGenAtChunkCoord(LChunkCoordIntPair;)LBiomeGenBase;
-pub fn getBiomeGenAtChunkCoord(self: *WorldChunkManager, chunk: ChunkCoordIntPair) BiomeGenBase {
+pub fn getBiomeGenAtChunkCoord(self: *WorldChunkManager, chunk: ChunkCoordIntPair) *BiomeGenBase {
     return oop.virtual(WorldChunkManager, "getBiomeGenAt", self, .{ java.int.ishl(chunk.chunk_x_pos, 4), java.int.ishl(chunk.chunk_z_pos, 4) });
 }
 
 /// java: WorldChunkManager.getBiomeGenAt(II)LBiomeGenBase;
-pub fn getBiomeGenAt(self: *WorldChunkManager, x: i32, z: i32) BiomeGenBase {
+pub fn getBiomeGenAt(self: *WorldChunkManager, x: i32, z: i32) *BiomeGenBase {
     return oop.virtual(WorldChunkManager, "getBiomes", self, .{ x, z, 1, 1 })[0];
 }
 
@@ -120,8 +92,8 @@ pub fn getTemperature(self: *WorldChunkManager, x: i32, z: i32) f64 {
 }
 
 /// java: WorldChunkManager.func_4069_a(IIII)[LBiomeGenBase;
-pub fn getBiomes(self: *WorldChunkManager, x: i32, z: i32, x_size: i32, z_size: i32) []BiomeGenBase {
-    self.biomes = oop.virtual(WorldChunkManager, "loadBlockGeneratorData", self, .{ @as(?[]BiomeGenBase, self.biomes), x, z, x_size, z_size });
+pub fn getBiomes(self: *WorldChunkManager, x: i32, z: i32, x_size: i32, z_size: i32) []*BiomeGenBase {
+    self.biomes = oop.virtual(WorldChunkManager, "loadBlockGeneratorData", self, .{ @as(?[]*BiomeGenBase, self.biomes), x, z, x_size, z_size });
     return self.biomes;
 }
 
@@ -163,10 +135,10 @@ pub fn getTemperatures(self: *WorldChunkManager, array: ?[]f64, x: i32, z: i32, 
 }
 
 /// java: WorldChunkManager.loadBlockGeneratorData([LBiomeGenBase;IIII)[LBiomeGenBase;
-pub fn loadBlockGeneratorData(self: *WorldChunkManager, array: ?[]BiomeGenBase, x: i32, z: i32, x_size: i32, z_size: i32) []BiomeGenBase {
-    var out: []BiomeGenBase = array orelse &.{};
+pub fn loadBlockGeneratorData(self: *WorldChunkManager, array: ?[]*BiomeGenBase, x: i32, z: i32, x_size: i32, z_size: i32) []*BiomeGenBase {
+    var out: []*BiomeGenBase = array orelse &.{};
     if (array == null or out.len < x_size *% z_size) {
-        out = self.newArray(BiomeGenBase, out, x_size *% z_size);
+        out = self.newArray(*BiomeGenBase, out, x_size *% z_size);
     }
 
     // x_size twice, as in b1.7.3.
