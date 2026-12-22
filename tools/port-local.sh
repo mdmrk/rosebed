@@ -181,8 +181,12 @@ register_block() { # zig file of a class that Block.<clinit> instantiates: its t
 }
 
 own_file() { # path: may the model write this whole file? New ones and those of the unit's classes
-  local name; name="$(basename "$1" .zig)"
   git cat-file -e "HEAD:$1" 2>/dev/null || return 0
+  own_class "$1"
+}
+
+own_class() { # path: is it the file of a class of the unit?
+  local name; name="$(basename "$1" .zig)"
   awk -F'\t' -v u="$unit" '$2 == u { print $4 }' port/units.tsv | tr ',' '\n' | grep -qxF "$name"
 }
 
@@ -266,9 +270,11 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
   done
   rm -rf "$out"
   apply_appends
+  local own=(); mapfile -t own < <(grep '^src/mc/.*\.zig$' "$written" | while read -r p; do own_class "$p" && echo "$p"; done)
+  ((${#own[@]})) && python3 tools/register-kind.py "${own[@]}"
   # Formatted before the fixes, which expect it, and after them; only the second one may complain.
   ((${#zigs[@]})) && zig fmt "${zigs[@]}" >/dev/null 2>&1
-  local own=(); mapfile -t own < <(grep '\.zig$' "$written")
+  mapfile -t own < <(grep '\.zig$' "$written")
   ((${#own[@]})) && python3 tools/zig-autofix.py "${own[@]}"
   ((${#zigs[@]})) && zig fmt "${zigs[@]}" 2>&1 | grep -v "^src/\|^test/" | head -20
   # Every generator of the unit, not only those of this reply: one that failed in an earlier round
