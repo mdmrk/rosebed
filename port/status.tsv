@@ -238,6 +238,11 @@ BlockLog.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour
 BlockLog.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockLog.onBlockRemoval(LWorld;III)V	verified	parity:BlockBehaviour	
 BlockLog.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockMobSpawner	ported	-	
+BlockMobSpawner.<init>(II)V	verified	parity:BlockBehaviour	
+BlockMobSpawner.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockMobSpawner.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockMobSpawner.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockMushroom	ported	-	
 BlockMushroom.<init>(II)V	verified	parity:BlockBehaviour	
 BlockMushroom.canBlockStay(LWorld;III)Z	verified	parity:BlockBehaviour	
