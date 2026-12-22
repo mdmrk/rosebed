@@ -116,6 +116,14 @@ BlockDeadBush.<init>(II)V	verified	parity:BlockBehaviour
 BlockDeadBush.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
 BlockDeadBush.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockDirt.<init>(II)V	verified	parity:BlockBehaviour	
+BlockDispenser	ported	-	
+BlockDispenser.<init>(I)V	verified	parity:BlockBehaviour	
+BlockDispenser.getBlockTexture(LIBlockAccess;IIII)I	verified	parity:BlockBehaviour	
+BlockDispenser.getBlockTextureFromSide(I)I	verified	parity:BlockBehaviour	
+BlockDispenser.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockDispenser.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockDispenser.tickRate()I	verified	parity:BlockBehaviour	
+BlockDispenser.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
 BlockDoor	ported	-	
 BlockDoor.<init>(ILMaterial;)V	verified	parity:BlockBehaviour	
 BlockDoor.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	

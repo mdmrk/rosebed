@@ -1,0 +1,207 @@
+const java = @import("java");
+const oop = java.oop;
+
+const EntityItem = @import("../entity/EntityItem.zig");
+const EntityLiving = @import("../entity/EntityLiving.zig");
+const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const IBlockAccess = @import("../world/IBlockAccess.zig");
+const Items = @import("../item/Items.zig");
+const ItemStack = @import("../item/ItemStack.zig");
+const MathHelper = @import("../util/MathHelper.zig");
+const World = @import("../world/World.zig");
+const Block = @import("Block.zig");
+const BlockContainer = @import("BlockContainer.zig");
+const Blocks = @import("Blocks.zig");
+const Material = @import("Material.zig");
+
+const BlockDispenser = @This();
+
+pub const Base = BlockContainer;
+pub const TileEntity = IBlockAccess.TileEntity;
+
+base: BlockContainer,
+random: java.Random = .init(0),
+
+// TODO(port: TileEntityDispenser)
+const TileEntityDispenser = opaque {};
+
+/// java: BlockDispenser.<init>(I)V
+pub fn init(self: *BlockDispenser, kind: Block.Kind, id: i32) void {
+    self.base.init(kind, id, Material.rock);
+    self.base.base.block_index_in_texture = 45;
+}
+
+/// java: BlockDispenser.tickRate()I
+pub fn tickRate(_: *BlockDispenser) i32 {
+    return 4;
+}
+
+/// java: BlockDispenser.idDropped(ILjava/util/Random;)I
+pub fn idDropped(_: *BlockDispenser, _: i32, _: *java.Random) i32 {
+    return Blocks.id.dispenser;
+}
+
+/// java: BlockDispenser.onBlockAdded(LWorld;III)V
+pub fn onBlockAdded(self: *BlockDispenser, world: *World, x: i32, y: i32, z: i32) void {
+    oop.super(BlockDispenser, "onBlockAdded", self, .{ world, x, y, z });
+    self.setDispenserDefaultDirection(world, x, y, z);
+}
+
+/// java: BlockDispenser.setDispenserDefaultDirection(LWorld;III)V
+fn setDispenserDefaultDirection(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32) void {
+    if (!world.isMultiplayerWorld()) {
+        const block_id_zm1 = world.getBlockId(x, y, z - 1);
+        const block_id_zp1 = world.getBlockId(x, y, z + 1);
+        const block_id_xm1 = world.getBlockId(x - 1, y, z);
+        const block_id_xp1 = world.getBlockId(x + 1, y, z);
+        var meta: i8 = 3;
+        if (Block.opaqueCubeLookup[@intCast(block_id_zm1)] and !Block.opaqueCubeLookup[@intCast(block_id_zp1)]) {
+            meta = 3;
+        }
+
+        if (Block.opaqueCubeLookup[@intCast(block_id_zp1)] and !Block.opaqueCubeLookup[@intCast(block_id_zm1)]) {
+            meta = 2;
+        }
+
+        if (Block.opaqueCubeLookup[@intCast(block_id_xm1)] and !Block.opaqueCubeLookup[@intCast(block_id_xp1)]) {
+            meta = 5;
+        }
+
+        if (Block.opaqueCubeLookup[@intCast(block_id_xp1)] and !Block.opaqueCubeLookup[@intCast(block_id_xm1)]) {
+            meta = 4;
+        }
+
+        world.setBlockMetadataWithNotify(x, y, z, @as(i32, meta));
+    }
+}
+
+/// java: BlockDispenser.getBlockTexture(LIBlockAccess;IIII)I
+pub fn getBlockTexture(self: *BlockDispenser, access: IBlockAccess, x: i32, y: i32, z: i32, face: i32) i32 {
+    if (face == 1) {
+        return self.base.base.block_index_in_texture + 17;
+    } else if (face == 0) {
+        return self.base.base.block_index_in_texture + 17;
+    } else {
+        const meta = access.getBlockMetadata(x, y, z);
+        return if (face != meta) self.base.base.block_index_in_texture else self.base.base.block_index_in_texture + 1;
+    }
+}
+
+/// java: BlockDispenser.getBlockTextureFromSide(I)I
+pub fn getBlockTextureFromSide(self: *BlockDispenser, face: i32) i32 {
+    return if (face == 1) self.base.base.block_index_in_texture + 17 else if (face == 0) self.base.base.block_index_in_texture + 17 else if (face == 3) self.base.base.block_index_in_texture + 1 else self.base.base.block_index_in_texture;
+}
+
+/// java: BlockDispenser.blockActivated(LWorld;IIILEntityPlayer;)Z
+pub fn blockActivated(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, _: *EntityPlayer) bool {
+    if (world.isMultiplayerWorld()) {
+        return true;
+    } else {
+        // TODO(port: TileEntityDispenser): var5.displayGUIDispenser((TileEntityDispenser) var1.getBlockTileEntity(var2, var3, var4));
+        _ = world.getBlockTileEntity(x, y, z);
+        return true;
+    }
+}
+
+/// java: BlockDispenser.dispenseItem(LWorld;IIILjava/util/Random;)V
+fn dispenseItem(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand: *java.Random) void {
+    const meta = world.getBlockMetadata(x, y, z);
+    var dir_x: i8 = 0;
+    var dir_z: i8 = 0;
+    if (meta == 3) {
+        dir_z = 1;
+    } else if (meta == 2) {
+        dir_z = -1;
+    } else if (meta == 5) {
+        dir_x = 1;
+    } else {
+        dir_x = -1;
+    }
+
+    // TODO(port: TileEntityDispenser): var11.getRandomStackFromInventory()
+    _ = world.getBlockTileEntity(x, y, z);
+    const stack: ?ItemStack = null;
+    const pos_x: f64 = @as(f64, @floatFromInt(x)) + @as(f64, @floatFromInt(dir_x)) * 0.6 + 0.5;
+    const pos_y: f64 = @as(f64, @floatFromInt(y)) + 0.5;
+    const pos_z: f64 = @as(f64, @floatFromInt(z)) + @as(f64, @floatFromInt(dir_z)) * 0.6 + 0.5;
+    if (stack == null) {
+        world.playAuxSFX(1001, x, y, z, 0);
+    } else {
+        const item_id = stack.?.item_id;
+        if (item_id == Items.id.arrow) {
+            // TODO(port: EntityArrow)
+            @panic("TODO(port: EntityArrow)");
+        } else if (item_id == Items.id.egg) {
+            // TODO(port: EntityEgg)
+            @panic("TODO(port: EntityEgg)");
+        } else if (item_id == Items.id.snowball) {
+            // TODO(port: EntitySnowball)
+            @panic("TODO(port: EntitySnowball)");
+        } else {
+            const entity_item = EntityItem.create(world, pos_x, pos_y - 0.3, pos_z, stack.?);
+            const spread: f64 = rand.nextDouble() * 0.1 + 0.2;
+            entity_item.base.motion_x = @as(f64, @floatFromInt(dir_x)) * spread;
+            entity_item.base.motion_y = @as(f64, @as(f32, 0.2));
+            entity_item.base.motion_z = @as(f64, @floatFromInt(dir_z)) * spread;
+            entity_item.base.motion_x += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
+            entity_item.base.motion_y += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
+            entity_item.base.motion_z += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
+            _ = world.entityJoinedWorld(&entity_item.base);
+            world.playAuxSFX(1000, x, y, z, 0);
+        }
+
+        world.playAuxSFX(2000, x, y, z, @as(i32, dir_x) + 1 + (@as(i32, dir_z) + 1) * 3);
+    }
+}
+
+/// java: BlockDispenser.onNeighborBlockChange(LWorld;IIII)V
+pub fn onNeighborBlockChange(self: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, block_id: i32) void {
+    if (block_id > 0) {
+        if (oop.virtual(Block, "canProvidePower", Block.blocksList[@intCast(block_id)].?, .{})) {
+            const powered = world.isBlockIndirectlyGettingPowered(x, y, z) or world.isBlockIndirectlyGettingPowered(x, y + 1, z);
+            if (powered) {
+                world.scheduleBlockUpdate(x, y, z, self.base.base.block_id, self.tickRate());
+            }
+        }
+    }
+}
+
+/// java: BlockDispenser.updateTick(LWorld;IIILjava/util/Random;)V
+pub fn updateTick(self: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand: *java.Random) void {
+    if (world.isBlockIndirectlyGettingPowered(x, y, z) or world.isBlockIndirectlyGettingPowered(x, y + 1, z)) {
+        self.dispenseItem(world, x, y, z, rand);
+    }
+}
+
+/// java: BlockDispenser.getBlockEntity()LTileEntity;
+pub fn getBlockEntity(_: *BlockDispenser) ?*TileEntity {
+    // TODO(port: TileEntityDispenser)
+    return null;
+}
+
+/// java: BlockDispenser.onBlockPlacedBy(LWorld;IIILEntityLiving;)V
+pub fn onBlockPlacedBy(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, entity_living: *EntityLiving) void {
+    const facing = MathHelper.floorDouble(@as(f64, entity_living.base.rotation_yaw * @as(f32, 4.0) / @as(f32, 360.0)) + 0.5) & 3;
+    if (facing == 0) {
+        world.setBlockMetadataWithNotify(x, y, z, 2);
+    }
+
+    if (facing == 1) {
+        world.setBlockMetadataWithNotify(x, y, z, 5);
+    }
+
+    if (facing == 2) {
+        world.setBlockMetadataWithNotify(x, y, z, 3);
+    }
+
+    if (facing == 3) {
+        world.setBlockMetadataWithNotify(x, y, z, 4);
+    }
+}
+
+/// java: BlockDispenser.onBlockRemoval(LWorld;III)V
+pub fn onBlockRemoval(self: *BlockDispenser, world: *World, x: i32, y: i32, z: i32) void {
+    // TODO(port: TileEntityDispenser): iterate the inventory and drop the stacks with this.random
+    _ = world.getBlockTileEntity(x, y, z);
+    oop.super(BlockDispenser, "onBlockRemoval", self, .{ world, x, y, z });
+}
