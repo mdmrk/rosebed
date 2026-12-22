@@ -178,7 +178,8 @@ fn className(comptime T: type) []const u8 {
 fn Thunk(comptime name: []const u8, comptime Fn: type) type {
     const info = @typeInfo(Fn).@"fn";
     const R = info.return_type.?;
-    const logged = std.mem.startsWith(u8, name, "set") or R == void;
+    // playSoundAtEntity only reaches the world accesses, and Java's FakeWorld has none.
+    const logged = (std.mem.startsWith(u8, name, "set") or R == void) and !std.mem.eql(u8, name, "playSoundAtEntity");
     const S = struct {
         fn run(p: *anyopaque, args: anytype) R {
             const w = FakeWorld.from(p);

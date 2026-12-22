@@ -1,4 +1,5 @@
 const EntityLiving = @import("EntityLiving.zig");
+const ItemStack = @import("../item/ItemStack.zig");
 const StatBase = @import("../stats/StatBase.zig");
 
 const EntityPlayer = @This();
@@ -30,4 +31,8 @@ pub fn heal(_: *EntityPlayer, _: i32) void {
 
 pub fn getHealth(_: *EntityPlayer) f32 {
     @panic("TODO(port: Entity)");
+}
+
+pub fn getCurrentEquippedItem(_: *EntityPlayer) ?*ItemStack {
+    @panic("TODO(port: EntityPlayer)");
 }

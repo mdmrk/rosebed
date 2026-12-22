@@ -49,6 +49,7 @@ pub const Hooks = struct {
         playAuxSFX: *const fn (*anyopaque, i32, i32, i32, i32, i32) void,
         playAuxSFXFrom: *const fn (*anyopaque, ?*EntityPlayer, i32, i32, i32, i32, i32) void,
         entityJoinedWorld: *const fn (*anyopaque, *Entity) bool,
+        playSoundAtEntity: *const fn (*anyopaque, *Entity, []const u8, f32, f32) void,
         getBlockLightValue: *const fn (*anyopaque, i32, i32, i32) i32,
         getFullBlockLightValue: *const fn (*anyopaque, i32, i32, i32) i32,
         getSavedLightValue: *const fn (*anyopaque, EnumSkyBlock, i32, i32, i32) i32,
@@ -181,6 +182,11 @@ pub fn playAuxSFXFrom(self: *World, player: ?*EntityPlayer, event: i32, x: i32, 
 pub fn entityJoinedWorld(self: *World, entity: *Entity) bool {
     const h = self.hook();
     return h.vtable.entityJoinedWorld(h.ptr, entity);
+}
+
+pub fn playSoundAtEntity(self: *World, entity: *Entity, name: []const u8, volume: f32, pitch: f32) void {
+    const h = self.hook();
+    return h.vtable.playSoundAtEntity(h.ptr, entity, name, volume, pitch);
 }
 
 pub fn getBlockLightValue(self: *World, x: i32, y: i32, z: i32) i32 {

@@ -4,12 +4,14 @@ pub const Kind = enum {
     plain,
     item,
     falling_sand,
+    tnt_primed,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => Entity,
             .item => @import("EntityItem.zig"),
             .falling_sand => @import("EntityFallingSand.zig"),
+            .tnt_primed => @import("EntityTNTPrimed.zig"),
         };
     }
 };
