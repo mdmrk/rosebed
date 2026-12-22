@@ -155,6 +155,12 @@ const FakeWorld = struct {
     pub fn getWorldChunkManager(_: *FakeWorld) @typeInfo(std.meta.Child(@FieldType(World.Hooks.VTable, "getWorldChunkManager"))).@"fn".return_type.? {
         @panic("no chunk manager: Java throws here and the call is not recorded");
     }
+    pub fn canBlockBePlacedAt(_: *FakeWorld, _: i32, _: i32, _: i32, _: i32, _: bool, _: i32) bool {
+        @panic("no block places another");
+    }
+    pub fn rayTraceBlocks_do(_: *FakeWorld, _: mc.Vec3D, _: mc.Vec3D, _: bool) ?mc.MovingObjectPosition {
+        @panic("no block traces the world");
+    }
     pub fn entityJoinedWorld(w: *FakeWorld, entity: *mc.Entity) bool {
         switch (entity.kind) {
             .item => {

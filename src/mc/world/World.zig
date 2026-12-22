@@ -7,6 +7,8 @@ const Material = @import("../block/Material.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const EnumSkyBlock = @import("../util/EnumSkyBlock.zig").EnumSkyBlock;
+const MovingObjectPosition = @import("../util/MovingObjectPosition.zig");
+const Vec3D = @import("../util/Vec3D.zig");
 const IBlockAccess = @import("IBlockAccess.zig");
 
 const World = @This();
@@ -61,6 +63,8 @@ pub const Hooks = struct {
         getBrightness: *const fn (*anyopaque, i32, i32, i32, i32) f32,
         checkChunksExist: *const fn (*anyopaque, i32, i32, i32, i32, i32, i32) bool,
         getWorldChunkManager: *const fn (*anyopaque) *WorldChunkManager,
+        canBlockBePlacedAt: *const fn (*anyopaque, i32, i32, i32, i32, bool, i32) bool,
+        rayTraceBlocks_do: *const fn (*anyopaque, Vec3D, Vec3D, bool) ?MovingObjectPosition,
     };
 };
 
@@ -243,6 +247,16 @@ pub fn checkChunksExist(self: *World, x0: i32, y0: i32, z0: i32, x1: i32, y1: i3
 pub fn getWorldChunkManager(self: *World) *WorldChunkManager {
     const h = self.hook();
     return h.vtable.getWorldChunkManager(h.ptr);
+}
+
+pub fn canBlockBePlacedAt(self: *World, id: i32, x: i32, y: i32, z: i32, ignore_box: bool, face: i32) bool {
+    const h = self.hook();
+    return h.vtable.canBlockBePlacedAt(h.ptr, id, x, y, z, ignore_box, face);
+}
+
+pub fn rayTraceBlocks_do(self: *World, from: Vec3D, to: Vec3D, liquids: bool) ?MovingObjectPosition {
+    const h = self.hook();
+    return h.vtable.rayTraceBlocks_do(h.ptr, from, to, liquids);
 }
 
 /// java: World.isAirBlock(III)Z

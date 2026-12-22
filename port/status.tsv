@@ -637,6 +637,13 @@ IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behav
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Item	verified	parity:Item	
 Item.<clinit>()V	blocked	-	builds every Item subclass instance (items-1..4, ItemMap, ItemBlock...) and calls StatList.func_25151_b; none ported yet; only itemRand/itemsList are in Item.zig
+ItemArmor	verified	parity:ItemArmor	
+ItemBed	verified	parity:ItemBed	
+ItemBlock	verified	parity:ItemBlock	
+ItemBoat	ported	-	
+ItemBoat.<init>(I)V	verified	parity:ItemBoat	
+ItemBow	ported	-	
+ItemBow.<init>(I)V	verified	parity:ItemBow	
 ItemStack	ported	-	
 ItemStack.<init>(III)V	verified	parity:ItemStack	
 ItemStack.<init>(LNBTTagCompound;)V	verified	parity:ItemStack	

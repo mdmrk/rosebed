@@ -1,6 +1,7 @@
 const TileEntityDispenser = @import("../block/TileEntityDispenser.zig");
 const TileEntityFurnace = @import("../block/TileEntityFurnace.zig");
 const EntityLiving = @import("EntityLiving.zig");
+const InventoryPlayer = @import("InventoryPlayer.zig");
 const IInventory = @import("../item/IInventory.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const StatBase = @import("../stats/StatBase.zig");
@@ -13,6 +14,7 @@ pub const Base = EntityLiving;
 
 // TODO(port: EntityPlayer): only what Block reads so far.
 base: EntityLiving = .{},
+inventory: InventoryPlayer = .{},
 
 pub fn canHarvestBlock(_: *EntityPlayer, _: anytype) bool {
     @panic("TODO(port: EntityPlayer)");

@@ -11,6 +11,11 @@ test {
     _ = @import("Enums.zig");
     _ = @import("Hash.zig");
     _ = @import("Item.zig");
+    _ = @import("ItemArmor.zig");
+    _ = @import("ItemBed.zig");
+    _ = @import("ItemBlock.zig");
+    _ = @import("ItemBoat.zig");
+    _ = @import("ItemBow.zig");
     _ = @import("ItemStack.zig");
     _ = @import("JavaFloating.zig");
     _ = @import("JavaHashMap.zig");

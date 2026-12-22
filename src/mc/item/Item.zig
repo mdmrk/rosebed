@@ -16,10 +16,20 @@ const Item = @This();
 // TODO(port: items-*): one tag per concrete Item subclass as each one is ported.
 pub const Kind = enum {
     plain,
+    armor,
+    bed,
+    block,
+    boat,
+    bow,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => Item,
+            .armor => @import("ItemArmor.zig"),
+            .bed => @import("ItemBed.zig"),
+            .block => @import("ItemBlock.zig"),
+            .boat => @import("ItemBoat.zig"),
+            .bow => @import("ItemBow.zig"),
         };
     }
 };

@@ -1,5 +1,7 @@
 const std = @import("std");
 
+const oop = @import("java").oop;
+
 const Block = @import("../block/Block.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
@@ -90,7 +92,7 @@ pub fn getIconIndex(self: *const ItemStack) i32 {
 
 /// java: ItemStack.useItem(LEntityPlayer;LWorld;IIII)Z
 pub fn useItem(self: *ItemStack, player: *EntityPlayer, world: *World, x: i32, y: i32, z: i32, face: i32) bool {
-    const used = self.getItem().onItemUse(self, player, world, x, y, z, face);
+    const used = oop.virtual(Item, "onItemUse", self.getItem(), .{ self, player, world, x, y, z, face });
     if (used) {
         player.addStat(stat_items_used[@intCast(self.item_id)], 1);
     }
@@ -104,7 +106,7 @@ pub fn getStrVsBlock(self: *ItemStack, block: *Block) f32 {
 
 /// java: ItemStack.useItemRightClick(LWorld;LEntityPlayer;)LItemStack;
 pub fn useItemRightClick(self: *ItemStack, world: *World, player: *EntityPlayer) *ItemStack {
-    return self.getItem().onItemRightClick(self, world, player);
+    return oop.virtual(Item, "onItemRightClick", self.getItem(), .{ self, world, player });
 }
 
 /// java: ItemStack.writeToNBT(LNBTTagCompound;)LNBTTagCompound;
@@ -249,7 +251,7 @@ pub fn isItemEqual(self: *const ItemStack, other: *const ItemStack) bool {
 
 /// java: ItemStack.getItemName()Ljava/lang/String; (client only)
 pub fn getItemName(self: *ItemStack) ?[]const u8 {
-    return self.getItem().getItemNameIS(self);
+    return oop.virtual(Item, "getItemNameIS", self.getItem(), .{self});
 }
 
 // Server name: func_20117_a.
@@ -260,7 +262,7 @@ pub fn copyItemStack(stack: ?*const ItemStack) ?ItemStack {
 
 /// java: ItemStack.toString()Ljava/lang/String;
 pub fn toString(self: *const ItemStack, gpa: std.mem.Allocator) std.mem.Allocator.Error![]u8 {
-    return std.fmt.allocPrint(gpa, "{d}x{s}@{d}", .{ self.stack_size, self.getItem().getItemName() orelse "null", self.item_damage });
+    return std.fmt.allocPrint(gpa, "{d}x{s}@{d}", .{ self.stack_size, oop.virtual(Item, "getItemName", self.getItem(), .{}) orelse "null", self.item_damage });
 }
 
 // Server name: func_28143_a.
