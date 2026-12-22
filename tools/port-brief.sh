@@ -163,6 +163,8 @@ echo 'java.HashMap(K, V, Ctx) / java.HashSet(K, Ctx), JDK 8 iteration order; `.e
 echo '```'
 echo
 
+# What a person decided for this unit: names, representation, how to prove it.
+if [[ -f "port/notes/$unit.md" ]]; then cat "port/notes/$unit.md"; echo; fi
 if [[ "$layer" == 03-* || "$layer" == 05-* ]]; then
   echo "Block ids, \`Blocks.id.<name>\` (\`src/mc/block/Blocks.zig\`): $(sed -nE 's/^    pub const ([A-Za-z]+): i32 = ([0-9]+);/\1 \2/p' src/mc/block/Blocks.zig | paste -sd, | sed 's/,/, /g')"
   echo

@@ -539,6 +539,8 @@ for (( ; n < max; n++)); do
     key="$(grep -m1 -E 'error: |^error|Exception|expected .*found' <<<"${problems:-$errors}" || head -1 <<<"${problems:-$errors}")"
     echo "   round $round: $(cut -c1-150 <<<"$key")"
     key="$(sed -E 's/:[0-9]+:[0-9]+:/:/' <<<"$key")"
+    # A failed test always has the same first line: the values say whether something changed.
+    [[ "$key" == *.test.* ]] && key+=" $(grep -i 'java' <<<"$errors" | cksum)"
     quick=""
     if [[ "$key" == "$last" ]]; then ((++stuck)); else stuck=1; [[ "$sampling" == '{}' && "$key" == *.zig:*"error: "* ]] && quick=1; fi
     if ((stuck >= 3)); then

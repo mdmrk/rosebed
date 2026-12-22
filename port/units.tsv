@@ -109,16 +109,8 @@ layer	unit	java_lines	classes
 05-worldgen	NoiseGenerator2	97	NoiseGenerator2
 05-worldgen	NoiseGeneratorOctaves	35	NoiseGeneratorOctaves
 05-worldgen	NoiseGeneratorOctaves2	30	NoiseGeneratorOctaves2
-05-worldgen	BiomeGenBase	177	BiomeGenBase
-05-worldgen	BiomeGenDesert	1	BiomeGenDesert
-05-worldgen	BiomeGenSwamp	1	BiomeGenSwamp
-05-worldgen	BiomeGenRainforest	2	BiomeGenRainforest
-05-worldgen	BiomeGenForest	4	BiomeGenForest
-05-worldgen	BiomeGenTaiga	4	BiomeGenTaiga
-05-worldgen	BiomeGenHell	7	BiomeGenHell
-05-worldgen	BiomeGenSky	7	BiomeGenSky
-05-worldgen	WorldChunkManager	84	WorldChunkManager
-05-worldgen	WorldChunkManagerHell	29	WorldChunkManagerHell
+05-worldgen	biomes	207	SpawnListEntry,BiomeGenBase,BiomeGenDesert,BiomeGenSwamp,BiomeGenRainforest,BiomeGenForest,BiomeGenTaiga,BiomeGenHell,BiomeGenSky
+05-worldgen	worldchunkmanager	113	WorldChunkManager,WorldChunkManagerHell
 05-worldgen	ChunkProviderHell	330	ChunkProviderHell
 05-worldgen	ChunkProviderSky	468	ChunkProviderSky
 05-worldgen	ChunkProviderGenerate	573	ChunkProviderGenerate
@@ -136,7 +128,6 @@ layer	unit	java_lines	classes
 06-storage	savehandlerb	232	SaveFormatOld,SaveFormatComparator,SaveConverterMcRegion
 06-storage	mapdata	347	MapCoord,MapData,MapDataBase,MapInfo,MapStorage
 06-storage	EmptyChunk	43	EmptyChunk
-07-world	SpawnListEntry	4	SpawnListEntry
 07-world	Explosion	151	Explosion
 07-world	SpawnerAnimals	241	EnumCreatureType,SpawnerAnimals
 07-world	Teleporter	247	Teleporter
