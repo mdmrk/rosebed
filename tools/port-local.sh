@@ -209,6 +209,23 @@ register_test() { # zig file under test/parity
     { print }' test/parity/root.zig >test/parity/root.zig.new && mv test/parity/root.zig.new test/parity/root.zig
 }
 
+hollow() { # prints what would pass the checks without proving anything
+  local f name
+  while read -r f; do
+    [[ -f "$f" || "$f" == *.java ]] || continue
+    case "$f" in
+      *.java) name="$(basename "$f" .java)"
+        if [[ -f "test/parity/fixtures/$name.tsv" ]] && ! grep -qv '^#' "test/parity/fixtures/$name.tsv"; then
+          echo "$f: error: it recorded nothing, so the port is not checked. Emit records of the real game's behaviour; it runs the real classes, none is a stub there"
+        fi ;;
+      src/mc/*) awk -v f="$f" '
+          todo && /^ *\/\// { next }
+          todo && !/@panic\(/ { print f ":" todo ": error: a missing dependency must @panic(\"TODO(port: <unit>)\"), never return a value or do nothing" }
+          { todo = /^ +\/\/ TODO\(port/ ? NR : 0 }' "$f" ;;
+    esac
+  done <"$written"
+}
+
 apply_reply() { # reply-file → writes files, prints problems; sets fixtures=() and zigs=()
   local out; out="$(mktemp -d)"
   awk -v dir="$out" '
@@ -240,9 +257,11 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
     esac
   done
   rm -rf "$out"
-  ((${#zigs[@]})) && zig fmt "${zigs[@]}" 2>&1 | grep -v "^src/\|^test/" | head -20
+  # Formatted before the fixes, which expect it, and after them; only the second one may complain.
+  ((${#zigs[@]})) && zig fmt "${zigs[@]}" >/dev/null 2>&1
   local own=(); mapfile -t own < <(grep '\.zig$' "$written")
   ((${#own[@]})) && python3 tools/zig-autofix.py "${own[@]}"
+  ((${#zigs[@]})) && zig fmt "${zigs[@]}" 2>&1 | grep -v "^src/\|^test/" | head -20
   # Every generator of the unit, not only those of this reply: one that failed in an earlier round
   # has no recorded file yet. One call, since they are all compiled together anyway.
   mapfile -t fixtures < <(sed -nE 's|^\.\./oracle/.*/([^/]+)\.java$|\1|p' "$written")
@@ -252,6 +271,18 @@ apply_reply() { # reply-file → writes files, prints problems; sets fixtures=()
   fi
   rm -f /tmp/port-local-fixture.$$
   return 0
+}
+
+fixed_failure() { # unit: quick_failure, after fixing the compile errors that need no model
+  local i out own=()
+  mapfile -t own < <(grep '\.zig$' "$written")
+  for ((i = 0; ; i++)); do
+    out="$(quick_failure "$1")" && return 0
+    ((i < 12 && ${#own[@]})) && python3 tools/zig-autofix.py --errors - "${own[@]}" <<<"$out" || break
+    python3 tools/zig-autofix.py "${own[@]}" >/dev/null
+    trace "$1: compile error fixed without the model"
+  done
+  echo "$out"; return 1
 }
 
 ask() { # messages-file reply-file
@@ -397,7 +428,12 @@ for (( ; n < max; n++)); do
     rm -f "$reply"
     zig build port -- mark "$unit" ported >/dev/null 2>&1
     # The unit's own checks first (about 9 s), then everything (about 22 s) only when they pass.
-    if [[ -z "$problems" ]] && errors="$(quick_failure "$unit")" && errors="$(first_failure)"; then ok=1; break; fi
+    if [[ -z "$problems" ]]; then
+      errors="$(fixed_failure "$unit")"; bad=$?
+      empty="$(hollow)"
+      if ((bad == 0)) && [[ -z "$empty" ]] && errors="$(first_failure)"; then ok=1; break; fi
+      errors+="${empty:+${errors:+$'\n'}$empty}"
+    fi
     # The first real error, without its position: the same one three times means no progress. A new
     # compile error is answered without thinking; one that came back, or a wrong value, with it.
     last="$key"
