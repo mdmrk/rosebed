@@ -216,6 +216,7 @@ pub const WorldGenMinable = @import("worldgen/WorldGenMinable.zig");
 pub const WorldGenPumpkin = @import("worldgen/WorldGenPumpkin.zig");
 pub const WorldGenReed = @import("worldgen/WorldGenReed.zig");
 pub const WorldGenTallGrass = @import("worldgen/WorldGenTallGrass.zig");
+pub const WorldGenTrees = @import("worldgen/WorldGenTrees.zig");
 pub const WorldInfo = @import("world/WorldInfo.zig");
 pub const WorldProvider = @import("world/WorldProvider.zig");
 
