@@ -42,6 +42,8 @@ light_hooks: ?LightHooks = null,
 skylight_subtracted: i32 = 0,
 // TODO(port: World) loads it from the save handler.
 world_info: ?*WorldInfo = null,
+// `saveHandler.checkSessionLock` until World is ported (tests only).
+session_lock: ?*const fn (*World) anyerror!void = null,
 
 // What ChunkCache and MetadataChunkBlock call, apart from `Hooks` (tests only).
 pub const LightHooks = struct {
@@ -504,6 +506,12 @@ pub fn playerEntities(_: *World) []const *EntityPlayer {
 
 pub fn worldInfo(self: *World) *WorldInfo {
     return self.world_info orelse @panic("TODO(port: World)");
+}
+
+// TODO(port: World)
+pub fn checkSessionLock(self: *World) anyerror!void {
+    if (self.session_lock) |lock| return lock(self);
+    @panic("TODO(port: World)");
 }
 
 pub fn worldProvider(self: *World) *WorldProvider {

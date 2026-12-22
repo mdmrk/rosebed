@@ -603,6 +603,22 @@ ChunkCache.isBlockNormalCube(III)Z	verified	parity:ChunkCache
 ChunkCache.isBlockOpaqueCube(III)Z	verified	parity:ChunkCache	
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
+ChunkFile	verified	parity:ChunkLoader	
+ChunkFilePattern.<clinit>()V	na	-	no compiled pattern: the regex is the hand-written ChunkFilePattern.match
+ChunkFilePattern.<init>()V	na	-	stateless filter: plain functions, no object
+ChunkFilePattern.<init>(LEmpty2;)V	na	-	stateless filter: plain functions, no object
+ChunkFilePattern.accept(Ljava/io/File;Ljava/lang/String;)Z	verified	parity:ChunkLoader	
+ChunkFolderPattern.<clinit>()V	na	-	no compiled pattern: the regex is the hand-written ChunkFolderPattern.matches
+ChunkFolderPattern.<init>()V	na	-	stateless filter: plain functions, no object
+ChunkFolderPattern.<init>(LEmpty2;)V	na	-	stateless filter: plain functions, no object
+ChunkFolderPattern.accept(Ljava/io/File;)Z	verified	parity:ChunkLoader	
+ChunkLoader	ported	-	
+ChunkLoader.<init>(Ljava/io/File;Z)V	verified	parity:ChunkLoader	
+ChunkLoader.chunkFileForXZ(II)Ljava/io/File;	verified	parity:ChunkLoader	
+ChunkLoader.loadChunk(LWorld;II)LChunk;	verified	parity:ChunkLoader	
+ChunkLoader.loadChunkIntoWorldFromCompound(LWorld;LNBTTagCompound;)LChunk;	verified	parity:ChunkLoader	
+ChunkLoader.saveChunk(LWorld;LChunk;)V	verified	parity:ChunkLoader	
+ChunkLoader.storeChunkInCompound(LChunk;LWorld;LNBTTagCompound;)V	verified	parity:ChunkLoader	
 ChunkPosition	verified	parity:Coords	
 ChunkProvider	verified	parity:ChunkProvider	
 ChunkProvider.<init>(LWorld;LIChunkLoader;LIChunkProvider;)V	ported	-	

@@ -66,6 +66,10 @@ pub fn riddenByEntity(_: *Entity) ?*Entity {
 pub fn setLocationAndAngles(_: *Entity, _: f64, _: f64, _: f64, _: f32, _: f32) void {
     @panic("TODO(port: Entity)");
 }
+// TODO(port: Entity)
+pub fn addEntityID(_: *Entity, _: *@import("../nbt/NBTTagCompound.zig")) bool {
+    @panic("TODO(port: Entity)");
+}
 pub fn setInPortal(_: *Entity) void {
     @panic("TODO(port: Entity)");
 }

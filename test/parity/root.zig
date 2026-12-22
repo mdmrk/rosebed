@@ -9,6 +9,7 @@ test {
     _ = @import("Chunk.zig");
     _ = @import("ChunkBlockMap.zig");
     _ = @import("ChunkCache.zig");
+    _ = @import("ChunkLoader.zig");
     _ = @import("ChunkProvider.zig");
     _ = @import("ChunkProviderGenerate.zig");
     _ = @import("ChunkProviderHell.zig");
