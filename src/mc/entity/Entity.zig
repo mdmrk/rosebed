@@ -35,6 +35,10 @@ pub fn attackEntityFrom(_: *Entity, _: ?*Entity, _: i32) bool {
     @panic("TODO(port: Entity)");
 }
 
+pub fn getDistanceSq(_: *Entity, _: f64, _: f64, _: f64) f64 {
+    @panic("TODO(port: Entity)");
+}
+
 pub fn heal(_: *Entity, _: i32) void {
     @panic("TODO(port: Entity)");
 }

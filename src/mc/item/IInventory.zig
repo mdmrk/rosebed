@@ -1,7 +1,5 @@
+const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const ItemStack = @import("ItemStack.zig");
-
-// TODO(port: EntityPlayer)
-const EntityPlayer = opaque {};
 
 const IInventory = @This();
 

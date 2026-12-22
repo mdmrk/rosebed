@@ -1,5 +1,9 @@
+const std = @import("std");
+
 const java = @import("java");
 const oop = java.oop;
+
+const TileEntityDispenser = @import("TileEntityDispenser.zig");
 
 const EntityItem = @import("../entity/EntityItem.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
@@ -21,9 +25,6 @@ pub const TileEntity = IBlockAccess.TileEntity;
 
 base: BlockContainer,
 random: java.Random = .init(0),
-
-// TODO(port: TileEntityDispenser)
-const TileEntityDispenser = opaque {};
 
 /// java: BlockDispenser.<init>(I)V
 pub fn init(self: *BlockDispenser, kind: Block.Kind, id: i32) void {
@@ -93,12 +94,12 @@ pub fn getBlockTextureFromSide(self: *BlockDispenser, face: i32) i32 {
 }
 
 /// java: BlockDispenser.blockActivated(LWorld;IIILEntityPlayer;)Z
-pub fn blockActivated(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, _: *EntityPlayer) bool {
+pub fn blockActivated(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, player: *EntityPlayer) bool {
     if (world.isMultiplayerWorld()) {
         return true;
     } else {
-        // TODO(port: TileEntityDispenser): var5.displayGUIDispenser((TileEntityDispenser) var1.getBlockTileEntity(var2, var3, var4));
-        _ = world.getBlockTileEntity(x, y, z);
+        const tile = oop.cast(TileEntityDispenser, world.getBlockTileEntity(x, y, z).?);
+        player.displayGUIDispenser(tile);
         return true;
     }
 }
@@ -118,9 +119,8 @@ fn dispenseItem(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand:
         dir_x = -1;
     }
 
-    // TODO(port: TileEntityDispenser): var11.getRandomStackFromInventory()
-    _ = world.getBlockTileEntity(x, y, z);
-    const stack: ?ItemStack = null;
+    const tile = oop.cast(TileEntityDispenser, world.getBlockTileEntity(x, y, z).?);
+    const stack = tile.getRandomStackFromInventory();
     const pos_x: f64 = @as(f64, @floatFromInt(x)) + @as(f64, @floatFromInt(dir_x)) * 0.6 + 0.5;
     const pos_y: f64 = @as(f64, @floatFromInt(y)) + 0.5;
     const pos_z: f64 = @as(f64, @floatFromInt(z)) + @as(f64, @floatFromInt(dir_z)) * 0.6 + 0.5;
@@ -138,7 +138,7 @@ fn dispenseItem(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand:
             // TODO(port: EntitySnowball)
             @panic("TODO(port: EntitySnowball)");
         } else {
-            const entity_item = EntityItem.create(world, pos_x, pos_y - 0.3, pos_z, stack.?);
+            const entity_item = EntityItem.create(world, pos_x, pos_y - 0.3, pos_z, stack.?.*);
             const spread: f64 = rand.nextDouble() * 0.1 + 0.2;
             entity_item.base.motion_x = @as(f64, @floatFromInt(dir_x)) * spread;
             entity_item.base.motion_y = @as(f64, @as(f32, 0.2));
@@ -175,8 +175,8 @@ pub fn updateTick(self: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, 
 
 /// java: BlockDispenser.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockDispenser) ?*TileEntity {
-    // TODO(port: TileEntityDispenser)
-    return null;
+    const tile = TileEntityDispenser.init(std.heap.smp_allocator) catch @panic("OOM");
+    return &tile.base;
 }
 
 /// java: BlockDispenser.onBlockPlacedBy(LWorld;IIILEntityLiving;)V
@@ -201,7 +201,30 @@ pub fn onBlockPlacedBy(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32
 
 /// java: BlockDispenser.onBlockRemoval(LWorld;III)V
 pub fn onBlockRemoval(self: *BlockDispenser, world: *World, x: i32, y: i32, z: i32) void {
-    // TODO(port: TileEntityDispenser): iterate the inventory and drop the stacks with this.random
-    _ = world.getBlockTileEntity(x, y, z);
+    const var5 = oop.cast(TileEntityDispenser, world.getBlockTileEntity(x, y, z).?);
+
+    var var6: i32 = 0;
+    while (var6 < var5.getSizeInventory()) : (var6 += 1) {
+        if (var5.getStackInSlot(var6)) |var7| {
+            const var8 = self.random.nextFloat() * 0.8 + 0.1;
+            const var9 = self.random.nextFloat() * 0.8 + 0.1;
+            const var10 = self.random.nextFloat() * 0.8 + 0.1;
+
+            while (var7.stack_size > 0) {
+                var var11 = self.random.nextIntBound(21) + 10;
+                if (var11 > var7.stack_size) {
+                    var11 = var7.stack_size;
+                }
+
+                var7.stack_size -%= var11;
+                const var12 = EntityItem.create(world, @as(f64, @as(f32, @floatFromInt(x)) + var8), @as(f64, @as(f32, @floatFromInt(y)) + var9), @as(f64, @as(f32, @floatFromInt(z)) + var10), ItemStack.init(var7.item_id, var11, var7.getItemDamage()));
+                const var13: f32 = 0.05;
+                var12.base.motion_x = @as(f64, @as(f32, @floatCast(self.random.nextGaussian())) * var13);
+                var12.base.motion_y = @as(f64, @as(f32, @floatCast(self.random.nextGaussian())) * var13 + 0.2);
+                var12.base.motion_z = @as(f64, @as(f32, @floatCast(self.random.nextGaussian())) * var13);
+                _ = world.entityJoinedWorld(&var12.base);
+            }
+        }
+    }
     oop.super(BlockDispenser, "onBlockRemoval", self, .{ world, x, y, z });
 }

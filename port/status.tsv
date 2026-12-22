@@ -780,6 +780,15 @@ TileEntity.getDistanceFrom(DDD)D	verified	parity:TileEntity
 TileEntity.readFromNBT(LNBTTagCompound;)V	verified	parity:TileEntity	
 TileEntity.updateEntity()V	verified	parity:TileEntity	
 TileEntity.writeToNBT(LNBTTagCompound;)V	verified	parity:TileEntity	
+TileEntityChest	verified	parity:TileEntityChest	
+TileEntityChest.canInteractWith(LEntityPlayer;)Z	ported	-	
+TileEntityDispenser	verified	parity:TileEntityDispenser	
+TileEntityDispenser.canInteractWith(LEntityPlayer;)Z	ported	-	
+TileEntityFurnace	verified	parity:TileEntityFurnace	
+TileEntityFurnace.canInteractWith(LEntityPlayer;)Z	ported	-	
+TileEntityFurnace.canSmelt()Z	ported	-	
+TileEntityFurnace.smeltItem()V	ported	-	
+TileEntityFurnace.updateEntity()V	ported	-	
 TileEntityPiston	ported	-	
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Vec3D	verified	parity:Vec3D	

@@ -30,6 +30,9 @@ test {
     _ = @import("StatCollector.zig");
     _ = @import("StringTranslate.zig");
     _ = @import("TileEntity.zig");
+    _ = @import("TileEntityChest.zig");
+    _ = @import("TileEntityDispenser.zig");
+    _ = @import("TileEntityFurnace.zig");
     _ = @import("TileEntityPiston.zig");
     _ = @import("Vec3D.zig");
 }

@@ -1,5 +1,11 @@
+const std = @import("std");
+
 const java = @import("java");
 const oop = java.oop;
+
+const EntityItem = @import("../entity/EntityItem.zig");
+const ItemStack = @import("../item/ItemStack.zig");
+const TileEntityFurnace = @import("TileEntityFurnace.zig");
 
 const Block = @import("Block.zig");
 const BlockContainer = @import("BlockContainer.zig");
@@ -114,12 +120,12 @@ pub fn getBlockTextureFromSide(self: *BlockFurnace, face: i32) i32 {
 }
 
 /// java: BlockFurnace.blockActivated(LWorld;IIILEntityPlayer;)Z
-pub fn blockActivated(_: *BlockFurnace, world: *World, x: i32, y: i32, z: i32, _: *EntityPlayer) bool {
+pub fn blockActivated(_: *BlockFurnace, world: *World, x: i32, y: i32, z: i32, player: *EntityPlayer) bool {
     if (world.isMultiplayerWorld()) {
         return true;
     } else {
-        // TODO(port: blocks-9) ((EntityPlayer)var5).displayGUIFurnace((TileEntityFurnace)world.getBlockTileEntity(x, y, z));
-        _ = world.getBlockTileEntity(x, y, z);
+        const tile = oop.cast(TileEntityFurnace, world.getBlockTileEntity(x, y, z).?);
+        player.displayGUIFurnace(tile);
         return true;
     }
 }
@@ -142,8 +148,8 @@ pub fn updateFurnaceBlockState(active: bool, world: *World, x: i32, y: i32, z: i
 
 /// java: BlockFurnace.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockFurnace) ?*TileEntity {
-    // TODO(port: blocks-9) return new TileEntityFurnace();
-    return null;
+    const tile = TileEntityFurnace.init(std.heap.smp_allocator) catch @panic("OOM");
+    return &tile.base;
 }
 
 /// java: BlockFurnace.onBlockPlacedBy(LWorld;IIILEntityLiving;)V
@@ -167,8 +173,31 @@ pub fn onBlockPlacedBy(_: *BlockFurnace, world: *World, x: i32, y: i32, z: i32, 
 /// java: BlockFurnace.onBlockRemoval(LWorld;III)V
 pub fn onBlockRemoval(self: *BlockFurnace, world: *World, x: i32, y: i32, z: i32) void {
     if (!keep_furnace_inventory) {
-        // TODO(port: blocks-9) drop the TileEntityFurnace inventory as EntityItem, drawing from self.furnace_rand
-        _ = &self.furnace_rand;
+        const var5 = oop.cast(TileEntityFurnace, world.getBlockTileEntity(x, y, z).?);
+
+        var var6: i32 = 0;
+        while (var6 < var5.getSizeInventory()) : (var6 += 1) {
+            if (var5.getStackInSlot(var6)) |var7| {
+                const var8 = self.furnace_rand.nextFloat() * 0.8 + 0.1;
+                const var9 = self.furnace_rand.nextFloat() * 0.8 + 0.1;
+                const var10 = self.furnace_rand.nextFloat() * 0.8 + 0.1;
+
+                while (var7.stack_size > 0) {
+                    var var11 = self.furnace_rand.nextIntBound(21) + 10;
+                    if (var11 > var7.stack_size) {
+                        var11 = var7.stack_size;
+                    }
+
+                    var7.stack_size -%= var11;
+                    const var12 = EntityItem.create(world, @as(f64, @as(f32, @floatFromInt(x)) + var8), @as(f64, @as(f32, @floatFromInt(y)) + var9), @as(f64, @as(f32, @floatFromInt(z)) + var10), ItemStack.init(var7.item_id, var11, var7.getItemDamage()));
+                    const var13: f32 = 0.05;
+                    var12.base.motion_x = @as(f64, @as(f32, @floatCast(self.furnace_rand.nextGaussian())) * var13);
+                    var12.base.motion_y = @as(f64, @as(f32, @floatCast(self.furnace_rand.nextGaussian())) * var13 + 0.2);
+                    var12.base.motion_z = @as(f64, @as(f32, @floatCast(self.furnace_rand.nextGaussian())) * var13);
+                    _ = world.entityJoinedWorld(&var12.base);
+                }
+            }
+        }
     }
     oop.super(BlockFurnace, "onBlockRemoval", self, .{ world, x, y, z });
 }

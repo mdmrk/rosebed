@@ -38,5 +38,7 @@ difference on purpose, and say why and where it lives.
 
 - StringTranslate / ChatAllowedCharacters (base-3): the language tables are built at compile time from the embedded resources (`java.Properties.parse` rejects escapes and continuation lines, which the files do not use); `java.Format` only knows `%s`, `%d`, `%%`, `%n` and `%N$`. `CompressedStreamTools.func_1138_a` parses the gzip header like `GZIPInputStream` and, like Java, never reads the trailer. Strings are UTF-8 slices except `allowedCharacters` (UTF-16 code units).
 
+- `TileEntityDispenser.dispenserRandom` (blocks-9): Java's `new Random()` is seeded from the clock;
+  the port starts it at seed 0, so every dispenser draws the same sequence.
 - `Math.random()`: Java seeds the generator from the clock on first use; `java.Math.random_source`
   is seeded by whoever runs the game (the parity tests seed both sides).
