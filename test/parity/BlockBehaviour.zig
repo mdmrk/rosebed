@@ -211,6 +211,11 @@ pub fn Thunk(comptime Fake: type, comptime name: []const u8, comptime Fn: type) 
                 return S.run(p, .{a});
             }
         },
+        3 => struct {
+            pub fn call(p: *anyopaque, a: P[1].?, b: P[2].?) R {
+                return S.run(p, .{ a, b });
+            }
+        },
         4 => struct {
             pub fn call(p: *anyopaque, a: P[1].?, b: P[2].?, c: P[3].?) R {
                 return S.run(p, .{ a, b, c });

@@ -74,8 +74,21 @@ pub const Hooks = struct {
         getWorldChunkManager: *const fn (*anyopaque) *WorldChunkManager,
         canBlockBePlacedAt: *const fn (*anyopaque, i32, i32, i32, i32, bool, i32) bool,
         rayTraceBlocks_do: *const fn (*anyopaque, Vec3D, Vec3D, bool) ?MovingObjectPosition,
+        findTopSolidBlock: *const fn (*anyopaque, i32, i32) i32,
+        getHeightValue: *const fn (*anyopaque, i32, i32) i32,
     };
 };
+
+// Server name: getTopSolidOrLiquidBlock.
+pub fn findTopSolidBlock(self: *World, x: i32, z: i32) i32 {
+    const h = self.hook();
+    return h.vtable.findTopSolidBlock(h.ptr, x, z);
+}
+
+pub fn getHeightValue(self: *World, x: i32, z: i32) i32 {
+    const h = self.hook();
+    return h.vtable.getHeightValue(h.ptr, x, z);
+}
 
 fn hook(self: *World) Hooks {
     return self.hooks orelse @panic("TODO(port: World)");

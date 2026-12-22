@@ -83,6 +83,7 @@ pub const ChunkCoordinates = @import("util/ChunkCoordinates.zig");
 pub const ChunkCoordIntPair = @import("util/ChunkCoordIntPair.zig");
 pub const ChunkPosition = @import("util/ChunkPosition.zig");
 pub const ChunkProviderHell = @import("worldgen/ChunkProviderHell.zig");
+pub const ChunkProviderSky = @import("worldgen/ChunkProviderSky.zig");
 pub const ColorizerFoliage = @import("world/ColorizerFoliage.zig");
 pub const CompressedStreamTools = @import("misc/CompressedStreamTools.zig");
 pub const DataWatcher = @import("util/DataWatcher.zig");

@@ -599,6 +599,9 @@ ChunkProviderHell.makeString()Ljava/lang/String;	verified	parity:ChunkProviderHe
 ChunkProviderHell.populate(LIChunkProvider;II)V	verified	parity:ChunkProviderHell	
 ChunkProviderHell.saveChunks(ZLIProgressUpdate;)Z	verified	parity:ChunkProviderHell	
 ChunkProviderHell.unload100OldestChunks()Z	verified	parity:ChunkProviderHell	
+ChunkProviderSky	verified	parity:ChunkProviderSky	
+ChunkProviderSky.prepareChunk(II)LChunk;	ported	-	
+ChunkProviderSky.provideChunk(II)LChunk;	ported	-	
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
 CompressedStreamTools	verified	parity:CompressedStreamTools	
 CompressedStreamTools.<init>()V	na	-	empty constructor, static class
