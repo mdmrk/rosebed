@@ -49,6 +49,10 @@ pub const Kind = enum {
     snowball,
     spade,
     sword,
+    piston,
+    sapling,
+    slab,
+    soup,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -86,6 +90,10 @@ pub const Kind = enum {
             .snowball => @import("ItemSnowball.zig"),
             .spade => @import("ItemSpade.zig"),
             .sword => @import("ItemSword.zig"),
+            .piston => @import("ItemPiston.zig"),
+            .sapling => @import("ItemSapling.zig"),
+            .slab => @import("ItemSlab.zig"),
+            .soup => @import("ItemSoup.zig"),
         };
     }
 };
