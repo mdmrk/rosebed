@@ -165,7 +165,9 @@ apply_append() { # path body: the committed stub plus the declarations of the la
   if [[ "$1" != src/mc/*.zig || "$1" == *..* ]] || ! git show "HEAD:$1" 2>/dev/null | grep -q 'TODO(port'; then
     echo "$1: APPEND only works on stub files under src/mc"; return
   fi
-  if (( $(grep -c '^ *pub fn ' "$2") != $(grep -c '@panic("TODO(port' "$2") )) || grep -qE '^[a-z_0-9]+:' "$2"; then
+  # Only signatures and panics: no fields, no globals, no statement before the panic.
+  if (( $(grep -c '^ *pub fn ' "$2") != $(grep -c '@panic("TODO(port' "$2") )) ||
+     grep -vE '^\s*(pub fn .*\{|@panic\("TODO\(port[^"]*"\);|\}|//.*)?\s*$' "$2" | grep -q .; then
     echo "$1: APPEND takes only functions, each with the body \`@panic(\"TODO(port: <unit>)\")\` (never an empty or invented one), no fields"; return
   fi
   { git show "HEAD:$1"; echo; cat "$2"; } >"$1"

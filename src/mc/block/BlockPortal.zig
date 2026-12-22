@@ -86,7 +86,7 @@ pub fn tryToCreatePortal(_: *BlockPortal, world: *World, x_in: i32, y: i32, z_in
             }
         }
     }
-    World.editing_blocks = true;
+    world.editing_blocks = true;
     var var7b: i32 = 0;
     while (var7b < 2) : (var7b += 1) {
         var var8b: i32 = 0;
@@ -94,7 +94,7 @@ pub fn tryToCreatePortal(_: *BlockPortal, world: *World, x_in: i32, y: i32, z_in
             _ = world.setBlockWithNotify(x + var5 * var7b, y + var8b, z + var6 * var7b, Blocks.id.portal);
         }
     }
-    World.editing_blocks = false;
+    world.editing_blocks = false;
     return true;
 }
 

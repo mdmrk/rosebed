@@ -24,12 +24,10 @@ pub fn displayWorkbenchGUI(_: *EntityPlayer, _: i32, _: i32, _: i32) void {
     @panic("TODO(port: BlockWorkbench)");
 }
 
-pub fn heal(self: *EntityPlayer, amount: i32) void {
-    self.base.base.heal(amount);
+pub fn heal(_: *EntityPlayer, _: i32) void {
     @panic("TODO(port: Entity)");
 }
 
-pub fn getHealth(self: *EntityPlayer) f32 {
-    _ = self;
+pub fn getHealth(_: *EntityPlayer) f32 {
     @panic("TODO(port: Entity)");
 }

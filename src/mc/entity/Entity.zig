@@ -31,8 +31,7 @@ pub fn attackEntityFrom(_: *Entity, _: ?*Entity, _: i32) bool {
     @panic("TODO(port: Entity)");
 }
 
-pub fn heal(self: *Entity, amount: i32) void {
-    self.pos_x += @as(f64, amount);
+pub fn heal(_: *Entity, _: i32) void {
     @panic("TODO(port: Entity)");
 }
 

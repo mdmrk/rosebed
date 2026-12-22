@@ -11,9 +11,6 @@ const BlockStationary = @This();
 
 pub const Base = BlockFluid;
 
-// TODO(port: World) World.editingBlocks has no field yet, so it is mirrored here.
-pub var editing_blocks: bool = false;
-
 base: BlockFluid,
 
 /// java: BlockStationary.<init>(ILMaterial;)V
@@ -36,11 +33,11 @@ pub fn onNeighborBlockChange(self: *BlockStationary, world: *World, x: i32, y: i
 /// java: BlockStationary.func_30004_j(LWorld;III)V
 fn func_30004_j(self: *BlockStationary, world: *World, x: i32, y: i32, z: i32) void {
     const meta = world.getBlockMetadata(x, y, z);
-    editing_blocks = true;
+    world.editing_blocks = true;
     _ = world.setBlockAndMetadata(x, y, z, self.base.base.block_id - 1, meta);
     world.markBlocksDirty(x, y, z, x, y, z);
     world.scheduleBlockUpdate(x, y, z, self.base.base.block_id - 1, oop.super(BlockStationary, "tickRate", self, .{}));
-    editing_blocks = false;
+    world.editing_blocks = false;
 }
 
 /// java: BlockStationary.updateTick(LWorld;IIILjava/util/Random;)V

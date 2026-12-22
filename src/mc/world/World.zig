@@ -19,6 +19,7 @@ const WorldChunkManager = IBlockAccess.WorldChunkManager;
 multiplayer_world: bool = false, // client name
 singleplayer_world: bool = false, // server name
 rand: java.Random,
+editing_blocks: bool = false,
 hooks: ?Hooks = null,
 // Overrides the view the blocks get of this world (tests only).
 access: ?IBlockAccess = null,
@@ -296,8 +297,6 @@ pub fn playAuxSFXFromPlayer(_: *World, _: ?*EntityPlayer, _: i32, _: i32, _: i32
     @panic("TODO(port: BlockDoor)");
 }
 
-pub var editing_blocks: bool = false;
-
 // TODO(port: World) the AABB entity queries below are not ported yet; the smallest form this unit
 // needs is the list of entities found, so nothing is ever near a block until they are.
 pub fn getEntitiesWithinAABBExcludingEntity(_: *World, _: ?*Entity, _: anytype) []const *Entity {
@@ -312,10 +311,6 @@ pub fn setBlockTileEntity(_: *World, _: i32, _: i32, _: i32, _: ?*TileEntity) vo
     @panic("TODO(port: TileEntity)");
 }
 
-pub fn removeBlockTileEntity(self: *World, x: i32, y: i32, z: i32) void {
-    _ = self;
-    _ = x;
-    _ = y;
-    _ = z;
+pub fn removeBlockTileEntity(_: *World, _: i32, _: i32, _: i32) void {
     @panic("TODO(port: TileEntity)");
 }
