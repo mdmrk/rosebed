@@ -39,6 +39,12 @@ quick_failure() { # unit: the unit tests and the unit's own parity tests, in one
   fi
 }
 
+fixtures_kept() { # recorded fixtures may gain records, never lose or change one
+  local lost
+  lost="$(git diff --numstat HEAD -- test/parity/fixtures | awk -F'\t' '$2 != 0 { print $3 }')"
+  [[ -z "$lost" ]] || { echo "   recorded fixtures were changed: $lost"; return 1; }
+}
+
 reset_to() { # commit
   git reset --hard "$1" >/dev/null
   git clean -fdq -- src test port/status.tsv tools

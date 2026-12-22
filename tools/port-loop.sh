@@ -9,6 +9,9 @@
 #   --max N    stop after N units (default: until nothing is left)
 #   --until-layer NN  stop before the first unit of a later layer (e.g. 06)
 #   --skip     units to leave out (e.g. ones a parallel loop is doing)
+#   --unit U   one attempt at unit U and nothing else (tools/port-local.sh --claude calls this):
+#              exit 0 committed, 1 failed (reset, not marked blocked), 4 usage limit
+#   --note F   file whose text is added to the prompt
 #   --review   run /port-review in a second session before committing
 #   --model M  Claude model (default: sonnet)
 #
@@ -19,7 +22,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-verify=""; review=""; max=100000; until=""; skip=""; model=(--model sonnet)
+verify=""; review=""; max=100000; until=""; skip=""; only=""; note=""; model=(--model sonnet)
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --verify) verify="--verify" ;;
@@ -28,6 +31,8 @@ while [[ $# -gt 0 ]]; do
     --until-layer) until="$2"; shift ;;
     --skip) skip="$2"; shift ;;
     --model) model=(--model "$2"); shift ;;
+    --unit) only="$2"; shift ;;
+    --note) note="$(cat "$2")" || exit 2; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -76,7 +81,9 @@ run_claude() { # skill unit logfile [note]
 declare -A tries=()
 for ((n = 0; n < max; n++)); do
   require_clean
-  unit="$(zig build port -- next $verify ${skip:+--skip "$skip"} 2>/dev/null)" || { echo "no units left"; break; }
+  if [[ -n "$only" ]]; then unit="$only"
+  else unit="$(zig build port -- next $verify ${skip:+--skip "$skip"} 2>/dev/null)" || { echo "no units left"; break; }
+  fi
   if [[ -n "$until" ]] && (( 10#$(layer_of "$unit") > 10#$until )); then
     echo "next unit $unit is past layer $until; stopping"; break
   fi
@@ -90,7 +97,7 @@ for ((n = 0; n < max; n++)); do
   if [[ -n "$verify" ]]; then
     run_claude port-unit "$unit" "$log" "This is a verification pass: the unit is already ported. Add fixtures and evidence, fix any divergence you find, and upgrade statuses to verified where proven."
   else
-    run_claude port-unit "$unit" "$log"
+    run_claude port-unit "$unit" "$log" "$note"
   fi
   if grep -qiE "hit your .*limit|usage limit|rate limit|credit balance" "$log"; then
     echo "   usage limit reached; resetting this unit and stopping (nothing marked)"
@@ -103,11 +110,13 @@ for ((n = 0; n < max; n++)); do
   fi
 
   verdict="UNIT: DONE"; [[ -n "$review" ]] && verdict="REVIEW: PASS"
-  if tail -n 40 "$log" | grep -q "$verdict" && green; then
-    commit_unit "$unit" "${verify:+verify }$(zig build port -- show "$unit" 2>/dev/null | head -1)"
+  if tail -n 40 "$log" | grep -q "$verdict" && fixtures_kept && green; then
+    commit_unit "$unit" "${verify:+verify }$(zig build port -- show "$unit" 2>/dev/null | head -1)" ${only:+-m "Ported-by: ${model[1]}"}
+    [[ -n "$only" ]] && exit 0
   else
     echo "   failed (review or checks); resetting"
     reset_to "$start"
+    [[ -n "$only" ]] && exit 1
     if (( ${tries[$unit]} >= 2 )); then
       zig build port -- mark "$unit" blocked "port-loop: failed twice, see port/logs/$unit.log" >/dev/null 2>&1
       zig build port -- report >/dev/null 2>&1

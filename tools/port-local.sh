@@ -6,10 +6,17 @@
 # still todo.
 #
 #   tools/port-local.sh [--max N] [--until-layer NN] [--max-lines L] [--rounds R]
+#                       [--claude [MODEL]] [--pending]
 #                       [--model M] [--ctx TOKENS] [--host URL] [--strata [PRESET]]
 #
 #   --max-lines L  leave units with more Java lines than L to Claude (default 400)
 #   --rounds R     attempts per unit, each one fed the previous errors (default 4)
+#   --claude [MODEL]  hand a unit the local model cannot do to Claude at once (one session of
+#                  tools/port-loop.sh --unit; default claude-sonnet-5-6). What Claude cannot do
+#                  either stays in local-failed.txt. When the usage limit is reached the local
+#                  model goes on alone and Claude is tried again an hour later.
+#   --pending      with --claude: first give Claude the units already in local-failed.txt (they
+#                  count for --max)
 #   --model M      Ollama model (default qwen3-coder:30b)
 #   --ctx TOKENS   context window passed to Ollama (default 32768)
 #   --llama        use the llama.cpp server on port 8080 (`qwen4-serve cpu`), with the sampling
@@ -25,7 +32,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/port-lib.sh
 
-max=100000; until=""; max_lines=400; rounds=4
+max=100000; until=""; max_lines=400; rounds=4; claude=""; pending=""; claude_after=0
 model="qwen3-coder:30b"; ctx=32768; host="http://localhost:11434"; api=ollama; sampling='{"temperature": 0.2}'; key="${PORT_LOCAL_KEY:-}"; strata=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -37,6 +44,8 @@ while [[ $# -gt 0 ]]; do
     --ctx) ctx="$2"; shift ;;
     --host) host="$2"; shift ;;
     --openai) api=openai ;;
+    --claude) claude=claude-sonnet-5-6; if [[ "${2:-}" != "" && "${2:0:2}" != "--" ]]; then claude="$2"; shift; fi ;;
+    --pending) pending=1 ;;
     --llama) api=openai; host="http://localhost:8080"; sampling='{}' ;;
     --strata) strata=1; if [[ "${2:-}" != "" && "${2:0:2}" != "--" ]]; then strata="$2"; shift; fi ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
@@ -268,7 +277,46 @@ mark_verified() { # unit: verified only where a passing fixture records the meth
   done < <(zig build port -- check 2>&1 | sed -nE "s/^error: status.tsv: row '([^']+)' applies to no method.*/\1/p")
 }
 
-for ((n = 0; n < max; n++)); do
+ask_claude() { # unit: 0 when Claude ported and committed it
+  [[ -n "$claude" ]] || return 1
+  (( $(date +%s) >= claude_after )) || { echo "   Claude is paused until $(date -d "@$claude_after" +%H:%M) (usage limit)"; return 1; }
+  local note="port/logs/$1.claude-note.md" code
+  {
+    if [[ -s "port/logs/$1.local.log" ]]; then
+      echo "A local model already failed at this unit and its files were discarded. Its last errors (the whole conversation is in port/logs/$1.local.log, long):"
+      echo; awk '/^### round .*: feedback/ { t = "" } { t = t $0 "\n" } END { printf "%s", t }' "port/logs/$1.local.log" | head -n 40
+    fi
+    echo; echo "What the unit needs from classes not ported yet: add the missing function to the stub with the body \`@panic(\"TODO(port: <unit>)\")\`, never an invented body, field or global. Never change recorded fixture data."
+    if [[ "$(layer_of "$1")" == 03 ]]; then
+      echo; echo "$format_blocks"; echo
+      echo "In this session nothing is registered for you: add the class to \`src/mc/root.zig\` and, when \`Blocks.zig\` instantiates it, its tag to \`Block.Kind\` in \`Block.zig\`. Methods BlockBehaviour exercises are verified with the evidence \`parity:BlockBehaviour\`."
+    fi
+  } >"$note"
+  trace "$1: asking Claude"
+  tools/port-loop.sh --unit "$1" --model "$claude" --note "$note"; code=$?
+  (( code == 4 )) && claude_after=$(( $(date +%s) + 3600 ))
+  return $code
+}
+
+give_up() { # unit: Claude's turn, or the list
+  # Committed, but `next` would still return it (methods left to do): list it, or it repeats forever.
+  ask_claude "$1" && [[ "$(zig build port -- next --skip "$(skip_list)" 2>/dev/null)" != "$1" ]] && return
+  grep -qxF "$1" "$failed_file" || echo "$1" >>"$failed_file"
+}
+
+n=0
+if [[ -n "$claude" && -n "$pending" ]]; then
+  mapfile -t units <"$failed_file"
+  for unit in "${units[@]}"; do
+    [[ -n "$unit" ]] && (( n < max && $(date +%s) >= claude_after )) || continue
+    ((++n))
+    require_clean
+    ask_claude "$unit" || continue
+    grep -vxF "$unit" "$failed_file" >"$failed_file.new"; mv "$failed_file.new" "$failed_file"
+  done
+fi
+
+for (( ; n < max; n++)); do
   require_clean
   skip="$(skip_list)"
   unit="$(zig build port -- next ${skip:+--skip "$skip"} 2>/dev/null)" || { echo "no units left"; break; }
@@ -277,7 +325,7 @@ for ((n = 0; n < max; n++)); do
   fi
   lines="$(awk -F'\t' -v u="$unit" '$2 == u { print $3 }' port/units.tsv)"
   if (( lines > max_lines )); then
-    echo "== $unit: $lines Java lines, left for Claude"; echo "$unit" >>"$failed_file"; continue
+    echo "== $unit: $lines Java lines, left for Claude"; : >"port/logs/$unit.local.log"; give_up "$unit"; continue
   fi
 
   start="$(git rev-parse HEAD)"
@@ -312,7 +360,12 @@ for ((n = 0; n < max; n++)); do
     # Blocks are checked against the real game, so the first attempt goes without thinking.
     extra='{}'; [[ -n "$pure" && "$sampling" == '{}' && $round == 1 ]] && extra='{"chat_template_kwargs": {"enable_thinking": false}, "temperature": 0.3}'
     if ! ask "$msgs" "$reply" || [[ ! -s "$reply" ]]; then
-      echo "   round $round: no answer from the model"; rm -f "$reply"; break
+      echo "   round $round: no answer from the model"; rm -f "$reply"
+      # A dead server must not send every unit left to Claude.
+      if ! curl -sf -m 20 "${auth[@]}" "$host/$([[ "$api" == openai ]] && echo v1/models || echo api/tags)" >/dev/null; then
+        echo "the model server at $host is down; stopping"; reset_to "$start"; exit 3
+      fi
+      break
     fi
     { echo "### round $round: reply"; cat "$reply"; echo; } >>"$log"
     trace "$unit round $round: reply received"
@@ -347,5 +400,5 @@ for ((n = 0; n < max; n++)); do
   fi
   echo "   not green after $rounds rounds; reset, left for Claude"
   reset_to "$start"
-  echo "$unit" >>"$failed_file"
+  give_up "$unit"
 done
