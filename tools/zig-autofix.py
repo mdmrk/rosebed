@@ -7,6 +7,7 @@
 Only errors with one possible answer are fixed. Used by tools/port-local.sh, so the model does not
 spend a round on each of them.
 """
+import os
 import re
 import subprocess
 import sys
@@ -115,14 +116,34 @@ def check(path):
     return subprocess.run(["zig", "ast-check", path], capture_output=True, text=True).stderr
 
 
+def add_import(name, path, lines, missing):
+    """Notes in missing the import of a class file, std or java that path uses without importing it."""
+    if name in missing or lines[0].startswith("//!"):
+        return False
+    if name in ("std", "java"):
+        missing[name] = f'const {name} = @import("{name}");'
+    elif name == "oop":
+        missing[name] = 'const oop = @import("java").oop;'
+    elif path.startswith("src/mc/") and name[0].isupper():
+        for folder, _, files in os.walk("src/mc"):
+            if f"{name}.zig" in files:
+                source = open(f"{folder}/{name}.zig", encoding="utf-8").read()
+                inner = "" if "@This()" in source or not re.search(rf"^pub const {name}\b", source, re.M) else f".{name}"
+                missing[name] = f'const {name} = @import("{os.path.relpath(f"{folder}/{name}.zig", os.path.dirname(path))}"){inner};'
+    return name in missing
+
+
 def fix(path, out):
     lines = open(path, encoding="utf-8").read().split("\n")
-    drop, changed = set(), False
+    drop, changed, missing = set(), False, {}
     # Right to left, so that columns stay valid.
     found = sorted({(int(m[1]) - 1, int(m[2]) - 1, m[3]) for m in map(ERROR.match, out.splitlines()) if m}, reverse=True)
     for row, col, msg in found:
         raw = lines[row].encode()
         before, after = raw[:col].decode(), raw[col:].decode()
+        if m := re.match(r"use of undeclared identifier '(\w+)'", msg):
+            changed |= add_import(m[1], path, lines, missing)
+            continue
         if msg == "unused function parameter":
             new = before + re.sub(r"^(@\"[^\"]*\"|\w+)", "_", after)
         elif msg == "local variable is never mutated" and re.search(r"\bvar\s+$", before):
@@ -143,7 +164,7 @@ def fix(path, out):
         lines[row] = new
     if changed:
         with open(path, "w", encoding="utf-8") as f:
-            f.write("\n".join(l for i, l in enumerate(lines) if i not in drop))
+            f.write("\n".join([*missing.values(), *(l for i, l in enumerate(lines) if i not in drop)]))
     return changed
 
 

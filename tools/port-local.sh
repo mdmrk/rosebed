@@ -459,7 +459,8 @@ for (( ; n < max; n++)); do
       [[ -f "$path" ]] && { echo "=== FILE: $path"; cat "$path"; echo "=== END"; }
     done <"$written" >"$current"
     cat "$appended"/* >>"$current" 2>/dev/null
-    { echo "The checks failed. Fix the port, never the fixture data."; echo; echo "${problems}"; echo "${errors:-}"; } >"$fb"
+    { echo "The checks failed. Fix the port, never the fixture data."; echo; echo "${problems}"; echo "${errors:-}"
+      timeout 30 python3 tools/port-hints.py <<<"$problems"$'\n'"${errors:-}" 2>/dev/null; } >"$fb"
     { echo "### round $round: feedback"; cat "$fb"; echo; } >>"$log"
     start_msgs
     add_msg "$msgs" assistant "$current"
