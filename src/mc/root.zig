@@ -47,6 +47,7 @@ pub const BlockPressurePlate = @import("block/BlockPressurePlate.zig");
 pub const BlockPumpkin = @import("block/BlockPumpkin.zig");
 pub const BlockRail = @import("block/BlockRail.zig");
 pub const BlockRedstoneOre = @import("block/BlockRedstoneOre.zig");
+pub const BlockRedstoneTorch = @import("block/BlockRedstoneTorch.zig");
 pub const BlockReed = @import("block/BlockReed.zig");
 pub const Blocks = @import("block/Blocks.zig");
 pub const BlockSandStone = @import("block/BlockSandStone.zig");
