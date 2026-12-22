@@ -809,6 +809,14 @@ NextTickListEntry	verified	parity:NextTickListEntry
 NibbleArray	verified	parity:NibbleArray	
 NibbleArray.isValid()Z	verified	parity:NibbleArray	
 NoiseGenerator.<init>()V	verified	parity:TerrainBehaviour	
+NoiseGeneratorPerlin.<init>()V	na	parity:TerrainBehaviour	unseeded constructor, never called
+NoiseGeneratorPerlin.<init>(Ljava/util/Random;)V	verified	parity:TerrainBehaviour	
+NoiseGeneratorPerlin.func_4110_a(IDD)D	verified	parity:TerrainBehaviour	
+NoiseGeneratorPerlin.func_801_a(DD)D	verified	parity:TerrainBehaviour	
+NoiseGeneratorPerlin.func_805_a([DDDDIIIDDDD)V	verified	parity:TerrainBehaviour	
+NoiseGeneratorPerlin.generateNoise(DDD)D	verified	parity:TerrainBehaviour	
+NoiseGeneratorPerlin.grad(IDDD)D	verified	parity:TerrainBehaviour	
+NoiseGeneratorPerlin.lerp(DDD)D	verified	parity:TerrainBehaviour	
 OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
