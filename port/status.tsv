@@ -585,6 +585,9 @@ CanvasMinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gamepla
 CanvasMojangLogo	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 ChatAllowedCharacters	verified	parity:ChatAllowedCharacters	
 ChatAllowedCharacters.<init>()V	na	-	empty constructor, static class
+ChunkBlockMap	ported	-	
+ChunkBlockMap.<clinit>()V	verified	parity:ChunkBlockMap	
+ChunkBlockMap.func_26002_a([B)V	verified	parity:ChunkBlockMap	
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	

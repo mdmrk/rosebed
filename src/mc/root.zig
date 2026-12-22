@@ -79,6 +79,7 @@ pub const BlockWeb = @import("block/BlockWeb.zig");
 pub const BlockWorkbench = @import("block/BlockWorkbench.zig");
 pub const ChatAllowedCharacters = @import("misc/ChatAllowedCharacters.zig");
 pub const Chunk = @import("world/Chunk.zig");
+pub const ChunkBlockMap = @import("world/ChunkBlockMap.zig");
 pub const ChunkCoordinates = @import("util/ChunkCoordinates.zig");
 pub const ChunkCoordIntPair = @import("util/ChunkCoordIntPair.zig");
 pub const ChunkPosition = @import("util/ChunkPosition.zig");
