@@ -341,6 +341,16 @@ BlockPistonExtension.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBe
 BlockPistonExtension.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockPistonExtension.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
 BlockPistonExtension.setBlockBoundsBasedOnState(LIBlockAccess;III)V	verified	parity:BlockBehaviour	
+BlockPistonMoving	ported	-	
+BlockPistonMoving.<init>(I)V	verified	parity:BlockBehaviour	
+BlockPistonMoving.canPlaceBlockAt(LWorld;III)Z	verified	parity:BlockBehaviour	
+BlockPistonMoving.canPlaceBlockOnSide(LWorld;IIII)Z	verified	parity:BlockBehaviour	
+BlockPistonMoving.getRenderType()I	verified	parity:BlockBehaviour	
+BlockPistonMoving.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockPistonMoving.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockPistonMoving.onBlockAdded(LWorld;III)V	verified	parity:BlockBehaviour	
+BlockPistonMoving.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
+BlockPistonMoving.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
 BlockPortal	ported	-	
 BlockPortal.<init>(II)V	verified	parity:BlockBehaviour	
 BlockPortal.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;	verified	parity:BlockBehaviour	

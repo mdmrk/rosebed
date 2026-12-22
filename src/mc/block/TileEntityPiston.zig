@@ -3,6 +3,8 @@ const std = @import("std");
 const oop = @import("java").oop;
 
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
+const Block = @import("Block.zig");
+const BlockPistonMoving = @import("BlockPistonMoving.zig");
 const Blocks = @import("Blocks.zig");
 const Entity = @import("../entity/Entity.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
@@ -120,7 +122,8 @@ pub fn func_31010_a(self: *TileEntityPiston, var1: f32, var2: f32) void {
     }
 
     const dir: usize = @intCast(self.field_31025_c);
-    const var3: ?*AxisAlignedBB = blockPistonMovingAabb(self, partial);
+    const moving = oop.cast(BlockPistonMoving, Block.blocksList[Blocks.id.pistonMoving].?);
+    const var3: ?*AxisAlignedBB = moving.func_31035_a(self.base.world_obj.?, self.base.x_coord, self.base.y_coord, self.base.z_coord, self.stored_block_id, partial, self.field_31025_c);
     if (var3 != null) {
         const var4 = self.base.world_obj.?.getEntitiesWithinAABBExcludingEntity(null, var3.?);
         if (var4.len != 0) {
@@ -194,13 +197,6 @@ pub fn writeToNBT(self: *TileEntityPiston, var1: *NBTTagCompound) void {
     var1.setInteger("facing", self.field_31025_c) catch @panic("OOM");
     var1.setFloat("progress", self.field_31020_l) catch @panic("OOM");
     var1.setBoolean("extending", self.field_31024_i) catch @panic("OOM");
-}
-
-// TODO(port: BlockPistonMoving) Block.pistonMoving.func_31035_a is not ported yet.
-fn blockPistonMovingAabb(self: *const TileEntityPiston, partial: f32) ?*AxisAlignedBB {
-    _ = self;
-    _ = partial;
-    @panic("TODO(port: BlockPistonMoving)");
 }
 
 // TODO(port: Entity) Entity.moveEntity is not ported yet.

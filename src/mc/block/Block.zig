@@ -95,6 +95,7 @@ pub const Kind = enum {
     BlockDetectorRail,
     BlockChest,
     BlockJukeBox,
+    BlockPistonMoving,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -166,6 +167,7 @@ pub const Kind = enum {
             .BlockDetectorRail => @import("BlockDetectorRail.zig"),
             .BlockChest => @import("BlockChest.zig"),
             .BlockJukeBox => @import("BlockJukeBox.zig"),
+            .BlockPistonMoving => @import("BlockPistonMoving.zig"),
         };
     }
 };

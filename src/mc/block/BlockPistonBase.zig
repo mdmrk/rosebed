@@ -11,6 +11,7 @@ const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const World = @import("../world/World.zig");
 const Block = @import("Block.zig");
+const BlockPistonMoving = @import("BlockPistonMoving.zig");
 const Blocks = @import("Blocks.zig");
 const Material = @import("Material.zig");
 const TileEntity = IBlockAccess.TileEntity;
@@ -136,7 +137,7 @@ pub fn playBlock(self: *BlockPistonBase, world: *World, x_in: i32, y_in: i32, z_
         }
 
         _ = world.setBlockAndMetadata(x, y, z, Blocks.id.pistonMoving, orientation);
-        world.setBlockTileEntity(x, y, z, pistonMovingTileEntity(self.base.block_id, orientation, orientation, false, true));
+        world.setBlockTileEntity(x, y, z, BlockPistonMoving.newTileEntity(self.base.block_id, orientation, orientation, false, true));
 
         if (self.is_sticky) {
             const bx = x + PistonBlockTextures.field_31056_b[@intCast(orientation)] * 2;
@@ -172,7 +173,7 @@ pub fn playBlock(self: *BlockPistonBase, world: *World, x_in: i32, y_in: i32, z_
                 y += PistonBlockTextures.field_31059_c[@intCast(orientation)];
                 z += PistonBlockTextures.field_31058_d[@intCast(orientation)];
                 _ = world.setBlockAndMetadata(x, y, z, Blocks.id.pistonMoving, block_meta);
-                world.setBlockTileEntity(x, y, z, pistonMovingTileEntity(block_id, block_meta, orientation, false, false));
+                world.setBlockTileEntity(x, y, z, BlockPistonMoving.newTileEntity(block_id, block_meta, orientation, false, false));
             }
         } else {
             self.field_31048_b = false;
@@ -349,10 +350,10 @@ fn func_31047_i(self: *BlockPistonBase, world: *World, x: i32, y: i32, z: i32, o
             if (prev_id == self.base.block_id and px == x and py == y and pz == z) {
                 const meta = orientation | (if (self.is_sticky) @as(i32, 8) else 0);
                 _ = world.setBlockAndMetadata(cx, cy, cz, Blocks.id.pistonMoving, meta);
-                world.setBlockTileEntity(cx, cy, cz, pistonMovingTileEntity(Blocks.id.pistonExtension, meta, orientation, true, false));
+                world.setBlockTileEntity(cx, cy, cz, BlockPistonMoving.newTileEntity(Blocks.id.pistonExtension, meta, orientation, true, false));
             } else {
                 _ = world.setBlockAndMetadata(cx, cy, cz, Blocks.id.pistonMoving, prev_meta);
-                world.setBlockTileEntity(cx, cy, cz, pistonMovingTileEntity(prev_id, prev_meta, orientation, true, false));
+                world.setBlockTileEntity(cx, cy, cz, BlockPistonMoving.newTileEntity(prev_id, prev_meta, orientation, true, false));
             }
 
             cx = px;
@@ -398,10 +399,4 @@ fn pistonTileStoredBlockId(te: *TileEntity) i32 {
 fn pistonTileStoredBlockMeta(te: *TileEntity) i32 {
     _ = te;
     @panic("TODO(port: TileEntityPiston)");
-}
-
-// TODO(port: BlockPistonMoving)
-fn pistonMovingTileEntity(block_id: i32, meta: i32, orientation: i32, extending: bool, sticky: bool) ?*TileEntity {
-    _ = .{ block_id, meta, orientation, extending, sticky };
-    @panic("TODO(port: BlockPistonMoving)");
 }

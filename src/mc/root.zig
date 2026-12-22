@@ -48,6 +48,7 @@ pub const BlockOre = @import("block/BlockOre.zig");
 pub const BlockOreStorage = @import("block/BlockOreStorage.zig");
 pub const BlockPistonBase = @import("block/BlockPistonBase.zig");
 pub const BlockPistonExtension = @import("block/BlockPistonExtension.zig");
+pub const BlockPistonMoving = @import("block/BlockPistonMoving.zig");
 pub const BlockPortal = @import("block/BlockPortal.zig");
 pub const BlockPressurePlate = @import("block/BlockPressurePlate.zig");
 pub const BlockPumpkin = @import("block/BlockPumpkin.zig");
