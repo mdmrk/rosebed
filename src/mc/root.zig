@@ -4,6 +4,7 @@ pub const side = @import("mc_options").side;
 
 pub const AxisAlignedBB = @import("util/AxisAlignedBB.zig");
 pub const Block = @import("block/Block.zig");
+pub const BlockBed = @import("block/BlockBed.zig");
 pub const BlockBookshelf = @import("block/BlockBookshelf.zig");
 pub const BlockBreakable = @import("block/BlockBreakable.zig");
 pub const BlockButton = @import("block/BlockButton.zig");

@@ -329,3 +329,18 @@ pub fn func_698_b(_: *World, _: i32, _: i32, _: i32, _: *TileEntity) void {
 pub fn removeBlockTileEntity(_: *World, _: i32, _: i32, _: i32) void {
     @panic("TODO(port: World)");
 }
+
+// TODO(port: worldprovider) `worldProvider.canRespawnHere`.
+pub fn canRespawnHere(_: *World) bool {
+    @panic("TODO(port: worldprovider)");
+}
+
+// TODO(port: Explosion)
+pub fn newExplosion(_: *World, _: ?*Entity, _: f64, _: f64, _: f64, _: f32, _: bool) void {
+    @panic("TODO(port: Explosion)");
+}
+
+// TODO(port: World) the field `playerEntities`.
+pub fn playerEntities(_: *World) []const *EntityPlayer {
+    @panic("TODO(port: World)");
+}

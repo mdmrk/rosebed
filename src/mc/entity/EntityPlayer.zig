@@ -1,6 +1,8 @@
 const EntityLiving = @import("EntityLiving.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const StatBase = @import("../stats/StatBase.zig");
+const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
+const EnumStatus = @import("../util/EnumStatus.zig").EnumStatus;
 
 const EntityPlayer = @This();
 
@@ -34,5 +36,22 @@ pub fn getHealth(_: *EntityPlayer) f32 {
 }
 
 pub fn getCurrentEquippedItem(_: *EntityPlayer) ?*ItemStack {
+    @panic("TODO(port: EntityPlayer)");
+}
+
+pub fn isPlayerSleeping(_: *EntityPlayer) bool {
+    @panic("TODO(port: EntityPlayer)");
+}
+
+// The field `bedChunkCoordinates` (server name: playerLocation).
+pub fn bedChunkCoordinates(_: *EntityPlayer) ChunkCoordinates {
+    @panic("TODO(port: EntityPlayer)");
+}
+
+pub fn addChatMessage(_: *EntityPlayer, _: []const u8) void {
+    @panic("TODO(port: EntityPlayer)");
+}
+
+pub fn sleepInBedAt(_: *EntityPlayer, _: i32, _: i32, _: i32) EnumStatus {
     @panic("TODO(port: EntityPlayer)");
 }
