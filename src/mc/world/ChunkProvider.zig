@@ -6,6 +6,7 @@ const oop = java.oop;
 const ChunkCoordIntPair = @import("../util/ChunkCoordIntPair.zig");
 const IProgressUpdate = @import("../util/IProgressUpdate.zig");
 const Chunk = @import("Chunk.zig");
+const EmptyChunk = @import("EmptyChunk.zig");
 const IChunkLoader = @import("IChunkLoader.zig");
 const IChunkProvider = @import("IChunkProvider.zig");
 const World = @import("World.zig");
@@ -28,15 +29,13 @@ string_buffer: [64]u8 = undefined,
 
 /// java: ChunkProvider.<init>(LWorld;LIChunkLoader;LIChunkProvider;)V
 pub fn init(gpa: std.mem.Allocator, world: *World, loader: ?IChunkLoader, provider: ?IChunkProvider) !ChunkProvider {
-    // TODO(port: chunkproviders) an EmptyChunk, which overrides most of Chunk.
     const blocks = try gpa.alloc(i8, 32768);
     @memset(blocks, 0);
-    const empty = Chunk.initBlocks(gpa, world, blocks, 0, 0) catch |err| {
+    const empty = EmptyChunk.initBlocks(gpa, world, blocks, 0, 0) catch |err| {
         gpa.free(blocks);
         return err;
     };
-    empty.never_save = true;
-    return .{ .gpa = gpa, .field_28064_b = empty, .field_28066_g = world, .chunk_loader = loader, .chunk_provider = provider };
+    return .{ .gpa = gpa, .field_28064_b = &empty.base, .field_28066_g = world, .chunk_loader = loader, .chunk_provider = provider };
 }
 
 pub fn deinit(self: *ChunkProvider) void {
@@ -137,7 +136,7 @@ pub fn populate(self: *ChunkProvider, provider: IChunkProvider, x: i32, z: i32) 
         chunk.is_terrain_populated = true;
         if (self.chunk_provider) |generator| {
             try generator.populate(provider, x, z);
-            chunk.setChunkModified();
+            oop.virtual(Chunk, "setChunkModified", chunk, .{});
         }
     }
 }

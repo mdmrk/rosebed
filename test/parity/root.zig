@@ -12,10 +12,13 @@ test {
     _ = @import("ChunkProvider.zig");
     _ = @import("ChunkProviderGenerate.zig");
     _ = @import("ChunkProviderHell.zig");
+    _ = @import("ChunkProviderLoadOrGenerate.zig");
+    _ = @import("ChunkProviderServer.zig");
     _ = @import("ChunkProviderSky.zig");
     _ = @import("CompressedStreamTools.zig");
     _ = @import("Coords.zig");
     _ = @import("DataWatcher.zig");
+    _ = @import("EmptyChunk.zig");
     _ = @import("Enums.zig");
     _ = @import("Hash.zig");
     _ = @import("Item.zig");

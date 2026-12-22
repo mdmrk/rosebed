@@ -14,16 +14,19 @@ const EnumSkyBlock = @import("../util/EnumSkyBlock.zig").EnumSkyBlock;
 const MathHelper = @import("../util/MathHelper.zig");
 const NibbleArray = @import("../util/NibbleArray.zig");
 const ChunkBlockMap = @import("ChunkBlockMap.zig");
+const EmptyChunk = @import("EmptyChunk.zig");
 const World = @import("World.zig");
 
 const Chunk = @This();
 
 pub const Kind = enum {
     chunk,
+    empty_chunk,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .chunk => Chunk,
+            .empty_chunk => EmptyChunk,
         };
     }
 };
@@ -57,17 +60,29 @@ last_save_time: i64 = 0,
 pub fn init(gpa: std.mem.Allocator, world: *World, x: i32, z: i32) !*Chunk {
     const self = try gpa.create(Chunk);
     errdefer gpa.destroy(self);
+    self.* = try initValue(gpa, world, x, z);
+    return self;
+}
+
+// The constructor body, for a subclass that embeds the chunk.
+pub fn initValue(gpa: std.mem.Allocator, world: *World, x: i32, z: i32) !Chunk {
     const height_map = try gpa.alloc(i8, 256);
     @memset(height_map, 0);
-    self.* = .{ .gpa = gpa, .world_obj = world, .x_position = x, .z_position = z, .height_map = height_map };
-    return self;
+    return .{ .gpa = gpa, .world_obj = world, .x_position = x, .z_position = z, .height_map = height_map };
 }
 
 // The chunk takes over `blocks`, which must come from `gpa`; on error the caller still owns it.
 /// java: Chunk.<init>(LWorld;[BII)V
 pub fn initBlocks(gpa: std.mem.Allocator, world: *World, blocks: []i8, x: i32, z: i32) !*Chunk {
-    const self = try init(gpa, world, x, z);
-    errdefer self.deinit();
+    const self = try gpa.create(Chunk);
+    errdefer gpa.destroy(self);
+    self.* = try initBlocksValue(gpa, world, blocks, x, z);
+    return self;
+}
+
+pub fn initBlocksValue(gpa: std.mem.Allocator, world: *World, blocks: []i8, x: i32, z: i32) !Chunk {
+    var self = try initValue(gpa, world, x, z);
+    errdefer self.release();
     const length: i32 = @intCast(blocks.len);
     self.data = try .init(gpa, length);
     self.skylight_map = try .init(gpa, length);
@@ -79,6 +94,14 @@ pub fn initBlocks(gpa: std.mem.Allocator, world: *World, blocks: []i8, x: i32, z
 // Entities and tile entities belong to the world.
 pub fn deinit(self: *Chunk) void {
     const gpa = self.gpa;
+    self.release();
+    switch (self.kind) {
+        inline else => |k| gpa.destroy(oop.cast(k.Type(), self)),
+    }
+}
+
+fn release(self: *Chunk) void {
+    const gpa = self.gpa;
     for (&self.entities) |*list| list.deinit(gpa);
     self.chunk_tile_entity_map.deinit(gpa);
     gpa.free(self.blocks);
@@ -86,7 +109,6 @@ pub fn deinit(self: *Chunk) void {
     self.skylight_map.deinit(gpa);
     self.blocklight_map.deinit(gpa);
     gpa.free(self.height_map);
-    gpa.destroy(self);
 }
 
 fn blockIndex(x: i32, y: i32, z: i32) usize {

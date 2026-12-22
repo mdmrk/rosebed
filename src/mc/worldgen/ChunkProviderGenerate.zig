@@ -251,7 +251,7 @@ pub fn provideChunk(self: *ChunkProviderGenerate, gpa: std.mem.Allocator, chunk_
     self.generateTerrain(chunk_x, chunk_z, blocks, temperatures);
     self.replaceBlocksForBiome(chunk_x, chunk_z, blocks, self.biomes_for_generation.?);
     oop.virtual(MapGenBase, "generate", &self.field_902_u.base, .{ self.world_obj, chunk_x, chunk_z, blocks });
-    chunk.generateSkylightMap();
+    oop.virtual(Chunk, "generateSkylightMap", chunk, .{});
     return chunk;
 }
 

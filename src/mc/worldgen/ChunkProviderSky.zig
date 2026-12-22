@@ -211,7 +211,7 @@ pub fn provideChunk(self: *ChunkProviderSky, gpa: std.mem.Allocator, chunk_x: i3
     self.generateTerrain(chunk_x, chunk_z, blocks);
     self.replaceSurface(chunk_x, chunk_z, blocks, self.field_28075_v.?);
     oop.virtual(MapGenBase, "generate", &self.field_28076_u.base, .{ self.field_28081_p, chunk_x, chunk_z, blocks });
-    chunk.generateSkylightMap();
+    oop.virtual(Chunk, "generateSkylightMap", chunk, .{});
     return chunk;
 }
 

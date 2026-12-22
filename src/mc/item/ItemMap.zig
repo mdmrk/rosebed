@@ -8,6 +8,7 @@ const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const MathHelper = @import("../util/MathHelper.zig");
 const Packet = @import("../net/Packet.zig");
 const Packet131MapData = @import("../net/Packet131MapData.zig");
+const Chunk = @import("../world/Chunk.zig");
 const World = @import("../world/World.zig");
 const WorldProvider = @import("../world/WorldProvider.zig");
 const ItemStack = @import("ItemStack.zig");
@@ -115,13 +116,13 @@ pub fn func_28011_a(_: *ItemMap, world: *World, entity: *Entity, data: *MapData)
                         while (sx < scale_size) : (sx += 1) {
                             var sz: i32 = 0;
                             while (sz < scale_size) : (sz += 1) {
-                                var height = chunk.getHeightValue(sx +% cx, sz +% cz) +% 1;
+                                var height = oop.virtual(Chunk, "getHeightValue", chunk, .{ sx +% cx, sz +% cz }) +% 1;
                                 var block_id: i32 = 0;
                                 if (height > 1) {
                                     var solid = false;
                                     liquid: while (true) {
                                         solid = true;
-                                        block_id = chunk.getBlockID(sx +% cx, height -% 1, sz +% cz);
+                                        block_id = oop.virtual(Chunk, "getBlockID", chunk, .{ sx +% cx, height -% 1, sz +% cz });
                                         if (block_id == 0) {
                                             solid = false;
                                         } else if (height > 0 and block_id > 0 and Block.blocksList[@intCast(block_id)].?.block_material.material_map_color == &MapColor.airColor) {
@@ -130,14 +131,14 @@ pub fn func_28011_a(_: *ItemMap, world: *World, entity: *Entity, data: *MapData)
 
                                         if (!solid) {
                                             height -%= 1;
-                                            block_id = chunk.getBlockID(sx +% cx, height -% 1, sz +% cz);
+                                            block_id = oop.virtual(Chunk, "getBlockID", chunk, .{ sx +% cx, height -% 1, sz +% cz });
                                         }
 
                                         if (solid) {
                                             if (block_id == 0 or !Block.blocksList[@intCast(block_id)].?.block_material.getIsLiquid()) break;
                                             var y = height -% 1;
                                             while (true) {
-                                                const below = chunk.getBlockID(sx +% cx, y, sz +% cz);
+                                                const below = oop.virtual(Chunk, "getBlockID", chunk, .{ sx +% cx, y, sz +% cz });
                                                 y -%= 1;
                                                 liquid_count +%= 1;
                                                 if (y <= 0 or below == 0 or !Block.blocksList[@intCast(below)].?.block_material.getIsLiquid()) break :liquid;

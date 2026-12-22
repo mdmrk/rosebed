@@ -24,6 +24,7 @@ const WorldChunkManager = IBlockAccess.WorldChunkManager;
 // only the parity tests provide.
 multiplayer_world: bool = false, // client name
 singleplayer_world: bool = false, // server name
+finding_spawn_point: bool = false, // server name: worldChunkLoadOverride
 rand: java.Random,
 editing_blocks: bool = false,
 scheduled_updates_are_immediate: bool = false,
