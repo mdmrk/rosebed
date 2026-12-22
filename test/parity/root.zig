@@ -52,4 +52,5 @@ test {
     _ = @import("TileEntityRecordPlayer.zig");
     _ = @import("TileEntitySign.zig");
     _ = @import("Vec3D.zig");
+    _ = @import("WorldGenerator.zig");
 }
