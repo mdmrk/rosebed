@@ -8,6 +8,7 @@ test {
     _ = @import("ChatAllowedCharacters.zig");
     _ = @import("Chunk.zig");
     _ = @import("ChunkBlockMap.zig");
+    _ = @import("ChunkCache.zig");
     _ = @import("ChunkProviderGenerate.zig");
     _ = @import("ChunkProviderHell.zig");
     _ = @import("ChunkProviderSky.zig");
@@ -38,6 +39,7 @@ test {
     _ = @import("JavaRandom.zig");
     _ = @import("JavaString.zig");
     _ = @import("MathHelper.zig");
+    _ = @import("MetadataChunkBlock.zig");
     _ = @import("MovingObjectPosition.zig");
     _ = @import("NBTBase.zig");
     _ = @import("NextTickListEntry.zig");

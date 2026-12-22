@@ -589,6 +589,18 @@ Chunk	verified	parity:Chunk
 ChunkBlockMap	ported	-	
 ChunkBlockMap.<clinit>()V	verified	parity:ChunkBlockMap	
 ChunkBlockMap.func_26002_a([B)V	verified	parity:ChunkBlockMap	
+ChunkCache	ported	-	
+ChunkCache.<init>(LWorld;IIIIII)V	verified	parity:ChunkCache	
+ChunkCache.getBlockId(III)I	verified	parity:ChunkCache	
+ChunkCache.getBlockMaterial(III)LMaterial;	verified	parity:ChunkCache	
+ChunkCache.getBlockMetadata(III)I	verified	parity:ChunkCache	
+ChunkCache.getBlockTileEntity(III)LTileEntity;	verified	parity:ChunkCache	
+ChunkCache.getBrightness(IIII)F	verified	parity:ChunkCache	
+ChunkCache.getLightBrightness(III)F	verified	parity:ChunkCache	
+ChunkCache.getLightValue(III)I	verified	parity:ChunkCache	
+ChunkCache.getLightValueExt(IIIZ)I	verified	parity:ChunkCache	
+ChunkCache.isBlockNormalCube(III)Z	verified	parity:ChunkCache	
+ChunkCache.isBlockOpaqueCube(III)Z	verified	parity:ChunkCache	
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
@@ -614,6 +626,7 @@ CompressedStreamTools	verified	parity:CompressedStreamTools
 CompressedStreamTools.<init>()V	na	-	empty constructor, static class
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
+ConvertProgressUpdater	ported	-	
 DataWatcher	verified	fixture:DataWatcher	
 DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	ported	-	unregistered item ids: Java NPEs in getItem(); needs Item
 Empty1	na	-	empty marker or exception type
@@ -812,6 +825,7 @@ MaterialPortal	verified	parity:Registry1
 MaterialTransparent	verified	parity:Registry1	
 MathHelper	verified	parity:MathHelper	
 MathHelper.<init>()V	na	-	implicit constructor; MathHelper is never instantiated
+MetadataChunkBlock	verified	parity:MetadataChunkBlock	
 MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftError	na	-	empty marker or exception type

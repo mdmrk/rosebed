@@ -37,6 +37,21 @@ mine_check: ?*const fn (*World, i32, i32, i32) bool = null,
 // The field `worldProvider` until its unit is ported (tests only).
 provider: ?*WorldProvider = null,
 chunk_hooks: ?ChunkHooks = null,
+light_hooks: ?LightHooks = null,
+skylight_subtracted: i32 = 0,
+
+// What ChunkCache and MetadataChunkBlock call, apart from `Hooks` (tests only).
+pub const LightHooks = struct {
+    ptr: *anyopaque,
+    vtable: *const VTable,
+
+    pub const VTable = struct {
+        getChunkFromChunkCoords: *const fn (*anyopaque, i32, i32) *Chunk,
+        canExistingBlockSeeTheSky: *const fn (*anyopaque, i32, i32, i32) bool,
+        setLightValue: *const fn (*anyopaque, EnumSkyBlock, i32, i32, i32, i32) void,
+        neighborLightPropagationChanged: *const fn (*anyopaque, EnumSkyBlock, i32, i32, i32, i32) void,
+    };
+};
 
 // What Chunk calls, apart from `Hooks` (tests only).
 pub const ChunkHooks = struct {
@@ -108,6 +123,39 @@ pub fn findTopSolidBlock(self: *World, x: i32, z: i32) i32 {
 pub fn getHeightValue(self: *World, x: i32, z: i32) i32 {
     const h = self.hook();
     return h.vtable.getHeightValue(h.ptr, x, z);
+}
+
+fn lightHook(self: *World) LightHooks {
+    return self.light_hooks orelse @panic("TODO(port: World)");
+}
+
+// TODO(port: World)
+pub fn getChunkFromChunkCoords(self: *World, x: i32, z: i32) *Chunk {
+    const h = self.lightHook();
+    return h.vtable.getChunkFromChunkCoords(h.ptr, x, z);
+}
+
+// TODO(port: World)
+pub fn canExistingBlockSeeTheSky(self: *World, x: i32, y: i32, z: i32) bool {
+    const h = self.lightHook();
+    return h.vtable.canExistingBlockSeeTheSky(h.ptr, x, y, z);
+}
+
+// TODO(port: World)
+pub fn setLightValue(self: *World, kind: EnumSkyBlock, x: i32, y: i32, z: i32, value: i32) void {
+    const h = self.lightHook();
+    h.vtable.setLightValue(h.ptr, kind, x, y, z, value);
+}
+
+// TODO(port: World)
+pub fn neighborLightPropagationChanged(self: *World, kind: EnumSkyBlock, x: i32, y: i32, z: i32, value: i32) void {
+    const h = self.lightHook();
+    h.vtable.neighborLightPropagationChanged(h.ptr, kind, x, y, z, value);
+}
+
+// TODO(port: World)
+pub fn doChunksNearChunkExist(self: *World, x: i32, y: i32, z: i32, radius: i32) bool {
+    return self.checkChunksExist(x -% radius, y -% radius, z -% radius, x +% radius, y +% radius, z +% radius);
 }
 
 fn chunkHook(self: *World) ChunkHooks {
