@@ -369,6 +369,15 @@ BlockStationary	ported	-
 BlockStationary.<init>(ILMaterial;)V	verified	parity:BlockBehaviour	
 BlockStationary.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
 BlockStationary.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
+BlockStep	ported	-	
+BlockStep.<init>(IZ)V	verified	parity:BlockBehaviour	
+BlockStep.damageDropped(I)I	verified	parity:BlockBehaviour	
+BlockStep.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
+BlockStep.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockStep.isOpaqueCube()Z	verified	parity:BlockBehaviour	
+BlockStep.quantityDropped(Ljava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockStep.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
+BlockStep.shouldSideBeRendered(LIBlockAccess;IIII)Z	verified	parity:BlockBehaviour	
 BlockStone.<init>(II)V	verified	parity:BlockBehaviour	
 BlockStone.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockTallGrass.<init>(II)V	verified	parity:BlockBehaviour	
