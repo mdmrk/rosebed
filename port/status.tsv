@@ -588,6 +588,17 @@ ChatAllowedCharacters.<init>()V	na	-	empty constructor, static class
 ChunkCoordIntPair	verified	parity:Coords	
 ChunkCoordinates	verified	parity:Coords	
 ChunkPosition	verified	parity:Coords	
+ChunkProviderHell	ported	-	
+ChunkProviderHell.<init>(LWorld;J)V	verified	parity:ChunkProviderHell	
+ChunkProviderHell.canSave()Z	verified	parity:ChunkProviderHell	
+ChunkProviderHell.chunkExists(II)Z	verified	parity:ChunkProviderHell	
+ChunkProviderHell.func_4057_a([DIIIIII)[D	verified	parity:ChunkProviderHell	
+ChunkProviderHell.func_4058_b(II[B)V	verified	parity:ChunkProviderHell	
+ChunkProviderHell.func_4059_a(II[B)V	verified	parity:ChunkProviderHell	
+ChunkProviderHell.makeString()Ljava/lang/String;	verified	parity:ChunkProviderHell	
+ChunkProviderHell.populate(LIChunkProvider;II)V	verified	parity:ChunkProviderHell	
+ChunkProviderHell.saveChunks(ZLIProgressUpdate;)Z	verified	parity:ChunkProviderHell	
+ChunkProviderHell.unload100OldestChunks()Z	verified	parity:ChunkProviderHell	
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
 CompressedStreamTools	verified	parity:CompressedStreamTools	
 CompressedStreamTools.<init>()V	na	-	empty constructor, static class

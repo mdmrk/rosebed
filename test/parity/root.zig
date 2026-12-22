@@ -5,6 +5,7 @@ test {
     _ = @import("Block.zig");
     _ = @import("BlockBehaviour.zig");
     _ = @import("ChatAllowedCharacters.zig");
+    _ = @import("ChunkProviderHell.zig");
     _ = @import("CompressedStreamTools.zig");
     _ = @import("Coords.zig");
     _ = @import("DataWatcher.zig");
