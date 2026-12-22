@@ -397,6 +397,7 @@ BlockTallGrass.<init>(II)V	verified	parity:BlockBehaviour
 BlockTallGrass.colorMultiplier(LIBlockAccess;III)I	verified	parity:BlockBehaviour	
 BlockTallGrass.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
 BlockTallGrass.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockTorch	verified	parity:BlockBehaviour	
 BlockTrapDoor	ported	-	
 BlockTrapDoor.<init>(ILMaterial;)V	verified	parity:BlockBehaviour	
 BlockTrapDoor.canPlaceBlockOnSide(LWorld;IIII)Z	verified	parity:BlockBehaviour	
