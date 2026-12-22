@@ -25,6 +25,21 @@ pub const Kind = enum {
     coal,
     door,
     dye,
+    egg,
+    fishing_rod,
+    flint_and_steel,
+    food,
+    hoe,
+    map_base,
+    minecart,
+    painting,
+    record,
+    redstone,
+    reed,
+    saddle,
+    seeds,
+    shears,
+    sign,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -38,6 +53,21 @@ pub const Kind = enum {
             .coal => @import("ItemCoal.zig"),
             .door => @import("ItemDoor.zig"),
             .dye => @import("ItemDye.zig"),
+            .egg => @import("ItemEgg.zig"),
+            .fishing_rod => @import("ItemFishingRod.zig"),
+            .flint_and_steel => @import("ItemFlintAndSteel.zig"),
+            .food => @import("ItemFood.zig"),
+            .hoe => @import("ItemHoe.zig"),
+            .map_base => @import("ItemMapBase.zig"),
+            .minecart => @import("ItemMinecart.zig"),
+            .painting => @import("ItemPainting.zig"),
+            .record => @import("ItemRecord.zig"),
+            .redstone => @import("ItemRedstone.zig"),
+            .reed => @import("ItemReed.zig"),
+            .saddle => @import("ItemSaddle.zig"),
+            .seeds => @import("ItemSeeds.zig"),
+            .shears => @import("ItemShears.zig"),
+            .sign => @import("ItemSign.zig"),
         };
     }
 };

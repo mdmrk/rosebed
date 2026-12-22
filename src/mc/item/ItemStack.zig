@@ -101,7 +101,7 @@ pub fn useItem(self: *ItemStack, player: *EntityPlayer, world: *World, x: i32, y
 
 /// java: ItemStack.getStrVsBlock(LBlock;)F
 pub fn getStrVsBlock(self: *ItemStack, block: *Block) f32 {
-    return self.getItem().getStrVsBlock(self, block);
+    return oop.virtual(Item, "getStrVsBlock", self.getItem(), .{ self, block });
 }
 
 /// java: ItemStack.useItemRightClick(LWorld;LEntityPlayer;)LItemStack;
@@ -191,7 +191,7 @@ pub fn damageItem(self: *ItemStack, amount: i32, entity: ?*Entity) void {
 
 /// java: ItemStack.hitEntity(LEntityLiving;LEntityPlayer;)V
 pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer) void {
-    const hit = self.getItem().hitEntity(self, target, playerAsLiving(player));
+    const hit = oop.virtual(Item, "hitEntity", self.getItem(), .{ self, target, playerAsLiving(player) });
     if (hit) {
         player.addStat(stat_items_used[@intCast(self.item_id)], 1);
     }
@@ -200,7 +200,7 @@ pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer)
 // Server name: func_25124_a.
 /// java: ItemStack.onDestroyBlock(IIIILEntityPlayer;)V
 pub fn onDestroyBlock(self: *ItemStack, id: i32, x: i32, y: i32, z: i32, player: *EntityPlayer) void {
-    const destroyed = self.getItem().onBlockDestroyed(self, id, x, y, z, playerAsLiving(player));
+    const destroyed = oop.virtual(Item, "onBlockDestroyed", self.getItem(), .{ self, id, x, y, z, playerAsLiving(player) });
     if (destroyed) {
         player.addStat(stat_items_used[@intCast(self.item_id)], 1);
     }
@@ -213,7 +213,7 @@ pub fn getDamageVsEntity(self: *const ItemStack, entity: *Entity) i32 {
 
 /// java: ItemStack.canHarvestBlock(LBlock;)Z
 pub fn canHarvestBlock(self: *const ItemStack, block: *Block) bool {
-    return self.getItem().canHarvestBlock(block);
+    return oop.virtual(Item, "canHarvestBlock", self.getItem(), .{block});
 }
 
 // Server name: func_577_a.
@@ -222,7 +222,7 @@ pub fn func_1097_a(_: *ItemStack, _: *EntityPlayer) void {}
 
 /// java: ItemStack.useItemOnEntity(LEntityLiving;)V
 pub fn useItemOnEntity(self: *ItemStack, entity: *EntityLiving) void {
-    self.getItem().saddleEntity(self, entity);
+    oop.virtual(Item, "saddleEntity", self.getItem(), .{ self, entity });
 }
 
 /// java: ItemStack.copy()LItemStack;

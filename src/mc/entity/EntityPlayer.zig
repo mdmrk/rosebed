@@ -1,5 +1,7 @@
 const TileEntityDispenser = @import("../block/TileEntityDispenser.zig");
 const TileEntityFurnace = @import("../block/TileEntityFurnace.zig");
+const TileEntitySign = @import("../block/TileEntitySign.zig");
+const EntityFish = @import("EntityFish.zig");
 const EntityLiving = @import("EntityLiving.zig");
 const InventoryPlayer = @import("InventoryPlayer.zig");
 const IInventory = @import("../item/IInventory.zig");
@@ -15,6 +17,15 @@ pub const Base = EntityLiving;
 // TODO(port: EntityPlayer): only what Block reads so far.
 base: EntityLiving = .{},
 inventory: InventoryPlayer = .{},
+fish_entity: ?*EntityFish = null,
+
+pub fn swingItem(_: *EntityPlayer) void {
+    @panic("TODO(port: EntityPlayer)");
+}
+
+pub fn displayGUIEditSign(_: *EntityPlayer, _: *TileEntitySign) void {
+    @panic("TODO(port: EntityPlayer)");
+}
 
 pub fn canHarvestBlock(_: *EntityPlayer, _: anytype) bool {
     @panic("TODO(port: EntityPlayer)");
