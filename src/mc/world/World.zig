@@ -308,9 +308,13 @@ pub fn getEntitiesWithinAABB(_: *World, _: type, _: anytype) []const *Entity {
 }
 
 pub fn setBlockTileEntity(_: *World, _: i32, _: i32, _: i32, _: ?*TileEntity) void {
-    @panic("TODO(port: TileEntity)");
+    @panic("TODO(port: World)");
+}
+
+pub fn func_698_b(_: *World, _: i32, _: i32, _: i32, _: *TileEntity) void {
+    @panic("TODO(port: World)");
 }
 
 pub fn removeBlockTileEntity(_: *World, _: i32, _: i32, _: i32) void {
-    @panic("TODO(port: TileEntity)");
+    @panic("TODO(port: World)");
 }

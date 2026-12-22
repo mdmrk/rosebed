@@ -1,7 +1,6 @@
 const Entity = @import("../entity/Entity.zig");
 
-// TODO(port: TileEntity)
-const TileEntity = opaque {};
+const TileEntity = @import("../block/TileEntity.zig");
 // TODO(port: EntityPlayer)
 const EntityPlayer = opaque {};
 

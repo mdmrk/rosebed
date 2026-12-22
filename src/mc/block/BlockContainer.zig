@@ -11,9 +11,6 @@ pub const Base = Block;
 
 base: Block,
 
-// TODO(port: TileEntity) The entity type itself is not ported; the world accessors use the
-// opaque declaration that already exists in IBlockAccess.zig, so the abstract factory below
-// has nothing concrete to hand out yet.
 pub const TileEntity = IBlockAccess.TileEntity;
 
 /// java: BlockContainer.<init>(ILMaterial;)V
@@ -37,7 +34,7 @@ pub fn onBlockAdded(self: *BlockContainer, world: *World, x: i32, y: i32, z: i32
 /// java: BlockContainer.onBlockRemoval(LWorld;III)V
 pub fn onBlockRemoval(self: *BlockContainer, world: *World, x: i32, y: i32, z: i32) void {
     oop.super(BlockContainer, "onBlockRemoval", self, .{ world, x, y, z });
-    // TODO(port: TileEntity) World.removeBlockTileEntity has no ported declaration yet.
+    world.removeBlockTileEntity(x, y, z);
 }
 
 /// java: BlockContainer.getBlockEntity()LTileEntity;

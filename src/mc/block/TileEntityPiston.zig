@@ -1,23 +1,22 @@
 const std = @import("std");
 
+const oop = @import("java").oop;
+
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const Blocks = @import("Blocks.zig");
 const Entity = @import("../entity/Entity.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const PistonBlockTextures = @import("../util/PistonBlockTextures.zig");
-const World = @import("../world/World.zig");
+const TileEntity = @import("TileEntity.zig");
 
 const TileEntityPiston = @This();
 
 /// java: TileEntityPiston.<clinit>()V
 pub var field_31018_m: std.ArrayList(*Entity) = .empty;
 
-// TODO(port: TileEntity) the superclass fields this class needs (worldObj, xCoord, yCoord, zCoord);
-// the superclass is not ported yet so they live here until it is.
-world: *World = undefined,
-x_coord: i32 = 0,
-y_coord: i32 = 0,
-z_coord: i32 = 0,
+pub const Base = TileEntity;
+
+base: TileEntity = .{ .kind = .piston },
 stored_block_id: i32 = 0,
 stored_metadata: i32 = 0,
 field_31025_c: i32 = 0,
@@ -123,7 +122,7 @@ pub fn func_31010_a(self: *TileEntityPiston, var1: f32, var2: f32) void {
     const dir: usize = @intCast(self.field_31025_c);
     const var3: ?*AxisAlignedBB = blockPistonMovingAabb(self, partial);
     if (var3 != null) {
-        const var4 = self.world.getEntitiesWithinAABBExcludingEntity(null, var3.?);
+        const var4 = self.base.world_obj.?.getEntitiesWithinAABBExcludingEntity(null, var3.?);
         if (var4.len != 0) {
             field_31018_m.appendSlice(std.heap.page_allocator, var4) catch @panic("OOM");
             for (field_31018_m.items) |var6| {
@@ -145,10 +144,10 @@ pub fn func_31011_l(self: *TileEntityPiston) void {
     if (self.field_31020_l < 1.0) {
         self.field_31020_l = 1.0;
         self.field_31022_k = 1.0;
-        removeBlockTileEntity(self);
-        invalidate(self);
-        if (self.world.getBlockId(self.x_coord, self.y_coord, self.z_coord) == Blocks.id.pistonMoving) {
-            _ = self.world.setBlockAndMetadataWithNotify(self.x_coord, self.y_coord, self.z_coord, self.stored_block_id, self.stored_metadata);
+        self.base.world_obj.?.removeBlockTileEntity(self.base.x_coord, self.base.y_coord, self.base.z_coord);
+        self.base.func_31005_i();
+        if (self.base.world_obj.?.getBlockId(self.base.x_coord, self.base.y_coord, self.base.z_coord) == Blocks.id.pistonMoving) {
+            _ = self.base.world_obj.?.setBlockAndMetadataWithNotify(self.base.x_coord, self.base.y_coord, self.base.z_coord, self.stored_block_id, self.stored_metadata);
         }
     }
 }
@@ -158,10 +157,10 @@ pub fn updateEntity(self: *TileEntityPiston) void {
     self.field_31020_l = self.field_31022_k;
     if (self.field_31020_l >= 1.0) {
         self.func_31010_a(1.0, 0.25);
-        removeBlockTileEntity(self);
-        invalidate(self);
-        if (self.world.getBlockId(self.x_coord, self.y_coord, self.z_coord) == Blocks.id.pistonMoving) {
-            _ = self.world.setBlockAndMetadataWithNotify(self.x_coord, self.y_coord, self.z_coord, self.stored_block_id, self.stored_metadata);
+        self.base.world_obj.?.removeBlockTileEntity(self.base.x_coord, self.base.y_coord, self.base.z_coord);
+        self.base.func_31005_i();
+        if (self.base.world_obj.?.getBlockId(self.base.x_coord, self.base.y_coord, self.base.z_coord) == Blocks.id.pistonMoving) {
+            _ = self.base.world_obj.?.setBlockAndMetadataWithNotify(self.base.x_coord, self.base.y_coord, self.base.z_coord, self.stored_block_id, self.stored_metadata);
         }
     } else {
         self.field_31022_k += 0.5;
@@ -177,7 +176,7 @@ pub fn updateEntity(self: *TileEntityPiston) void {
 
 /// java: TileEntityPiston.readFromNBT(LNBTTagCompound;)V
 pub fn readFromNBT(self: *TileEntityPiston, var1: *NBTTagCompound) void {
-    readFromNBTBase(self, var1);
+    oop.super(TileEntityPiston, "readFromNBT", self, .{var1});
     self.stored_block_id = var1.getInteger("blockId");
     self.stored_metadata = var1.getInteger("blockData");
     self.field_31025_c = var1.getInteger("facing");
@@ -188,8 +187,8 @@ pub fn readFromNBT(self: *TileEntityPiston, var1: *NBTTagCompound) void {
 }
 
 /// java: TileEntityPiston.writeToNBT(LNBTTagCompound;)V
-pub fn writeToNBT(self: *const TileEntityPiston, var1: *NBTTagCompound) void {
-    writeToNBTBase(self, var1);
+pub fn writeToNBT(self: *TileEntityPiston, var1: *NBTTagCompound) void {
+    oop.super(TileEntityPiston, "writeToNBT", self, .{var1});
     var1.setInteger("blockId", self.stored_block_id) catch @panic("OOM");
     var1.setInteger("blockData", self.stored_metadata) catch @panic("OOM");
     var1.setInteger("facing", self.field_31025_c) catch @panic("OOM");
@@ -204,18 +203,6 @@ fn blockPistonMovingAabb(self: *const TileEntityPiston, partial: f32) ?*AxisAlig
     @panic("TODO(port: BlockPistonMoving)");
 }
 
-// TODO(port: World) World.removeBlockTileEntity is not ported yet.
-fn removeBlockTileEntity(self: *TileEntityPiston) void {
-    _ = self;
-    @panic("TODO(port: World)");
-}
-
-// TODO(port: TileEntity) TileEntity.func_31005_i is not ported yet.
-fn invalidate(self: *TileEntityPiston) void {
-    _ = self;
-    @panic("TODO(port: TileEntity)");
-}
-
 // TODO(port: Entity) Entity.moveEntity is not ported yet.
 fn moveEntity(entity: *Entity, dx: f64, dy: f64, dz: f64) void {
     _ = entity;
@@ -223,18 +210,4 @@ fn moveEntity(entity: *Entity, dx: f64, dy: f64, dz: f64) void {
     _ = dy;
     _ = dz;
     @panic("TODO(port: Entity)");
-}
-
-// TODO(port: TileEntity) TileEntity.readFromNBT is not ported yet.
-fn readFromNBTBase(self: *TileEntityPiston, tag: *NBTTagCompound) void {
-    _ = self;
-    _ = tag;
-    @panic("TODO(port: TileEntity)");
-}
-
-// TODO(port: TileEntity) TileEntity.writeToNBT is not ported yet.
-fn writeToNBTBase(self: *const TileEntityPiston, tag: *NBTTagCompound) void {
-    _ = self;
-    _ = tag;
-    @panic("TODO(port: TileEntity)");
 }

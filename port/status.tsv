@@ -615,6 +615,18 @@ ThreadServerApplication	na	-	Java thread wrapper; rosebed owns its threading/IO 
 ThreadSleepForever	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadStatSyncherReceive	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadStatSyncherSend	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+TileEntity	ported	-	
+TileEntity.<clinit>()V	verified	parity:TileEntity	
+TileEntity.<init>()V	verified	parity:TileEntity	
+TileEntity.addMapping(Ljava/lang/Class;Ljava/lang/String;)V	verified	parity:TileEntity	
+TileEntity.createAndLoadEntity(LNBTTagCompound;)LTileEntity;	verified	parity:TileEntity	
+TileEntity.func_31004_j()V	verified	parity:TileEntity	
+TileEntity.func_31005_i()V	verified	parity:TileEntity	
+TileEntity.func_31006_g()Z	verified	parity:TileEntity	
+TileEntity.getDistanceFrom(DDD)D	verified	parity:TileEntity	
+TileEntity.readFromNBT(LNBTTagCompound;)V	verified	parity:TileEntity	
+TileEntity.updateEntity()V	verified	parity:TileEntity	
+TileEntity.writeToNBT(LNBTTagCompound;)V	verified	parity:TileEntity	
 TileEntityPiston	ported	-	
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Vec3D	verified	parity:Vec3D	

@@ -82,7 +82,7 @@ pub fn isOpaqueCube(_: *BlockSign) bool {
 
 /// java: BlockSign.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockSign) ?*BlockContainer.TileEntity {
-    // TODO(port: TileEntity) signEntityClass.newInstance() needs a comptime-known class, which cannot live in a runtime field
+    // TODO(port: blocks-9b) signEntityClass.newInstance() needs a comptime-known class, which cannot live in a runtime field
     return null;
 }
 

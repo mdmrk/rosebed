@@ -136,7 +136,7 @@ pub fn updateFurnaceBlockState(active: bool, world: *World, x: i32, y: i32, z: i
     }
     keep_furnace_inventory = false;
     world.setBlockMetadataWithNotify(x, y, z, meta);
-    // TODO(port: TileEntity) tile.func_31004_j();
+    tile.?.func_31004_j();
     world.setBlockTileEntity(x, y, z, tile);
 }
 
