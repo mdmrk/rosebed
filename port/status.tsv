@@ -906,4 +906,6 @@ WorldGenFlowers.<init>(I)V	verified	parity:WorldGenBehaviour
 WorldGenFlowers.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenLiquids.<init>(I)V	verified	parity:WorldGenBehaviour	
 WorldGenLiquids.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
+WorldGenPumpkin.<init>()V	verified	parity:WorldGenBehaviour	
+WorldGenPumpkin.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenerator	ported	-	
