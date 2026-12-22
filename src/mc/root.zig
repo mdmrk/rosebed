@@ -112,7 +112,6 @@ pub const IInventory = @import("item/IInventory.zig");
 pub const IMob = @import("entity/IMob.zig");
 pub const IProgressUpdate = @import("util/IProgressUpdate.zig");
 pub const IRecipe = @import("item/IRecipe.zig");
-pub const ItemMap = @import("item/ItemMap.zig");
 pub const IWorldAccess = @import("world/IWorldAccess.zig");
 pub const Item = @import("item/Item.zig");
 pub const ItemArmor = @import("item/ItemArmor.zig");
