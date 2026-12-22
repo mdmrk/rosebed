@@ -910,6 +910,8 @@ WorldGenDungeons.pickMobSpawner(Ljava/util/Random;)Ljava/lang/String;	verified	p
 WorldGenFire	verified	parity:WorldGenFire	
 WorldGenFlowers.<init>(I)V	verified	parity:WorldGenBehaviour	
 WorldGenFlowers.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
+WorldGenGlowStone1.<init>()V	verified	parity:WorldGenBehaviour	
+WorldGenGlowStone1.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenLiquids.<init>(I)V	verified	parity:WorldGenBehaviour	
 WorldGenLiquids.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
 WorldGenMinable.<init>(II)V	verified	parity:WorldGenBehaviour	
