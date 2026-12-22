@@ -156,6 +156,7 @@ pub const MapColor = @import("block/MapColor.zig");
 pub const MapData = @import("mapdata/MapData.zig");
 pub const MapGenBase = @import("worldgen/MapGenBase.zig");
 pub const MapGenCaves = @import("worldgen/MapGenCaves.zig");
+pub const MapGenCavesHell = @import("worldgen/MapGenCavesHell.zig");
 pub const Material = @import("block/Material.zig");
 pub const MaterialLiquid = @import("block/MaterialLiquid.zig");
 pub const MaterialLogic = @import("block/MaterialLogic.zig");

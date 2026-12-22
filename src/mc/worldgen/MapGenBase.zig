@@ -8,11 +8,13 @@ const MapGenBase = @This();
 pub const Kind = enum {
     plain,
     caves,
+    caves_hell,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => MapGenBase,
             .caves => @import("MapGenCaves.zig"),
+            .caves_hell => @import("MapGenCavesHell.zig"),
         };
     }
 };

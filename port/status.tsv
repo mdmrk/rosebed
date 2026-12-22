@@ -775,6 +775,7 @@ MapGenCaves.<init>()V	verified	parity:TerrainBehaviour
 MapGenCaves.func_868_a(LWorld;IIII[B)V	verified	parity:TerrainBehaviour	
 MapGenCaves.func_870_a(II[BDDD)V	verified	parity:TerrainBehaviour	
 MapGenCaves.releaseEntitySkin(II[BDDDFFFIID)V	verified	parity:TerrainBehaviour	
+MapGenCavesHell	verified	parity:TerrainBehaviour	
 Material	verified	parity:Registry1	
 MaterialLiquid	verified	parity:Registry1	
 MaterialLogic	verified	parity:Registry1	
