@@ -27,6 +27,7 @@ pub const BlockFurnace = @import("block/BlockFurnace.zig");
 pub const BlockGlass = @import("block/BlockGlass.zig");
 pub const BlockGlowStone = @import("block/BlockGlowStone.zig");
 pub const BlockGrass = @import("block/BlockGrass.zig");
+pub const BlockGravel = @import("block/BlockGravel.zig");
 pub const BlockIce = @import("block/BlockIce.zig");
 pub const BlockLadder = @import("block/BlockLadder.zig");
 pub const BlockLeavesBase = @import("block/BlockLeavesBase.zig");

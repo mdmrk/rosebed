@@ -206,6 +206,7 @@ BlockGrass.<init>(I)V	verified	parity:BlockBehaviour
 BlockGrass.getBlockTexture(LIBlockAccess;IIII)I	verified	parity:BlockBehaviour	
 BlockGrass.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
 BlockGrass.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
+BlockGravel	verified	parity:BlockBehaviour	
 BlockIce	ported	-	
 BlockIce.<init>(II)V	verified	parity:BlockBehaviour	
 BlockIce.getRenderBlockPass()I	verified	parity:BlockBehaviour	
