@@ -183,6 +183,7 @@ pub const NibbleArray = @import("util/NibbleArray.zig");
 pub const NoiseGenerator = @import("worldgen/NoiseGenerator.zig");
 pub const NoiseGenerator2 = @import("worldgen/NoiseGenerator2.zig");
 pub const NoiseGeneratorOctaves = @import("worldgen/NoiseGeneratorOctaves.zig");
+pub const NoiseGeneratorOctaves2 = @import("worldgen/NoiseGeneratorOctaves2.zig");
 pub const NoiseGeneratorPerlin = @import("worldgen/NoiseGeneratorPerlin.zig");
 pub const Packet131MapData = @import("net/Packet131MapData.zig");
 pub const PistonBlockTextures = @import("util/PistonBlockTextures.zig");

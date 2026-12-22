@@ -824,6 +824,9 @@ NoiseGeneratorOctaves.<init>(Ljava/util/Random;I)V	verified	parity:TerrainBehavi
 NoiseGeneratorOctaves.func_4109_a([DIIIIDDD)[D	verified	parity:TerrainBehaviour	
 NoiseGeneratorOctaves.func_806_a(DD)D	verified	parity:TerrainBehaviour	
 NoiseGeneratorOctaves.generateNoiseOctaves([DDDDIIIDDD)[D	verified	parity:TerrainBehaviour	
+NoiseGeneratorOctaves2.<init>(Ljava/util/Random;I)V	verified	parity:TerrainBehaviour	
+NoiseGeneratorOctaves2.func_4111_a([DDDIIDDDD)[D	verified	parity:TerrainBehaviour	
+NoiseGeneratorOctaves2.func_4112_a([DDDIIDDD)[D	verified	parity:TerrainBehaviour	
 NoiseGeneratorPerlin.<init>()V	na	parity:TerrainBehaviour	unseeded constructor, never called
 NoiseGeneratorPerlin.<init>(Ljava/util/Random;)V	verified	parity:TerrainBehaviour	
 NoiseGeneratorPerlin.func_4110_a(IDD)D	verified	parity:TerrainBehaviour	
