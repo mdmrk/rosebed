@@ -644,6 +644,15 @@ ItemBoat	ported	-
 ItemBoat.<init>(I)V	verified	parity:ItemBoat	
 ItemBow	ported	-	
 ItemBow.<init>(I)V	verified	parity:ItemBow	
+ItemBucket	ported	-	
+ItemBucket.<init>(II)V	verified	parity:ItemBucket	
+ItemCoal	verified	parity:ItemCoal	
+ItemDoor	verified	parity:ItemDoor	
+ItemDye	ported	-	
+ItemDye.<clinit>()V	verified	parity:ItemDye	
+ItemDye.<init>(I)V	verified	parity:ItemDye	
+ItemDye.getIconFromDamage(I)I	verified	parity:ItemDye	
+ItemDye.getItemNameIS(LItemStack;)Ljava/lang/String;	verified	parity:ItemDye	
 ItemStack	ported	-	
 ItemStack.<init>(III)V	verified	parity:ItemStack	
 ItemStack.<init>(LNBTTagCompound;)V	verified	parity:ItemStack	

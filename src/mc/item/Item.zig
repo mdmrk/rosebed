@@ -21,6 +21,10 @@ pub const Kind = enum {
     block,
     boat,
     bow,
+    bucket,
+    coal,
+    door,
+    dye,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -30,6 +34,10 @@ pub const Kind = enum {
             .block => @import("ItemBlock.zig"),
             .boat => @import("ItemBoat.zig"),
             .bow => @import("ItemBow.zig"),
+            .bucket => @import("ItemBucket.zig"),
+            .coal => @import("ItemCoal.zig"),
+            .door => @import("ItemDoor.zig"),
+            .dye => @import("ItemDye.zig"),
         };
     }
 };

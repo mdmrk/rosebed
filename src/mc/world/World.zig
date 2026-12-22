@@ -25,6 +25,9 @@ editing_blocks: bool = false,
 hooks: ?Hooks = null,
 // Overrides the view the blocks get of this world (tests only).
 access: ?IBlockAccess = null,
+// `worldProvider.isHellWorld` and canMineBlock until their units are ported (tests only).
+hell_world: ?bool = null,
+mine_check: ?*const fn (*World, i32, i32, i32) bool = null,
 
 pub const Hooks = struct {
     ptr: *anyopaque,
@@ -82,8 +85,14 @@ pub fn isMultiplayerWorld(self: *const World) bool {
 }
 
 // TODO(port: worldprovider) `worldProvider.isHellWorld`.
-pub fn isHellWorld(_: *World) bool {
-    @panic("TODO(port: worldprovider)");
+pub fn isHellWorld(self: *World) bool {
+    return self.hell_world orelse @panic("TODO(port: worldprovider)");
+}
+
+// TODO(port: World) Java name: func_6466_a (canMineBlock); WorldServer overrides it.
+pub fn func_6466_a(self: *World, _: *EntityPlayer, x: i32, y: i32, z: i32) bool {
+    const check = self.mine_check orelse @panic("TODO(port: World)");
+    return check(self, x, y, z);
 }
 
 pub fn getBlockId(self: *World, x: i32, y: i32, z: i32) i32 {

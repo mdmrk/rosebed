@@ -16,6 +16,10 @@ test {
     _ = @import("ItemBlock.zig");
     _ = @import("ItemBoat.zig");
     _ = @import("ItemBow.zig");
+    _ = @import("ItemBucket.zig");
+    _ = @import("ItemCoal.zig");
+    _ = @import("ItemDoor.zig");
+    _ = @import("ItemDye.zig");
     _ = @import("ItemStack.zig");
     _ = @import("JavaFloating.zig");
     _ = @import("JavaHashMap.zig");
