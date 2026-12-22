@@ -140,6 +140,12 @@ BlockDeadBush	ported	-
 BlockDeadBush.<init>(II)V	verified	parity:BlockBehaviour	
 BlockDeadBush.getBlockTextureFromSideAndMetadata(II)I	verified	parity:BlockBehaviour	
 BlockDeadBush.idDropped(ILjava/util/Random;)I	verified	parity:BlockBehaviour	
+BlockDetectorRail	ported	-	
+BlockDetectorRail.<init>(II)V	verified	parity:BlockBehaviour	
+BlockDetectorRail.canProvidePower()Z	verified	parity:BlockBehaviour	
+BlockDetectorRail.isIndirectlyPoweringTo(LWorld;IIII)Z	verified	parity:BlockBehaviour	
+BlockDetectorRail.isPoweringTo(LIBlockAccess;IIII)Z	verified	parity:BlockBehaviour	
+BlockDetectorRail.tickRate()I	verified	parity:BlockBehaviour	
 BlockDirt.<init>(II)V	verified	parity:BlockBehaviour	
 BlockDispenser	ported	-	
 BlockDispenser.<init>(I)V	verified	parity:BlockBehaviour	
