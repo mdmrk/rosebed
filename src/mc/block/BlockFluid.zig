@@ -397,7 +397,7 @@ fn checkForHarden(self: *BlockFluid, world: *World, x: i32, y: i32, z: i32) void
 }
 
 /// java: BlockFluid.triggerLavaMixEffects(LWorld;III)V
-fn triggerLavaMixEffects(self: *BlockFluid, world: *World, x: i32, y: i32, z: i32) void {
+pub fn triggerLavaMixEffects(self: *BlockFluid, world: *World, x: i32, y: i32, z: i32) void {
     _ = self;
     world.playSoundEffect(
         @as(f64, @as(f32, @floatFromInt(x)) + 0.5),

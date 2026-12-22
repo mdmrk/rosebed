@@ -76,6 +76,11 @@ pub fn isMultiplayerWorld(self: *const World) bool {
     return if (client) self.multiplayer_world else self.singleplayer_world;
 }
 
+// TODO(port: worldprovider) `worldProvider.isHellWorld`.
+pub fn isHellWorld(_: *World) bool {
+    @panic("TODO(port: worldprovider)");
+}
+
 pub fn getBlockId(self: *World, x: i32, y: i32, z: i32) i32 {
     const h = self.hook();
     return h.vtable.getBlockId(h.ptr, x, y, z);

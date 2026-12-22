@@ -186,6 +186,8 @@ BlockFlower.isOpaqueCube()Z	verified	parity:BlockBehaviour
 BlockFlower.onNeighborBlockChange(LWorld;IIII)V	verified	parity:BlockBehaviour	
 BlockFlower.renderAsNormalBlock()Z	verified	parity:BlockBehaviour	
 BlockFlower.updateTick(LWorld;IIILjava/util/Random;)V	verified	parity:BlockBehaviour	
+BlockFlowing	verified	parity:BlockBehaviour	
+BlockFlowing.updateTick(LWorld;IIILjava/util/Random;)V	ported	-	
 BlockFluid	ported	-	
 BlockFurnace	ported	-	
 BlockFurnace.<init>(IZ)V	verified	parity:BlockBehaviour	
