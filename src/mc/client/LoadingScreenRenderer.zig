@@ -1,0 +1,76 @@
+const std = @import("std");
+const Minecraft = @import("Minecraft.zig");
+const ScaledResolution = @import("ScaledResolution.zig");
+
+const LoadingScreenRenderer = @This();
+
+field_1004_a: []const u8 = "",
+mc: *Minecraft,
+field_1007_c: []const u8 = "",
+field_1006_d: i64 = 0,
+field_1005_e: bool = false,
+
+/// java: LoadingScreenRenderer.<init>(LMinecraft;)V
+pub fn init(gpa: std.mem.Allocator, mc: *Minecraft) !*LoadingScreenRenderer {
+    const self = try gpa.create(LoadingScreenRenderer);
+    self.* = .{ .mc = mc };
+    self.field_1006_d = 0;
+    return self;
+}
+
+pub fn deinit(self: *LoadingScreenRenderer, gpa: std.mem.Allocator) void {
+    gpa.destroy(self);
+}
+
+/// java: LoadingScreenRenderer.displayLoadingString(Ljava/lang/String;)V
+pub fn displayLoadingString(self: *LoadingScreenRenderer, message: []const u8) void {
+    if (!self.mc.running) {
+        if (!self.field_1005_e) {
+            @panic("TODO(port: MinecraftError)");
+        }
+    } else {
+        self.field_1006_d = 0;
+        self.field_1004_a = message;
+        self.setLoadingProgress(-1);
+        self.field_1006_d = 0;
+    }
+}
+
+/// java: LoadingScreenRenderer.func_594_b(Ljava/lang/String;)V
+pub fn func_594_b(self: *LoadingScreenRenderer, _: []const u8) void {
+    self.field_1005_e = true;
+    self.func_597_c(self.field_1007_c);
+}
+
+/// java: LoadingScreenRenderer.func_597_c(Ljava/lang/String;)V
+pub fn func_597_c(self: *LoadingScreenRenderer, text: []const u8) void {
+    if (!self.mc.running) {
+        if (!self.field_1005_e) {
+            @panic("TODO(port: MinecraftError)");
+        }
+    } else {
+        self.field_1007_c = text;
+        _ = ScaledResolution.init(self.mc.game_settings, self.mc.display_width, self.mc.display_height);
+        @panic("TODO(port: render-3)");
+    }
+}
+
+/// java: LoadingScreenRenderer.printText(Ljava/lang/String;)V
+pub fn printText(self: *LoadingScreenRenderer, text: []const u8) void {
+    self.field_1005_e = false;
+    self.func_597_c(text);
+}
+
+/// java: LoadingScreenRenderer.setLoadingProgress(I)V
+pub fn setLoadingProgress(self: *LoadingScreenRenderer, _: i32) void {
+    if (!self.mc.running) {
+        if (!self.field_1005_e) {
+            @panic("TODO(port: MinecraftError)");
+        }
+    } else {
+        const now: i64 = 0;
+        if (now - self.field_1006_d >= 20) {
+            @panic("TODO(port: render-3)");
+        }
+    }
+}

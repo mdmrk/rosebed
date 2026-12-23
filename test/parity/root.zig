@@ -45,6 +45,7 @@ test {
     _ = @import("JavaString.zig");
     _ = @import("MathHelper.zig");
     _ = @import("MetadataChunkBlock.zig");
+    _ = @import("MovementInputFromOptions.zig");
     _ = @import("MovingObjectPosition.zig");
     _ = @import("NBTBase.zig");
     _ = @import("NextTickListEntry.zig");
@@ -54,6 +55,7 @@ test {
     _ = @import("RedstoneUpdateInfo.zig");
     _ = @import("RegionFile.zig");
     _ = @import("Registry1.zig");
+    _ = @import("ScaledResolution.zig");
     _ = @import("StatCollector.zig");
     _ = @import("StringTranslate.zig");
     _ = @import("TileEntity.zig");

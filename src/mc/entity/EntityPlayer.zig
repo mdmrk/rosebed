@@ -89,3 +89,7 @@ pub fn addChatMessage(_: *EntityPlayer, _: []const u8) void {
 pub fn sleepInBedAt(_: *EntityPlayer, _: i32, _: i32, _: i32) EnumStatus {
     @panic("TODO(port: EntityPlayer)");
 }
+
+pub fn dummy(_: *EntityPlayer) void {
+    @panic("TODO(port: client-2)");
+}

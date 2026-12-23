@@ -1,0 +1,11 @@
+const KeyBinding = @import("KeyBinding.zig");
+
+const GameSettings = @This();
+
+key_bind_forward: KeyBinding = .{},
+key_bind_back: KeyBinding = .{},
+key_bind_left: KeyBinding = .{},
+key_bind_right: KeyBinding = .{},
+key_bind_jump: KeyBinding = .{},
+key_bind_sneak: KeyBinding = .{},
+gui_scale: i32 = 0,

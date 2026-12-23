@@ -828,6 +828,7 @@ J_ObjectNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_PositionTrackingPushbackReader	na	-	bundled argo JSON library; rosebed uses std.json
 J_SajParser	na	-	bundled argo JSON library; rosebed uses std.json
 J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
+LoadingScreenRenderer	ported	-	
 MCHash	verified	parity:MCHash	
 MCHashEntry	ported	-	
 MCHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
@@ -857,6 +858,8 @@ MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay beha
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftError	na	-	empty marker or exception type
 MinecraftException	na	-	empty marker or exception type
+MovementInput	ported	-	
+MovementInputFromOptions	ported	-	
 MovingObjectPosition	verified	fixture:MovingObjectPosition	
 MusInputStream	na	-	platform/JVM plumbing with no gameplay behaviour
 NBTBase	verified	parity:NBTBase	
@@ -943,6 +946,7 @@ RegionFileCache.getChunkOutputStream(Ljava/io/File;II)Ljava/io/DataOutputStream;
 RegionFileCache.getSizeDelta(Ljava/io/File;II)I	verified	parity:RegionFile	
 RegionFileChunkBuffer.<init>(LRegionFile;II)V	verified	parity:RegionFile	
 RegionFileChunkBuffer.close()V	verified	parity:RegionFile	
+ScaledResolution	ported	-	
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
