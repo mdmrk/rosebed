@@ -15,7 +15,7 @@ const RecipesWeapons = @import("RecipesWeapons.zig");
 const ShapedRecipes = @import("ShapedRecipes.zig");
 const ShapelessRecipes = @import("ShapelessRecipes.zig");
 
-const InventoryCrafting = IRecipe.InventoryCrafting;
+const InventoryCrafting = @import("InventoryCrafting.zig");
 
 const CraftingManager = @This();
 

@@ -1,16 +1,5 @@
+const InventoryCrafting = @import("InventoryCrafting.zig");
 const ItemStack = @import("ItemStack.zig");
-
-// TODO(port: inventories)
-pub const InventoryCrafting = struct {
-    stack_list: []const ?*ItemStack,
-    width: i32,
-
-    pub fn func_21103_b(self: *InventoryCrafting, x: i32, y: i32) ?*ItemStack {
-        if (x < 0 or x >= self.width) return null;
-        const slot = x + y * self.width;
-        return if (slot >= self.stack_list.len) null else self.stack_list[@intCast(slot)];
-    }
-};
 
 const IRecipe = @This();
 

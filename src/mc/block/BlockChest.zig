@@ -6,6 +6,7 @@ const oop = java.oop;
 const EntityItem = @import("../entity/EntityItem.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const IInventory = @import("../item/IInventory.zig");
+const InventoryLargeChest = @import("../item/InventoryLargeChest.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const World = @import("../world/World.zig");
@@ -203,19 +204,19 @@ pub fn blockActivated(self: *BlockChest, world: *World, x: i32, y: i32, z: i32, 
         return true;
     } else {
         if (world.getBlockId(x - 1, y, z) == block_id) {
-            inventory = largeChest("Large chest", chestAt(world, x - 1, y, z), inventory);
+            inventory = largeChest(world.gpa, "Large chest", chestAt(world, x - 1, y, z), inventory);
         }
 
         if (world.getBlockId(x + 1, y, z) == block_id) {
-            inventory = largeChest("Large chest", inventory, chestAt(world, x + 1, y, z));
+            inventory = largeChest(world.gpa, "Large chest", inventory, chestAt(world, x + 1, y, z));
         }
 
         if (world.getBlockId(x, y, z - 1) == block_id) {
-            inventory = largeChest("Large chest", chestAt(world, x, y, z - 1), inventory);
+            inventory = largeChest(world.gpa, "Large chest", chestAt(world, x, y, z - 1), inventory);
         }
 
         if (world.getBlockId(x, y, z + 1) == block_id) {
-            inventory = largeChest("Large chest", inventory, chestAt(world, x, y, z + 1));
+            inventory = largeChest(world.gpa, "Large chest", inventory, chestAt(world, x, y, z + 1));
         }
 
         if (world.isMultiplayerWorld()) {
@@ -233,9 +234,11 @@ fn chestAt(world: *World, x: i32, y: i32, z: i32) ?IInventory {
     return IInventory.from(TileEntityChest, oop.cast(TileEntityChest, tile));
 }
 
-// TODO(port: inventories): InventoryLargeChest.
-fn largeChest(_: []const u8, _: ?IInventory, _: ?IInventory) ?IInventory {
-    @panic("TODO(port: inventories)");
+// Java leaves the large chest to the garbage collector; here it lives as long as the world's allocator.
+fn largeChest(gpa: std.mem.Allocator, name: []const u8, upper: ?IInventory, lower: ?IInventory) ?IInventory {
+    const chest = gpa.create(InventoryLargeChest) catch @panic("OOM");
+    chest.* = .init(name, upper, lower);
+    return IInventory.from(InventoryLargeChest, chest);
 }
 
 /// java: BlockChest.getBlockEntity()LTileEntity;

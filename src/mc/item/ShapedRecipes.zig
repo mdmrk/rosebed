@@ -1,7 +1,7 @@
 const IRecipe = @import("IRecipe.zig");
 const ItemStack = @import("ItemStack.zig");
 
-const InventoryCrafting = IRecipe.InventoryCrafting;
+const InventoryCrafting = @import("InventoryCrafting.zig");
 
 const ShapedRecipes = @This();
 

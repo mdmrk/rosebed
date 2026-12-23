@@ -6,7 +6,7 @@ const fixture = @import("fixture.zig");
 
 const Manager = mc.CraftingManager;
 const ItemStack = mc.ItemStack;
-const Grid = mc.IRecipe.InventoryCrafting;
+const Grid = mc.InventoryCrafting;
 
 fn triple(stack: ?ItemStack) [3]i32 {
     const s = stack orelse return .{ 0, 0, 0 };
@@ -88,7 +88,8 @@ test "crafting and smelting recipes are those of b1.7.3" {
                 stacks[i] = .init(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]);
                 list[i] = &stacks[i];
             }
-            var grid: Grid = .{ .stack_list = list[0 .. flat.len / 3], .width = r.arg(i32, 0) };
+            // Matching reads only the stacks and the width.
+            var grid: Grid = .{ .stack_list = list[0 .. flat.len / 3], .width = r.arg(i32, 0), .gpa = gpa, .event_handler = undefined };
             try expectInts(r, 0, &triple(manager.findMatchingRecipe(&grid)));
             var which: [256]i32 = undefined;
             var len: usize = 0;
