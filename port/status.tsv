@@ -1264,6 +1264,28 @@ Teleporter.func_4106_b(LWorld;LEntity;)Z	verified	parity:Teleporter
 Teleporter.func_4107_a(LWorld;LEntity;)V	verified	parity:Teleporter	
 Teleporter.func_4108_c(LWorld;LEntity;)Z	verified	parity:Teleporter	
 TerrainTextureManager	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+TexturePackBase.<init>()V	na	-	compiler-synthesized default constructor; Zig struct field defaults cover initialization
+TexturePackBase.bindThumbnailTexture(LMinecraft;)V	verified	parity:TexturePackBase	
+TexturePackBase.closeTexturePackFile()V	verified	parity:TexturePackBase	
+TexturePackBase.func_6482_a()V	verified	parity:TexturePackBase	
+TexturePackBase.func_6484_b(LMinecraft;)V	verified	parity:TexturePackBase	
+TexturePackBase.func_6485_a(LMinecraft;)V	verified	parity:TexturePackBase	
+TexturePackBase.getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStream;	verified	parity:TexturePackBase	
+TexturePackCustom.<init>(Ljava/io/File;)V	verified	parity:TexturePackCustom	
+TexturePackCustom.bindThumbnailTexture(LMinecraft;)V	ported	-	ported; verification blocked until RenderEngine is ported (fixture Minecraft has null renderEngine)
+TexturePackCustom.closeTexturePackFile()V	verified	parity:TexturePackCustom	
+TexturePackCustom.func_6482_a()V	verified	parity:TexturePackCustom	
+TexturePackCustom.func_6484_b(LMinecraft;)V	verified	parity:TexturePackCustom	
+TexturePackCustom.func_6485_a(LMinecraft;)V	verified	parity:TexturePackCustom	
+TexturePackCustom.getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStream;	verified	parity:TexturePackCustom	
+TexturePackCustom.truncateString(Ljava/lang/String;)Ljava/lang/String;	verified	parity:TexturePackCustom	
+TexturePackDefault.<init>()V	verified	parity:TexturePackDefault	
+TexturePackDefault.bindThumbnailTexture(LMinecraft;)V	ported	-	ported; verification blocked until RenderEngine is ported (fixture Minecraft has null renderEngine)
+TexturePackDefault.func_6484_b(LMinecraft;)V	ported	-	ported; verification blocked until RenderEngine is ported (fixture Minecraft has null renderEngine)
+TexturePackList.<init>(LMinecraft;Ljava/io/File;)V	verified	parity:TexturePackList	
+TexturePackList.availableTexturePacks()Ljava/util/List;	verified	parity:TexturePackList	
+TexturePackList.setTexturePack(LTexturePackBase;)Z	verified	parity:TexturePackList	
+TexturePackList.updateAvaliableTexturePacks()V	verified	parity:TexturePackList	
 ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadCloseConnection	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadCommandReader	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)

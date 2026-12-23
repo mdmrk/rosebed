@@ -10,3 +10,7 @@ key_bind_jump: KeyBinding = .{},
 key_bind_sneak: KeyBinding = .{},
 key_bind_inventory: KeyBinding = .{},
 gui_scale: i32 = 0,
+skin: []const u8 = "Default",
+
+// TODO(port: options) saveOptions writes options.txt once that unit is ported
+pub fn saveOptions(_: *GameSettings) void {}
