@@ -23,3 +23,8 @@ pub fn consumeInventoryItem(_: *InventoryPlayer, _: i32) bool {
 pub fn getCurrentEquippedItem(_: *InventoryPlayer) ?*ItemStack {
     @panic("TODO(port: client-10)");
 }
+
+// TODO(port: InventoryPlayer)
+pub fn addItemStackToInventory(_: *InventoryPlayer, _: *ItemStack) bool {
+    @panic("TODO(port: InventoryPlayer)");
+}

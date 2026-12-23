@@ -167,7 +167,7 @@ const FakeWorld = struct {
                 const item = oop.cast(mc.EntityItem, entity);
                 const s = item.item;
                 w.record("join", .{ @as([]const u8, "EntityItem"), s.item_id, s.stack_size, s.item_damage, entity.pos_x, entity.pos_y, entity.pos_z, item.delay_before_can_pickup });
-                std.heap.smp_allocator.destroy(item);
+                item.destroy();
             },
             inline else => |k| w.record("join", .{ className(k.Type()), entity.pos_x, entity.pos_y, entity.pos_z }),
         }

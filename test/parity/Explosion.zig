@@ -81,7 +81,7 @@ const FakeWorld = struct {
                 const item = oop.cast(mc.EntityItem, entity);
                 w.print("j item {d} {d} {d} ", .{ item.item.item_id, item.item.stack_size, item.item.item_damage });
                 w.print("{x:0>16} {x:0>16} {x:0>16};", at);
-                std.heap.smp_allocator.destroy(item);
+                item.destroy();
             },
             .tnt_primed => {
                 w.print("j EntityTNTPrimed ", .{});

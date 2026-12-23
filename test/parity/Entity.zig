@@ -63,7 +63,7 @@ const Fake = struct {
     fn entityJoinedWorld(p: *anyopaque, e: *Entity) bool {
         const item = java.oop.cast(mc.EntityItem, e);
         from(p).print("j {d} {d} {d} {d} {x:0>16} {x:0>16} {x:0>16};", .{ item.item.item_id, item.item.stack_size, item.item.item_damage, item.delay_before_can_pickup, bits(e.pos_x), bits(e.pos_y), bits(e.pos_z) });
-        std.heap.smp_allocator.destroy(item);
+        item.destroy();
         return true;
     }
     fn getEntities(_: *anyopaque, _: ?*Entity, _: *mc.AxisAlignedBB) []const *Entity {

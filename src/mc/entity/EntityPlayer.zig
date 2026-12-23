@@ -125,3 +125,13 @@ pub fn attackTargetEntityWithCurrentItem(_: *EntityPlayer, _: *Entity) void {
 pub fn destroyCurrentEquippedItem(_: *EntityPlayer) void {
     @panic("TODO(port: client-10)");
 }
+
+// TODO(port: EntityPlayer)
+pub fn triggerAchievement(_: *EntityPlayer, _: ?*StatBase) void {
+    @panic("TODO(port: EntityPlayer)");
+}
+
+// TODO(port: EntityPlayer)
+pub fn onItemPickup(_: *EntityPlayer, _: *Entity, _: i32) void {
+    @panic("TODO(port: EntityPlayer)");
+}

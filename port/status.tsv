@@ -683,6 +683,13 @@ Entity.setSneaking(Z)V	ported	-
 Entity.setWorld(LWorld;)V	ported	-	
 Entity.updateCloak()V	ported	-	
 Entity.writeEntityToNBT(LNBTTagCompound;)V	ported	-	
+EntityBoat	verified	parity:EntityObjects	
+EntityBoat.interact(LEntityPlayer;)Z	ported	-	
+EntityFallingSand	verified	parity:EntityObjects	
+EntityFallingSand.getWorld()LWorld;	ported	-	
+EntityItem	verified	parity:EntityObjects	
+EntityItem.<init>(LWorld;)V	ported	-	
+EntityItem.onCollideWithPlayer(LEntityPlayer;)V	ported	-	
 EntityList	ported	-	
 EntityList.<clinit>()V	verified	parity:EntityList	
 EntityList.<init>()V	na	-	implicit constructor, the class is never instantiated
