@@ -24,6 +24,7 @@ inventory: InventoryPlayer = .{},
 fish_entity: ?*EntityFish = null,
 username: []const u8 = "",
 dimension: i32 = 0,
+stat_hook: ?*const fn (*EntityPlayer, ?*StatBase, i32) void = null,
 
 // TODO(port: EntityPlayer)
 pub fn readEntityFromNBT(_: *EntityPlayer, _: *NBTTagCompound) void {
@@ -51,7 +52,9 @@ pub fn getCurrentPlayerStrVsBlock(_: *EntityPlayer, _: anytype) f32 {
     @panic("TODO(port: EntityPlayer)");
 }
 
-pub fn addStat(_: *EntityPlayer, _: ?*StatBase, _: i32) void {
+// TODO(port: EntityPlayer): the hook stands for the override of the parity tests.
+pub fn addStat(self: *EntityPlayer, stat: ?*StatBase, count: i32) void {
+    if (self.stat_hook) |hook| return hook(self, stat, count);
     @panic("TODO(port: EntityPlayer)");
 }
 
@@ -79,8 +82,9 @@ pub fn getHealth(_: *EntityPlayer) f32 {
     @panic("TODO(port: EntityLiving)");
 }
 
-pub fn getCurrentEquippedItem(_: *EntityPlayer) ?*ItemStack {
-    @panic("TODO(port: EntityPlayer)");
+// TODO(port: EntityPlayer)
+pub fn getCurrentEquippedItem(self: *EntityPlayer) ?*ItemStack {
+    return self.inventory.getCurrentItem();
 }
 
 pub fn isPlayerSleeping(self: *EntityPlayer) bool {

@@ -21,7 +21,8 @@ pub fn initUnseeded() Random {
     return .init(@bitCast(unseeded_count.fetchAdd(1, .monotonic) *% 1181783497276652981));
 }
 
-var unseeded_count: std.atomic.Value(u64) = .init(1);
+// Public so that a parity test can choose the seed of the next `new Random()`.
+pub var unseeded_count: std.atomic.Value(u64) = .init(1);
 
 pub fn setSeed(self: *Random, seed: i64) void {
     self.seed = (seed ^ multiplier) & mask;

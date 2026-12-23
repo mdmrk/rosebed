@@ -21,6 +21,7 @@ test {
     _ = @import("DataWatcher.zig");
     _ = @import("EmptyChunk.zig");
     _ = @import("Entity.zig");
+    _ = @import("EntityFish.zig");
     _ = @import("EntityList.zig");
     _ = @import("EntityObjects.zig");
     _ = @import("Enums.zig");

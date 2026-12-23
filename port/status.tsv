@@ -687,6 +687,7 @@ EntityBoat	verified	parity:EntityObjects
 EntityBoat.interact(LEntityPlayer;)Z	ported	-	
 EntityFallingSand	verified	parity:EntityObjects	
 EntityFallingSand.getWorld()LWorld;	ported	-	
+EntityFish	verified	parity:EntityFish	
 EntityItem	verified	parity:EntityObjects	
 EntityItem.<init>(LWorld;)V	ported	-	
 EntityItem.onCollideWithPlayer(LEntityPlayer;)V	ported	-	
