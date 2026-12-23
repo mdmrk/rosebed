@@ -17,7 +17,9 @@ const EntityPlayer = @This();
 pub const Base = EntityLiving;
 
 // TODO(port: EntityPlayer): only what Block reads so far.
-base: EntityLiving = .{},
+base: EntityLiving = .{ .base = .{ .kind = .player } },
+sleeping: bool = false,
+sleep_timer: i32 = 0,
 inventory: InventoryPlayer = .{},
 fish_entity: ?*EntityFish = null,
 username: []const u8 = "",
@@ -81,7 +83,17 @@ pub fn getCurrentEquippedItem(_: *EntityPlayer) ?*ItemStack {
     @panic("TODO(port: EntityPlayer)");
 }
 
-pub fn isPlayerSleeping(_: *EntityPlayer) bool {
+pub fn isPlayerSleeping(self: *EntityPlayer) bool {
+    return self.sleeping;
+}
+
+// TODO(port: EntityPlayer)
+pub fn isPlayerFullyAsleep(self: *EntityPlayer) bool {
+    return self.sleeping and self.sleep_timer >= 100;
+}
+
+// TODO(port: EntityPlayer)
+pub fn wakeUpPlayer(_: *EntityPlayer, _: bool, _: bool, _: bool) void {
     @panic("TODO(port: EntityPlayer)");
 }
 

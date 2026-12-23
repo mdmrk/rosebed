@@ -94,7 +94,13 @@ pub fn updateEntity(self: *TileEntityMobSpawner) void {
                     @floatFromInt(y +% 1),
                     @floatFromInt(z +% 1),
                 ).expand(8.0, 4.0, 8.0);
-                const var10 = world.getEntitiesWithinAABB(entity.kind, box).len;
+                const var10 = switch (entity.kind) {
+                    inline else => |k| count: {
+                        const same = world.getEntitiesWithinAABB(k.Type(), box);
+                        defer world.gpa.free(same);
+                        break :count same.len;
+                    },
+                };
                 if (var10 >= 6) {
                     self.updateDelay();
                     return;

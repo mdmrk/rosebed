@@ -1,6 +1,8 @@
 const java = @import("java");
 
 const Entity = @import("../entity/Entity.zig");
+const EntityLiving = @import("../entity/EntityLiving.zig");
+const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const World = @import("../world/World.zig");
@@ -88,10 +90,8 @@ pub fn onEntityCollidedWithBlock(self: *BlockPressurePlate, world: *World, x: i3
 /// java: BlockPressurePlate.setStateIfMobInteractsWithPlate(LWorld;III)V
 pub fn setStateIfMobInteractsWithPlate(self: *BlockPressurePlate, world: *World, x: i32, y: i32, z: i32) void {
     const was_pressed = world.getBlockMetadata(x, y, z) == 1;
-    const is_pressed: bool = false;
     const inset: f32 = 2.0 / 16.0;
-    // TODO(port: World) the AABB entity queries are not ported, so no entity is ever found on the plate
-    _ = AxisAlignedBB.getBoundingBoxFromPool(
+    const box = AxisAlignedBB.getBoundingBoxFromPool(
         @as(f32, @floatFromInt(x)) + inset,
         @floatFromInt(y),
         @as(f32, @floatFromInt(z)) + inset,
@@ -99,7 +99,20 @@ pub fn setStateIfMobInteractsWithPlate(self: *BlockPressurePlate, world: *World,
         @as(f64, @floatFromInt(y)) + 0.25,
         @as(f32, @floatFromInt(z + 1)) - inset,
     );
-    _ = self.trigger_mob_type;
+    const count = switch (self.trigger_mob_type) {
+        .everything => world.getEntitiesWithinAABBExcludingEntity(null, box).len,
+        .mobs => found: {
+            const living = world.getEntitiesWithinAABB(EntityLiving, box);
+            defer world.gpa.free(living);
+            break :found living.len;
+        },
+        .players => found: {
+            const players = world.getEntitiesWithinAABB(EntityPlayer, box);
+            defer world.gpa.free(players);
+            break :found players.len;
+        },
+    };
+    const is_pressed = count > 0;
 
     if (is_pressed and !was_pressed) {
         world.setBlockMetadataWithNotify(x, y, z, 1);

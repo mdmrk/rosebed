@@ -1,8 +1,7 @@
 const Entity = @import("../entity/Entity.zig");
 
 const TileEntity = @import("../block/TileEntity.zig");
-// TODO(port: EntityPlayer)
-const EntityPlayer = opaque {};
+const EntityPlayer = @import("../entity/EntityPlayer.zig");
 
 const IWorldAccess = @This();
 
@@ -17,7 +16,7 @@ pub const VTable = struct {
     obtainEntitySkin: *const fn (*anyopaque, *Entity) void,
     releaseEntitySkin: *const fn (*anyopaque, *Entity) void,
     updateAllRenderers: *const fn (*anyopaque) void,
-    playRecord: *const fn (*anyopaque, []const u8, i32, i32, i32) void,
+    playRecord: *const fn (*anyopaque, ?[]const u8, i32, i32, i32) void,
     doNothingWithTileEntity: *const fn (*anyopaque, i32, i32, i32, *TileEntity) void,
     playAuxSFX: *const fn (*anyopaque, ?*EntityPlayer, i32, i32, i32, i32, i32) void,
 };
@@ -45,7 +44,7 @@ pub fn from(comptime T: type, impl: *T) IWorldAccess {
         fn call_updateAllRenderers(p: *anyopaque) void {
             T.updateAllRenderers(@ptrCast(@alignCast(p)));
         }
-        fn call_playRecord(p: *anyopaque, name: []const u8, x: i32, y: i32, z: i32) void {
+        fn call_playRecord(p: *anyopaque, name: ?[]const u8, x: i32, y: i32, z: i32) void {
             T.playRecord(@ptrCast(@alignCast(p)), name, x, y, z);
         }
         fn call_doNothingWithTileEntity(p: *anyopaque, x: i32, y: i32, z: i32, te: *TileEntity) void {
@@ -106,7 +105,7 @@ pub fn updateAllRenderers(self: IWorldAccess) void {
 }
 
 /// java: IWorldAccess.playRecord(Ljava/lang/String;III)V
-pub fn playRecord(self: IWorldAccess, name: []const u8, x: i32, y: i32, z: i32) void {
+pub fn playRecord(self: IWorldAccess, name: ?[]const u8, x: i32, y: i32, z: i32) void {
     self.vtable.playRecord(self.ptr, name, x, y, z);
 }
 

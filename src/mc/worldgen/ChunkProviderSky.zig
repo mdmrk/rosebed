@@ -583,7 +583,7 @@ pub fn populate(self: *ChunkProviderSky, _: IChunkProvider, chunk_x: i32, chunk_
         while (z < base_z +% 8 +% 16) : (z +%= 1) {
             const i = x -% (base_x +% 8);
             const k = z -% (base_z +% 8);
-            const y = world.findTopSolidBlock(x, z);
+            const y = world.getTopSolidOrLiquidBlock(x, z);
             const temperature = temperatures[@intCast(i * 16 + k)] - @as(f64, @floatFromInt(y -% 64)) / 64.0 * 0.3;
             if (temperature < 0.5 and y > 0 and y < 128 and world.isAirBlock(x, y, z) and oop.virtual(Material, "getIsSolid", world.getBlockMaterial(x, y - 1, z), .{}) and world.getBlockMaterial(x, y - 1, z) != Material.ice) {
                 _ = world.setBlockWithNotify(x, y, z, Blocks.id.snow);

@@ -76,6 +76,7 @@ fn setStateIfMinecartInteractsWithRail(self: *BlockDetectorRail, world: *World, 
         @as(f64, @floatFromInt(y)) + 0.25,
         @as(f32, @floatFromInt(z +% 1)) - inset,
     ));
+    defer world.gpa.free(minecarts);
     if (minecarts.len > 0) {
         has_minecart = true;
     }

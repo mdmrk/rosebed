@@ -8,6 +8,7 @@ pub const Kind = enum {
     item,
     falling_sand,
     tnt_primed,
+    player,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -15,6 +16,7 @@ pub const Kind = enum {
             .item => @import("EntityItem.zig"),
             .falling_sand => @import("EntityFallingSand.zig"),
             .tnt_primed => @import("EntityTNTPrimed.zig"),
+            .player => @import("EntityPlayer.zig"),
         };
     }
 };
@@ -54,6 +56,11 @@ bounding_box: AxisAlignedBB = .{ .min_x = 0, .min_y = 0, .min_z = 0, .max_x = 0,
 
 // `attackEntityFrom` until Entity is ported (tests only).
 attack_hook: ?*const fn (*Entity, ?*Entity, i32) bool = null,
+// `onUpdate` until Entity is ported (tests only).
+update_hook: ?*const fn (*Entity) void = null,
+riding_entity: ?*Entity = null,
+ridden_by_entity: ?*Entity = null,
+prevent_entity_spawning: bool = false,
 
 // TODO(port: Entity)
 pub fn attackEntityFrom(self: *Entity, attacker: ?*Entity, damage: i32) bool {
@@ -61,20 +68,47 @@ pub fn attackEntityFrom(self: *Entity, attacker: ?*Entity, damage: i32) bool {
     @panic("TODO(port: Entity)");
 }
 
-pub fn getDistanceSq(_: *Entity, _: f64, _: f64, _: f64) f64 {
-    @panic("TODO(port: Entity)");
+// TODO(port: Entity)
+pub fn getDistanceSq(self: *Entity, x: f64, y: f64, z: f64) f64 {
+    const dx = self.pos_x - x;
+    const dy = self.pos_y - y;
+    const dz = self.pos_z - z;
+    return dx * dx + dy * dy + dz * dz;
 }
 
 pub fn heal(_: *Entity, _: i32) void {
     @panic("TODO(port: Entity)");
 }
 
-pub fn ridingEntity(_: *Entity) ?*Entity {
+pub fn ridingEntity(self: *Entity) ?*Entity {
+    return self.riding_entity;
+}
+pub fn riddenByEntity(self: *Entity) ?*Entity {
+    return self.ridden_by_entity;
+}
+
+// TODO(port: Entity) the virtuals World calls.
+pub fn onUpdate(self: *Entity) void {
+    if (self.update_hook) |update| return update(self);
     @panic("TODO(port: Entity)");
 }
-pub fn riddenByEntity(_: *Entity) ?*Entity {
+pub fn updateRidden(self: *Entity) void {
+    if (self.update_hook) |update| return update(self);
     @panic("TODO(port: Entity)");
 }
+pub fn mountEntity(_: *Entity, _: ?*Entity) void {
+    @panic("TODO(port: Entity)");
+}
+pub fn setEntityDead(self: *Entity) void {
+    self.is_dead = true;
+}
+pub fn getBoundingBox(_: *Entity) ?*AxisAlignedBB {
+    return null;
+}
+pub fn getCollisionBox(_: *Entity, _: *Entity) ?*AxisAlignedBB {
+    return null;
+}
+
 /// java: Entity.setLocationAndAngles(DDDFF)V
 pub fn setLocationAndAngles(self: *Entity, x: f64, y: f64, z: f64, yaw: f32, pitch: f32) void {
     self.pos_x = x;
