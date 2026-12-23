@@ -1231,3 +1231,10 @@ WorldGenTrees.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBe
 WorldGenerator	ported	-	
 WorldInfo	verified	parity:WorldInfo	
 WorldInfo.getNBTTagCompoundWithPlayer(Ljava/util/List;)LNBTTagCompound;	ported	-	
+WorldProvider	verified	parity:WorldProvider	
+WorldProvider.getChunkProvider()LIChunkProvider;	ported	-	
+WorldProviderHell	verified	parity:WorldProvider	
+WorldProviderHell.getChunkProvider()LIChunkProvider;	ported	-	
+WorldProviderSky	verified	parity:WorldProvider	
+WorldProviderSky.getChunkProvider()LIChunkProvider;	ported	-	
+WorldProviderSurface	verified	parity:WorldProvider	

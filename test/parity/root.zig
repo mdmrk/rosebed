@@ -86,4 +86,5 @@ test {
     _ = @import("WorldGenFire.zig");
     _ = @import("WorldGenerator.zig");
     _ = @import("WorldInfo.zig");
+    _ = @import("WorldProvider.zig");
 }

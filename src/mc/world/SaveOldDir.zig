@@ -1,11 +1,14 @@
 const std = @import("std");
 
+const java = @import("java");
+
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const IChunkLoader = @import("IChunkLoader.zig");
 const PlayerNBTManager = @import("PlayerNBTManager.zig");
 const RegionFileCache = @import("RegionFileCache.zig");
 const WorldInfo = @import("WorldInfo.zig");
 const WorldProvider = @import("WorldProvider.zig");
+const WorldProviderHell = @import("WorldProviderHell.zig");
 
 const SaveOldDir = @This();
 
@@ -29,8 +32,7 @@ pub fn deinit(self: *SaveOldDir) void {
 pub fn getChunkLoader(self: *SaveOldDir, provider: *WorldProvider) anyerror!IChunkLoader {
     const handler = &self.base.base;
     const dir = handler.getSaveDirectory();
-    // TODO(port: worldprovider): `instanceof WorldProviderHell`.
-    if (provider.is_hell) {
+    if (java.oop.instanceOf(WorldProviderHell, provider)) {
         const nether = try std.fs.path.join(handler.gpa, &.{ dir, "DIM-1" });
         errdefer handler.gpa.free(nether);
         std.Io.Dir.cwd().createDirPath(handler.io, nether) catch {};

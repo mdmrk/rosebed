@@ -110,6 +110,8 @@ world_accesses: std.ArrayList(IWorldAccess) = .empty,
 chunk_provider: ?IChunkProvider = null,
 // The provider `getChunkProvider` made, for `deinit`.
 owned_chunk_provider: ?*ChunkProvider = null,
+// Set by the constructors, which take the provider over.
+owns_provider: bool = false,
 save_handler: ?ISaveHandler = null,
 world_info: ?*WorldInfo = null,
 all_players_sleeping: bool = false,
@@ -241,6 +243,7 @@ pub fn deinit(self: *World) void {
         p.deinit();
         gpa.destroy(p);
     }
+    if (self.owns_provider) self.provider.?.destroy();
     if (self.map_storage) |m| {
         m.deinit();
         gpa.destroy(m);
@@ -302,10 +305,11 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveHandler, name
     if (provider) |p| {
         self.provider = p;
     } else if (self.world_info != null and self.world_info.?.getDimension() == -1) {
-        self.provider = WorldProvider.getProviderForDimension(-1);
+        self.provider = (try WorldProvider.getProviderForDimension(gpa, -1)).?;
     } else {
-        self.provider = WorldProvider.getProviderForDimension(0);
+        self.provider = (try WorldProvider.getProviderForDimension(gpa, 0)).?;
     }
+    self.owns_provider = true;
 
     var fresh = false;
     if (self.world_info == null) {
@@ -315,7 +319,7 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveHandler, name
         try self.world_info.?.setWorldName(name);
     }
 
-    self.worldProvider().init(self);
+    try self.worldProvider().registerWorld(self);
     self.chunk_provider = try oop.virtual(World, "getChunkProvider", self, .{});
     if (fresh) self.getInitialSpawnLocation();
 
@@ -331,8 +335,9 @@ pub fn initWithProvider(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveH
     self.save_handler = save_handler;
     try self.ownWorldInfo(try WorldInfo.initSeed(gpa, seed, name));
     self.provider = provider;
+    self.owns_provider = true;
     try self.makeMapStorage(io);
-    provider.init(self);
+    try provider.registerWorld(self);
     self.chunk_provider = try oop.virtual(World, "getChunkProvider", self, .{});
     self.calculateInitialSkylight();
     self.func_27163_E();
@@ -348,7 +353,8 @@ pub fn initCopy(gpa: std.mem.Allocator, io: std.Io, other: *World, provider: *Wo
     try self.ownWorldInfo(try WorldInfo.initCopy(gpa, other.worldInfo()));
     try self.makeMapStorage(io);
     self.provider = provider;
-    provider.init(self);
+    self.owns_provider = true;
+    try provider.registerWorld(self);
     self.chunk_provider = try oop.virtual(World, "getChunkProvider", self, .{});
     self.calculateInitialSkylight();
     self.func_27163_E();
@@ -360,7 +366,7 @@ pub fn getChunkProvider(self: *World) anyerror!IChunkProvider {
     const loader = try self.save_handler.?.getChunkLoader(self.worldProvider());
     const made = try self.gpa.create(ChunkProvider);
     errdefer self.gpa.destroy(made);
-    made.* = try ChunkProvider.init(self.gpa, self, loader, self.worldProvider().getChunkProvider());
+    made.* = try ChunkProvider.init(self.gpa, self, loader, try oop.virtual(WorldProvider, "getChunkProvider", self.worldProvider(), .{}));
     self.owned_chunk_provider = made;
     return made.iface();
 }
@@ -378,7 +384,7 @@ pub fn getInitialSpawnLocation(self: *World) void {
     const y: i32 = 64;
 
     var z: i32 = 0;
-    while (!self.worldProvider().canCoordinateBeSpawn(x, z)) : (z +%= self.spread(64)) {
+    while (!oop.virtual(WorldProvider, "canCoordinateBeSpawn", self.worldProvider(), .{ x, z })) : (z +%= self.spread(64)) {
         x +%= self.spread(64);
     }
 
@@ -1167,7 +1173,7 @@ pub fn func_4079_a(self: *World, entity: *Entity, partial: f32) Vec3D {
 
 /// java: World.getCelestialAngle(F)F
 pub fn getCelestialAngle(self: *World, partial: f32) f32 {
-    return self.worldProvider().calculateCelestialAngle(self.worldInfo().getWorldTime(), partial);
+    return oop.virtual(WorldProvider, "calculateCelestialAngle", self.worldProvider(), .{ self.worldInfo().getWorldTime(), partial });
 }
 
 /// java: World.func_628_d(F)LVec3D; (client only)
@@ -1205,7 +1211,7 @@ pub fn func_628_d(self: *World, partial: f32) Vec3D {
 /// java: World.getFogColor(F)LVec3D; (client only)
 pub fn getFogColor(self: *World, partial: f32) Vec3D {
     const angle = self.getCelestialAngle(partial);
-    return self.worldProvider().func_4096_a(angle, partial);
+    return oop.virtual(WorldProvider, "func_4096_a", self.worldProvider(), .{ angle, partial });
 }
 
 // The server's own findTopSolidBlock skips liquids; its getTopSolidOrLiquidBlock is the client's
@@ -2521,14 +2527,14 @@ pub fn isMultiplayerWorld(self: *const World) bool {
     return if (client) self.multiplayer_world else self.singleplayer_world;
 }
 
-// TODO(port: worldprovider) `worldProvider.isHellWorld`.
+// The field `worldProvider.isHellWorld`; `hell_world` answers for it in tests.
 pub fn isHellWorld(self: *World) bool {
-    return self.hell_world orelse self.worldProvider().is_hell;
+    return self.hell_world orelse self.worldProvider().is_hell_world;
 }
 
-// TODO(port: worldprovider) `worldProvider.canRespawnHere`.
-pub fn canRespawnHere(_: *World) bool {
-    @panic("TODO(port: worldprovider)");
+// `worldProvider.canRespawnHere()`.
+pub fn canRespawnHere(self: *World) bool {
+    return oop.virtual(WorldProvider, "canRespawnHere", self.worldProvider(), .{});
 }
 
 // The field `playerEntities`.
@@ -2538,7 +2544,7 @@ pub fn playerEntities(self: *World) []const *EntityPlayer {
 }
 
 pub fn worldProvider(self: *World) *WorldProvider {
-    return self.provider orelse @panic("TODO(port: worldprovider)");
+    return self.provider.?;
 }
 
 pub fn mapStorage(self: *World) *MapStorage {

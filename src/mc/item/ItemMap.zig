@@ -10,7 +10,6 @@ const Packet = @import("../net/Packet.zig");
 const Packet131MapData = @import("../net/Packet131MapData.zig");
 const Chunk = @import("../world/Chunk.zig");
 const World = @import("../world/World.zig");
-const WorldProvider = @import("../world/WorldProvider.zig");
 const ItemStack = @import("ItemStack.zig");
 const ItemMapBase = @import("ItemMapBase.zig");
 const int = @import("java").int;
@@ -56,7 +55,7 @@ pub fn func_28012_a(_: *ItemMap, stack: *ItemStack, world: *World) *MapData {
     data.center_x = world.worldInfo().getSpawnX();
     data.center_z = world.worldInfo().getSpawnZ();
     data.scale = 3;
-    data.world_type = int.i2b(@backingInt(world.worldProvider().world_type));
+    data.world_type = int.i2b(world.worldProvider().world_type);
     data.base.markDirty();
     world.setItemData(name, data);
     return data;
@@ -64,7 +63,7 @@ pub fn func_28012_a(_: *ItemMap, stack: *ItemStack, world: *World) *MapData {
 
 /// java: ItemMap.func_28011_a(LWorld;LEntity;LMapData;)V
 pub fn func_28011_a(_: *ItemMap, world: *World, entity: *Entity, data: *MapData) void {
-    if (@as(WorldProvider.WorldType, @fromBackingInt(@intCast(@as(i8, @intCast(data.world_type))))) != world.worldProvider().world_type) return;
+    if (@as(i32, data.world_type) != world.worldProvider().world_type) return;
 
     const map_x: i32 = 128;
     const map_z: i32 = 128;
@@ -227,7 +226,7 @@ pub fn onCreated(_: *ItemMap, stack: *ItemStack, world: *World, player: *EntityP
     data.center_x = MathHelper.floorDouble(@as(f64, player.base.base.pos_x));
     data.center_z = MathHelper.floorDouble(@as(f64, player.base.base.pos_z));
     data.scale = 3;
-    data.world_type = int.i2b(@backingInt(world.worldProvider().world_type));
+    data.world_type = int.i2b(world.worldProvider().world_type);
     data.base.markDirty();
 }
 

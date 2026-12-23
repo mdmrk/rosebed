@@ -1,5 +1,7 @@
 const std = @import("std");
 
+const java = @import("java");
+
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const CompressedStreamTools = @import("../misc/CompressedStreamTools.zig");
 const NBTBase = @import("../nbt/NBTBase.zig");
@@ -12,6 +14,7 @@ const PlayerNBTManager = @import("PlayerNBTManager.zig");
 const SaveOldDir = @import("SaveOldDir.zig");
 const WorldInfo = @import("WorldInfo.zig");
 const WorldProvider = @import("WorldProvider.zig");
+const WorldProviderHell = @import("WorldProviderHell.zig");
 
 const SaveHandler = @This();
 
@@ -127,8 +130,7 @@ pub fn checkSessionLock(self: *SaveHandler) anyerror!void {
 
 /// java: SaveHandler.getChunkLoader(LWorldProvider;)LIChunkLoader;
 pub fn getChunkLoader(self: *SaveHandler, provider: *WorldProvider) anyerror!IChunkLoader {
-    // TODO(port: worldprovider): `instanceof WorldProviderHell`.
-    if (provider.is_hell) {
+    if (java.oop.instanceOf(WorldProviderHell, provider)) {
         const dir = try std.fs.path.join(self.gpa, &.{ self.save_directory, "DIM-1" });
         errdefer self.gpa.free(dir);
         mkdirs(self.io, dir);

@@ -291,6 +291,9 @@ pub const WorldGenTallGrass = @import("worldgen/WorldGenTallGrass.zig");
 pub const WorldGenTrees = @import("worldgen/WorldGenTrees.zig");
 pub const WorldInfo = @import("world/WorldInfo.zig");
 pub const WorldProvider = @import("world/WorldProvider.zig");
+pub const WorldProviderHell = @import("world/WorldProviderHell.zig");
+pub const WorldProviderSky = @import("world/WorldProviderSky.zig");
+pub const WorldProviderSurface = @import("world/WorldProviderSurface.zig");
 
 test {
     inline for (comptime std.meta.declarations(@This())) |name| {

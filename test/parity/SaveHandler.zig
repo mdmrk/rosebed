@@ -127,7 +127,7 @@ test "save folders are made, locked, read and written as b1.7.3 does" {
             defer gpa.free(path);
             try std.testing.expectEqualStrings(r.ret([]const u8, 0), path[handler.save_directory.len..]);
         } else if (r.is("getChunkLoader")) {
-            var provider: mc.WorldProvider = .{ .is_hell = r.arg(bool, 0) };
+            var provider: mc.WorldProvider = .{ .kind = if (r.arg(bool, 0)) .hell else .surface };
             _ = try oop.virtual(SaveHandler, "getChunkLoader", handler, .{&provider});
             const made = handler.loaders.items[handler.loaders.items.len - 1];
             const class: []const u8, const dir: []const u8 = switch (made.ptr) {
