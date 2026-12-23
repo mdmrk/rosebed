@@ -33,7 +33,7 @@ pub fn isItemValid(_: *SlotCrafting, _: *ItemStack) bool {
 }
 
 fn award(self: *SlotCrafting, achievement: ?*Achievement) void {
-    self.the_player.addStat(if (achievement) |a| &a.base else null, 1);
+    oop.virtual(EntityPlayer, "addStat", self.the_player, .{ if (achievement) |a| &a.base else null, 1 });
 }
 
 /// java: SlotCrafting.onPickupFromSlot(LItemStack;)V

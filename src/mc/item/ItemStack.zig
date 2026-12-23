@@ -80,7 +80,7 @@ pub fn getIconIndex(self: *const ItemStack) i32 {
 pub fn useItem(self: *ItemStack, player: *EntityPlayer, world: *World, x: i32, y: i32, z: i32, face: i32) bool {
     const used = oop.virtual(Item, "onItemUse", self.getItem(), .{ self, player, world, x, y, z, face });
     if (used) {
-        player.addStat(StatList.field_25172_A[@intCast(self.item_id)], 1);
+        oop.virtual(EntityPlayer, "addStat", player, .{ StatList.field_25172_A[@intCast(self.item_id)], 1 });
     }
     return used;
 }
@@ -163,7 +163,7 @@ pub fn damageItem(self: *ItemStack, amount: i32, entity: ?*Entity) void {
         if (self.item_damage > self.getMaxDamage()) {
             if (entity) |e| {
                 if (oop.instanceOf(EntityPlayer, e)) {
-                    oop.cast(EntityPlayer, e).addStat(StatList.field_25170_B[@intCast(self.item_id)], 1);
+                    oop.virtual(EntityPlayer, "addStat", oop.cast(EntityPlayer, e), .{ StatList.field_25170_B[@intCast(self.item_id)], 1 });
                 }
             }
             self.stack_size -%= 1;
@@ -179,7 +179,7 @@ pub fn damageItem(self: *ItemStack, amount: i32, entity: ?*Entity) void {
 pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer) void {
     const hit = oop.virtual(Item, "hitEntity", self.getItem(), .{ self, target, oop.cast(EntityLiving, player) });
     if (hit) {
-        player.addStat(StatList.field_25172_A[@intCast(self.item_id)], 1);
+        oop.virtual(EntityPlayer, "addStat", player, .{ StatList.field_25172_A[@intCast(self.item_id)], 1 });
     }
 }
 
@@ -188,7 +188,7 @@ pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer)
 pub fn onDestroyBlock(self: *ItemStack, id: i32, x: i32, y: i32, z: i32, player: *EntityPlayer) void {
     const destroyed = oop.virtual(Item, "onBlockDestroyed", self.getItem(), .{ self, id, x, y, z, oop.cast(EntityLiving, player) });
     if (destroyed) {
-        player.addStat(StatList.field_25172_A[@intCast(self.item_id)], 1);
+        oop.virtual(EntityPlayer, "addStat", player, .{ StatList.field_25172_A[@intCast(self.item_id)], 1 });
     }
 }
 
@@ -263,7 +263,7 @@ pub fn updateAnimation(self: *ItemStack, world: *World, entity: *Entity, slot: i
 // Server name: func_28142_b.
 /// java: ItemStack.onCrafting(LWorld;LEntityPlayer;)V
 pub fn onCrafting(self: *ItemStack, world: *World, player: *EntityPlayer) void {
-    player.addStat(StatList.field_25158_z[@intCast(self.item_id)], self.stack_size);
+    oop.virtual(EntityPlayer, "addStat", player, .{ StatList.field_25158_z[@intCast(self.item_id)], self.stack_size });
     oop.virtual(Item, "onCreated", self.getItem(), .{ self, world, player });
 }
 

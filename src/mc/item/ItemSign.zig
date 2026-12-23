@@ -64,7 +64,7 @@ pub fn onItemUse(_: *ItemSign, stack: *ItemStack, player: *EntityPlayer, world: 
 
             stack.stack_size -%= 1;
             if (world.getBlockTileEntity(x, y, z)) |tile| {
-                player.displayGUIEditSign(oop.cast(TileEntitySign, tile));
+                oop.virtual(EntityPlayer, "displayGUIEditSign", player, .{oop.cast(TileEntitySign, tile)});
             }
 
             return true;

@@ -440,7 +440,7 @@ pub fn catchFish(self: *EntityFish) i32 {
         item.base.motion_y = dy * pull + @as(f64, MathHelper.sqrtDouble(distance)) * 0.08;
         item.base.motion_z = dz * pull;
         _ = world.entityJoinedWorld(&item.base);
-        angler.addStat(StatList.fishCaughtStat, 1);
+        oop.virtual(EntityPlayer, "addStat", angler, .{ StatList.fishCaughtStat, 1 });
         result = 1;
     }
 

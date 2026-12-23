@@ -102,7 +102,7 @@ pub fn blockActivated(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32,
         return true;
     } else {
         const tile = oop.cast(TileEntityDispenser, world.getBlockTileEntity(x, y, z).?);
-        player.displayGUIDispenser(tile);
+        oop.virtual(EntityPlayer, "displayGUIDispenser", player, .{tile});
         return true;
     }
 }

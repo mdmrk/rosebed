@@ -833,7 +833,7 @@ pub fn interact(self: *EntityMinecart, player: *EntityPlayer) bool {
         }
     } else if (self.minecart_type == 1) {
         if (!e.world_obj.?.isMultiplayerWorld()) {
-            player.displayGUIChest(IInventory.from(EntityMinecart, self));
+            oop.virtual(EntityPlayer, "displayGUIChest", player, .{IInventory.from(EntityMinecart, self)});
         }
     } else if (self.minecart_type == 2) {
         if (player.inventory.getCurrentItem()) |held| {

@@ -2440,7 +2440,7 @@ pub fn updateAllPlayersSleepingFlag(self: *World) void {
 pub fn wakeUpAllPlayers(self: *World) void {
     self.all_players_sleeping = false;
     for (self.player_entities.items) |player| {
-        if (player.isPlayerSleeping()) player.wakeUpPlayer(false, false, true);
+        if (player.isPlayerSleeping()) oop.virtual(EntityPlayer, "wakeUpPlayer", player, .{ false, false, true });
     }
     self.stopPrecipitation();
 }

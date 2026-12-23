@@ -181,7 +181,7 @@ pub fn idDropped(_: *BlockLeaves, _: i32, _: *java.Random) i32 {
 /// java: BlockLeaves.harvestBlock(LWorld;LEntityPlayer;IIII)V
 pub fn harvestBlock(self: *BlockLeaves, world: *World, player: *EntityPlayer, x: i32, y: i32, z: i32, meta: i32) void {
     if (!world.isMultiplayerWorld() and player.getCurrentEquippedItem() != null and player.getCurrentEquippedItem().?.item_id == Items.id.shears) {
-        player.addStat(StatList.mineBlockStatArray[@intCast(self.base.base.block_id)], 1);
+        oop.virtual(EntityPlayer, "addStat", player, .{ StatList.mineBlockStatArray[@intCast(self.base.base.block_id)], 1 });
         self.base.base.dropBlockAsItem_do(world, x, y, z, .init(Blocks.id.leaves, 1, meta & 3));
     } else {
         oop.super(BlockLeaves, "harvestBlock", self, .{ world, player, x, y, z, meta });

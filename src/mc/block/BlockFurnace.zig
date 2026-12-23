@@ -125,7 +125,7 @@ pub fn blockActivated(_: *BlockFurnace, world: *World, x: i32, y: i32, z: i32, p
         return true;
     } else {
         const tile = oop.cast(TileEntityFurnace, world.getBlockTileEntity(x, y, z).?);
-        player.displayGUIFurnace(tile);
+        oop.virtual(EntityPlayer, "displayGUIFurnace", player, .{tile});
         return true;
     }
 }

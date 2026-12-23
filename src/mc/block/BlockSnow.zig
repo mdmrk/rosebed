@@ -87,7 +87,7 @@ pub fn harvestBlock(self: *BlockSnow, world: *World, player: *EntityPlayer, x: i
     item.delay_before_can_pickup = 10;
     _ = world.entityJoinedWorld(oop.cast(Entity, item));
     _ = world.setBlockWithNotify(x, y, z, 0);
-    player.addStat(StatList.mineBlockStatArray[@intCast(self.base.block_id)], 1);
+    oop.virtual(EntityPlayer, "addStat", player, .{ StatList.mineBlockStatArray[@intCast(self.base.block_id)], 1 });
 }
 
 /// java: BlockSnow.idDropped(ILjava/util/Random;)I

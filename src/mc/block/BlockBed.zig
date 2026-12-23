@@ -70,7 +70,7 @@ pub fn blockActivated(self: *BlockBed, world: *World, x_in: i32, y: i32, z_in: i
 
                 for (world.playerEntities()) |other| {
                     if (other.isPlayerSleeping()) {
-                        const bed = other.bedChunkCoordinates();
+                        const bed = other.bed_chunk_coordinates.?;
                         if (bed.x == x and bed.y == y and bed.z == z) {
                             sleeper = other;
                         }

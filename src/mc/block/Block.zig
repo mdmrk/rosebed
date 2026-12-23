@@ -629,7 +629,7 @@ pub fn setBlockBoundsForItemRender(_: *Block) void {}
 
 /// java: Block.harvestBlock(LWorld;LEntityPlayer;IIII)V
 pub fn harvestBlock(self: *Block, world: *World, player: *EntityPlayer, x: i32, y: i32, z: i32, meta: i32) void {
-    player.addStat(StatList.mineBlockStatArray[@intCast(self.block_id)], 1);
+    oop.virtual(EntityPlayer, "addStat", player, .{ StatList.mineBlockStatArray[@intCast(self.block_id)], 1 });
     self.dropBlockAsItem(world, x, y, z, meta);
 }
 

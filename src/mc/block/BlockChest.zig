@@ -222,7 +222,7 @@ pub fn blockActivated(self: *BlockChest, world: *World, x: i32, y: i32, z: i32, 
         if (world.isMultiplayerWorld()) {
             return true;
         } else {
-            player.displayGUIChest(inventory);
+            oop.virtual(EntityPlayer, "displayGUIChest", player, .{inventory});
             return true;
         }
     }

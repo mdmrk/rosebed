@@ -1,3 +1,5 @@
+const oop = @import("java").oop;
+
 const EntityFish = @import("../entity/EntityFish.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const World = @import("../world/World.zig");
@@ -32,14 +34,14 @@ pub fn onItemRightClick(_: *ItemFishingRod, stack: *ItemStack, world: *World, pl
     if (player.fish_entity) |fish| {
         const damage = fish.catchFish();
         stack.damageItem(damage, &player.base.base);
-        player.swingItem();
+        oop.virtual(EntityPlayer, "swingItem", player, .{});
     } else {
         world.playSoundAtEntity(&player.base.base, "random.bow", 0.5, @as(f32, 0.4) / (Item.itemRand.nextFloat() * 0.4 + 0.8));
         if (!world.isMultiplayerWorld()) {
             _ = world.entityJoinedWorld(&EntityFish.init(world, player).base);
         }
 
-        player.swingItem();
+        oop.virtual(EntityPlayer, "swingItem", player, .{});
     }
 
     return stack;

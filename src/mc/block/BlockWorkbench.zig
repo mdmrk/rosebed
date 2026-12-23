@@ -1,3 +1,5 @@
+const oop = @import("java").oop;
+
 const Block = @import("Block.zig");
 const Blocks = @import("Blocks.zig");
 const Material = @import("Material.zig");
@@ -21,7 +23,7 @@ pub fn blockActivated(_: *BlockWorkbench, world: *World, x: i32, y: i32, z: i32,
     if (world.isMultiplayerWorld()) {
         return true;
     } else {
-        player.displayWorkbenchGUI(x, y, z);
+        oop.virtual(EntityPlayer, "displayWorkbenchGUI", player, .{ x, y, z });
         return true;
     }
 }

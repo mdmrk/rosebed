@@ -372,7 +372,7 @@ pub fn onInventoryChanged(self: *InventoryPlayer) void {
 /// java: InventoryPlayer.setItemStack(LItemStack;)V
 pub fn setItemStack(self: *InventoryPlayer, stack: ?*ItemStack) void {
     self.item_stack = stack;
-    self.owner().onItemStackChanged(stack);
+    oop.virtual(EntityPlayer, "onItemStackChanged", self.owner(), .{stack});
 }
 
 /// java: InventoryPlayer.getItemStack()LItemStack;
