@@ -15,6 +15,8 @@ const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const Explosion = @import("Explosion.zig");
 const IBlockAccess = @import("IBlockAccess.zig");
 const Chunk = @import("Chunk.zig");
+const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
+const CreatureClass = @import("EnumCreatureType.zig").CreatureClass;
 const MapData = @import("../mapdata/MapData.zig");
 const MapStorage = @import("../mapdata/MapStorage.zig");
 const WorldInfo = @import("WorldInfo.zig");
@@ -44,6 +46,7 @@ mine_check: ?*const fn (*World, i32, i32, i32) bool = null,
 provider: ?*WorldProvider = null,
 chunk_hooks: ?ChunkHooks = null,
 light_hooks: ?LightHooks = null,
+spawn_hooks: ?SpawnHooks = null,
 skylight_subtracted: i32 = 0,
 // TODO(port: World) creates it from the save handler.
 map_storage: ?*MapStorage = null,
@@ -79,6 +82,19 @@ pub const ChunkHooks = struct {
         func_31054_a: *const fn (*anyopaque, []const *TileEntity) void,
         func_636_a: *const fn (*anyopaque, []const *Entity) void,
         func_632_b: *const fn (*anyopaque, []const *Entity) void,
+    };
+};
+
+// What SpawnerAnimals asks, apart from `Hooks` (tests only).
+pub const SpawnHooks = struct {
+    ptr: *anyopaque,
+    vtable: *const VTable,
+
+    pub const VTable = struct {
+        countEntities: *const fn (*anyopaque, CreatureClass) i32,
+        getSpawnPoint: *const fn (*anyopaque) ChunkCoordinates,
+        getClosestPlayer: *const fn (*anyopaque, f64, f64, f64, f64) ?*EntityPlayer,
+        playerEntities: *const fn (*anyopaque) []const *EntityPlayer,
     };
 };
 
@@ -446,8 +462,23 @@ pub fn getEntitiesWithinAABB(_: *World, _: anytype, _: anytype) []const *Entity 
     @panic("TODO(port: World)");
 }
 
-pub fn getClosestPlayer(_: *World, _: f64, _: f64, _: f64, _: f64) ?*EntityPlayer {
-    @panic("TODO(port: World)");
+pub fn getClosestPlayer(self: *World, x: f64, y: f64, z: f64, radius: f64) ?*EntityPlayer {
+    const h = self.spawnHook();
+    return h.vtable.getClosestPlayer(h.ptr, x, y, z, radius);
+}
+
+pub fn countEntities(self: *World, class: CreatureClass) i32 {
+    const h = self.spawnHook();
+    return h.vtable.countEntities(h.ptr, class);
+}
+
+pub fn getSpawnPoint(self: *World) ChunkCoordinates {
+    const h = self.spawnHook();
+    return h.vtable.getSpawnPoint(h.ptr);
+}
+
+fn spawnHook(self: *World) SpawnHooks {
+    return self.spawn_hooks orelse @panic("TODO(port: World)");
 }
 
 pub fn setBlockTileEntity(self: *World, x: i32, y: i32, z: i32, tile: ?*TileEntity) void {
@@ -539,8 +570,9 @@ pub fn func_675_a(self: *World, target: Vec3D, box: *const AxisAlignedBB) f32 {
 }
 
 // TODO(port: World) the field `playerEntities`.
-pub fn playerEntities(_: *World) []const *EntityPlayer {
-    @panic("TODO(port: World)");
+pub fn playerEntities(self: *World) []const *EntityPlayer {
+    const h = self.spawnHook();
+    return h.vtable.playerEntities(h.ptr);
 }
 
 pub fn worldInfo(self: *World) *WorldInfo {

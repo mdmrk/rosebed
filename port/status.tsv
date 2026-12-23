@@ -659,6 +659,14 @@ EnumArt.<clinit>()V	verified	fixture:Enums
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
 EnumArt.values()[LEnumArt;	verified	fixture:Enums	
+EnumCreatureType.<clinit>()V	replaced	-	Zig enum
+EnumCreatureType.<init>(Ljava/lang/String;ILjava/lang/Class;ILMaterial;Z)V	replaced	-	the constants' fields are the switches of the getters
+EnumCreatureType.getCreatureClass()Ljava/lang/Class;	verified	parity:SpawnerAnimals	
+EnumCreatureType.getCreatureMaterial()LMaterial;	verified	parity:SpawnerAnimals	
+EnumCreatureType.getMaxNumberOfCreature()I	verified	parity:SpawnerAnimals	
+EnumCreatureType.getPeacefulCreature()Z	verified	parity:SpawnerAnimals	
+EnumCreatureType.valueOf(Ljava/lang/String;)LEnumCreatureType;	na	-	unused; std.meta.stringToEnum
+EnumCreatureType.values()[LEnumCreatureType;	na	-	std.enums.values
 EnumJsonNodeType	na	-	bundled argo JSON library; rosebed uses std.json
 EnumJsonNodeTypeMappingHelper	na	-	bundled argo JSON library; rosebed uses std.json
 EnumMobType.<clinit>()V	verified	fixture:Enums	
@@ -1003,6 +1011,13 @@ ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
 ServerWindowAdapter	na	-	Swing server console/logging
 SpawnListEntry	verified	parity:BiomeGenBase	
+SpawnerAnimals.<clinit>()V	replaced	-	static initialisers of eligible_chunks_for_spawning and night_spawn_entities
+SpawnerAnimals.<init>()V	na	-	never instantiated, only static members
+SpawnerAnimals.canCreatureTypeSpawnAtLocation(LEnumCreatureType;LWorld;III)Z	verified	parity:SpawnerAnimals	
+SpawnerAnimals.creatureSpecificInit(LEntityLiving;LWorld;FFF)V	verified	parity:SpawnerAnimals	
+SpawnerAnimals.getRandomSpawningPointInChunk(LWorld;II)LChunkPosition;	verified	parity:SpawnerAnimals	
+SpawnerAnimals.performSleepSpawning(LWorld;Ljava/util/List;)Z	verified	parity:SpawnerAnimals	
+SpawnerAnimals.performSpawning(LWorld;ZZ)I	verified	parity:SpawnerAnimals	
 StatCollector	verified	parity:StatCollector	
 StatCollector.<init>()V	na	-	empty constructor, static class
 StepSound	verified	parity:Registry1	

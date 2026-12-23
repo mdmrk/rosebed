@@ -64,6 +64,7 @@ test {
     _ = @import("SaveFormatOld.zig");
     _ = @import("SaveHandler.zig");
     _ = @import("ScaledResolution.zig");
+    _ = @import("SpawnerAnimals.zig");
     _ = @import("StatCollector.zig");
     _ = @import("StringTranslate.zig");
     _ = @import("Teleporter.zig");

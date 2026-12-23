@@ -245,6 +245,7 @@ pub const SaveHandler = @import("world/SaveHandler.zig");
 pub const SaveHandlerMP = @import("world/SaveHandlerMP.zig");
 pub const SaveOldDir = @import("world/SaveOldDir.zig");
 pub const ScaledResolution = @import("client/ScaledResolution.zig");
+pub const SpawnerAnimals = @import("world/SpawnerAnimals.zig");
 pub const SpawnListEntry = @import("worldgen/SpawnListEntry.zig");
 pub const StatCollector = @import("misc/StatCollector.zig");
 pub const StepSound = @import("block/StepSound.zig");
