@@ -61,7 +61,6 @@ test {
     _ = @import("PistonBlockTextures.zig");
     _ = @import("PlayerController.zig");
     _ = @import("PlayerNBTManager.zig");
-    _ = @import("PropertyManager.zig");
     _ = @import("RailLogic.zig");
     _ = @import("RedstoneUpdateInfo.zig");
     _ = @import("RegionFile.zig");

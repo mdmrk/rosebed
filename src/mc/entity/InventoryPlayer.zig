@@ -28,7 +28,3 @@ pub fn getCurrentEquippedItem(_: *InventoryPlayer) ?*ItemStack {
 pub fn addItemStackToInventory(_: *InventoryPlayer, _: *ItemStack) bool {
     @panic("TODO(port: InventoryPlayer)");
 }
-
-pub fn setCurrentItemStack(_: *InventoryPlayer, _: ?*ItemStack) void {
-    @panic("TODO(port: InventoryPlayer)");
-}
