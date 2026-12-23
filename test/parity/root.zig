@@ -18,6 +18,7 @@ test {
     _ = @import("ChunkProviderSky.zig");
     _ = @import("CompressedStreamTools.zig");
     _ = @import("Coords.zig");
+    _ = @import("CraftingManager.zig");
     _ = @import("DataWatcher.zig");
     _ = @import("EmptyChunk.zig");
     _ = @import("Entity.zig");

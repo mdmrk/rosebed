@@ -647,6 +647,7 @@ CompressedStreamTools.<init>()V	na	-	empty constructor, static class
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
 ConvertProgressUpdater	ported	-	
+CraftingManager	verified	parity:CraftingManager	
 DataWatcher	verified	fixture:DataWatcher	
 DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	ported	-	unregistered item ids: Java NPEs in getItem(); needs Item
 Empty1	na	-	empty marker or exception type
@@ -798,6 +799,7 @@ EnumToolMaterial.values()[LEnumToolMaterial;	verified	fixture:Enums
 Explosion.<init>(LWorld;LEntity;DDDF)V	verified	parity:Explosion	
 Explosion.doExplosionA()V	verified	parity:Explosion	
 Explosion.doExplosionB(Z)V	verified	parity:Explosion	
+FurnaceRecipes	verified	parity:CraftingManager	
 GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
@@ -1067,6 +1069,14 @@ RailLogic.handleKeyPress(LRailLogic;)Z	verified	parity:RailLogic
 RailLogic.isConnectedTo(LRailLogic;)Z	verified	parity:RailLogic	
 RailLogic.isInTrack(III)Z	verified	parity:RailLogic	
 RailLogic.setConnections(I)V	verified	parity:RailLogic	
+RecipeSorter	verified	parity:CraftingManager	
+RecipesArmor	verified	parity:CraftingManager	
+RecipesCrafting	verified	parity:CraftingManager	
+RecipesDyes	verified	parity:CraftingManager	
+RecipesFood	verified	parity:CraftingManager	
+RecipesIngots	verified	parity:CraftingManager	
+RecipesTools	verified	parity:CraftingManager	
+RecipesWeapons	verified	parity:CraftingManager	
 RedstoneUpdateInfo	ported	-	
 RegionFile	ported	-	
 RegionFile.<clinit>()V	verified	parity:RegionFile	
@@ -1114,6 +1124,8 @@ ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
 ServerWindowAdapter	na	-	Swing server console/logging
+ShapedRecipes	verified	parity:CraftingManager	
+ShapelessRecipes	verified	parity:CraftingManager	
 SpawnListEntry	verified	parity:BiomeGenBase	
 SpawnerAnimals.<clinit>()V	replaced	-	static initialisers of eligible_chunks_for_spawning and night_spawn_entities
 SpawnerAnimals.<init>()V	na	-	never instantiated, only static members
