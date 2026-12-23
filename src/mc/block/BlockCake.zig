@@ -2,6 +2,7 @@ const java = @import("java");
 const oop = java.oop;
 
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
+const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const World = @import("../world/World.zig");
@@ -106,8 +107,9 @@ pub fn onBlockClicked(self: *BlockCake, world: *World, x: i32, y: i32, z: i32, p
 
 /// java: BlockCake.eatCakeSlice(LWorld;IIILEntityPlayer;)V
 fn eatCakeSlice(_: *BlockCake, world: *World, x: i32, y: i32, z: i32, player: *EntityPlayer) void {
-    if (oop.virtual(EntityPlayer, "getHealth", player, .{}) < 20) {
-        _ = oop.virtual(EntityPlayer, "heal", player, .{3});
+    const living = oop.cast(EntityLiving, player);
+    if (living.health < 20) {
+        oop.virtual(EntityLiving, "heal", living, .{3});
         const new_meta = world.getBlockMetadata(x, y, z) + 1;
         if (new_meta >= 6) {
             _ = world.setBlockWithNotify(x, y, z, 0);

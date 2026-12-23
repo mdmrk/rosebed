@@ -697,6 +697,12 @@ EntityList.<init>()V	na	-	implicit constructor, the class is never instantiated
 EntityList.addMapping(Ljava/lang/Class;Ljava/lang/String;I)V	verified	parity:EntityList	
 EntityList.getEntityID(LEntity;)I	verified	parity:EntityList	
 EntityList.getEntityString(LEntity;)Ljava/lang/String;	verified	parity:EntityList	
+EntityLiving	verified	parity:EntityLiving	
+EntityLiving.getCurrentTarget()LEntity;	ported	-	
+EntityLiving.getDropItemId()I	ported	-	
+EntityLiving.getItemIcon(LItemStack;)I	ported	-	
+EntityLiving.onEntityDeath()V	ported	-	
+EntityLiving.playLivingSound()V	ported	-	
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)

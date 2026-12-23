@@ -1,3 +1,7 @@
+const java = @import("java");
+const oop = java.oop;
+
+const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const World = @import("../world/World.zig");
 const Item = @import("Item.zig");
@@ -22,7 +26,7 @@ pub fn init(self: *ItemFood, id: i32, heal_amount: i32, is_wolfs_favorite_meat: 
 /// java: ItemFood.onItemRightClick(LItemStack;LWorld;LEntityPlayer;)LItemStack;
 pub fn onItemRightClick(self: *ItemFood, stack: *ItemStack, _: *World, player: *EntityPlayer) *ItemStack {
     stack.stack_size -%= 1;
-    player.heal(self.heal_amount);
+    oop.virtual(EntityLiving, "heal", oop.cast(EntityLiving, player), .{self.heal_amount});
     return stack;
 }
 

@@ -74,12 +74,9 @@ pub fn displayGUIDispenser(_: *EntityPlayer, _: *TileEntityDispenser) void {
     @panic("TODO(port: EntityPlayer)");
 }
 
-pub fn heal(_: *EntityPlayer, _: i32) void {
-    @panic("TODO(port: EntityLiving)");
-}
-
-pub fn getHealth(_: *EntityPlayer) f32 {
-    @panic("TODO(port: EntityLiving)");
+// TODO(port: EntityPlayer): no marker until the unit is ported.
+pub fn getEyeHeight(_: *EntityPlayer) f32 {
+    return 0.12;
 }
 
 // TODO(port: EntityPlayer)

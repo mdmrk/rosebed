@@ -34,11 +34,13 @@ pub const Kind = enum {
     player,
     boat,
     fish,
+    living,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .boat => @import("EntityBoat.zig"),
             .fish => @import("EntityFish.zig"),
+            .living => @import("EntityLiving.zig"),
             .plain => Entity,
             .item => @import("EntityItem.zig"),
             .falling_sand => @import("EntityFallingSand.zig"),

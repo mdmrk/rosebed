@@ -2112,7 +2112,7 @@ pub fn func_698_b(self: *World, x: i32, y: i32, z: i32, tile: *TileEntity) void 
 // `IMob`, `EntityAnimal` and `EntityWaterMob` are assignable from no ported entity class yet.
 fn isCreature(kind: Entity.Kind, _: CreatureClass) bool {
     return switch (kind) {
-        .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish => false,
+        .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish, .living => false,
     };
 }
 

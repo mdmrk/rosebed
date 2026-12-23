@@ -23,6 +23,7 @@ test {
     _ = @import("Entity.zig");
     _ = @import("EntityFish.zig");
     _ = @import("EntityList.zig");
+    _ = @import("EntityLiving.zig");
     _ = @import("EntityObjects.zig");
     _ = @import("Enums.zig");
     _ = @import("Explosion.zig");
