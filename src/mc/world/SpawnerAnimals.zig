@@ -15,21 +15,11 @@ const SpawnListEntry = @import("../worldgen/SpawnListEntry.zig");
 const WorldChunkManager = @import("../worldgen/WorldChunkManager.zig");
 const EnumCreatureType = @import("EnumCreatureType.zig").EnumCreatureType;
 const World = @import("World.zig");
+const Pathfinder = @import("../entity/Pathfinder.zig");
 
 const EntityClass = SpawnListEntry.EntityClass;
 
-// TODO(port: pathfinding): PathPoint and PathEntity, only what sleep spawning reads.
-pub const PathPoint = struct { x_coord: i32, y_coord: i32, z_coord: i32 };
-pub const PathEntity = struct {
-    path_length: i32,
-    final: PathPoint,
-
-    pub fn func_22328_c(self: PathEntity) PathPoint {
-        return self.final;
-    }
-};
-
-// TODO(port: entities-2, entities-3, pathfinding): what the spawner asks of classes that are not
+// TODO(port: entities-2, entities-3): what the spawner asks of classes that are not
 // ported yet. Only the parity tests provide it.
 pub const Unported = struct {
     ptr: *anyopaque,
@@ -44,7 +34,6 @@ pub const Unported = struct {
         mountEntity: *const fn (*anyopaque, *EntityLiving, *EntityLiving) void,
         getRandomFleeceColor: *const fn (*anyopaque, *java.Random) i32,
         setFleeceColor: *const fn (*anyopaque, *EntityLiving, i32) void,
-        createEntityPathTo: *const fn (*anyopaque, *World, *EntityLiving, *EntityPlayer, f32) ?PathEntity,
         wakeUpPlayer: *const fn (*anyopaque, *EntityPlayer, bool, bool, bool) void,
         playLivingSound: *const fn (*anyopaque, *EntityLiving) void,
     };
@@ -207,6 +196,8 @@ fn creatureSpecificInit(entity: *EntityLiving, world: *World, x: f32, y: f32, z:
 /// java: SpawnerAnimals.performSleepSpawning(LWorld;Ljava/util/List;)Z
 pub fn performSleepSpawning(world: *World, players: []const *EntityPlayer) bool {
     var result = false;
+    var finder = Pathfinder.init(world.gpa, world.blockAccess()) catch @panic("OOM");
+    defer finder.deinit();
 
     for (players) |player| {
         const classes = &night_spawn_entities;
@@ -244,9 +235,10 @@ pub fn performSleepSpawning(world: *World, players: []const *EntityPlayer) bool 
                 const entity = s.vtable.create(s.ptr, classes[pick], world) orelse return result;
                 entity.base.setLocationAndAngles(fx, fy, fz, world.rand.nextFloat() * 360.0, 0.0);
                 if (s.vtable.getCanSpawnHere(s.ptr, entity)) {
-                    if (s.vtable.createEntityPathTo(s.ptr, world, entity, player, 32.0)) |path| {
+                    if (finder.createEntityPathTo(&entity.base, &player.base.base, 32.0) catch @panic("OOM")) |path| {
+                        defer path.destroy();
                         if (path.path_length > 1) {
-                            const end = path.func_22328_c();
+                            const end = path.func_22328_c().?;
                             if (java.Math.abs(@as(f64, @floatFromInt(end.x_coord)) - player.base.base.pos_x) < 1.5 and
                                 java.Math.abs(@as(f64, @floatFromInt(end.z_coord)) - player.base.base.pos_z) < 1.5 and
                                 java.Math.abs(@as(f64, @floatFromInt(end.y_coord)) - player.base.base.pos_y) < 1.5)

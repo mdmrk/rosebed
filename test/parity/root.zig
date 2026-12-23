@@ -55,6 +55,7 @@ test {
     _ = @import("NBTBase.zig");
     _ = @import("NextTickListEntry.zig");
     _ = @import("NibbleArray.zig");
+    _ = @import("Pathfinder.zig");
     _ = @import("PistonBlockTextures.zig");
     _ = @import("PlayerController.zig");
     _ = @import("PlayerNBTManager.zig");

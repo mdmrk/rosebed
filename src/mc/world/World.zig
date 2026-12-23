@@ -29,6 +29,8 @@ const ChunkProviderLoadOrGenerate = @import("ChunkProviderLoadOrGenerate.zig");
 const CreatureClass = @import("EnumCreatureType.zig").CreatureClass;
 const Explosion = @import("Explosion.zig");
 const IBlockAccess = @import("IBlockAccess.zig");
+const Pathfinder = @import("../entity/Pathfinder.zig");
+const PathEntity = @import("../entity/PathEntity.zig");
 const IChunkProvider = @import("IChunkProvider.zig");
 const ISaveHandler = @import("ISaveHandler.zig");
 const IWorldAccess = @import("IWorldAccess.zig");
@@ -2167,18 +2169,22 @@ fn pathCache(self: *World, entity: *Entity, radius: i32) ChunkCache {
     return ChunkCache.init(self.gpa, self, x -% radius, y -% radius, z -% radius, x +% radius, y +% radius, z +% radius) catch @panic("OOM");
 }
 
-pub fn getPathToEntity(self: *World, entity: *Entity, _: *Entity, range: f32) ?SpawnerAnimals.PathEntity {
+/// java: World.getPathToEntity(LEntity;LEntity;F)LPathEntity;
+pub fn getPathToEntity(self: *World, entity: *Entity, target: *Entity, range: f32) ?*PathEntity {
     var cache = self.pathCache(entity, int.f2i(range + 16.0));
     defer cache.deinit(self.gpa);
-    // TODO(port: pathfinding) `new Pathfinder(cache).createEntityPathTo(entity, target, range)`.
-    @panic("TODO(port: pathfinding)");
+    var finder = Pathfinder.init(self.gpa, .from(ChunkCache, &cache)) catch @panic("OOM");
+    defer finder.deinit();
+    return finder.createEntityPathTo(entity, target, range) catch @panic("OOM");
 }
 
-pub fn getEntityPathToXYZ(self: *World, entity: *Entity, _: i32, _: i32, _: i32, range: f32) ?SpawnerAnimals.PathEntity {
+/// java: World.getEntityPathToXYZ(LEntity;IIIF)LPathEntity;
+pub fn getEntityPathToXYZ(self: *World, entity: *Entity, x: i32, y: i32, z: i32, range: f32) ?*PathEntity {
     var cache = self.pathCache(entity, int.f2i(range + 8.0));
     defer cache.deinit(self.gpa);
-    // TODO(port: pathfinding) `new Pathfinder(cache).createEntityPathTo(entity, x, y, z, range)`.
-    @panic("TODO(port: pathfinding)");
+    var finder = Pathfinder.init(self.gpa, .from(ChunkCache, &cache)) catch @panic("OOM");
+    defer finder.deinit();
+    return finder.createEntityPathToXYZ(entity, x, y, z, range) catch @panic("OOM");
 }
 
 /// java: World.isBlockProvidingPowerTo(IIII)Z

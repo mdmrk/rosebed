@@ -971,6 +971,10 @@ OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Particle	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+Path	verified	parity:Pathfinder	
+PathEntity	verified	parity:Pathfinder	
+PathPoint	verified	parity:Pathfinder	
+Pathfinder	verified	parity:Pathfinder	
 PistonBlockTextures	ported	-	
 PlayerController	ported	-	
 PlayerController.getBlockReachDistance()F	verified	parity:PlayerController	
@@ -1152,14 +1156,14 @@ World.getChunkFromChunkCoords(II)LChunk;	verified	parity:World
 World.getCollidingBoundingBoxes(LEntity;LAxisAlignedBB;)Ljava/util/List;	verified	parity:World	
 World.getEntitiesWithinAABB(Ljava/lang/Class;LAxisAlignedBB;)Ljava/util/List;	verified	parity:World	
 World.getEntitiesWithinAABBExcludingEntity(LEntity;LAxisAlignedBB;)Ljava/util/List;	verified	parity:World	
-World.getEntityPathToXYZ(LEntity;IIIF)LPathEntity;	blocked	-	Pathfinder is not ported (pathfinding): panics after building the ChunkCache
+World.getEntityPathToXYZ(LEntity;IIIF)LPathEntity;	ported	-	Pathfinder is not ported (pathfinding): panics after building the ChunkCache
 World.getFirstUncoveredBlock(II)I	verified	parity:World	
 World.getFullBlockLightValue(III)I	verified	parity:World	
 World.getHeightValue(II)I	verified	parity:World	
 World.getIsAnyLiquid(LAxisAlignedBB;)Z	verified	parity:World	
 World.getLightBrightness(III)F	verified	parity:World	
 World.getLoadedEntityList()Ljava/util/List;	verified	parity:World	
-World.getPathToEntity(LEntity;LEntity;F)LPathEntity;	blocked	-	Pathfinder is not ported (pathfinding): panics after building the ChunkCache
+World.getPathToEntity(LEntity;LEntity;F)LPathEntity;	ported	-	Pathfinder is not ported (pathfinding): panics after building the ChunkCache
 World.getSavedLightValue(LEnumSkyBlock;III)I	verified	parity:World	
 World.getSpawnPoint()LChunkCoordinates;	verified	parity:World	
 World.getStarBrightness(F)F	verified	parity:World	

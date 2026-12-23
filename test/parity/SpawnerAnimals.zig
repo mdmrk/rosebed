@@ -27,7 +27,6 @@ const Fake = struct {
     entities: std.ArrayList(*Mob) = .empty,
     joined: std.ArrayList(*Mob) = .empty,
     log: std.ArrayList(u8) = .empty,
-    paths: []const i32 = &.{},
 
     const Mob = struct {
         living: mc.EntityLiving = .{},
@@ -85,6 +84,10 @@ const Fake = struct {
             self.players[i].base.base.pos_x = pos[i * 3];
             self.players[i].base.base.pos_y = pos[i * 3 + 1];
             self.players[i].base.base.pos_z = pos[i * 3 + 2];
+            const x = pos[i * 3];
+            const y = pos[i * 3 + 1];
+            const z = pos[i * 3 + 2];
+            self.players[i].base.base.bounding_box = .{ .min_x = x - 0.3, .min_y = y - 1.62, .min_z = z - 0.3, .max_x = x + 0.3, .max_y = y + 0.18, .max_z = z + 0.3 };
             self.player_ptrs[i] = &self.players[i];
         }
     }
@@ -159,6 +162,11 @@ const Fake = struct {
         const self = of(p);
         const e = self.gpa.create(Mob) catch @panic("oom");
         e.* = .{ .class = class };
+        // The sizes of the night spawns, which the path finder reads.
+        if (class == .spider) {
+            e.living.base.width = 1.4;
+            e.living.base.height = 0.9;
+        }
         self.entities.append(self.gpa, e) catch @panic("oom");
         return &e.living;
     }
@@ -193,14 +201,6 @@ const Fake = struct {
 
     fn setFleeceColor(_: *anyopaque, e: *mc.EntityLiving, color: i32) void {
         mob(e).fleece = color;
-    }
-
-    fn createEntityPathTo(p: *anyopaque, _: *World, _: *mc.EntityLiving, _: *mc.EntityPlayer, _: f32) ?Spawner.PathEntity {
-        const self = of(p);
-        const v = self.paths[0..4];
-        self.paths = self.paths[4..];
-        if (v[0] < 0) return null;
-        return .{ .path_length = v[0], .final = .{ .x_coord = v[1], .y_coord = v[2], .z_coord = v[3] } };
     }
 
     fn wakeUpPlayer(p: *anyopaque, player: *mc.EntityPlayer, a: bool, b: bool, c: bool) void {
@@ -266,7 +266,6 @@ test "spawning picks the places and creatures b1.7.3 does" {
         .mountEntity = Fake.mountEntity,
         .getRandomFleeceColor = Fake.getRandomFleeceColor,
         .setFleeceColor = Fake.setFleeceColor,
-        .createEntityPathTo = Fake.createEntityPathTo,
         .wakeUpPlayer = Fake.wakeUpPlayer,
         .playLivingSound = Fake.playLivingSound,
     };
@@ -323,15 +322,12 @@ test "spawning picks the places and creatures b1.7.3 does" {
             world.rand = .init(r.arg(i64, 2));
             var pos: [3]f64 = undefined;
             fake.setPlayers(fixture.parseArray(f64, r.args[3], &pos));
-            var paths: [256]i32 = undefined;
-            fake.paths = fixture.parseArray(i32, r.args[4], &paths);
             const result = Spawner.performSleepSpawning(world, world.playerEntities());
             fake.after();
             try r.expect(bool, 0, result);
             try r.expect(i32, 1, @intCast(fake.joined.items.len));
             try r.expectHashBytes(2, fake.log.items);
             try r.expect(i64, 3, world.rand.nextLong());
-            try std.testing.expectEqual(0, fake.paths.len);
         } else try cov.skip(gpa, &rec);
     }
     try cov.finish();
