@@ -1,9 +1,7 @@
 const side = @import("mc_options").side;
 
+const Container = @import("Container.zig");
 const ItemStack = @import("ItemStack.zig");
-
-// TODO(port: containers)
-const Container = opaque {};
 
 const ICrafting = @This();
 

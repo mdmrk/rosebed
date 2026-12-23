@@ -35,6 +35,11 @@ pub fn dropPlayerItemWithRandomChoice(self: *EntityPlayer, stack: *ItemStack, ra
     @panic("TODO(port: EntityPlayer)");
 }
 
+// TODO(port: EntityPlayer): no marker until the unit is ported.
+pub fn dropPlayerItem(self: *EntityPlayer, stack: *ItemStack) void {
+    self.dropPlayerItemWithRandomChoice(stack, false);
+}
+
 // TODO(port: EntityPlayer): empty in Java, the hook stands for the override of the parity tests.
 pub fn onItemStackChanged(self: *EntityPlayer, stack: ?*ItemStack) void {
     if (self.item_changed_hook) |hook| hook(self, stack);

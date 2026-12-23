@@ -654,6 +654,33 @@ CompressedStreamTools	verified	parity:CompressedStreamTools
 CompressedStreamTools.<init>()V	na	-	empty constructor, static class
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
+Container	ported	-	
+Container.<init>()V	verified	parity:Container	
+Container.addSlot(LSlot;)V	verified	parity:Container	
+Container.func_20110_b(S)V	verified	parity:Container	
+Container.func_20111_a(LInventoryPlayer;)S	verified	parity:Container	
+Container.func_20112_a(II)V	verified	parity:Container	
+Container.func_20113_a(S)V	verified	parity:Container	
+Container.func_27280_a(IIZLEntityPlayer;)LItemStack;	verified	parity:Container	
+Container.func_28125_a(LItemStack;IIZ)V	verified	parity:Container	
+Container.getSlot(I)LSlot;	verified	parity:Container	
+Container.getStackInSlot(I)LItemStack;	verified	parity:Container	
+Container.isUsableByPlayer(LEntityPlayer;)Z	ported	-	abstract: every subclass overrides it
+Container.onCraftGuiClosed(LEntityPlayer;)V	verified	parity:Container	
+Container.onCraftMatrixChanged(LIInventory;)V	verified	parity:Container	
+Container.putStackInSlot(ILItemStack;)V	verified	parity:Container	
+Container.putStacksInSlots([LItemStack;)V	verified	parity:Container	
+Container.updateCraftingResults()V	verified	parity:Container	
+ContainerChest	verified	parity:Container	
+ContainerDispenser	verified	parity:Container	
+ContainerFurnace	ported	-	
+ContainerFurnace.<init>(LInventoryPlayer;LTileEntityFurnace;)V	verified	parity:Container	
+ContainerFurnace.func_20112_a(II)V	verified	parity:Container	
+ContainerFurnace.getStackInSlot(I)LItemStack;	verified	parity:Container	
+ContainerFurnace.isUsableByPlayer(LEntityPlayer;)Z	verified	parity:Container	
+ContainerFurnace.updateCraftingResults()V	verified	parity:Container	
+ContainerPlayer	verified	parity:Container	
+ContainerWorkbench	verified	parity:Container	
 ConvertProgressUpdater	ported	-	
 CraftingManager	verified	parity:CraftingManager	
 DataWatcher	verified	fixture:DataWatcher	

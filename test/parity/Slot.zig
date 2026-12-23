@@ -14,7 +14,7 @@ const Slot = mc.Slot;
 const StatBase = mc.StatBase;
 const AchievementList = mc.AchievementList;
 const StatList = mc.StatList;
-const Container = mc.InventoryCrafting.Container;
+const Container = mc.Container;
 
 var changes: i32 = 0;
 var stats: [16]i32 = undefined;
@@ -103,7 +103,7 @@ test "slots and inventories behave like b1.7.3" {
     var player: Player = .{ .stat_hook = onStat };
     oop.cast(mc.Entity, &player).world_obj = &world;
     oop.cast(mc.Entity, &player).gpa = a;
-    var container: Container = .{ .on_craft_matrix_changed = onChanged };
+    var container: Container = .{ .gpa = a, .matrix_changed_hook = onChanged };
     var inv: [6]IInventory = undefined;
     var crafting: *mc.InventoryCrafting = undefined;
     var result: mc.InventoryCraftResult = undefined;

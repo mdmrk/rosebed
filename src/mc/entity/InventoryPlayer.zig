@@ -27,7 +27,7 @@ pub fn init() InventoryPlayer {
     return .{};
 }
 
-fn owner(self: *InventoryPlayer) *EntityPlayer {
+pub fn owner(self: *InventoryPlayer) *EntityPlayer {
     return @alignCast(@fieldParentPtr("inventory", self));
 }
 

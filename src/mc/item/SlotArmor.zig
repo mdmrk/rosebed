@@ -1,6 +1,7 @@
 const java = @import("java");
 
 const Blocks = @import("../block/Blocks.zig");
+const ContainerPlayer = @import("ContainerPlayer.zig");
 const IInventory = @import("IInventory.zig");
 const ItemArmor = @import("ItemArmor.zig");
 const ItemStack = @import("ItemStack.zig");
@@ -9,9 +10,6 @@ const Slot = @import("Slot.zig");
 const oop = java.oop;
 
 const SlotArmor = @This();
-
-// TODO(port: containers)
-pub const ContainerPlayer = opaque {};
 
 pub const Base = Slot;
 

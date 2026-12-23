@@ -1,19 +1,15 @@
 const std = @import("std");
 
+const java = @import("java");
+
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const Container = @import("Container.zig");
 const IInventory = @import("IInventory.zig");
 const ItemStack = @import("ItemStack.zig");
 
+const oop = java.oop;
+
 const InventoryCrafting = @This();
-
-// TODO(port: containers)
-pub const Container = struct {
-    on_craft_matrix_changed: *const fn (*Container, IInventory) void,
-
-    pub fn onCraftMatrixChanged(self: *Container, inventory: IInventory) void {
-        self.on_craft_matrix_changed(self, inventory);
-    }
-};
 
 gpa: std.mem.Allocator,
 stack_list: []?*ItemStack,
@@ -63,7 +59,7 @@ pub fn decrStackSize(self: *InventoryCrafting, slot: i32, amount: i32) ?*ItemSta
     if (held.*) |stack| {
         if (stack.stack_size <= amount) {
             held.* = null;
-            self.event_handler.onCraftMatrixChanged(IInventory.from(InventoryCrafting, self));
+            oop.virtual(Container, "onCraftMatrixChanged", self.event_handler, .{IInventory.from(InventoryCrafting, self)});
             return stack;
         } else {
             const split = self.gpa.create(ItemStack) catch @panic("OOM");
@@ -72,7 +68,7 @@ pub fn decrStackSize(self: *InventoryCrafting, slot: i32, amount: i32) ?*ItemSta
                 held.* = null;
             }
 
-            self.event_handler.onCraftMatrixChanged(IInventory.from(InventoryCrafting, self));
+            oop.virtual(Container, "onCraftMatrixChanged", self.event_handler, .{IInventory.from(InventoryCrafting, self)});
             return split;
         }
     } else {
@@ -83,7 +79,7 @@ pub fn decrStackSize(self: *InventoryCrafting, slot: i32, amount: i32) ?*ItemSta
 /// java: InventoryCrafting.setInventorySlotContents(ILItemStack;)V
 pub fn setInventorySlotContents(self: *InventoryCrafting, slot: i32, stack: ?*ItemStack) void {
     self.stack_list[@intCast(slot)] = stack;
-    self.event_handler.onCraftMatrixChanged(IInventory.from(InventoryCrafting, self));
+    oop.virtual(Container, "onCraftMatrixChanged", self.event_handler, .{IInventory.from(InventoryCrafting, self)});
 }
 
 /// java: InventoryCrafting.getInventoryStackLimit()I
