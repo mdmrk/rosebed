@@ -37,6 +37,8 @@ pub const Kind = enum {
     living,
     fireball,
     arrow,
+    snowball,
+    egg,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -50,6 +52,8 @@ pub const Kind = enum {
             .player => @import("EntityPlayer.zig"),
             .fireball => @import("EntityFireball.zig"),
             .arrow => @import("EntityArrow.zig"),
+            .snowball => @import("EntitySnowball.zig"),
+            .egg => @import("EntityEgg.zig"),
         };
     }
 };

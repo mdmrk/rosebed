@@ -687,6 +687,18 @@ EntityArrow	verified	parity:EntityArrow
 EntityArrow.onCollideWithPlayer(LEntityPlayer;)V	ported	-	
 EntityBoat	verified	parity:EntityObjects	
 EntityBoat.interact(LEntityPlayer;)Z	ported	-	
+EntityEgg	ported	-	
+EntityEgg.<init>(LWorld;)V	verified	parity:EntitySnowball	
+EntityEgg.<init>(LWorld;DDD)V	verified	parity:EntitySnowball	
+EntityEgg.<init>(LWorld;LEntityLiving;)V	verified	parity:EntitySnowball	
+EntityEgg.entityInit()V	verified	parity:EntitySnowball	
+EntityEgg.getShadowSize()F	verified	parity:EntitySnowball	
+EntityEgg.isInRangeToRenderDist(D)Z	verified	parity:EntitySnowball	
+EntityEgg.onUpdate()V	verified	parity:EntitySnowball	
+EntityEgg.readEntityFromNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
+EntityEgg.setEggHeading(DDDFF)V	verified	parity:EntitySnowball	
+EntityEgg.setVelocity(DDD)V	verified	parity:EntitySnowball	
+EntityEgg.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
 EntityFallingSand	verified	parity:EntityObjects	
 EntityFallingSand.getWorld()LWorld;	ported	-	
 EntityFireball	verified	parity:EntityArrow	
@@ -706,6 +718,18 @@ EntityLiving.getDropItemId()I	ported	-
 EntityLiving.getItemIcon(LItemStack;)I	ported	-	
 EntityLiving.onEntityDeath()V	ported	-	
 EntityLiving.playLivingSound()V	ported	-	
+EntitySnowball	ported	-	
+EntitySnowball.<init>(LWorld;)V	verified	parity:EntitySnowball	
+EntitySnowball.<init>(LWorld;DDD)V	verified	parity:EntitySnowball	
+EntitySnowball.<init>(LWorld;LEntityLiving;)V	verified	parity:EntitySnowball	
+EntitySnowball.entityInit()V	verified	parity:EntitySnowball	
+EntitySnowball.getShadowSize()F	verified	parity:EntitySnowball	
+EntitySnowball.isInRangeToRenderDist(D)Z	verified	parity:EntitySnowball	
+EntitySnowball.onUpdate()V	verified	parity:EntitySnowball	
+EntitySnowball.readEntityFromNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
+EntitySnowball.setSnowballHeading(DDDFF)V	verified	parity:EntitySnowball	
+EntitySnowball.setVelocity(DDD)V	verified	parity:EntitySnowball	
+EntitySnowball.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)

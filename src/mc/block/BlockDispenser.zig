@@ -6,9 +6,11 @@ const oop = java.oop;
 const TileEntityDispenser = @import("TileEntityDispenser.zig");
 
 const EntityArrow = @import("../entity/EntityArrow.zig");
+const EntityEgg = @import("../entity/EntityEgg.zig");
 const EntityItem = @import("../entity/EntityItem.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EntitySnowball = @import("../entity/EntitySnowball.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const Items = @import("../item/Items.zig");
 const ItemStack = @import("../item/ItemStack.zig");
@@ -136,11 +138,15 @@ fn dispenseItem(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand:
             _ = world.entityJoinedWorld(&arrow.base);
             world.playAuxSFX(1002, x, y, z, 0);
         } else if (item_id == Items.id.egg) {
-            // TODO(port: entities-thrown)
-            @panic("TODO(port: entities-thrown)");
+            const egg = EntityEgg.initAt(world, pos_x, pos_y, pos_z);
+            egg.setEggHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
+            _ = world.entityJoinedWorld(&egg.base);
+            world.playAuxSFX(1002, x, y, z, 0);
         } else if (item_id == Items.id.snowball) {
-            // TODO(port: entities-thrown)
-            @panic("TODO(port: entities-thrown)");
+            const snowball = EntitySnowball.initAt(world, pos_x, pos_y, pos_z);
+            snowball.setSnowballHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
+            _ = world.entityJoinedWorld(&snowball.base);
+            world.playAuxSFX(1002, x, y, z, 0);
         } else {
             const entity_item = EntityItem.create(world, pos_x, pos_y - 0.3, pos_z, stack.?.*);
             const spread: f64 = rand.nextDouble() * 0.1 + 0.2;
