@@ -537,3 +537,11 @@ pub fn getChunkFromBlockCoords(_: *World, _: i32, _: i32) *Chunk {
 pub fn getRandomSeed(self: *const World) i64 {
     return self.random_seed;
 }
+
+pub fn onBlockHit(_: *World, _: *EntityPlayer, _: i32, _: i32, _: i32, _: i32) bool {
+    @panic("TODO(port: client-1)");
+}
+
+pub fn func_28106_e(_: *World, _: i32, _: i32, _: i32, _: i32, _: i32) void {
+    @panic("TODO(port: client-1)");
+}

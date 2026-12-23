@@ -10,6 +10,7 @@ const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const StatBase = @import("../stats/StatBase.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
 const EnumStatus = @import("../util/EnumStatus.zig").EnumStatus;
+const Entity = @import("Entity.zig");
 
 const EntityPlayer = @This();
 
@@ -92,4 +93,16 @@ pub fn sleepInBedAt(_: *EntityPlayer, _: i32, _: i32, _: i32) EnumStatus {
 
 pub fn dummy(_: *EntityPlayer) void {
     @panic("TODO(port: client-2)");
+}
+
+pub fn useCurrentItemOnEntity(_: *EntityPlayer, _: *Entity) void {
+    @panic("TODO(port: client-10)");
+}
+
+pub fn attackTargetEntityWithCurrentItem(_: *EntityPlayer, _: *Entity) void {
+    @panic("TODO(port: client-10)");
+}
+
+pub fn destroyCurrentEquippedItem(_: *EntityPlayer) void {
+    @panic("TODO(port: client-10)");
 }

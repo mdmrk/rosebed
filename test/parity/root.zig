@@ -51,6 +51,7 @@ test {
     _ = @import("NextTickListEntry.zig");
     _ = @import("NibbleArray.zig");
     _ = @import("PistonBlockTextures.zig");
+    _ = @import("PlayerController.zig");
     _ = @import("RailLogic.zig");
     _ = @import("RedstoneUpdateInfo.zig");
     _ = @import("RegionFile.zig");

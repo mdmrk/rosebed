@@ -913,6 +913,10 @@ OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Particle	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 PistonBlockTextures	ported	-	
+PlayerController	ported	-	
+PlayerController.getBlockReachDistance()F	verified	parity:PlayerController	
+PlayerController.shouldDrawHUD()Z	verified	parity:PlayerController	
+PlayerControllerSP	ported	-	
 PlayerHash	verified	parity:PlayerHash	
 PlayerHashEntry	ported	-	
 PlayerHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
