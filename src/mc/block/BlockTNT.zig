@@ -51,7 +51,7 @@ pub fn quantityDropped(_: *BlockTNT, _: *java.Random) i32 {
 
 /// java: BlockTNT.onBlockDestroyedByExplosion(LWorld;III)V
 pub fn onBlockDestroyedByExplosion(_: *BlockTNT, world: *World, x: i32, y: i32, z: i32) void {
-    const entity = EntityTNTPrimed.create(
+    const entity = EntityTNTPrimed.initAt(
         world,
         @as(f32, @floatFromInt(x)) + 0.5,
         @as(f32, @floatFromInt(y)) + 0.5,
@@ -67,7 +67,7 @@ pub fn onBlockDestroyedByPlayer(self: *BlockTNT, world: *World, x: i32, y: i32, 
         if ((meta & 1) == 0) {
             self.base.dropBlockAsItem_do(world, x, y, z, ItemStack.init(Blocks.id.tnt, 1, 0));
         } else {
-            const entity = EntityTNTPrimed.create(
+            const entity = EntityTNTPrimed.initAt(
                 world,
                 @as(f32, @floatFromInt(x)) + 0.5,
                 @as(f32, @floatFromInt(y)) + 0.5,

@@ -10,6 +10,7 @@ const BlockFluid = @import("../block/BlockFluid.zig");
 const Blocks = @import("../block/Blocks.zig");
 const Material = @import("../block/Material.zig");
 const Entity = @import("../entity/Entity.zig");
+const EntityLightningBolt = @import("../entity/EntityLightningBolt.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const MapData = @import("../mapdata/MapData.zig");
 const MapStorage = @import("../mapdata/MapStorage.zig");
@@ -137,8 +138,8 @@ chunk_hooks: ?ChunkHooks = null,
 light_hooks: ?LightHooks = null,
 spawn_hooks: ?SpawnHooks = null,
 session_lock: ?*const fn (*World) anyerror!void = null,
-// TODO(port: entities-1) `new EntityLightningBolt(world, x, y, z)`.
-lightning_hook: ?*const fn (*World, f64, f64, f64) *Entity = null,
+// Stands for the path finding overrides of the parity tests; a null target means a block.
+path_hook: ?*const fn (*World, *Entity, ?*Entity, i32, i32, i32, f32) ?*PathEntity = null,
 explosion_hook: ?*const fn (*World, ?*Entity, f64, f64, f64, f32, bool) void = null,
 
 // What ChunkCache and MetadataChunkBlock call, apart from `Hooks` (tests only).
@@ -1911,12 +1912,6 @@ fn nextRandomPos(self: *World) i32 {
     return self.field_9437_g >> 2;
 }
 
-// TODO(port: entities-1) `new EntityLightningBolt(this, x, y, z)`.
-fn newLightningBolt(self: *World, x: f64, y: f64, z: f64) *Entity {
-    const make = self.lightning_hook orelse @panic("TODO(port: entities-1)");
-    return make(self, x, y, z);
-}
-
 /// java: World.updateBlocksAndPlayCaveSounds()V
 pub fn updateBlocksAndPlayCaveSounds(self: *World) void {
     self.positions_to_update.clear(self.gpa);
@@ -1975,7 +1970,8 @@ pub fn updateBlocksAndPlayCaveSounds(self: *World) void {
             const z = base_z +% ((bits >> 8) & 15);
             const y = self.getTopSolidOrLiquidBlock(x, z);
             if (self.canBlockBeRainedOn(x, y, z)) {
-                _ = self.addWeatherEffect(self.newLightningBolt(@floatFromInt(x), @floatFromInt(y), @floatFromInt(z)));
+                const bolt = EntityLightningBolt.init(self, @floatFromInt(x), @floatFromInt(y), @floatFromInt(z));
+                _ = self.addWeatherEffect(oop.cast(Entity, bolt));
                 self.field_27168_f = 2;
             }
         }
@@ -2111,10 +2107,11 @@ pub fn func_698_b(self: *World, x: i32, y: i32, z: i32, tile: *TileEntity) void 
     while (i < self.world_accesses.items.len) : (i += 1) self.world_accesses.items[i].doNothingWithTileEntity(x, y, z, tile);
 }
 
-// `IMob`, `EntityAnimal` and `EntityWaterMob` are assignable from no ported entity class yet.
-fn isCreature(kind: Entity.Kind, _: CreatureClass) bool {
+// `EntityAnimal` and `EntityWaterMob` are assignable from no ported entity class yet.
+fn isCreature(kind: Entity.Kind, class: CreatureClass) bool {
     return switch (kind) {
-        .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish, .living, .fireball, .arrow, .snowball, .egg, .minecart, .painting => false,
+        .slime => class == .imob,
+        .creature, .flying, .lightning_bolt, .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish, .living, .fireball, .arrow, .snowball, .egg, .minecart, .painting => false,
     };
 }
 
@@ -2173,6 +2170,7 @@ fn pathCache(self: *World, entity: *Entity, radius: i32) ChunkCache {
 
 /// java: World.getPathToEntity(LEntity;LEntity;F)LPathEntity;
 pub fn getPathToEntity(self: *World, entity: *Entity, target: *Entity, range: f32) ?*PathEntity {
+    if (self.path_hook) |hook| return hook(self, entity, target, 0, 0, 0, range);
     var cache = self.pathCache(entity, int.f2i(range + 16.0));
     defer cache.deinit(self.gpa);
     var finder = Pathfinder.init(self.gpa, .from(ChunkCache, &cache)) catch @panic("OOM");
@@ -2182,6 +2180,7 @@ pub fn getPathToEntity(self: *World, entity: *Entity, target: *Entity, range: f3
 
 /// java: World.getEntityPathToXYZ(LEntity;IIIF)LPathEntity;
 pub fn getEntityPathToXYZ(self: *World, entity: *Entity, x: i32, y: i32, z: i32, range: f32) ?*PathEntity {
+    if (self.path_hook) |hook| return hook(self, entity, null, x, y, z, range);
     var cache = self.pathCache(entity, int.f2i(range + 8.0));
     defer cache.deinit(self.gpa);
     var finder = Pathfinder.init(self.gpa, .from(ChunkCache, &cache)) catch @panic("OOM");

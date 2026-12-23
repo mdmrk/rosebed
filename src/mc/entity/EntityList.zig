@@ -15,6 +15,7 @@ const EntityMinecart = @import("EntityMinecart.zig");
 const EntityPainting = @import("EntityPainting.zig");
 const EntityPig = @import("EntityPig.zig");
 const EntitySnowball = @import("EntitySnowball.zig");
+const EntitySlime = @import("EntitySlime.zig");
 const EntityTNTPrimed = @import("EntityTNTPrimed.zig");
 
 pub const Mapping = struct {
@@ -51,7 +52,7 @@ pub const mappings = [_]Mapping{
     addMapping(null, "EntitySpider", "Spider", 52), // TODO(port: entities-3)
     addMapping(null, "EntityGiantZombie", "Giant", 53), // TODO(port: entities-2)
     addMapping(null, "EntityZombie", "Zombie", 54), // TODO(port: entities-3)
-    addMapping(null, "EntitySlime", "Slime", 55), // TODO(port: entities-1)
+    addMapping(EntitySlime, "EntitySlime", "Slime", 55),
     addMapping(null, "EntityGhast", "Ghast", 56), // TODO(port: entities-2)
     addMapping(null, "EntityPigZombie", "PigZombie", 57), // TODO(port: entities-3)
     addMapping(EntityPig, "EntityPig", "Pig", 90),
