@@ -718,6 +718,8 @@ EntityLiving.getDropItemId()I	ported	-
 EntityLiving.getItemIcon(LItemStack;)I	ported	-	
 EntityLiving.onEntityDeath()V	ported	-	
 EntityLiving.playLivingSound()V	ported	-	
+EntityMinecart	verified	parity:EntityMinecart	
+EntityMinecart.onInventoryChanged()V	ported	-	
 EntitySnowball	ported	-	
 EntitySnowball.<init>(LWorld;)V	verified	parity:EntitySnowball	
 EntitySnowball.<init>(LWorld;DDD)V	verified	parity:EntitySnowball	

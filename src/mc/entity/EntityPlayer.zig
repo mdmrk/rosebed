@@ -25,6 +25,7 @@ fish_entity: ?*EntityFish = null,
 username: []const u8 = "",
 dimension: i32 = 0,
 stat_hook: ?*const fn (*EntityPlayer, ?*StatBase, i32) void = null,
+chest_gui_hook: ?*const fn (*EntityPlayer, ?IInventory) void = null,
 
 // TODO(port: EntityPlayer)
 pub fn readEntityFromNBT(_: *EntityPlayer, _: *NBTTagCompound) void {
@@ -62,7 +63,8 @@ pub fn displayWorkbenchGUI(_: *EntityPlayer, _: i32, _: i32, _: i32) void {
     @panic("TODO(port: BlockWorkbench)");
 }
 
-pub fn displayGUIChest(_: *EntityPlayer, _: ?IInventory) void {
+pub fn displayGUIChest(self: *EntityPlayer, inventory: ?IInventory) void {
+    if (self.chest_gui_hook) |hook| return hook(self, inventory);
     @panic("TODO(port: EntityPlayer)");
 }
 

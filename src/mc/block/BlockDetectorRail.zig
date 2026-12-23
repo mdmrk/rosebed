@@ -2,14 +2,12 @@ const java = @import("java");
 const oop = java.oop;
 
 const Entity = @import("../entity/Entity.zig");
+const EntityMinecart = @import("../entity/EntityMinecart.zig");
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const World = @import("../world/World.zig");
 const Block = @import("Block.zig");
 const BlockRail = @import("BlockRail.zig");
-
-// TODO(port: EntityMinecart)
-const EntityMinecart = opaque {};
 
 const BlockDetectorRail = @This();
 
