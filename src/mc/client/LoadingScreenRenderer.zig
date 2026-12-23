@@ -1,20 +1,21 @@
 const std = @import("std");
+
 const Minecraft = @import("Minecraft.zig");
 const ScaledResolution = @import("ScaledResolution.zig");
 
 const LoadingScreenRenderer = @This();
 
 field_1004_a: []const u8 = "",
+io: std.Io,
 mc: *Minecraft,
 field_1007_c: []const u8 = "",
-field_1006_d: i64 = 0,
+field_1006_d: i64,
 field_1005_e: bool = false,
 
 /// java: LoadingScreenRenderer.<init>(LMinecraft;)V
-pub fn init(gpa: std.mem.Allocator, mc: *Minecraft) !*LoadingScreenRenderer {
+pub fn init(gpa: std.mem.Allocator, io: std.Io, mc: *Minecraft) !*LoadingScreenRenderer {
     const self = try gpa.create(LoadingScreenRenderer);
-    self.* = .{ .mc = mc };
-    self.field_1006_d = 0;
+    self.* = .{ .io = io, .mc = mc, .field_1006_d = currentTimeMillis(io) };
     return self;
 }
 
@@ -22,11 +23,15 @@ pub fn deinit(self: *LoadingScreenRenderer, gpa: std.mem.Allocator) void {
     gpa.destroy(self);
 }
 
+fn currentTimeMillis(io: std.Io) i64 {
+    return @intCast(@divFloor(std.Io.Clock.now(.real, io).nanoseconds, std.time.ns_per_ms));
+}
+
 /// java: LoadingScreenRenderer.displayLoadingString(Ljava/lang/String;)V
 pub fn displayLoadingString(self: *LoadingScreenRenderer, message: []const u8) void {
     if (!self.mc.running) {
         if (!self.field_1005_e) {
-            @panic("TODO(port: MinecraftError)");
+            @panic("TODO(port: Minecraft)");
         }
     } else {
         self.field_1006_d = 0;
@@ -37,7 +42,7 @@ pub fn displayLoadingString(self: *LoadingScreenRenderer, message: []const u8) v
 }
 
 /// java: LoadingScreenRenderer.func_594_b(Ljava/lang/String;)V
-pub fn func_594_b(self: *LoadingScreenRenderer, _: []const u8) void {
+pub fn resetProgressAndMessage(self: *LoadingScreenRenderer, _: []const u8) void {
     self.field_1005_e = true;
     self.func_597_c(self.field_1007_c);
 }
@@ -46,7 +51,7 @@ pub fn func_594_b(self: *LoadingScreenRenderer, _: []const u8) void {
 pub fn func_597_c(self: *LoadingScreenRenderer, text: []const u8) void {
     if (!self.mc.running) {
         if (!self.field_1005_e) {
-            @panic("TODO(port: MinecraftError)");
+            @panic("TODO(port: Minecraft)");
         }
     } else {
         self.field_1007_c = text;
@@ -65,11 +70,12 @@ pub fn printText(self: *LoadingScreenRenderer, text: []const u8) void {
 pub fn setLoadingProgress(self: *LoadingScreenRenderer, _: i32) void {
     if (!self.mc.running) {
         if (!self.field_1005_e) {
-            @panic("TODO(port: MinecraftError)");
+            @panic("TODO(port: Minecraft)");
         }
     } else {
-        const now: i64 = 0;
-        if (now - self.field_1006_d >= 20) {
+        const now = currentTimeMillis(self.io);
+        if (now -% self.field_1006_d >= 20) {
+            self.field_1006_d = now;
             @panic("TODO(port: render-3)");
         }
     }
