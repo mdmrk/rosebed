@@ -683,6 +683,12 @@ Entity.setSneaking(Z)V	ported	-
 Entity.setWorld(LWorld;)V	ported	-	
 Entity.updateCloak()V	ported	-	
 Entity.writeEntityToNBT(LNBTTagCompound;)V	ported	-	
+EntityList	ported	-	
+EntityList.<clinit>()V	verified	parity:EntityList	
+EntityList.<init>()V	na	-	implicit constructor, the class is never instantiated
+EntityList.addMapping(Ljava/lang/Class;Ljava/lang/String;I)V	verified	parity:EntityList	
+EntityList.getEntityID(LEntity;)I	verified	parity:EntityList	
+EntityList.getEntityString(LEntity;)Ljava/lang/String;	verified	parity:EntityList	
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)

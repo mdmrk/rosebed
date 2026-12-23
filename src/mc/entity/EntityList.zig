@@ -1,18 +1,145 @@
+const std = @import("std");
+
+const java = @import("java");
+const oop = java.oop;
+
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
+const EntityArrow = @import("EntityArrow.zig");
+const EntityBoat = @import("EntityBoat.zig");
+const EntityFallingSand = @import("EntityFallingSand.zig");
+const EntityItem = @import("EntityItem.zig");
+const EntityLiving = @import("EntityLiving.zig");
+const EntityMinecart = @import("EntityMinecart.zig");
+const EntityPainting = @import("EntityPainting.zig");
+const EntityPig = @import("EntityPig.zig");
+const EntitySnowball = @import("EntitySnowball.zig");
+const EntityTNTPrimed = @import("EntityTNTPrimed.zig");
 
-// TODO(port: EntityList) no class is registered yet; `plain` never is.
-pub fn getEntityString(entity: *Entity) ?[]const u8 {
-    return if (entity.kind == .plain) null else @panic("TODO(port: EntityList)");
+pub const Mapping = struct {
+    // null while the class is not ported.
+    class: ?type,
+    java_name: []const u8,
+    name: []const u8,
+    id: i32,
+    // getConstructor().newInstance() of an abstract class throws, which the callers catch.
+    is_abstract: bool = false,
+};
+
+/// java: EntityList.addMapping(Ljava/lang/Class;Ljava/lang/String;I)V
+fn addMapping(class: ?type, java_name: []const u8, name: []const u8, id: i32) Mapping {
+    return .{ .class = class, .java_name = java_name, .name = name, .id = id };
 }
 
-// TODO(port: EntityList) only what TileEntityMobSpawner and ChunkLoader need.
-pub fn createEntityInWorld(_: []const u8, _: *World) ?*Entity {
-    @panic("TODO(port: EntityList)");
+fn addAbstractMapping(class: ?type, java_name: []const u8, name: []const u8, id: i32) Mapping {
+    var mapping = addMapping(class, java_name, name, id);
+    mapping.is_abstract = true;
+    return mapping;
 }
 
-// TODO(port: EntityList)
-pub fn createEntityFromNBT(_: *NBTTagCompound, _: *World) ?*Entity {
-    @panic("TODO(port: EntityList)");
+/// java: EntityList.<clinit>()V
+pub const mappings = [_]Mapping{
+    addMapping(EntityArrow, "EntityArrow", "Arrow", 10),
+    addMapping(EntitySnowball, "EntitySnowball", "Snowball", 11),
+    addMapping(EntityItem, "EntityItem", "Item", 1),
+    addMapping(EntityPainting, "EntityPainting", "Painting", 9),
+    addAbstractMapping(EntityLiving, "EntityLiving", "Mob", 48),
+    addMapping(null, "EntityMob", "Monster", 49), // TODO(port: entities-2)
+    addMapping(null, "EntityCreeper", "Creeper", 50), // TODO(port: entities-3)
+    addMapping(null, "EntitySkeleton", "Skeleton", 51), // TODO(port: entities-3)
+    addMapping(null, "EntitySpider", "Spider", 52), // TODO(port: entities-3)
+    addMapping(null, "EntityGiantZombie", "Giant", 53), // TODO(port: entities-2)
+    addMapping(null, "EntityZombie", "Zombie", 54), // TODO(port: entities-3)
+    addMapping(null, "EntitySlime", "Slime", 55), // TODO(port: entities-1)
+    addMapping(null, "EntityGhast", "Ghast", 56), // TODO(port: entities-2)
+    addMapping(null, "EntityPigZombie", "PigZombie", 57), // TODO(port: entities-3)
+    addMapping(EntityPig, "EntityPig", "Pig", 90),
+    addMapping(null, "EntitySheep", "Sheep", 91), // TODO(port: entities-2)
+    addMapping(null, "EntityCow", "Cow", 92), // TODO(port: entities-2)
+    addMapping(null, "EntityChicken", "Chicken", 93), // TODO(port: entities-2)
+    addMapping(null, "EntitySquid", "Squid", 94), // TODO(port: entities-3)
+    addMapping(null, "EntityWolf", "Wolf", 95), // TODO(port: EntityWolf)
+    addMapping(EntityTNTPrimed, "EntityTNTPrimed", "PrimedTnt", 20),
+    addMapping(EntityFallingSand, "EntityFallingSand", "FallingSand", 21),
+    addMapping(EntityMinecart, "EntityMinecart", "Minecart", 40),
+    addMapping(EntityBoat, "EntityBoat", "Boat", 41),
+};
+
+// The `(World)` constructor is `init` or, where that name has another overload, `initWorld`.
+fn construct(comptime mapping: Mapping, world: *World) ?*Entity {
+    if (mapping.is_abstract) {
+        std.debug.print("java.lang.InstantiationException: {s}\n", .{mapping.java_name});
+        return null;
+    }
+    if (mapping.class) |T| {
+        if (@hasDecl(T, "initWorld")) return oop.cast(Entity, T.initWorld(world));
+        if (@hasDecl(T, "init")) {
+            if (@TypeOf(T.init) == fn (*World) *T) return oop.cast(Entity, T.init(world));
+        }
+    }
+    @panic("TODO(port): no (World) constructor yet for " ++ mapping.java_name);
+}
+
+fn createByName(name: []const u8, world: *World) ?*Entity {
+    inline for (mappings) |mapping| {
+        if (std.mem.eql(u8, mapping.name, name)) return construct(mapping, world);
+    }
+    return null;
+}
+
+/// java: EntityList.createEntityInWorld(Ljava/lang/String;LWorld;)LEntity;
+pub fn createEntityInWorld(name: []const u8, world: *World) ?*Entity {
+    return createByName(name, world);
+}
+
+/// java: EntityList.createEntityFromNBT(LNBTTagCompound;LWorld;)LEntity;
+pub fn createEntityFromNBT(tag: *NBTTagCompound, world: *World) ?*Entity {
+    const entity = createByName(tag.getString("id"), world);
+    if (entity) |e| {
+        e.readFromNBT(tag);
+    } else {
+        std.debug.print("Skipping Entity with id {s}\n", .{tag.getString("id")});
+    }
+
+    return entity;
+}
+
+/// java: EntityList.createEntity(ILWorld;)LEntity; (client only)
+pub fn createEntity(id: i32, world: *World) ?*Entity {
+    const entity: ?*Entity = inline for (mappings) |mapping| {
+        if (mapping.id == id) break construct(mapping, world);
+    } else null;
+
+    if (entity == null) {
+        std.debug.print("Skipping Entity with id {d}\n", .{id});
+    }
+
+    return entity;
+}
+
+const Key = struct { name: []const u8, id: i32 };
+
+// The mapping of the entity's own class, as `getClass()` keys the Java maps.
+fn keyOf(entity: *const Entity) ?Key {
+    switch (entity.kind) {
+        inline else => |k| {
+            const found: ?Key = comptime for (mappings) |mapping| {
+                if (mapping.class) |T| {
+                    if (T == k.Type()) break Key{ .name = mapping.name, .id = mapping.id };
+                }
+            } else null;
+            return found;
+        },
+    }
+}
+
+/// java: EntityList.getEntityID(LEntity;)I
+pub fn getEntityID(entity: *const Entity) i32 {
+    return keyOf(entity).?.id;
+}
+
+/// java: EntityList.getEntityString(LEntity;)Ljava/lang/String;
+pub fn getEntityString(entity: *const Entity) ?[]const u8 {
+    return if (keyOf(entity)) |key| key.name else null;
 }
