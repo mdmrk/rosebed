@@ -5,6 +5,7 @@ const oop = java.oop;
 
 const TileEntityDispenser = @import("TileEntityDispenser.zig");
 
+const EntityArrow = @import("../entity/EntityArrow.zig");
 const EntityItem = @import("../entity/EntityItem.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
@@ -129,8 +130,11 @@ fn dispenseItem(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand:
     } else {
         const item_id = stack.?.item_id;
         if (item_id == Items.id.arrow) {
-            // TODO(port: entities-arrows)
-            @panic("TODO(port: entities-arrows)");
+            const arrow = EntityArrow.initAt(world, pos_x, pos_y, pos_z);
+            arrow.setArrowHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
+            arrow.does_arrow_belong_to_player = true;
+            _ = world.entityJoinedWorld(&arrow.base);
+            world.playAuxSFX(1002, x, y, z, 0);
         } else if (item_id == Items.id.egg) {
             // TODO(port: entities-thrown)
             @panic("TODO(port: entities-thrown)");

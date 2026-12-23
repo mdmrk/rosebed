@@ -139,6 +139,7 @@ spawn_hooks: ?SpawnHooks = null,
 session_lock: ?*const fn (*World) anyerror!void = null,
 // TODO(port: entities-1) `new EntityLightningBolt(world, x, y, z)`.
 lightning_hook: ?*const fn (*World, f64, f64, f64) *Entity = null,
+explosion_hook: ?*const fn (*World, ?*Entity, f64, f64, f64, f32, bool) void = null,
 
 // What ChunkCache and MetadataChunkBlock call, apart from `Hooks` (tests only).
 pub const LightHooks = struct {
@@ -1615,6 +1616,7 @@ pub fn createExplosion(self: *World, exploder: ?*Entity, x: f64, y: f64, z: f64,
 
 /// java: World.newExplosion(LEntity;DDDFZ)LExplosion;
 pub fn newExplosion(self: *World, exploder: ?*Entity, x: f64, y: f64, z: f64, size: f32, flaming: bool) void {
+    if (self.explosion_hook) |hook| return hook(self, exploder, x, y, z, size, flaming);
     const gpa = std.heap.smp_allocator;
     var explosion: Explosion = .init(self, exploder, x, y, z, size);
     defer explosion.deinit(gpa);
@@ -2112,7 +2114,7 @@ pub fn func_698_b(self: *World, x: i32, y: i32, z: i32, tile: *TileEntity) void 
 // `IMob`, `EntityAnimal` and `EntityWaterMob` are assignable from no ported entity class yet.
 fn isCreature(kind: Entity.Kind, _: CreatureClass) bool {
     return switch (kind) {
-        .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish, .living => false,
+        .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish, .living, .fireball, .arrow => false,
     };
 }
 

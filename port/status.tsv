@@ -683,10 +683,13 @@ Entity.setSneaking(Z)V	ported	-
 Entity.setWorld(LWorld;)V	ported	-	
 Entity.updateCloak()V	ported	-	
 Entity.writeEntityToNBT(LNBTTagCompound;)V	ported	-	
+EntityArrow	verified	parity:EntityArrow	
+EntityArrow.onCollideWithPlayer(LEntityPlayer;)V	ported	-	
 EntityBoat	verified	parity:EntityObjects	
 EntityBoat.interact(LEntityPlayer;)Z	ported	-	
 EntityFallingSand	verified	parity:EntityObjects	
 EntityFallingSand.getWorld()LWorld;	ported	-	
+EntityFireball	verified	parity:EntityArrow	
 EntityFish	verified	parity:EntityFish	
 EntityItem	verified	parity:EntityObjects	
 EntityItem.<init>(LWorld;)V	ported	-	

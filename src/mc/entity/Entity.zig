@@ -35,6 +35,8 @@ pub const Kind = enum {
     boat,
     fish,
     living,
+    fireball,
+    arrow,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -46,6 +48,8 @@ pub const Kind = enum {
             .falling_sand => @import("EntityFallingSand.zig"),
             .tnt_primed => @import("EntityTNTPrimed.zig"),
             .player => @import("EntityPlayer.zig"),
+            .fireball => @import("EntityFireball.zig"),
+            .arrow => @import("EntityArrow.zig"),
         };
     }
 };
