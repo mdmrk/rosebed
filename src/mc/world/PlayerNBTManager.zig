@@ -1,5 +1,8 @@
 const std = @import("std");
 
+const oop = @import("java").oop;
+
+const Entity = @import("../entity/Entity.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const CompressedStreamTools = @import("../misc/CompressedStreamTools.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
@@ -70,7 +73,7 @@ fn tryWritePlayerData(self: *PlayerNBTManager, player: *EntityPlayer) !void {
     const io = self.base.io;
     const tag = try NBTTagCompound.init(gpa);
     defer tag.destroy();
-    player.writeToNBT(tag);
+    oop.cast(Entity, player).writeToNBT(tag);
     const tmp = try std.fs.path.join(gpa, &.{ self.base.players_directory, "_tmp_.dat" });
     defer gpa.free(tmp);
     const path = try self.playerPath(player.username);
@@ -94,7 +97,7 @@ pub fn readPlayerData(self: *PlayerNBTManager, player: *EntityPlayer) anyerror!v
     const tag = try self.getPlayerData(player.username);
     if (tag) |t| {
         defer t.destroy();
-        player.readFromNBT(t);
+        oop.cast(Entity, player).readFromNBT(t);
     }
 }
 

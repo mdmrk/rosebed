@@ -26,12 +26,12 @@ username: []const u8 = "",
 dimension: i32 = 0,
 
 // TODO(port: EntityPlayer)
-pub fn readFromNBT(_: *EntityPlayer, _: *NBTTagCompound) void {
+pub fn readEntityFromNBT(_: *EntityPlayer, _: *NBTTagCompound) void {
     @panic("TODO(port: EntityPlayer)");
 }
 
 // TODO(port: EntityPlayer)
-pub fn writeToNBT(_: *EntityPlayer, _: *NBTTagCompound) void {
+pub fn writeEntityToNBT(_: *EntityPlayer, _: *NBTTagCompound) void {
     @panic("TODO(port: EntityPlayer)");
 }
 
@@ -72,11 +72,11 @@ pub fn displayGUIDispenser(_: *EntityPlayer, _: *TileEntityDispenser) void {
 }
 
 pub fn heal(_: *EntityPlayer, _: i32) void {
-    @panic("TODO(port: Entity)");
+    @panic("TODO(port: EntityLiving)");
 }
 
 pub fn getHealth(_: *EntityPlayer) f32 {
-    @panic("TODO(port: Entity)");
+    @panic("TODO(port: EntityLiving)");
 }
 
 pub fn getCurrentEquippedItem(_: *EntityPlayer) ?*ItemStack {

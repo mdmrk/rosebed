@@ -1,5 +1,8 @@
 const std = @import("std");
 
+const oop = @import("java").oop;
+
+const Entity = @import("../entity/Entity.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 
@@ -98,7 +101,7 @@ pub fn getNBTTagCompoundWithPlayer(self: *WorldInfo, gpa: std.mem.Allocator, io:
 
     if (player) |p| {
         player_tag = try NBTTagCompound.init(gpa);
-        p.writeToNBT(player_tag.?);
+        oop.cast(Entity, p).writeToNBT(player_tag.?);
     }
 
     try self.updateTagCompound(io, tag, player_tag);

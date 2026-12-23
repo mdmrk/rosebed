@@ -110,6 +110,7 @@ pub const EmptyChunk = @import("world/EmptyChunk.zig");
 pub const EntityFallingSand = @import("entity/EntityFallingSand.zig");
 pub const EntityItem = @import("entity/EntityItem.zig");
 pub const EntityEgg = @import("entity/EntityEgg.zig");
+pub const EntityLightningBolt = @import("entity/EntityLightningBolt.zig");
 pub const EntitySnowball = @import("entity/EntitySnowball.zig");
 pub const EntityFish = @import("entity/EntityFish.zig");
 pub const EntityMinecart = @import("entity/EntityMinecart.zig");

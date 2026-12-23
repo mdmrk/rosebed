@@ -20,6 +20,7 @@ test {
     _ = @import("Coords.zig");
     _ = @import("DataWatcher.zig");
     _ = @import("EmptyChunk.zig");
+    _ = @import("Entity.zig");
     _ = @import("Enums.zig");
     _ = @import("Explosion.zig");
     _ = @import("Hash.zig");

@@ -408,7 +408,7 @@ pub fn addEntity(self: *Chunk, entity: *Entity) std.mem.Allocator.Error!void {
     const x = MathHelper.floorDouble(entity.pos_x / 16.0);
     const z = MathHelper.floorDouble(entity.pos_z / 16.0);
     if (x != self.x_position or z != self.z_position) {
-        // TODO(port: Entity) Entity.toString, and the stack dump Java prints.
+        // Java prints the default toString of the entity and a stack dump.
         std.debug.print("Wrong location! entity {d}\n", .{entity.entity_id});
     }
 

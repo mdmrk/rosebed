@@ -129,12 +129,11 @@ pub fn func_31010_a(self: *TileEntityPiston, var1: f32, var2: f32) void {
         if (var4.len != 0) {
             field_31018_m.appendSlice(std.heap.page_allocator, var4) catch @panic("OOM");
             for (field_31018_m.items) |var6| {
-                moveEntity(
-                    var6,
+                oop.virtual(Entity, "moveEntity", var6, .{
                     @as(f64, step * @as(f32, @floatFromInt(PistonBlockTextures.field_31056_b[dir]))),
                     @as(f64, step * @as(f32, @floatFromInt(PistonBlockTextures.field_31059_c[dir]))),
                     @as(f64, step * @as(f32, @floatFromInt(PistonBlockTextures.field_31058_d[dir]))),
-                );
+                });
             }
 
             field_31018_m.clearRetainingCapacity();
@@ -197,13 +196,4 @@ pub fn writeToNBT(self: *TileEntityPiston, var1: *NBTTagCompound) void {
     var1.setInteger("facing", self.field_31025_c) catch @panic("OOM");
     var1.setFloat("progress", self.field_31020_l) catch @panic("OOM");
     var1.setBoolean("extending", self.field_31024_i) catch @panic("OOM");
-}
-
-// TODO(port: Entity) Entity.moveEntity is not ported yet.
-fn moveEntity(entity: *Entity, dx: f64, dy: f64, dz: f64) void {
-    _ = entity;
-    _ = dx;
-    _ = dy;
-    _ = dz;
-    @panic("TODO(port: Entity)");
 }

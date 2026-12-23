@@ -18,15 +18,6 @@ var stat_items_used: [32000]?*StatBase = @splat(null);
 var stat_items_broken: [32000]?*StatBase = @splat(null);
 var stat_items_crafted: [32000]?*StatBase = @splat(null);
 
-// TODO(port: Entity): `instanceof EntityPlayer` and the EntityPlayer -> EntityLiving upcast need the entity hierarchy.
-fn asPlayer(_: *Entity) ?*EntityPlayer {
-    @panic("TODO(port: Entity)");
-}
-
-fn playerAsLiving(_: *EntityPlayer) *EntityLiving {
-    @panic("TODO(port: EntityPlayer)");
-}
-
 stack_size: i32 = 0,
 animations_to_go: i32 = 0,
 item_id: i32,
@@ -176,8 +167,8 @@ pub fn damageItem(self: *ItemStack, amount: i32, entity: ?*Entity) void {
         self.item_damage +%= amount;
         if (self.item_damage > self.getMaxDamage()) {
             if (entity) |e| {
-                if (asPlayer(e)) |player| {
-                    player.addStat(stat_items_broken[@intCast(self.item_id)], 1);
+                if (oop.instanceOf(EntityPlayer, e)) {
+                    oop.cast(EntityPlayer, e).addStat(stat_items_broken[@intCast(self.item_id)], 1);
                 }
             }
             self.stack_size -%= 1;
@@ -191,7 +182,7 @@ pub fn damageItem(self: *ItemStack, amount: i32, entity: ?*Entity) void {
 
 /// java: ItemStack.hitEntity(LEntityLiving;LEntityPlayer;)V
 pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer) void {
-    const hit = oop.virtual(Item, "hitEntity", self.getItem(), .{ self, target, playerAsLiving(player) });
+    const hit = oop.virtual(Item, "hitEntity", self.getItem(), .{ self, target, oop.cast(EntityLiving, player) });
     if (hit) {
         player.addStat(stat_items_used[@intCast(self.item_id)], 1);
     }
@@ -200,7 +191,7 @@ pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer)
 // Server name: func_25124_a.
 /// java: ItemStack.onDestroyBlock(IIIILEntityPlayer;)V
 pub fn onDestroyBlock(self: *ItemStack, id: i32, x: i32, y: i32, z: i32, player: *EntityPlayer) void {
-    const destroyed = oop.virtual(Item, "onBlockDestroyed", self.getItem(), .{ self, id, x, y, z, playerAsLiving(player) });
+    const destroyed = oop.virtual(Item, "onBlockDestroyed", self.getItem(), .{ self, id, x, y, z, oop.cast(EntityLiving, player) });
     if (destroyed) {
         player.addStat(stat_items_used[@intCast(self.item_id)], 1);
     }

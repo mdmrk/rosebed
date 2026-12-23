@@ -428,7 +428,7 @@ pub fn emptyMethod1(_: *World) void {}
 /// java: World.spawnPlayerWithLoadedChunks(LEntityPlayer;)V (client only)
 pub fn spawnPlayerWithLoadedChunks(self: *World, player: *EntityPlayer) void {
     if (self.worldInfo().getPlayerNBTTagCompound()) |tag| {
-        player.readFromNBT(tag);
+        oop.cast(Entity, player).readFromNBT(tag);
         self.worldInfo().setPlayerNBTTagCompound(null);
     }
 
