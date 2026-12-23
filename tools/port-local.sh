@@ -518,9 +518,9 @@ for (( ; n < max; n++)); do
   }
   start_msgs
 
-  # Each retry sends only the dossier, the files as they stand and the latest errors, so the
-  # context (and the server's memory) stays bounded however many rounds it takes.
-  ok=""; key=""; stuck=0; quick=""
+  # Each retry sends the dossier, the files as they stand, the latest errors and one line about each
+  # earlier round, so the context (and the server's memory) stays bounded however many rounds it takes.
+  ok=""; quick=""; past=""; declare -A seen=()
   for ((round = 1; round <= rounds; round++)); do
     reply="$(mktemp)"; errors=""
     trace "$unit round $round: asking the model"
@@ -548,17 +548,21 @@ for (( ; n < max; n++)); do
       if ((bad == 0)) && [[ -z "$empty" ]] && errors="$(first_failure)"; then ok=1; break; fi
       errors+="${empty:+${errors:+$'\n'}$empty}"
     fi
-    # The first real error, without its position: the same one three times means no progress. A new
-    # compile error is answered without thinking; one that came back, or a wrong value, with it.
-    last="$key"
+    # The first real error, without its position: three times in all, in a row or not, means no
+    # progress. A new compile error is answered without thinking; one that came back, or a wrong value,
+    # with it.
     key="$(grep -m1 -E 'error: |^error|Exception|expected .*found' <<<"${problems:-$errors}" || head -1 <<<"${problems:-$errors}")"
     echo "   round $round: $(cut -c1-150 <<<"$key")"
+    # What the code said there: the compiler prints it under the error.
+    at="$(grep -m1 -F -A1 -- "$key" <<<"${problems:-$errors}" | sed -n '2{/note:/!s/^ *//p}' | cut -c1-160)"
+    line="- round $round: $(cut -c1-220 <<<"$key")${at:+ — the code was: $at}"
     key="$(sed -E 's/:[0-9]+:[0-9]+:/:/' <<<"$key")"
     # A failed test always has the same first line: the values say whether something changed.
     [[ "$key" == *.test.* ]] && key+=" $(grep -i 'java' <<<"$errors" | cksum)"
     quick=""
-    if [[ "$key" == "$last" ]]; then ((++stuck)); else stuck=1; [[ "$sampling" == '{}' && "$key" == *.zig:*"error: "* ]] && quick=1; fi
-    if ((stuck >= 3)); then
+    times=$(( ${seen["k$key"]:-0} + 1 )); seen["k$key"]=$times
+    ((times == 1)) && [[ "$sampling" == '{}' && "$key" == *.zig:*"error: "* ]] && quick=1
+    if ((times >= 3)); then
       { echo "### round $round: feedback"; echo "${problems}"; echo "${errors:-}"; } >>"$log"; break
     fi
     current="$(mktemp)"; fb="$(mktemp)"
@@ -567,7 +571,13 @@ for (( ; n < max; n++)); do
     done <"$written" >"$current"
     cat "$appended"/* >>"$current" 2>/dev/null
     { echo "The checks failed. Fix the port, never the fixture data."; echo; echo "${problems}"; echo "${errors:-}"
-      timeout 30 python3 tools/port-hints.py <<<"$problems"$'\n'"${errors:-}" 2>/dev/null; } >"$fb"
+      timeout 30 python3 tools/port-hints.py <<<"$problems"$'\n'"${errors:-}" 2>/dev/null
+      if [[ -n "$past" ]]; then
+        echo; echo "Your earlier attempts at this unit failed with these errors. Do not go back to any of those forms:"
+        echo -n "$past"
+        ((times > 1)) && echo "The current error had already come up before: patching it the same way does not work. Find a form that avoids all of them."
+      fi; } >"$fb"
+    past+="$line"$'\n'
     { echo "### round $round: feedback"; cat "$fb"; echo; } >>"$log"
     start_msgs
     add_msg "$msgs" assistant "$current"
