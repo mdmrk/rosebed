@@ -21,6 +21,7 @@ base: EntityLiving = .{},
 inventory: InventoryPlayer = .{},
 fish_entity: ?*EntityFish = null,
 username: []const u8 = "",
+dimension: i32 = 0,
 
 // TODO(port: EntityPlayer)
 pub fn readFromNBT(_: *EntityPlayer, _: *NBTTagCompound) void {

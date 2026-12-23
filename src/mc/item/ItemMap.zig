@@ -38,7 +38,7 @@ pub fn func_28013_a(_: *ItemMap, damage_in: i32, world: *World) *MapData {
 
     const unique = world.getUniqueDataId("map");
     const name = std.fmt.bufPrint(&buf, "map_{d}", .{unique}) catch unreachable;
-    const data = MapData.init(name);
+    const data = MapData.init(world.mapStorage().gpa, name) catch @panic("OutOfMemory");
     world.setItemData(name, data);
     return data;
 }
@@ -52,12 +52,12 @@ pub fn func_28012_a(_: *ItemMap, stack: *ItemStack, world: *World) *MapData {
 
     stack.setItemDamage(world.getUniqueDataId("map"));
     const name = std.fmt.bufPrint(&buf, "map_{d}", .{stack.getItemDamage()}) catch unreachable;
-    const data = MapData.init(name);
+    const data = MapData.init(world.mapStorage().gpa, name) catch @panic("OutOfMemory");
     data.center_x = world.worldInfo().getSpawnX();
     data.center_z = world.worldInfo().getSpawnZ();
     data.scale = 3;
     data.world_type = int.i2b(@backingInt(world.worldProvider().world_type));
-    data.markDirty();
+    data.base.markDirty();
     world.setItemData(name, data);
     return data;
 }
@@ -222,13 +222,13 @@ pub fn onCreated(_: *ItemMap, stack: *ItemStack, world: *World, player: *EntityP
     stack.setItemDamage(world.getUniqueDataId("map"));
     var buf: [16]u8 = undefined;
     const name = std.fmt.bufPrint(&buf, "map_{d}", .{stack.getItemDamage()}) catch unreachable;
-    const data = MapData.init(name);
+    const data = MapData.init(world.mapStorage().gpa, name) catch @panic("OutOfMemory");
     world.setItemData(name, data);
     data.center_x = MathHelper.floorDouble(@as(f64, player.base.base.pos_x));
     data.center_z = MathHelper.floorDouble(@as(f64, player.base.base.pos_z));
     data.scale = 3;
     data.world_type = int.i2b(@backingInt(world.worldProvider().world_type));
-    data.markDirty();
+    data.base.markDirty();
 }
 
 /// java: ItemMap.func_28022_b(LItemStack;LWorld;LEntityPlayer;)LPacket;

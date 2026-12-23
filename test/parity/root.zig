@@ -43,6 +43,9 @@ test {
     _ = @import("JavaMath.zig");
     _ = @import("JavaRandom.zig");
     _ = @import("JavaString.zig");
+    _ = @import("MapData.zig");
+    _ = @import("MapInfo.zig");
+    _ = @import("MapStorage.zig");
     _ = @import("MathHelper.zig");
     _ = @import("MetadataChunkBlock.zig");
     _ = @import("MovementInputFromOptions.zig");

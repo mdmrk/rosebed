@@ -12,6 +12,7 @@ const Vec3D = @import("../util/Vec3D.zig");
 const IBlockAccess = @import("IBlockAccess.zig");
 const Chunk = @import("Chunk.zig");
 const MapData = @import("../mapdata/MapData.zig");
+const MapStorage = @import("../mapdata/MapStorage.zig");
 const WorldInfo = @import("WorldInfo.zig");
 const WorldProvider = @import("WorldProvider.zig");
 
@@ -40,6 +41,8 @@ provider: ?*WorldProvider = null,
 chunk_hooks: ?ChunkHooks = null,
 light_hooks: ?LightHooks = null,
 skylight_subtracted: i32 = 0,
+// TODO(port: World) creates it from the save handler.
+map_storage: ?*MapStorage = null,
 // TODO(port: World) loads it from the save handler.
 world_info: ?*WorldInfo = null,
 // `saveHandler.checkSessionLock` until World is ported (tests only).
@@ -518,16 +521,21 @@ pub fn worldProvider(self: *World) *WorldProvider {
     return self.provider orelse @panic("TODO(port: worldprovider)");
 }
 
-pub fn loadItemData(_: *World, _: type, _: []const u8) ?*MapData {
-    @panic("TODO(port: mapdata)");
+pub fn mapStorage(self: *World) *MapStorage {
+    return self.map_storage orelse @panic("TODO(port: World)");
 }
 
-pub fn setItemData(_: *World, _: []const u8, _: *MapData) void {
-    @panic("TODO(port: mapdata)");
+pub fn loadItemData(self: *World, comptime T: type, name: []const u8) ?*T {
+    const data = self.mapStorage().loadData(T, name) catch @panic("OutOfMemory");
+    return oop.cast(T, data orelse return null);
 }
 
-pub fn getUniqueDataId(_: *World, _: []const u8) i32 {
-    @panic("TODO(port: mapdata)");
+pub fn setItemData(self: *World, name: []const u8, data: *MapData) void {
+    self.mapStorage().setData(name, &data.base) catch @panic("OutOfMemory");
+}
+
+pub fn getUniqueDataId(self: *World, name: []const u8) i32 {
+    return self.mapStorage().getUniqueDataId(name) catch @panic("OutOfMemory");
 }
 
 pub fn getChunkFromBlockCoords(_: *World, _: i32, _: i32) *Chunk {

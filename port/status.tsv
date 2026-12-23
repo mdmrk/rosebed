@@ -837,6 +837,17 @@ MCHashEntry	ported	-
 MCHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
 MapColor	verified	parity:Registry1	
+MapCoord	verified	parity:MapData	
+MapData	verified	parity:MapData	
+MapData.func_28154_a(LItemStack;LWorld;LEntityPlayer;)[B	verified	parity:MapInfo	
+MapDataBase.<init>(Ljava/lang/String;)V	verified	parity:MapData
+MapDataBase.func_28147_b(LNBTTagCompound;)V	na	-	server name of writeToNBT
+MapDataBase.func_28148_a(LNBTTagCompound;)V	na	-	server name of readFromNBT
+MapDataBase.isDirty()Z	verified	parity:MapData
+MapDataBase.markDirty()V	verified	parity:MapData
+MapDataBase.readFromNBT(LNBTTagCompound;)V	na	-	abstract, MapData overrides
+MapDataBase.setDirty(Z)V	verified	parity:MapData
+MapDataBase.writeToNBT(LNBTTagCompound;)V	na	-	abstract, MapData overrides
 MapGenBase.<init>()V	verified	parity:TerrainBehaviour	
 MapGenBase.func_867_a(LIChunkProvider;LWorld;II[B)V	verified	parity:TerrainBehaviour	
 MapGenBase.func_868_a(LWorld;IIII[B)V	verified	parity:TerrainBehaviour	
@@ -845,6 +856,9 @@ MapGenCaves.func_868_a(LWorld;IIII[B)V	verified	parity:TerrainBehaviour
 MapGenCaves.func_870_a(II[BDDD)V	verified	parity:TerrainBehaviour	
 MapGenCaves.releaseEntitySkin(II[BDDDFFFIID)V	verified	parity:TerrainBehaviour	
 MapGenCavesHell	verified	parity:TerrainBehaviour	
+MapInfo.<init>(LMapData;LEntityPlayer;)V	verified	parity:MapData	
+MapInfo.func_28118_a(LItemStack;)[B	verified	parity:MapInfo	
+MapStorage	verified	parity:MapStorage	
 Material	verified	parity:Registry1	
 MaterialLiquid	verified	parity:Registry1	
 MaterialLogic	verified	parity:Registry1	
