@@ -238,7 +238,7 @@ test "spawning picks the places and creatures b1.7.3 does" {
         fake.log.deinit(gpa);
         Spawner.eligible_chunks_for_spawning.deinit(gpa);
         Spawner.eligible_chunks_for_spawning = .empty;
-        Spawner.unported = null;
+        Spawner.test_hooks = null;
     }
 
     var hooks: World.Hooks.VTable = undefined;
@@ -252,7 +252,7 @@ test "spawning picks the places and creatures b1.7.3 does" {
         .getClosestPlayer = Fake.getClosestPlayer,
         .playerEntities = Fake.playerEntities,
     };
-    const unported: Spawner.Unported.VTable = .{
+    const class_hooks: Spawner.TestHooks.VTable = .{
         .create = Fake.create,
         .classOf = Fake.classOf,
         .getCanSpawnHere = Fake.getCanSpawnHere,
@@ -265,7 +265,7 @@ test "spawning picks the places and creatures b1.7.3 does" {
     const world = &fake.world;
     world.hooks = .{ .ptr = &fake, .vtable = &hooks };
     world.spawn_hooks = .{ .ptr = &fake, .vtable = &spawn_hooks };
-    Spawner.unported = .{ .ptr = &fake, .vtable = &unported };
+    Spawner.test_hooks = .{ .ptr = &fake, .vtable = &class_hooks };
 
     var it = fixture.iter(@embedFile("fixtures/SpawnerAnimals.tsv"));
     while (it.next()) |rec| {

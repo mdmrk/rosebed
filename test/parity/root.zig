@@ -23,6 +23,7 @@ test {
     _ = @import("Entity.zig");
     _ = @import("EntityArrow.zig");
     _ = @import("EntityCreature.zig");
+    _ = @import("EntityCreeper.zig");
     _ = @import("EntityFish.zig");
     _ = @import("EntityList.zig");
     _ = @import("EntityLiving.zig");

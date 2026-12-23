@@ -30,19 +30,19 @@ fn bits32(v: f32) u32 {
     return if (std.math.isNan(v)) 0x7fc00000 else @bitCast(v);
 }
 
-fn expectFloats(r: *const fixture.Record, i: usize, actual: []const f32) !void {
+pub fn expectFloats(r: *const fixture.Record, i: usize, actual: []const f32) !void {
     var buf: [16]f32 = undefined;
     const expected = fixture.parseArray(f32, r.rets[i], &buf);
     try std.testing.expectEqual(expected.len, actual.len);
     for (actual, expected) |a, e| try std.testing.expectEqual(bits32(e), bits32(a));
 }
 
-fn expectInts(r: *const fixture.Record, i: usize, actual: []const i32) !void {
+pub fn expectInts(r: *const fixture.Record, i: usize, actual: []const i32) !void {
     var buf: [256]i32 = undefined;
     try std.testing.expectEqualSlices(i32, fixture.parseArray(i32, r.rets[i], &buf), actual);
 }
 
-const Fake = struct {
+pub const Fake = struct {
     world: World,
     salt: i32 = 0,
     density: i32 = 1,
@@ -53,19 +53,19 @@ const Fake = struct {
     items: std.ArrayList(*mc.EntityItem) = .empty,
     fireballs: std.ArrayList(*mc.EntityFireball) = .empty,
 
-    fn from(p: *anyopaque) *Fake {
+    pub fn from(p: *anyopaque) *Fake {
         return @ptrCast(@alignCast(p));
     }
 
-    fn print(self: *Fake, comptime format: []const u8, args: anytype) void {
+    pub fn print(self: *Fake, comptime format: []const u8, args: anytype) void {
         self.log.print(gpa, format, args) catch @panic("OOM");
     }
 
-    fn hash(p: *anyopaque, x: i32, y: i32, z: i32, k: i32) i32 {
+    pub fn hash(p: *anyopaque, x: i32, y: i32, z: i32, k: i32) i32 {
         return noise(x, y, z, from(p).salt +% k);
     }
 
-    fn getBlockId(p: *anyopaque, x: i32, y: i32, z: i32) i32 {
+    pub fn getBlockId(p: *anyopaque, x: i32, y: i32, z: i32) i32 {
         if (y < 0 or y >= 128) return 0;
         const h = hash(p, x, y, z, 0);
         if (y < 64) {
@@ -74,28 +74,28 @@ const Fake = struct {
         }
         return if (@mod(h, from(p).density) == 0) 1 else 0;
     }
-    fn getBlockMetadata(_: *anyopaque, _: i32, _: i32, _: i32) i32 {
+    pub fn getBlockMetadata(_: *anyopaque, _: i32, _: i32, _: i32) i32 {
         return 0;
     }
-    fn checkChunksExist(_: *anyopaque, _: i32, _: i32, _: i32, _: i32, _: i32, _: i32) bool {
+    pub fn checkChunksExist(_: *anyopaque, _: i32, _: i32, _: i32, _: i32, _: i32, _: i32) bool {
         return true;
     }
-    fn canBlockBeRainedOn(_: *anyopaque, _: i32, _: i32, _: i32) bool {
+    pub fn canBlockBeRainedOn(_: *anyopaque, _: i32, _: i32, _: i32) bool {
         return false;
     }
-    fn getLightBrightness(p: *anyopaque, x: i32, y: i32, z: i32) f32 {
+    pub fn getLightBrightness(p: *anyopaque, x: i32, y: i32, z: i32) f32 {
         return @as(f32, @floatFromInt(java.int.iushr(hash(p, x, y, z, 1), 7) & 15)) / 15.0;
     }
-    fn getBlockLightValue(p: *anyopaque, x: i32, y: i32, z: i32) i32 {
+    pub fn getBlockLightValue(p: *anyopaque, x: i32, y: i32, z: i32) i32 {
         return @max(0, (java.int.iushr(hash(p, x, y, z, 2), 5) & 15) - from(p).world.skylight_subtracted);
     }
-    fn getFullBlockLightValue(p: *anyopaque, x: i32, y: i32, z: i32) i32 {
+    pub fn getFullBlockLightValue(p: *anyopaque, x: i32, y: i32, z: i32) i32 {
         return java.int.iushr(hash(p, x, y, z, 3), 5) & 15;
     }
-    fn getSavedLightValue(p: *anyopaque, _: mc.EnumSkyBlock, x: i32, y: i32, z: i32) i32 {
+    pub fn getSavedLightValue(p: *anyopaque, _: mc.EnumSkyBlock, x: i32, y: i32, z: i32) i32 {
         return java.int.iushr(hash(p, x, y, z, 4), 5) & 31;
     }
-    fn rayTrace(p: *anyopaque, a: Vec3D, b: Vec3D, _: bool) ?mc.MovingObjectPosition {
+    pub fn rayTrace(p: *anyopaque, a: Vec3D, b: Vec3D, _: bool) ?mc.MovingObjectPosition {
         from(p).print("t {x:0>16} {x:0>16} {x:0>16} {x:0>16} {x:0>16} {x:0>16};", .{ bits(a.x_coord), bits(a.y_coord), bits(a.z_coord), bits(b.x_coord), bits(b.y_coord), bits(b.z_coord) });
         const x = java.int.d2i(@floor(b.x_coord));
         const y = java.int.d2i(@floor(b.y_coord));
@@ -103,13 +103,13 @@ const Fake = struct {
         if (@mod(hash(p, x, y, z, 5), 4) != 0) return null;
         return mc.MovingObjectPosition.initTile(x, y, z, 1, a);
     }
-    fn spawnParticle(p: *anyopaque, name: []const u8, x: f64, y: f64, z: f64, dx: f64, dy: f64, dz: f64) void {
+    pub fn spawnParticle(p: *anyopaque, name: []const u8, x: f64, y: f64, z: f64, dx: f64, dy: f64, dz: f64) void {
         from(p).print("p {s} {x:0>16} {x:0>16} {x:0>16} {x:0>16} {x:0>16} {x:0>16};", .{ name, bits(x), bits(y), bits(z), bits(dx), bits(dy), bits(dz) });
     }
-    fn playSoundAtEntity(p: *anyopaque, _: *Entity, name: []const u8, volume: f32, pitch: f32) void {
+    pub fn playSoundAtEntity(p: *anyopaque, _: *Entity, name: []const u8, volume: f32, pitch: f32) void {
         from(p).print("a {s} {x:0>8} {x:0>8};", .{ name, bits32(volume), bits32(pitch) });
     }
-    fn getEntities(p: *anyopaque, skip: ?*Entity, _: *mc.AxisAlignedBB) []const *Entity {
+    pub fn getEntities(p: *anyopaque, skip: ?*Entity, _: *mc.AxisAlignedBB) []const *Entity {
         const w = from(p);
         var n: usize = 0;
         for (w.near[0..w.near_len]) |e| if (e != skip) {
@@ -118,7 +118,7 @@ const Fake = struct {
         };
         return w.listed[0..n];
     }
-    fn joined(p: *anyopaque, e: *Entity) bool {
+    pub fn joined(p: *anyopaque, e: *Entity) bool {
         const w = from(p);
         if (e.kind == .item) {
             const item = oop.cast(mc.EntityItem, e);
@@ -130,18 +130,18 @@ const Fake = struct {
         }
         return true;
     }
-    fn chunkExists(_: *anyopaque, _: i32, _: i32) bool {
+    pub fn chunkExists(_: *anyopaque, _: i32, _: i32) bool {
         return true;
     }
 
-    fn drop(self: *Fake) void {
+    pub fn drop(self: *Fake) void {
         for (self.items.items) |i| i.destroy();
         self.items.clearRetainingCapacity();
         for (self.fireballs.items) |f| f.destroy();
         self.fireballs.clearRetainingCapacity();
     }
 
-    fn state(self: *Fake, r: *const fixture.Record, first: usize, living: *Living) !void {
+    pub fn state(self: *Fake, r: *const fixture.Record, first: usize, living: *Living) !void {
         const e = &living.base;
         const b = e.bounding_box;
         try r.expectHashDoubles(first, &.{ e.pos_x, e.pos_y, e.pos_z, e.motion_x, e.motion_y, e.motion_z, b.min_x, b.min_y, b.min_z, b.max_x, b.max_y, b.max_z });
@@ -180,7 +180,7 @@ const Fake = struct {
 };
 
 // The seed `new Random()` mixes is a multiple of this odd number; its inverse picks the multiple.
-fn chooseUnseeded(seed: i64) void {
+pub fn chooseUnseeded(seed: i64) void {
     const step: u64 = 1181783497276652981;
     var inverse: u64 = 1;
     for (0..6) |_| inverse *%= 2 -% step *% inverse;

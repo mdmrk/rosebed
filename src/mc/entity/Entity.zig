@@ -52,6 +52,13 @@ pub const Kind = enum {
     cow,
     sheep,
     wolf,
+    creeper,
+    skeleton,
+    spider,
+    squid,
+    pig,
+    pig_zombie,
+    zombie,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -80,6 +87,13 @@ pub const Kind = enum {
             .cow => @import("EntityCow.zig"),
             .sheep => @import("EntitySheep.zig"),
             .wolf => @import("EntityWolf.zig"),
+            .creeper => @import("EntityCreeper.zig"),
+            .skeleton => @import("EntitySkeleton.zig"),
+            .spider => @import("EntitySpider.zig"),
+            .squid => @import("EntitySquid.zig"),
+            .pig => @import("EntityPig.zig"),
+            .pig_zombie => @import("EntityPigZombie.zig"),
+            .zombie => @import("EntityZombie.zig"),
         };
     }
 };

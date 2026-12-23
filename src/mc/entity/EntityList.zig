@@ -24,6 +24,12 @@ const EntitySnowball = @import("EntitySnowball.zig");
 const EntitySlime = @import("EntitySlime.zig");
 const EntityTNTPrimed = @import("EntityTNTPrimed.zig");
 const EntityWolf = @import("EntityWolf.zig");
+const EntityCreeper = @import("EntityCreeper.zig");
+const EntityPigZombie = @import("EntityPigZombie.zig");
+const EntitySkeleton = @import("EntitySkeleton.zig");
+const EntitySpider = @import("EntitySpider.zig");
+const EntitySquid = @import("EntitySquid.zig");
+const EntityZombie = @import("EntityZombie.zig");
 
 pub const Mapping = struct {
     // null while the class is not ported.
@@ -54,19 +60,19 @@ pub const mappings = [_]Mapping{
     addMapping(EntityPainting, "EntityPainting", "Painting", 9),
     addAbstractMapping(EntityLiving, "EntityLiving", "Mob", 48),
     addMapping(EntityMob, "EntityMob", "Monster", 49),
-    addMapping(null, "EntityCreeper", "Creeper", 50), // TODO(port: entities-3)
-    addMapping(null, "EntitySkeleton", "Skeleton", 51), // TODO(port: entities-3)
-    addMapping(null, "EntitySpider", "Spider", 52), // TODO(port: entities-3)
+    addMapping(EntityCreeper, "EntityCreeper", "Creeper", 50),
+    addMapping(EntitySkeleton, "EntitySkeleton", "Skeleton", 51),
+    addMapping(EntitySpider, "EntitySpider", "Spider", 52),
     addMapping(EntityGiantZombie, "EntityGiantZombie", "Giant", 53),
-    addMapping(null, "EntityZombie", "Zombie", 54), // TODO(port: entities-3)
+    addMapping(EntityZombie, "EntityZombie", "Zombie", 54),
     addMapping(EntitySlime, "EntitySlime", "Slime", 55),
     addMapping(EntityGhast, "EntityGhast", "Ghast", 56),
-    addMapping(null, "EntityPigZombie", "PigZombie", 57), // TODO(port: entities-3)
+    addMapping(EntityPigZombie, "EntityPigZombie", "PigZombie", 57),
     addMapping(EntityPig, "EntityPig", "Pig", 90),
     addMapping(EntitySheep, "EntitySheep", "Sheep", 91),
     addMapping(EntityCow, "EntityCow", "Cow", 92),
     addMapping(EntityChicken, "EntityChicken", "Chicken", 93),
-    addMapping(null, "EntitySquid", "Squid", 94), // TODO(port: entities-3)
+    addMapping(EntitySquid, "EntitySquid", "Squid", 94),
     addMapping(EntityWolf, "EntityWolf", "Wolf", 95),
     addMapping(EntityTNTPrimed, "EntityTNTPrimed", "PrimedTnt", 20),
     addMapping(EntityFallingSand, "EntityFallingSand", "FallingSand", 21),

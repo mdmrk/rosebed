@@ -33,7 +33,6 @@ pub fn hitEntity(self: *ItemSaddle, stack: *ItemStack, target: *EntityLiving, _:
     return true;
 }
 
-// TODO(port: entities-3) `entity instanceof EntityPig`.
-fn asPig(_: *EntityLiving) ?*EntityPig {
-    @panic("TODO(port: entities-3)");
+fn asPig(entity: *EntityLiving) ?*EntityPig {
+    return if (oop.instanceOf(EntityPig, entity)) oop.cast(EntityPig, entity) else null;
 }

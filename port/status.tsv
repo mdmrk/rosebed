@@ -691,6 +691,7 @@ EntityBoat.interact(LEntityPlayer;)Z	ported	-
 EntityChicken	verified	parity:EntityMob	
 EntityCow	verified	parity:EntityMob	
 EntityCreature	verified	parity:EntityCreature	
+EntityCreeper	verified	parity:EntityCreeper	
 EntityEgg	ported	-	
 EntityEgg.<init>(LWorld;)V	verified	parity:EntitySnowball	
 EntityEgg.<init>(LWorld;DDD)V	verified	parity:EntitySnowball	
@@ -731,7 +732,11 @@ EntityMinecart	verified	parity:EntityMinecart
 EntityMinecart.onInventoryChanged()V	ported	-	
 EntityMob	verified	parity:EntityMob	
 EntityPainting	verified	parity:EntityPainting	
+EntityPig	verified	parity:EntityCreeper	
+EntityPig.fall(F)V	ported	-	
+EntityPigZombie	verified	parity:EntityCreeper	
 EntitySheep	verified	parity:EntityMob	
+EntitySkeleton	verified	parity:EntityCreeper	
 EntitySlime	verified	parity:EntityCreature	
 EntitySnowball	ported	-	
 EntitySnowball.<init>(LWorld;)V	verified	parity:EntitySnowball	
@@ -745,10 +750,13 @@ EntitySnowball.readEntityFromNBT(LNBTTagCompound;)V	verified	parity:EntitySnowba
 EntitySnowball.setSnowballHeading(DDDFF)V	verified	parity:EntitySnowball	
 EntitySnowball.setVelocity(DDD)V	verified	parity:EntitySnowball	
 EntitySnowball.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
+EntitySpider	verified	parity:EntityCreeper	
+EntitySquid	verified	parity:EntityCreeper	
 EntityTNTPrimed	verified	parity:EntityCreature	
 EntityWaterMob	verified	parity:EntityMob	
 EntityWeatherEffect	verified	parity:EntityCreature	
 EntityWolf	verified	parity:EntityWolf	
+EntityZombie	verified	parity:EntityCreeper	
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)

@@ -5,9 +5,22 @@ const oop = java.oop;
 
 const BlockBed = @import("../block/BlockBed.zig");
 const Material = @import("../block/Material.zig");
+const Entity = @import("../entity/Entity.zig");
+const EntityChicken = @import("../entity/EntityChicken.zig");
+const EntityCow = @import("../entity/EntityCow.zig");
+const EntityCreeper = @import("../entity/EntityCreeper.zig");
+const EntityGhast = @import("../entity/EntityGhast.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
+const EntityPig = @import("../entity/EntityPig.zig");
+const EntityPigZombie = @import("../entity/EntityPigZombie.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const EntitySheep = @import("../entity/EntitySheep.zig");
+const EntitySkeleton = @import("../entity/EntitySkeleton.zig");
+const EntitySlime = @import("../entity/EntitySlime.zig");
+const EntitySpider = @import("../entity/EntitySpider.zig");
+const EntitySquid = @import("../entity/EntitySquid.zig");
+const EntityWolf = @import("../entity/EntityWolf.zig");
+const EntityZombie = @import("../entity/EntityZombie.zig");
 const ChunkCoordIntPair = @import("../util/ChunkCoordIntPair.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
 const ChunkPosition = @import("../util/ChunkPosition.zig");
@@ -20,9 +33,8 @@ const Pathfinder = @import("../entity/Pathfinder.zig");
 
 const EntityClass = SpawnListEntry.EntityClass;
 
-// TODO(port: entities-3): what the spawner asks of classes that are not
-// ported yet. Only the parity tests provide it.
-pub const Unported = struct {
+// Lets the parity test stand in for the entity classes.
+pub const TestHooks = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
 
@@ -39,10 +51,75 @@ pub const Unported = struct {
     };
 };
 
-pub var unported: ?Unported = null;
+pub var test_hooks: ?TestHooks = null;
 
-fn stubs() Unported {
-    return unported orelse @panic("TODO(port: entities-3)");
+fn ClassType(comptime class: EntityClass) type {
+    return switch (class) {
+        .spider => EntitySpider,
+        .zombie => EntityZombie,
+        .skeleton => EntitySkeleton,
+        .creeper => EntityCreeper,
+        .slime => EntitySlime,
+        .sheep => EntitySheep,
+        .pig => EntityPig,
+        .chicken => EntityChicken,
+        .cow => EntityCow,
+        .squid => EntitySquid,
+        .wolf => EntityWolf,
+        .ghast => EntityGhast,
+        .pig_zombie => EntityPigZombie,
+    };
+}
+
+fn create(class: EntityClass, world: *World) ?*EntityLiving {
+    if (test_hooks) |h| return h.vtable.create(h.ptr, class, world);
+    return switch (class) {
+        inline else => |c| oop.cast(EntityLiving, ClassType(c).init(world)),
+    };
+}
+
+fn isClass(entity: *EntityLiving, comptime class: EntityClass) bool {
+    if (test_hooks) |h| return h.vtable.classOf(h.ptr, entity) == class;
+    return oop.instanceOf(ClassType(class), entity);
+}
+
+// An entity that never joined the world, which Java leaves to the collector.
+fn discard(entity: *EntityLiving) void {
+    if (test_hooks != null) return;
+    switch (entity.base.kind) {
+        inline .spider, .zombie, .skeleton, .creeper, .slime, .sheep, .pig, .chicken, .cow, .squid, .wolf, .ghast, .pig_zombie => |k| k.Type().destroy(oop.cast(k.Type(), &entity.base)),
+        else => unreachable,
+    }
+}
+
+fn getCanSpawnHere(entity: *EntityLiving) bool {
+    if (test_hooks) |h| return h.vtable.getCanSpawnHere(h.ptr, entity);
+    return oop.virtual(EntityLiving, "getCanSpawnHere", entity, .{});
+}
+
+fn getMaxSpawnedInChunk(entity: *EntityLiving) i32 {
+    if (test_hooks) |h| return h.vtable.getMaxSpawnedInChunk(h.ptr, entity);
+    return oop.virtual(EntityLiving, "getMaxSpawnedInChunk", entity, .{});
+}
+
+fn mountEntity(rider: *EntityLiving, mount: *EntityLiving) void {
+    if (test_hooks) |h| return h.vtable.mountEntity(h.ptr, rider, mount);
+    oop.virtual(Entity, "mountEntity", &rider.base, .{&mount.base});
+}
+
+fn setFleeceColor(entity: *EntityLiving, color: i32) void {
+    if (test_hooks) |h| return h.vtable.setFleeceColor(h.ptr, entity, color);
+    oop.cast(EntitySheep, &entity.base).setFleeceColor(color);
+}
+
+fn wakeUpPlayer(player: *EntityPlayer) void {
+    if (test_hooks) |h| return h.vtable.wakeUpPlayer(h.ptr, player, true, false, false);
+    oop.virtual(EntityPlayer, "wakeUpPlayer", player, .{ true, false, false });
+}
+
+fn playLivingSound(entity: *EntityLiving) void {
+    if (test_hooks) |h| return h.vtable.playLivingSound(h.ptr, entity);
+    oop.virtual(EntityLiving, "playLivingSound", entity, .{});
 }
 
 /// java: SpawnerAnimals.<clinit>()V
@@ -147,15 +224,14 @@ pub fn performSpawning(gpa: std.mem.Allocator, world: *World, hostile: bool, pea
                                 const sz = fz - @as(f32, @floatFromInt(spawn.z));
                                 const distance = sx * sx + sy * sy + sz * sz;
                                 if (!(distance < 576.0)) {
-                                    const s = stubs();
-                                    const entity = s.vtable.create(s.ptr, entry.entity_class, world) orelse return count;
+                                    const entity = create(entry.entity_class, world) orelse return count;
                                     entity.base.setLocationAndAngles(fx, fy, fz, world.rand.nextFloat() * 360.0, 0.0);
-                                    if (s.vtable.getCanSpawnHere(s.ptr, entity)) {
+                                    if (getCanSpawnHere(entity)) {
                                         spawned += 1;
                                         _ = world.entityJoinedWorld(&entity.base);
                                         creatureSpecificInit(entity, world, fx, fy, fz);
-                                        if (spawned >= s.vtable.getMaxSpawnedInChunk(s.ptr, entity)) continue :chunks;
-                                    }
+                                        if (spawned >= getMaxSpawnedInChunk(entity)) continue :chunks;
+                                    } else discard(entity);
 
                                     count +%= spawned;
                                 }
@@ -181,15 +257,14 @@ pub fn canCreatureTypeSpawnAtLocation(creature_type: EnumCreatureType, world: *W
 
 /// java: SpawnerAnimals.creatureSpecificInit(LEntityLiving;LWorld;FFF)V
 fn creatureSpecificInit(entity: *EntityLiving, world: *World, x: f32, y: f32, z: f32) void {
-    const s = stubs();
-    if (s.vtable.classOf(s.ptr, entity) == .spider and world.rand.nextIntBound(100) == 0) {
+    if (isClass(entity, .spider) and world.rand.nextIntBound(100) == 0) {
         // Java's constructor cannot fail here: it is a plain `new`.
-        const skeleton = s.vtable.create(s.ptr, .skeleton, world).?;
+        const skeleton = create(.skeleton, world).?;
         skeleton.base.setLocationAndAngles(x, y, z, entity.base.rotation_yaw, 0.0);
         _ = world.entityJoinedWorld(&skeleton.base);
-        s.vtable.mountEntity(s.ptr, skeleton, entity);
-    } else if (s.vtable.classOf(s.ptr, entity) == .sheep) {
-        s.vtable.setFleeceColor(s.ptr, entity, EntitySheep.getRandomFleeceColor(&world.rand));
+        mountEntity(skeleton, entity);
+    } else if (isClass(entity, .sheep)) {
+        setFleeceColor(entity, EntitySheep.getRandomFleeceColor(&world.rand));
     }
 }
 
@@ -231,10 +306,11 @@ pub fn performSleepSpawning(world: *World, players: []const *EntityPlayer) bool 
                 const fy: f32 = @floatFromInt(y);
                 const fz: f32 = @as(f32, @floatFromInt(z)) + 0.5;
 
-                const s = stubs();
-                const entity = s.vtable.create(s.ptr, classes[pick], world) orelse return result;
+                const entity = create(classes[pick], world) orelse return result;
+                var joined = false;
+                defer if (!joined) discard(entity);
                 entity.base.setLocationAndAngles(fx, fy, fz, world.rand.nextFloat() * 360.0, 0.0);
-                if (s.vtable.getCanSpawnHere(s.ptr, entity)) {
+                if (getCanSpawnHere(entity)) {
                     if (finder.createEntityPathTo(&entity.base, &player.base.base, 32.0) catch @panic("OOM")) |path| {
                         defer path.destroy();
                         if (path.path_length > 1) {
@@ -251,9 +327,10 @@ pub fn performSleepSpawning(world: *World, players: []const *EntityPlayer) bool 
 
                                 entity.base.setLocationAndAngles(bx, by, bz, 0.0, 0.0);
                                 _ = world.entityJoinedWorld(&entity.base);
+                                joined = true;
                                 creatureSpecificInit(entity, world, bx, by, bz);
-                                s.vtable.wakeUpPlayer(s.ptr, player, true, false, false);
-                                s.vtable.playLivingSound(s.ptr, entity);
+                                wakeUpPlayer(player);
+                                playLivingSound(entity);
                                 result = true;
                                 done = true;
                             }
