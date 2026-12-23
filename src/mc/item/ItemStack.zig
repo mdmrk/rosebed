@@ -7,16 +7,11 @@ const Entity = @import("../entity/Entity.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
-const StatBase = @import("../stats/StatBase.zig");
+const StatList = @import("../stats/StatList.zig");
 const World = @import("../world/World.zig");
 const Item = @import("Item.zig");
 
 const ItemStack = @This();
-
-// TODO(port: stats): StatList.field_25172_A / field_25170_B / field_25158_z, filled by StatList.<clinit>.
-var stat_items_used: [32000]?*StatBase = @splat(null);
-var stat_items_broken: [32000]?*StatBase = @splat(null);
-var stat_items_crafted: [32000]?*StatBase = @splat(null);
 
 stack_size: i32 = 0,
 animations_to_go: i32 = 0,
@@ -85,7 +80,7 @@ pub fn getIconIndex(self: *const ItemStack) i32 {
 pub fn useItem(self: *ItemStack, player: *EntityPlayer, world: *World, x: i32, y: i32, z: i32, face: i32) bool {
     const used = oop.virtual(Item, "onItemUse", self.getItem(), .{ self, player, world, x, y, z, face });
     if (used) {
-        player.addStat(stat_items_used[@intCast(self.item_id)], 1);
+        player.addStat(StatList.field_25172_A[@intCast(self.item_id)], 1);
     }
     return used;
 }
@@ -168,7 +163,7 @@ pub fn damageItem(self: *ItemStack, amount: i32, entity: ?*Entity) void {
         if (self.item_damage > self.getMaxDamage()) {
             if (entity) |e| {
                 if (oop.instanceOf(EntityPlayer, e)) {
-                    oop.cast(EntityPlayer, e).addStat(stat_items_broken[@intCast(self.item_id)], 1);
+                    oop.cast(EntityPlayer, e).addStat(StatList.field_25170_B[@intCast(self.item_id)], 1);
                 }
             }
             self.stack_size -%= 1;
@@ -184,7 +179,7 @@ pub fn damageItem(self: *ItemStack, amount: i32, entity: ?*Entity) void {
 pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer) void {
     const hit = oop.virtual(Item, "hitEntity", self.getItem(), .{ self, target, oop.cast(EntityLiving, player) });
     if (hit) {
-        player.addStat(stat_items_used[@intCast(self.item_id)], 1);
+        player.addStat(StatList.field_25172_A[@intCast(self.item_id)], 1);
     }
 }
 
@@ -193,7 +188,7 @@ pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer)
 pub fn onDestroyBlock(self: *ItemStack, id: i32, x: i32, y: i32, z: i32, player: *EntityPlayer) void {
     const destroyed = oop.virtual(Item, "onBlockDestroyed", self.getItem(), .{ self, id, x, y, z, oop.cast(EntityLiving, player) });
     if (destroyed) {
-        player.addStat(stat_items_used[@intCast(self.item_id)], 1);
+        player.addStat(StatList.field_25172_A[@intCast(self.item_id)], 1);
     }
 }
 
@@ -268,7 +263,7 @@ pub fn updateAnimation(self: *ItemStack, world: *World, entity: *Entity, slot: i
 // Server name: func_28142_b.
 /// java: ItemStack.onCrafting(LWorld;LEntityPlayer;)V
 pub fn onCrafting(self: *ItemStack, world: *World, player: *EntityPlayer) void {
-    player.addStat(stat_items_crafted[@intCast(self.item_id)], self.stack_size);
+    player.addStat(StatList.field_25158_z[@intCast(self.item_id)], self.stack_size);
     oop.virtual(Item, "onCreated", self.getItem(), .{ self, world, player });
 }
 

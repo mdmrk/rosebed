@@ -81,6 +81,7 @@ test {
     _ = @import("ScaledResolution.zig");
     _ = @import("SpawnerAnimals.zig");
     _ = @import("StatCollector.zig");
+    _ = @import("StatList.zig");
     _ = @import("StringTranslate.zig");
     _ = @import("Teleporter.zig");
     _ = @import("TileEntity.zig");

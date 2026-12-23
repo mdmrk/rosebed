@@ -7,7 +7,7 @@ const Material = @import("../block/Material.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const Items = @import("../item/Items.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
-const StatBase = @import("../stats/StatBase.zig");
+const AchievementList = @import("../stats/AchievementList.zig");
 const MathHelper = @import("../util/MathHelper.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
@@ -16,12 +16,6 @@ const EntityPlayer = @import("EntityPlayer.zig");
 const EntityItem = @This();
 
 pub const Base = Entity;
-
-// TODO(port: stats)
-const AchievementList = struct {
-    var mineWood: ?*StatBase = null;
-    var killCow: ?*StatBase = null;
-};
 
 base: Entity,
 item: ItemStack = .init(0, 0, 0),
@@ -171,11 +165,11 @@ pub fn onCollideWithPlayer(self: *EntityItem, player: *EntityPlayer) void {
         const size = self.item.stack_size;
         if (self.delay_before_can_pickup == 0 and player.inventory.addItemStackToInventory(&self.item)) {
             if (self.item.item_id == Blocks.id.wood) {
-                oop.virtual(EntityPlayer, "triggerAchievement", player, .{AchievementList.mineWood});
+                oop.virtual(EntityPlayer, "triggerAchievement", player, .{if (AchievementList.mineWood) |a| &a.base else null});
             }
 
             if (self.item.item_id == Items.id.leather) {
-                oop.virtual(EntityPlayer, "triggerAchievement", player, .{AchievementList.killCow});
+                oop.virtual(EntityPlayer, "triggerAchievement", player, .{if (AchievementList.killCow) |a| &a.base else null});
             }
 
             const a = e.rand.nextFloat();

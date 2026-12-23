@@ -16,6 +16,13 @@ difference on purpose, and say why and where it lives.
   example in HashMap iteration order or Math intrinsics, rosebed follows Java 8.
 
 ## Accepted divergences
+- Statistics (`src/mc/stats`).
+  - `StatTypeDistance`/`StatTypeTime` always format with `.`; Java's `DecimalFormat` follows the
+    machine's locale.
+  - The stats file is read with `std.json`, not the bundled Argo parser: inputs that only one of
+    the two accepts, or that repeat a key, can load differently.
+  - The entries of the stats file are written in `statId` hash order. Java hashes stats by
+    identity, so its order changes from run to run.
 - NBT (`src/mc/nbt`).
   - `NBTTagCompound` iterates in Java 8's `HashMap` order, including the `treeifyBin` resizes,
     but not a treeified bin (a 9th colliding key at 64 slots, where Java moves the red-black root

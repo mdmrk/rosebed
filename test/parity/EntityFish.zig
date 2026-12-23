@@ -180,7 +180,7 @@ test "fishing hooks behave as in b1.7.3" {
     defer java.Math.random_source = saved_random;
     const saved_unseeded = java.Random.unseeded_count.load(.monotonic);
     defer java.Random.unseeded_count.store(saved_unseeded, .monotonic);
-    var stat: mc.StatBase = .{};
+    var stat: mc.StatBase = .init(.base, 2025, "");
     const saved_stat = mc.StatList.fishCaughtStat;
     defer mc.StatList.fishCaughtStat = saved_stat;
     mc.StatList.fishCaughtStat = &stat;

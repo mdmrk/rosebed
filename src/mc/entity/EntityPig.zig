@@ -3,7 +3,7 @@ const oop = java.oop;
 
 const Items = @import("../item/Items.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
-const StatBase = @import("../stats/StatBase.zig");
+const AchievementList = @import("../stats/AchievementList.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
 const EntityAnimal = @import("EntityAnimal.zig");
@@ -15,11 +15,6 @@ const EntityPlayer = @import("EntityPlayer.zig");
 const EntityPig = @This();
 
 pub const Base = EntityAnimal;
-
-// TODO(port: stats)
-const AchievementList = struct {
-    var flyPig: ?*StatBase = null;
-};
 
 base: EntityAnimal = .{},
 
@@ -131,7 +126,7 @@ pub fn fall(self: *EntityPig, distance: f32) void {
     if (distance > 5.0) {
         if (self.asEntity().ridden_by_entity) |rider| {
             if (oop.instanceOf(EntityPlayer, rider)) {
-                oop.virtual(EntityPlayer, "triggerAchievement", oop.cast(EntityPlayer, rider), .{AchievementList.flyPig});
+                oop.virtual(EntityPlayer, "triggerAchievement", oop.cast(EntityPlayer, rider), .{if (AchievementList.flyPig) |a| &a.base else null});
             }
         }
     }
