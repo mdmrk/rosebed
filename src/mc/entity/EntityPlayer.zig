@@ -20,6 +20,12 @@ pub const Base = EntityLiving;
 base: EntityLiving = .{},
 inventory: InventoryPlayer = .{},
 fish_entity: ?*EntityFish = null,
+username: []const u8 = "",
+
+// TODO(port: EntityPlayer)
+pub fn readFromNBT(_: *EntityPlayer, _: *NBTTagCompound) void {
+    @panic("TODO(port: EntityPlayer)");
+}
 
 // TODO(port: EntityPlayer)
 pub fn writeToNBT(_: *EntityPlayer, _: *NBTTagCompound) void {

@@ -693,8 +693,11 @@ IChunkLoader	verified	parity:ChunkProvider
 IChunkProvider	verified	parity:ChunkProvider	
 ICrafting	ported	-	
 IInventory	ported	-	
+IPlayerFileData	ported	-	
 IProgressUpdate	ported	-	abstract; fat-pointer interface
 IRecipe	ported	-	
+ISaveFormat	ported	-	
+ISaveHandler	ported	-	
 IWorldAccess	ported	-	
 ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
@@ -921,6 +924,12 @@ PlayerHash	verified	parity:PlayerHash
 PlayerHashEntry	ported	-	
 PlayerHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
 PlayerListBox	na	-	Swing server console/logging
+PlayerNBTManager	ported	-	
+PlayerNBTManager.<clinit>()V	na	-	logger only
+PlayerNBTManager.<init>(Ljava/io/File;Ljava/lang/String;Z)V	verified	parity:PlayerNBTManager	
+PlayerNBTManager.func_22090_d()LIPlayerFileData;	verified	parity:PlayerNBTManager	
+PlayerNBTManager.func_22098_f()V	replaced	-	same body as SaveHandler.func_22154_d, run by the shared SaveHandler.init
+PlayerNBTManager.getPlayerData(Ljava/lang/String;)LNBTTagCompound;	verified	parity:PlayerNBTManager	
 RailLogic	ported	-	
 RailLogic.handleKeyPress(LRailLogic;)Z	verified	parity:RailLogic	
 RailLogic.isConnectedTo(LRailLogic;)Z	verified	parity:RailLogic	
@@ -950,6 +959,21 @@ RegionFileCache.getChunkOutputStream(Ljava/io/File;II)Ljava/io/DataOutputStream;
 RegionFileCache.getSizeDelta(Ljava/io/File;II)I	verified	parity:RegionFile	
 RegionFileChunkBuffer.<init>(LRegionFile;II)V	verified	parity:RegionFile	
 RegionFileChunkBuffer.close()V	verified	parity:RegionFile	
+SaveHandler.<clinit>()V	na	-	logger only
+SaveHandler.<init>(Ljava/io/File;Ljava/lang/String;Z)V	verified	parity:SaveHandler	
+SaveHandler.func_22150_b()V	verified	parity:SaveHandler	
+SaveHandler.func_22154_d()V	verified	parity:SaveHandler	
+SaveHandler.func_28113_a(Ljava/lang/String;)Ljava/io/File;	verified	parity:SaveHandler	
+SaveHandler.getChunkLoader(LWorldProvider;)LIChunkLoader;	verified	parity:SaveHandler	
+SaveHandler.getSaveDirectory()Ljava/io/File;	verified	parity:SaveHandler	
+SaveHandler.loadWorldInfo()LWorldInfo;	verified	parity:SaveHandler	
+SaveHandler.saveWorldInfo(LWorldInfo;)V	verified	parity:SaveHandler	
+SaveHandler.saveWorldInfoAndPlayer(LWorldInfo;Ljava/util/List;)V	verified	parity:SaveHandler	
+SaveHandlerMP	verified	parity:SaveHandler	
+SaveOldDir	ported	-	
+SaveOldDir.<init>(Ljava/io/File;Ljava/lang/String;Z)V	verified	parity:SaveHandler	
+SaveOldDir.getChunkLoader(LWorldProvider;)LIChunkLoader;	verified	parity:SaveHandler	
+SaveOldDir.saveWorldInfoAndPlayer(LWorldInfo;Ljava/util/List;)V	verified	parity:SaveHandler	
 ScaledResolution	ported	-	
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging

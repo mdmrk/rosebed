@@ -52,10 +52,12 @@ test {
     _ = @import("NibbleArray.zig");
     _ = @import("PistonBlockTextures.zig");
     _ = @import("PlayerController.zig");
+    _ = @import("PlayerNBTManager.zig");
     _ = @import("RailLogic.zig");
     _ = @import("RedstoneUpdateInfo.zig");
     _ = @import("RegionFile.zig");
     _ = @import("Registry1.zig");
+    _ = @import("SaveHandler.zig");
     _ = @import("ScaledResolution.zig");
     _ = @import("StatCollector.zig");
     _ = @import("StringTranslate.zig");
