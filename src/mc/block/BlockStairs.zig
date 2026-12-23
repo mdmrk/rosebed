@@ -110,7 +110,7 @@ pub fn getBlockBrightness(self: *BlockStairs, access: IBlockAccess, x: i32, y: i
 }
 
 /// java: BlockStairs.getExplosionResistance(LEntity;)F
-pub fn getExplosionResistance(self: *BlockStairs, entity: *Entity) f32 {
+pub fn getExplosionResistance(self: *BlockStairs, entity: ?*Entity) f32 {
     return oop.virtual(Block, "getExplosionResistance", self.model_block, .{entity});
 }
 

@@ -652,6 +652,9 @@ DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	p
 Empty1	na	-	empty marker or exception type
 Empty2	na	-	empty marker or exception type
 EmptyChunk	verified	parity:EmptyChunk	
+Entity.getDistance(DDD)D	verified	parity:Explosion	
+Entity.setLocationAndAngles(DDDFF)V	verified	parity:Teleporter	
+Entity.setPosition(DDD)V	verified	parity:Teleporter	
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
@@ -682,6 +685,9 @@ EnumToolMaterial.<clinit>()V	verified	fixture:Enums
 EnumToolMaterial.<init>(Ljava/lang/String;IIIFI)V	verified	fixture:Enums	
 EnumToolMaterial.valueOf(Ljava/lang/String;)LEnumToolMaterial;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
 EnumToolMaterial.values()[LEnumToolMaterial;	verified	fixture:Enums	
+Explosion.<init>(LWorld;LEntity;DDDF)V	verified	parity:Explosion	
+Explosion.doExplosionA()V	verified	parity:Explosion	
+Explosion.doExplosionB(Z)V	verified	parity:Explosion	
 GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
@@ -840,13 +846,13 @@ MapColor	verified	parity:Registry1
 MapCoord	verified	parity:MapData	
 MapData	verified	parity:MapData	
 MapData.func_28154_a(LItemStack;LWorld;LEntityPlayer;)[B	verified	parity:MapInfo	
-MapDataBase.<init>(Ljava/lang/String;)V	verified	parity:MapData
+MapDataBase.<init>(Ljava/lang/String;)V	verified	parity:MapData	
 MapDataBase.func_28147_b(LNBTTagCompound;)V	na	-	server name of writeToNBT
 MapDataBase.func_28148_a(LNBTTagCompound;)V	na	-	server name of readFromNBT
-MapDataBase.isDirty()Z	verified	parity:MapData
-MapDataBase.markDirty()V	verified	parity:MapData
+MapDataBase.isDirty()Z	verified	parity:MapData	
+MapDataBase.markDirty()V	verified	parity:MapData	
 MapDataBase.readFromNBT(LNBTTagCompound;)V	na	-	abstract, MapData overrides
-MapDataBase.setDirty(Z)V	verified	parity:MapData
+MapDataBase.setDirty(Z)V	verified	parity:MapData	
 MapDataBase.writeToNBT(LNBTTagCompound;)V	na	-	abstract, MapData overrides
 MapGenBase.<init>()V	verified	parity:TerrainBehaviour	
 MapGenBase.func_867_a(LIChunkProvider;LWorld;II[B)V	verified	parity:TerrainBehaviour	
@@ -1003,6 +1009,10 @@ StepSound	verified	parity:Registry1
 StepSoundSand	verified	parity:Registry1	
 StepSoundStone	verified	parity:Registry1	
 StringTranslate	verified	parity:StringTranslate	
+Teleporter	ported	-	
+Teleporter.func_4106_b(LWorld;LEntity;)Z	verified	parity:Teleporter	
+Teleporter.func_4107_a(LWorld;LEntity;)V	verified	parity:Teleporter	
+Teleporter.func_4108_c(LWorld;LEntity;)Z	verified	parity:Teleporter	
 TerrainTextureManager	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadCloseConnection	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
@@ -1062,6 +1072,7 @@ Vec3D.func_28215_a()V	replaced	-	no pool to clear; Vec3D is a value type
 Vec3D.initialize()V	replaced	-	no pool to rewind; Vec3D is a value type
 Vec3D.toString()Ljava/lang/String;	verified	parity:Vec3D	needs java Double.toString
 WatchableObject	verified	fixture:DataWatcher	
+World.func_675_a(LVec3D;LAxisAlignedBB;)F	verified	parity:Explosion	
 World.getBlockMaterial(III)LMaterial;	ported	-	
 World.isAirBlock(III)Z	ported	-	
 World.isBlockGettingPowered(III)Z	ported	-	
@@ -1070,6 +1081,7 @@ World.isBlockIndirectlyProvidingPowerTo(IIII)Z	ported	-
 World.isBlockNormalCube(III)Z	ported	-	
 World.isBlockOpaqueCube(III)Z	ported	-	
 World.isBlockProvidingPowerTo(IIII)Z	ported	-	
+World.newExplosion(LEntity;DDDFZ)LExplosion;	verified	parity:Explosion	
 WorldBlockPositionType	verified	parity:WorldBlockPositionType	
 WorldChunkManager	verified	parity:WorldChunkManager	
 WorldChunkManagerHell	verified	parity:WorldChunkManager	

@@ -1,4 +1,5 @@
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
+const MathHelper = @import("../util/MathHelper.zig");
 
 const Entity = @This();
 
@@ -27,6 +28,12 @@ prev_pos_x: f64 = 0,
 prev_pos_y: f64 = 0,
 prev_pos_z: f64 = 0,
 y_offset: f32 = 0,
+y_size: f32 = 0,
+width: f32 = 0.6,
+height: f32 = 1.8,
+last_tick_pos_x: f64 = 0,
+last_tick_pos_y: f64 = 0,
+last_tick_pos_z: f64 = 0,
 motion_x: f64 = 0,
 motion_y: f64 = 0,
 motion_z: f64 = 0,
@@ -45,7 +52,12 @@ chunk_coord_y: i32 = 0,
 chunk_coord_z: i32 = 0,
 bounding_box: AxisAlignedBB = .{ .min_x = 0, .min_y = 0, .min_z = 0, .max_x = 0, .max_y = 0, .max_z = 0 },
 
-pub fn attackEntityFrom(_: *Entity, _: ?*Entity, _: i32) bool {
+// `attackEntityFrom` until Entity is ported (tests only).
+attack_hook: ?*const fn (*Entity, ?*Entity, i32) bool = null,
+
+// TODO(port: Entity)
+pub fn attackEntityFrom(self: *Entity, attacker: ?*Entity, damage: i32) bool {
+    if (self.attack_hook) |attack| return attack(self, attacker, damage);
     @panic("TODO(port: Entity)");
 }
 
@@ -63,8 +75,39 @@ pub fn ridingEntity(_: *Entity) ?*Entity {
 pub fn riddenByEntity(_: *Entity) ?*Entity {
     @panic("TODO(port: Entity)");
 }
-pub fn setLocationAndAngles(_: *Entity, _: f64, _: f64, _: f64, _: f32, _: f32) void {
-    @panic("TODO(port: Entity)");
+/// java: Entity.setLocationAndAngles(DDDFF)V
+pub fn setLocationAndAngles(self: *Entity, x: f64, y: f64, z: f64, yaw: f32, pitch: f32) void {
+    self.pos_x = x;
+    self.prev_pos_x = x;
+    self.last_tick_pos_x = x;
+    self.pos_y = y + @as(f64, self.y_offset);
+    self.prev_pos_y = self.pos_y;
+    self.last_tick_pos_y = self.pos_y;
+    self.pos_z = z;
+    self.prev_pos_z = z;
+    self.last_tick_pos_z = z;
+    self.rotation_yaw = yaw;
+    self.rotation_pitch = pitch;
+    self.setPosition(self.pos_x, self.pos_y, self.pos_z);
+}
+
+/// java: Entity.setPosition(DDD)V
+pub fn setPosition(self: *Entity, x: f64, y: f64, z: f64) void {
+    self.pos_x = x;
+    self.pos_y = y;
+    self.pos_z = z;
+    const half: f32 = self.width / 2.0;
+    const tall: f32 = self.height;
+    const bottom = y - @as(f64, self.y_offset) + @as(f64, self.y_size);
+    _ = self.bounding_box.setBounds(x - @as(f64, half), bottom, z - @as(f64, half), x + @as(f64, half), bottom + @as(f64, tall), z + @as(f64, half));
+}
+
+/// java: Entity.getDistance(DDD)D
+pub fn getDistance(self: *Entity, x: f64, y: f64, z: f64) f64 {
+    const dx = self.pos_x - x;
+    const dy = self.pos_y - y;
+    const dz = self.pos_z - z;
+    return MathHelper.sqrtDouble(dx * dx + dy * dy + dz * dz);
 }
 // TODO(port: Entity)
 pub fn addEntityID(_: *Entity, _: *@import("../nbt/NBTTagCompound.zig")) bool {

@@ -479,7 +479,7 @@ pub fn damageDropped(_: *Block, _: i32) i32 {
 }
 
 /// java: Block.getExplosionResistance(LEntity;)F
-pub fn getExplosionResistance(self: *Block, _: *Entity) f32 {
+pub fn getExplosionResistance(self: *Block, _: ?*Entity) f32 {
     return self.block_resistance / 5.0;
 }
 

@@ -21,6 +21,7 @@ test {
     _ = @import("DataWatcher.zig");
     _ = @import("EmptyChunk.zig");
     _ = @import("Enums.zig");
+    _ = @import("Explosion.zig");
     _ = @import("Hash.zig");
     _ = @import("Item.zig");
     _ = @import("ItemArmor.zig");
@@ -65,6 +66,7 @@ test {
     _ = @import("ScaledResolution.zig");
     _ = @import("StatCollector.zig");
     _ = @import("StringTranslate.zig");
+    _ = @import("Teleporter.zig");
     _ = @import("TileEntity.zig");
     _ = @import("TileEntityChest.zig");
     _ = @import("TileEntityDispenser.zig");

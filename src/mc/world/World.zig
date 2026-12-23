@@ -1,3 +1,5 @@
+const std = @import("std");
+
 const java = @import("java");
 const oop = java.oop;
 const client = @import("mc_options").side == .client;
@@ -9,6 +11,8 @@ const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const EnumSkyBlock = @import("../util/EnumSkyBlock.zig").EnumSkyBlock;
 const MovingObjectPosition = @import("../util/MovingObjectPosition.zig");
 const Vec3D = @import("../util/Vec3D.zig");
+const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
+const Explosion = @import("Explosion.zig");
 const IBlockAccess = @import("IBlockAccess.zig");
 const Chunk = @import("Chunk.zig");
 const MapData = @import("../mapdata/MapData.zig");
@@ -119,6 +123,7 @@ pub const Hooks = struct {
         rayTraceBlocks_do: *const fn (*anyopaque, Vec3D, Vec3D, bool) ?MovingObjectPosition,
         findTopSolidBlock: *const fn (*anyopaque, i32, i32) i32,
         getHeightValue: *const fn (*anyopaque, i32, i32) i32,
+        getEntitiesWithinAABBExcludingEntity: *const fn (*anyopaque, ?*Entity, *AxisAlignedBB) []const *Entity,
     };
 };
 
@@ -432,8 +437,9 @@ pub fn playAuxSFXFromPlayer(_: *World, _: ?*EntityPlayer, _: i32, _: i32, _: i32
 
 // TODO(port: World) the AABB entity queries below are not ported yet; the smallest form this unit
 // needs is the list of entities found, so nothing is ever near a block until they are.
-pub fn getEntitiesWithinAABBExcludingEntity(_: *World, _: ?*Entity, _: anytype) []const *Entity {
-    @panic("TODO(port: World)");
+pub fn getEntitiesWithinAABBExcludingEntity(self: *World, excluded: ?*Entity, box: *AxisAlignedBB) []const *Entity {
+    const h = self.hook();
+    return h.vtable.getEntitiesWithinAABBExcludingEntity(h.ptr, excluded, box);
 }
 
 pub fn getEntitiesWithinAABB(_: *World, _: anytype, _: anytype) []const *Entity {
@@ -497,9 +503,39 @@ pub fn canRespawnHere(_: *World) bool {
     @panic("TODO(port: worldprovider)");
 }
 
-// TODO(port: explosion-teleporter)
-pub fn newExplosion(_: *World, _: ?*Entity, _: f64, _: f64, _: f64, _: f32, _: bool) void {
-    @panic("TODO(port: explosion-teleporter)");
+/// java: World.newExplosion(LEntity;DDDFZ)LExplosion;
+pub fn newExplosion(self: *World, exploder: ?*Entity, x: f64, y: f64, z: f64, size: f32, flaming: bool) void {
+    const gpa = std.heap.smp_allocator;
+    var explosion: Explosion = .init(self, exploder, x, y, z, size);
+    defer explosion.deinit(gpa);
+    explosion.is_flaming = flaming;
+    explosion.doExplosionA(gpa) catch @panic("out of memory");
+    explosion.doExplosionB(gpa, true) catch @panic("out of memory");
+}
+
+/// java: World.func_675_a(LVec3D;LAxisAlignedBB;)F
+pub fn func_675_a(self: *World, target: Vec3D, box: *const AxisAlignedBB) f32 {
+    const step_x: f64 = 1.0 / ((box.max_x - box.min_x) * 2.0 + 1.0);
+    const step_y: f64 = 1.0 / ((box.max_y - box.min_y) * 2.0 + 1.0);
+    const step_z: f64 = 1.0 / ((box.max_z - box.min_z) * 2.0 + 1.0);
+    var clear: i32 = 0;
+    var total: i32 = 0;
+    var a: f32 = 0.0;
+    while (a <= 1.0) : (a = @floatCast(@as(f64, a) + step_x)) {
+        var b: f32 = 0.0;
+        while (b <= 1.0) : (b = @floatCast(@as(f64, b) + step_y)) {
+            var c: f32 = 0.0;
+            while (c <= 1.0) : (c = @floatCast(@as(f64, c) + step_z)) {
+                const x = box.min_x + (box.max_x - box.min_x) * @as(f64, a);
+                const y = box.min_y + (box.max_y - box.min_y) * @as(f64, b);
+                const z = box.min_z + (box.max_z - box.min_z) * @as(f64, c);
+                // rayTraceBlocks in Java: the same trace with liquids off.
+                if (self.rayTraceBlocks_do(.createVector(x, y, z), target, false) == null) clear +%= 1;
+                total +%= 1;
+            }
+        }
+    }
+    return @as(f32, @floatFromInt(clear)) / @as(f32, @floatFromInt(total));
 }
 
 // TODO(port: World) the field `playerEntities`.

@@ -16,6 +16,13 @@ pub fn init(seed: i64) Random {
     return .{ .seed = (seed ^ multiplier) & mask };
 }
 
+// `new Random()`: a different sequence per instance. Java also mixes in the nanosecond clock.
+pub fn initUnseeded() Random {
+    return .init(@bitCast(unseeded_count.fetchAdd(1, .monotonic) *% 1181783497276652981));
+}
+
+var unseeded_count: std.atomic.Value(u64) = .init(1);
+
 pub fn setSeed(self: *Random, seed: i64) void {
     self.seed = (seed ^ multiplier) & mask;
     self.have_next_next_gaussian = false;
