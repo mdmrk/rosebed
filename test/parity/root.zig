@@ -57,6 +57,7 @@ test {
     _ = @import("RedstoneUpdateInfo.zig");
     _ = @import("RegionFile.zig");
     _ = @import("Registry1.zig");
+    _ = @import("SaveFormatOld.zig");
     _ = @import("SaveHandler.zig");
     _ = @import("ScaledResolution.zig");
     _ = @import("StatCollector.zig");

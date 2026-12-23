@@ -959,6 +959,9 @@ RegionFileCache.getChunkOutputStream(Ljava/io/File;II)Ljava/io/DataOutputStream;
 RegionFileCache.getSizeDelta(Ljava/io/File;II)I	verified	parity:RegionFile	
 RegionFileChunkBuffer.<init>(LRegionFile;II)V	verified	parity:RegionFile	
 RegionFileChunkBuffer.close()V	verified	parity:RegionFile	
+SaveConverterMcRegion	verified	parity:SaveFormatOld	
+SaveFormatComparator	verified	parity:SaveFormatOld	
+SaveFormatOld	verified	parity:SaveFormatOld	
 SaveHandler.<clinit>()V	na	-	logger only
 SaveHandler.<init>(Ljava/io/File;Ljava/lang/String;Z)V	verified	parity:SaveHandler	
 SaveHandler.func_22150_b()V	verified	parity:SaveHandler	

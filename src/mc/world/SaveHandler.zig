@@ -160,7 +160,7 @@ pub fn loadWorldInfo(self: *SaveHandler) anyerror!?WorldInfo {
         const path = try std.fs.path.join(self.gpa, &.{ self.save_directory, name });
         defer self.gpa.free(path);
         if (self.exists(path)) {
-            if (self.readWorldInfo(path)) |info| {
+            if (readWorldInfo(self.gpa, self.io, path)) |info| {
                 return info;
             } else |e| switch (e) {
                 error.OutOfMemory => return error.OutOfMemory,
@@ -171,16 +171,16 @@ pub fn loadWorldInfo(self: *SaveHandler) anyerror!?WorldInfo {
     return null;
 }
 
-fn readWorldInfo(self: *SaveHandler, path: []const u8) !WorldInfo {
-    const data = try std.Io.Dir.cwd().readFileAlloc(self.io, path, self.gpa, .unlimited);
-    defer self.gpa.free(data);
+pub fn readWorldInfo(gpa: std.mem.Allocator, io: std.Io, path: []const u8) !WorldInfo {
+    const data = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
+    defer gpa.free(data);
     var in: std.Io.Reader = .fixed(data);
-    const root = try CompressedStreamTools.func_1138_a(self.gpa, &in);
+    const root = try CompressedStreamTools.func_1138_a(gpa, &in);
     defer root.destroy();
     try ChunkLoader.checkType(root, "Data", .compound);
     const tag = try root.getCompoundTag("Data");
     try checkInfoTypes(tag);
-    return .init(self.gpa, tag);
+    return .init(gpa, tag);
 }
 
 // The casts of WorldInfo's constructor, which make Java fall back to the old file.
@@ -245,10 +245,14 @@ fn writeLevel(self: *SaveHandler, data: *NBTTagCompound) !void {
 
 // A compound that cannot be written still leaves what was written before the failure.
 pub fn writeCompressed(self: *SaveHandler, path: []const u8, tag: *NBTTagCompound) !void {
-    var out: std.Io.Writer.Allocating = try .initCapacity(self.gpa, 4096);
+    return writeCompressedFile(self.gpa, self.io, path, tag);
+}
+
+pub fn writeCompressedFile(gpa: std.mem.Allocator, io: std.Io, path: []const u8, tag: *NBTTagCompound) !void {
+    var out: std.Io.Writer.Allocating = try .initCapacity(gpa, 4096);
     defer out.deinit();
     const written = CompressedStreamTools.writeGzippedCompoundToOutputStream(tag, &out.writer);
-    try std.Io.Dir.cwd().writeFile(self.io, .{ .sub_path = path, .data = out.written() });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = out.written() });
     written catch |e| switch (e) {
         error.WriteFailed => return error.OutOfMemory,
         else => return e,

@@ -6,8 +6,7 @@ const WorldInfo = @import("WorldInfo.zig");
 
 const ISaveFormat = @This();
 
-// TODO(port: SaveFormatComparator)
-pub const SaveFormatComparator = opaque {};
+pub const SaveFormatComparator = @import("SaveFormatComparator.zig");
 
 ptr: *anyopaque,
 vtable: *const VTable,
@@ -20,7 +19,7 @@ pub const VTable = struct {
     getWorldInfo: *const fn (*anyopaque, []const u8) anyerror!?WorldInfo,
     deleteWorldDirectory: *const fn (*anyopaque, []const u8) anyerror!void,
     renameWorld: *const fn (*anyopaque, []const u8, []const u8) anyerror!void,
-    isOldMapFormat: *const fn (*anyopaque, []const u8) bool,
+    isOldMapFormat: *const fn (*anyopaque, []const u8) anyerror!bool,
     convertMapFormat: *const fn (*anyopaque, []const u8, IProgressUpdate) anyerror!bool,
 };
 
@@ -60,7 +59,7 @@ pub fn renameWorld(self: ISaveFormat, name: []const u8, new_name: []const u8) an
 }
 
 /// java: ISaveFormat.isOldMapFormat(Ljava/lang/String;)Z
-pub fn isOldMapFormat(self: ISaveFormat, name: []const u8) bool {
+pub fn isOldMapFormat(self: ISaveFormat, name: []const u8) anyerror!bool {
     return self.vtable.isOldMapFormat(self.ptr, name);
 }
 
