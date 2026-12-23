@@ -2111,7 +2111,7 @@ pub fn func_698_b(self: *World, x: i32, y: i32, z: i32, tile: *TileEntity) void 
 fn isCreature(kind: Entity.Kind, class: CreatureClass) bool {
     return switch (kind) {
         .slime, .mob, .giant_zombie, .ghast => class == .imob,
-        .chicken, .cow, .sheep => class == .entity_animal,
+        .chicken, .cow, .sheep, .wolf => class == .entity_animal,
         .creature, .flying, .lightning_bolt, .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish, .living, .fireball, .arrow, .snowball, .egg, .minecart, .painting => false,
     };
 }

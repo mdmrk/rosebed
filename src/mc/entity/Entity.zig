@@ -51,6 +51,7 @@ pub const Kind = enum {
     chicken,
     cow,
     sheep,
+    wolf,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -78,6 +79,7 @@ pub const Kind = enum {
             .chicken => @import("EntityChicken.zig"),
             .cow => @import("EntityCow.zig"),
             .sheep => @import("EntitySheep.zig"),
+            .wolf => @import("EntityWolf.zig"),
         };
     }
 };

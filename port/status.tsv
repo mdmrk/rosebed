@@ -748,6 +748,7 @@ EntitySnowball.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowbal
 EntityTNTPrimed	verified	parity:EntityCreature	
 EntityWaterMob	verified	parity:EntityMob	
 EntityWeatherEffect	verified	parity:EntityCreature	
+EntityWolf	verified	parity:EntityWolf	
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
 EnumArt.valueOf(Ljava/lang/String;)LEnumArt;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)

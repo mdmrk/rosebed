@@ -23,6 +23,7 @@ const EntityPig = @import("EntityPig.zig");
 const EntitySnowball = @import("EntitySnowball.zig");
 const EntitySlime = @import("EntitySlime.zig");
 const EntityTNTPrimed = @import("EntityTNTPrimed.zig");
+const EntityWolf = @import("EntityWolf.zig");
 
 pub const Mapping = struct {
     // null while the class is not ported.
@@ -66,7 +67,7 @@ pub const mappings = [_]Mapping{
     addMapping(EntityCow, "EntityCow", "Cow", 92),
     addMapping(EntityChicken, "EntityChicken", "Chicken", 93),
     addMapping(null, "EntitySquid", "Squid", 94), // TODO(port: entities-3)
-    addMapping(null, "EntityWolf", "Wolf", 95), // TODO(port: EntityWolf)
+    addMapping(EntityWolf, "EntityWolf", "Wolf", 95),
     addMapping(EntityTNTPrimed, "EntityTNTPrimed", "PrimedTnt", 20),
     addMapping(EntityFallingSand, "EntityFallingSand", "FallingSand", 21),
     addMapping(EntityMinecart, "EntityMinecart", "Minecart", 40),

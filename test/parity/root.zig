@@ -31,6 +31,7 @@ test {
     _ = @import("EntityObjects.zig");
     _ = @import("EntityPainting.zig");
     _ = @import("EntitySnowball.zig");
+    _ = @import("EntityWolf.zig");
     _ = @import("Enums.zig");
     _ = @import("Explosion.zig");
     _ = @import("Hash.zig");

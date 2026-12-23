@@ -136,6 +136,7 @@ pub const EntityLiving = @import("entity/EntityLiving.zig");
 pub const EntityList = @import("entity/EntityList.zig");
 pub const EntityWaterMob = @import("entity/EntityWaterMob.zig");
 pub const EntityWeatherEffect = @import("entity/EntityWeatherEffect.zig");
+pub const EntityWolf = @import("entity/EntityWolf.zig");
 pub const EnumArt = @import("util/EnumArt.zig").EnumArt;
 pub const EnumCreatureType = @import("world/EnumCreatureType.zig").EnumCreatureType;
 pub const EnumMobType = @import("util/EnumMobType.zig").EnumMobType;
