@@ -36,6 +36,7 @@ test {
     _ = @import("Enums.zig");
     _ = @import("Explosion.zig");
     _ = @import("Hash.zig");
+    _ = @import("InventoryPlayer.zig");
     _ = @import("Item.zig");
     _ = @import("ItemArmor.zig");
     _ = @import("ItemBed.zig");

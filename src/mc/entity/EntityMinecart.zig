@@ -840,8 +840,7 @@ pub fn interact(self: *EntityMinecart, player: *EntityPlayer) bool {
             if (held.item_id == Items.id.coal) {
                 held.stack_size -%= 1;
                 if (held.stack_size == 0) {
-                    // TODO(port: InventoryPlayer): setInventorySlotContents
-                    player.inventory.main_inventory[@intCast(player.inventory.current_item)] = null;
+                    player.inventory.setInventorySlotContents(player.inventory.current_item, null);
                 }
 
                 self.fuel +%= 1200;

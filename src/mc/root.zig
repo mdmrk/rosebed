@@ -165,6 +165,7 @@ pub const ItemDye = @import("item/ItemDye.zig");
 pub const IBlockAccess = @import("world/IBlockAccess.zig");
 pub const ICrafting = @import("item/ICrafting.zig");
 pub const IInventory = @import("item/IInventory.zig");
+pub const InventoryPlayer = @import("entity/InventoryPlayer.zig");
 pub const IMob = @import("entity/IMob.zig");
 pub const IProgressUpdate = @import("util/IProgressUpdate.zig");
 pub const IRecipe = @import("item/IRecipe.zig");

@@ -26,6 +26,19 @@ username: []const u8 = "",
 dimension: i32 = 0,
 stat_hook: ?*const fn (*EntityPlayer, ?*StatBase, i32) void = null,
 chest_gui_hook: ?*const fn (*EntityPlayer, ?IInventory) void = null,
+drop_hook: ?*const fn (*EntityPlayer, *ItemStack, bool) void = null,
+item_changed_hook: ?*const fn (*EntityPlayer, ?*ItemStack) void = null,
+
+// TODO(port: EntityPlayer): the hook stands for the override of the parity tests.
+pub fn dropPlayerItemWithRandomChoice(self: *EntityPlayer, stack: *ItemStack, random: bool) void {
+    if (self.drop_hook) |hook| return hook(self, stack, random);
+    @panic("TODO(port: EntityPlayer)");
+}
+
+// TODO(port: EntityPlayer): empty in Java, the hook stands for the override of the parity tests.
+pub fn onItemStackChanged(self: *EntityPlayer, stack: ?*ItemStack) void {
+    if (self.item_changed_hook) |hook| hook(self, stack);
+}
 
 // TODO(port: EntityPlayer)
 pub fn readEntityFromNBT(_: *EntityPlayer, _: *NBTTagCompound) void {

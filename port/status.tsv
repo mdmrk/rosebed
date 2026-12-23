@@ -817,6 +817,8 @@ ISaveHandler	ported	-
 IWorldAccess	ported	-	
 ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
+InventoryPlayer	verified	parity:InventoryPlayer	
+InventoryPlayer.func_25054_e()I	ported	-	
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Item	verified	parity:Item	

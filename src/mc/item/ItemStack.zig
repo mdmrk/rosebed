@@ -262,14 +262,14 @@ pub fn updateAnimation(self: *ItemStack, world: *World, entity: *Entity, slot: i
     if (self.animations_to_go > 0) {
         self.animations_to_go -%= 1;
     }
-    self.getItem().onUpdate(self, world, entity, slot, held);
+    oop.virtual(Item, "onUpdate", self.getItem(), .{ self, world, entity, slot, held });
 }
 
 // Server name: func_28142_b.
 /// java: ItemStack.onCrafting(LWorld;LEntityPlayer;)V
 pub fn onCrafting(self: *ItemStack, world: *World, player: *EntityPlayer) void {
     player.addStat(stat_items_crafted[@intCast(self.item_id)], self.stack_size);
-    self.getItem().onCreated(self, world, player);
+    oop.virtual(Item, "onCreated", self.getItem(), .{ self, world, player });
 }
 
 // Server name: func_28144_c.
