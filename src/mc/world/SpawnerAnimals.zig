@@ -7,6 +7,7 @@ const BlockBed = @import("../block/BlockBed.zig");
 const Material = @import("../block/Material.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EntitySheep = @import("../entity/EntitySheep.zig");
 const ChunkCoordIntPair = @import("../util/ChunkCoordIntPair.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
 const ChunkPosition = @import("../util/ChunkPosition.zig");
@@ -19,7 +20,7 @@ const Pathfinder = @import("../entity/Pathfinder.zig");
 
 const EntityClass = SpawnListEntry.EntityClass;
 
-// TODO(port: entities-2, entities-3): what the spawner asks of classes that are not
+// TODO(port: entities-3): what the spawner asks of classes that are not
 // ported yet. Only the parity tests provide it.
 pub const Unported = struct {
     ptr: *anyopaque,
@@ -32,7 +33,6 @@ pub const Unported = struct {
         getCanSpawnHere: *const fn (*anyopaque, *EntityLiving) bool,
         getMaxSpawnedInChunk: *const fn (*anyopaque, *EntityLiving) i32,
         mountEntity: *const fn (*anyopaque, *EntityLiving, *EntityLiving) void,
-        getRandomFleeceColor: *const fn (*anyopaque, *java.Random) i32,
         setFleeceColor: *const fn (*anyopaque, *EntityLiving, i32) void,
         wakeUpPlayer: *const fn (*anyopaque, *EntityPlayer, bool, bool, bool) void,
         playLivingSound: *const fn (*anyopaque, *EntityLiving) void,
@@ -42,7 +42,7 @@ pub const Unported = struct {
 pub var unported: ?Unported = null;
 
 fn stubs() Unported {
-    return unported orelse @panic("TODO(port: entities-2)");
+    return unported orelse @panic("TODO(port: entities-3)");
 }
 
 /// java: SpawnerAnimals.<clinit>()V
@@ -189,7 +189,7 @@ fn creatureSpecificInit(entity: *EntityLiving, world: *World, x: f32, y: f32, z:
         _ = world.entityJoinedWorld(&skeleton.base);
         s.vtable.mountEntity(s.ptr, skeleton, entity);
     } else if (s.vtable.classOf(s.ptr, entity) == .sheep) {
-        s.vtable.setFleeceColor(s.ptr, entity, s.vtable.getRandomFleeceColor(s.ptr, &world.rand));
+        s.vtable.setFleeceColor(s.ptr, entity, EntitySheep.getRandomFleeceColor(&world.rand));
     }
 }
 

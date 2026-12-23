@@ -2107,10 +2107,11 @@ pub fn func_698_b(self: *World, x: i32, y: i32, z: i32, tile: *TileEntity) void 
     while (i < self.world_accesses.items.len) : (i += 1) self.world_accesses.items[i].doNothingWithTileEntity(x, y, z, tile);
 }
 
-// `EntityAnimal` and `EntityWaterMob` are assignable from no ported entity class yet.
+// No concrete `EntityWaterMob` is ported yet.
 fn isCreature(kind: Entity.Kind, class: CreatureClass) bool {
     return switch (kind) {
-        .slime => class == .imob,
+        .slime, .mob, .giant_zombie, .ghast => class == .imob,
+        .chicken, .cow, .sheep => class == .entity_animal,
         .creature, .flying, .lightning_bolt, .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish, .living, .fireball, .arrow, .snowball, .egg, .minecart, .painting => false,
     };
 }

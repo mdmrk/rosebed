@@ -99,7 +99,7 @@ const Fake = struct {
     }
     fn joined(p: *anyopaque, e: *Entity) bool {
         from(p).print("j {x:0>16} {x:0>16} {x:0>16} {x:0>8} {x:0>8};", .{ bits(e.pos_x), bits(e.pos_y), bits(e.pos_z), bits32(e.rotation_yaw), bits32(e.rotation_pitch) });
-        gpa.destroy(e);
+        oop.cast(mc.EntityChicken, e).destroy();
         return true;
     }
     fn chunkExists(_: *anyopaque, _: i32, _: i32) bool {
@@ -109,12 +109,6 @@ const Fake = struct {
 
 var fake: Fake = undefined;
 var scene: Scene = undefined;
-
-fn newChicken(world: *World) *Entity {
-    const chick = gpa.create(Entity) catch @panic("OOM");
-    chick.* = .{ .world_obj = world };
-    return chick;
-}
 
 fn attack(_: *Entity, by: ?*Entity, damage: i32) bool {
     fake.print("h {} {d};", .{ by != null, damage });
@@ -186,9 +180,6 @@ test "snowballs and eggs behave as in b1.7.3" {
     mc.Blocks.clinit();
     const saved_unseeded = java.Random.unseeded_count.load(.monotonic);
     defer java.Random.unseeded_count.store(saved_unseeded, .monotonic);
-    const saved_chicken = Egg.new_chicken;
-    defer Egg.new_chicken = saved_chicken;
-    Egg.new_chicken = newChicken;
 
     var vtable: World.Hooks.VTable = undefined;
     vtable.getBlockId = Fake.getBlockId;

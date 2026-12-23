@@ -8,6 +8,12 @@ const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
 const EntityArrow = @import("EntityArrow.zig");
 const EntityBoat = @import("EntityBoat.zig");
+const EntityChicken = @import("EntityChicken.zig");
+const EntityCow = @import("EntityCow.zig");
+const EntityGhast = @import("EntityGhast.zig");
+const EntityGiantZombie = @import("EntityGiantZombie.zig");
+const EntityMob = @import("EntityMob.zig");
+const EntitySheep = @import("EntitySheep.zig");
 const EntityFallingSand = @import("EntityFallingSand.zig");
 const EntityItem = @import("EntityItem.zig");
 const EntityLiving = @import("EntityLiving.zig");
@@ -46,19 +52,19 @@ pub const mappings = [_]Mapping{
     addMapping(EntityItem, "EntityItem", "Item", 1),
     addMapping(EntityPainting, "EntityPainting", "Painting", 9),
     addAbstractMapping(EntityLiving, "EntityLiving", "Mob", 48),
-    addMapping(null, "EntityMob", "Monster", 49), // TODO(port: entities-2)
+    addMapping(EntityMob, "EntityMob", "Monster", 49),
     addMapping(null, "EntityCreeper", "Creeper", 50), // TODO(port: entities-3)
     addMapping(null, "EntitySkeleton", "Skeleton", 51), // TODO(port: entities-3)
     addMapping(null, "EntitySpider", "Spider", 52), // TODO(port: entities-3)
-    addMapping(null, "EntityGiantZombie", "Giant", 53), // TODO(port: entities-2)
+    addMapping(EntityGiantZombie, "EntityGiantZombie", "Giant", 53),
     addMapping(null, "EntityZombie", "Zombie", 54), // TODO(port: entities-3)
     addMapping(EntitySlime, "EntitySlime", "Slime", 55),
-    addMapping(null, "EntityGhast", "Ghast", 56), // TODO(port: entities-2)
+    addMapping(EntityGhast, "EntityGhast", "Ghast", 56),
     addMapping(null, "EntityPigZombie", "PigZombie", 57), // TODO(port: entities-3)
     addMapping(EntityPig, "EntityPig", "Pig", 90),
-    addMapping(null, "EntitySheep", "Sheep", 91), // TODO(port: entities-2)
-    addMapping(null, "EntityCow", "Cow", 92), // TODO(port: entities-2)
-    addMapping(null, "EntityChicken", "Chicken", 93), // TODO(port: entities-2)
+    addMapping(EntitySheep, "EntitySheep", "Sheep", 91),
+    addMapping(EntityCow, "EntityCow", "Cow", 92),
+    addMapping(EntityChicken, "EntityChicken", "Chicken", 93),
     addMapping(null, "EntitySquid", "Squid", 94), // TODO(port: entities-3)
     addMapping(null, "EntityWolf", "Wolf", 95), // TODO(port: EntityWolf)
     addMapping(EntityTNTPrimed, "EntityTNTPrimed", "PrimedTnt", 20),

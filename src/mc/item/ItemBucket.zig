@@ -6,6 +6,7 @@ const oop = java.oop;
 const Blocks = @import("../block/Blocks.zig");
 const Material = @import("../block/Material.zig");
 const Entity = @import("../entity/Entity.zig");
+const EntityCow = @import("../entity/EntityCow.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const MathHelper = @import("../util/MathHelper.zig");
 const Vec3D = @import("../util/Vec3D.zig");
@@ -132,7 +133,6 @@ fn newStack(item_id: i32) *ItemStack {
     return stack;
 }
 
-// TODO(port: entities-2) `entity instanceof EntityCow`.
-fn isCow(_: *Entity) bool {
-    @panic("TODO(port: entities-2)");
+fn isCow(entity: *Entity) bool {
+    return oop.instanceOf(EntityCow, entity);
 }

@@ -27,6 +27,7 @@ test {
     _ = @import("EntityList.zig");
     _ = @import("EntityLiving.zig");
     _ = @import("EntityMinecart.zig");
+    _ = @import("EntityMob.zig");
     _ = @import("EntityObjects.zig");
     _ = @import("EntityPainting.zig");
     _ = @import("EntitySnowball.zig");

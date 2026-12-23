@@ -22,6 +22,15 @@ pub fn func_28018_c(self: *const InventoryPlayer, stack: *const ItemStack) bool 
 }
 
 // TODO(port: InventoryPlayer)
+pub fn setInventorySlotContents(self: *InventoryPlayer, slot: i32, stack: ?*ItemStack) void {
+    if (slot >= 36) {
+        self.armor_inventory[@intCast(slot - 36)] = stack;
+    } else {
+        self.main_inventory[@intCast(slot)] = stack;
+    }
+}
+
+// TODO(port: InventoryPlayer)
 pub fn consumeInventoryItem(_: *InventoryPlayer, _: i32) bool {
     @panic("TODO(port: InventoryPlayer)");
 }

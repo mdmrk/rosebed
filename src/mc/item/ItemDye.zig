@@ -11,6 +11,7 @@ const BlockSapling = @import("../block/BlockSapling.zig");
 const Blocks = @import("../block/Blocks.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EntitySheep = @import("../entity/EntitySheep.zig");
 const World = @import("../world/World.zig");
 const Item = @import("Item.zig");
 const ItemStack = @import("ItemStack.zig");
@@ -110,7 +111,8 @@ pub fn onItemUse(_: *ItemDye, stack: *ItemStack, _: *EntityPlayer, world: *World
 
 /// java: ItemDye.saddleEntity(LItemStack;LEntityLiving;)V
 pub fn saddleEntity(_: *ItemDye, stack: *ItemStack, entity: *EntityLiving) void {
-    if (EntitySheep.from(entity)) |sheep| {
+    if (oop.instanceOf(EntitySheep, entity)) {
+        const sheep = oop.cast(EntitySheep, entity);
         const color = if (client) BlockCloth.func_21034_c(stack.getItemDamage()) else BlockCloth.func_21033_c(stack.getItemDamage());
         if (!sheep.getSheared() and sheep.getFleeceColor() != color) {
             sheep.setFleeceColor(color);
@@ -118,19 +120,3 @@ pub fn saddleEntity(_: *ItemDye, stack: *ItemStack, entity: *EntityLiving) void 
         }
     }
 }
-
-// TODO(port: entities-2) `instanceof EntitySheep` and its fleece (server name of getSheared: func_21069_f_).
-const EntitySheep = struct {
-    fn from(_: *EntityLiving) ?*EntitySheep {
-        @panic("TODO(port: entities-2)");
-    }
-    fn getSheared(_: *EntitySheep) bool {
-        @panic("TODO(port: entities-2)");
-    }
-    fn getFleeceColor(_: *EntitySheep) i32 {
-        @panic("TODO(port: entities-2)");
-    }
-    fn setFleeceColor(_: *EntitySheep, _: i32) void {
-        @panic("TODO(port: entities-2)");
-    }
-};

@@ -193,12 +193,6 @@ const Fake = struct {
         mob(rider).riding = mob(mount);
     }
 
-    // EntitySheep.getRandomFleeceColor, until entities-2.
-    fn getRandomFleeceColor(_: *anyopaque, rand: *java.Random) i32 {
-        const n = rand.nextIntBound(100);
-        return if (n < 5) 15 else if (n < 10) 7 else if (n < 15) 8 else if (n < 18) 12 else if (rand.nextIntBound(500) == 0) 6 else 0;
-    }
-
     fn setFleeceColor(_: *anyopaque, e: *mc.EntityLiving, color: i32) void {
         mob(e).fleece = color;
     }
@@ -264,7 +258,6 @@ test "spawning picks the places and creatures b1.7.3 does" {
         .getCanSpawnHere = Fake.getCanSpawnHere,
         .getMaxSpawnedInChunk = Fake.getMaxSpawnedInChunk,
         .mountEntity = Fake.mountEntity,
-        .getRandomFleeceColor = Fake.getRandomFleeceColor,
         .setFleeceColor = Fake.setFleeceColor,
         .wakeUpPlayer = Fake.wakeUpPlayer,
         .playLivingSound = Fake.playLivingSound,

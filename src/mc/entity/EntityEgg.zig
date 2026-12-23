@@ -9,6 +9,7 @@ const MovingObjectPosition = @import("../util/MovingObjectPosition.zig");
 const Vec3D = @import("../util/Vec3D.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
+const EntityChicken = @import("EntityChicken.zig");
 const EntityLiving = @import("EntityLiving.zig");
 const EntityPlayer = @import("EntityPlayer.zig");
 
@@ -17,9 +18,6 @@ const EntityEgg = @This();
 pub const Base = Entity;
 
 const pi_f: f32 = @floatCast(java.Math.PI);
-
-// TODO(port: entities-2): stands in for `new EntityChicken(world)`.
-pub var new_chicken: ?*const fn (*World) *Entity = null;
 
 base: Entity,
 field_20056_b: i32 = -1,
@@ -219,7 +217,7 @@ pub fn onUpdate(self: *EntityEgg) void {
 
             var i: i32 = 0;
             while (i < count) : (i += 1) {
-                const chicken = (new_chicken orelse @panic("TODO(port: entities-2)"))(world);
+                const chicken = oop.cast(Entity, EntityChicken.init(world));
                 chicken.setLocationAndAngles(e.pos_x, e.pos_y, e.pos_z, e.rotation_yaw, 0.0);
                 _ = world.entityJoinedWorld(chicken);
             }

@@ -683,10 +683,13 @@ Entity.setSneaking(Z)V	ported	-
 Entity.setWorld(LWorld;)V	ported	-	
 Entity.updateCloak()V	ported	-	
 Entity.writeEntityToNBT(LNBTTagCompound;)V	ported	-	
+EntityAnimal	verified	parity:EntityMob	
 EntityArrow	verified	parity:EntityArrow	
 EntityArrow.onCollideWithPlayer(LEntityPlayer;)V	ported	-	
 EntityBoat	verified	parity:EntityObjects	
 EntityBoat.interact(LEntityPlayer;)Z	ported	-	
+EntityChicken	verified	parity:EntityMob	
+EntityCow	verified	parity:EntityMob	
 EntityCreature	verified	parity:EntityCreature	
 EntityEgg	ported	-	
 EntityEgg.<init>(LWorld;)V	verified	parity:EntitySnowball	
@@ -705,6 +708,8 @@ EntityFallingSand.getWorld()LWorld;	ported	-
 EntityFireball	verified	parity:EntityArrow	
 EntityFish	verified	parity:EntityFish	
 EntityFlying	verified	parity:EntityCreature	
+EntityGhast	verified	parity:EntityMob	
+EntityGiantZombie	verified	parity:EntityMob	
 EntityItem	verified	parity:EntityObjects	
 EntityItem.<init>(LWorld;)V	ported	-	
 EntityItem.onCollideWithPlayer(LEntityPlayer;)V	ported	-	
@@ -724,7 +729,9 @@ EntityLiving.onEntityDeath()V	ported	-
 EntityLiving.playLivingSound()V	ported	-	
 EntityMinecart	verified	parity:EntityMinecart	
 EntityMinecart.onInventoryChanged()V	ported	-	
+EntityMob	verified	parity:EntityMob	
 EntityPainting	verified	parity:EntityPainting	
+EntitySheep	verified	parity:EntityMob	
 EntitySlime	verified	parity:EntityCreature	
 EntitySnowball	ported	-	
 EntitySnowball.<init>(LWorld;)V	verified	parity:EntitySnowball	
@@ -739,6 +746,7 @@ EntitySnowball.setSnowballHeading(DDDFF)V	verified	parity:EntitySnowball
 EntitySnowball.setVelocity(DDD)V	verified	parity:EntitySnowball	
 EntitySnowball.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
 EntityTNTPrimed	verified	parity:EntityCreature	
+EntityWaterMob	verified	parity:EntityMob	
 EntityWeatherEffect	verified	parity:EntityCreature	
 EnumArt.<clinit>()V	verified	fixture:Enums	
 EnumArt.<init>(Ljava/lang/String;ILjava/lang/String;IIII)V	verified	fixture:Enums	
