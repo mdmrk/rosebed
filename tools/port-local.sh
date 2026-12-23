@@ -214,6 +214,39 @@ A `*EntityPlayer` where an `*Entity` is expected is `&player.base.base`, an `*En
 is a `comptime_float`, more precise than Java's `double`, and its last bits differ: type one operand of
 each operation (`@sqrt(@as(f64, 3.0))`, `@as(f32, 0.5) * x`). Call only functions the listed surfaces
 declare. Only the file's own struct has `@This()`; no two members share a name.
+
+This is Zig 0.17: these changed since the versions you know, and the old forms do not compile.
+- Lists: `std.ArrayList(T)` keeps no allocator. Start it with `.empty` (`list: std.ArrayList(T) = .empty,`),
+  never `.init(gpa)`, `.{}` or `.{ .items = ... }`. Every call that may allocate or free takes it:
+  `try list.append(gpa, x)`, `try list.insert(gpa, i, x)`, `list.deinit(gpa)`. Without it:
+  `list.orderedRemove(i)`, `list.clearRetainingCapacity()`, `list.items.len`.
+- Maps: `std.StringHashMapUnmanaged(V) = .empty`, `try map.put(gpa, k, v)`, `map.get(k)`; a `HashMap` whose
+  order Java iterates is `java.HashMap`.
+- Time: `std.time` only has constants. `System.currentTimeMillis()` is
+  `@as(i64, @intCast(@divFloor(std.Io.Clock.now(.real, io).nanoseconds, std.time.ns_per_ms)))`, `System.nanoTime()` is
+  `@as(i64, @intCast(std.Io.Clock.now(.awake, io).nanoseconds))`. `io: std.Io` is a parameter of `init` kept in
+  a field; in a test it is `std.testing.io`. Never put a constant where Java reads the clock.
+- `std.net` is `std.Io.net`; `std.Thread.Mutex` is `std.Io.Mutex` (`.init`, `lockUncancelable(io)`, `unlock(io)`).
+- All the values of an enum: `std.enums.values(E)`. An array of one value: `@splat(false)`.
+- Only a `?*T` can be compared with `null` or unwrapped with `.?`. A `switch` needs an enum or an int.
+- `@import` only files the dossier lists with their path, or that you send in the same reply: a class
+  under "Not ported yet" has no file until you send its stub.
+- A line `// TODO(port: <unit>)` is followed by `@panic("TODO(port: <unit>)");`, also in a `void` function.
+  Port the statements before the missing one; do not leave out the whole body.
+EOF
+
+read -r -d '' format_java <<'EOF'
+## Java errors to avoid in the generator
+
+- It is in package `oracle.fixtures`, where other generators have the names of game classes
+  (`ItemStack`, `World`...): write `net.minecraft.src.<Class>` for every game class, always.
+- A record is one chain that starts at `out.rec("name")`: `out` itself has no `i`, `s`, `z` or `ret`.
+- Use only methods and fields seen in the Java sources above, with the same parameters. A `private` or
+  `protected` one needs reflection: `getDeclaredMethod(name, types...)` or `getDeclaredField(name)`, then
+  `setAccessible(true)`. `run` may throw, so declare it and do not catch.
+- An abstract class is tested through a subclass that implements all its abstract methods.
+- A test of a few constants proves nothing: record the methods that compute or change something, with
+  many inputs, and the state they leave.
 EOF
 
 skip_list() { paste -sd, "$failed_file"; }
@@ -466,7 +499,7 @@ for (( ; n < max; n++)); do
   msgs="port/logs/$unit.local.json"
   echo "== $(date +%T) unit $unit ($lines Java lines) with $model"
   common_test="$(common_test "$unit")" || common_test=""
-  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; [[ -n "$common_test" ]] && { echo; common_format "$common_test"; }; echo; echo "$format_zig"; } >"port/logs/$unit.brief.md"
+  { tools/port-brief.sh "$unit" --examples; echo; echo "$format"; [[ "$(layer_of "$unit")" == 03 ]] && { echo; echo "$format_blocks"; }; if [[ -n "$common_test" ]]; then echo; common_format "$common_test"; else echo; echo "$format_java"; fi; echo; echo "$format_zig"; } >"port/logs/$unit.brief.md"
   written="port/logs/$unit.local.files"; : >"$written"; : >"$log"
   appended="port/logs/$unit.local.appended"; rm -rf "$appended"; mkdir -p "$appended"
   # Units with only blocks: the constant part goes first, as the system message, which the server
