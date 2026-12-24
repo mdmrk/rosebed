@@ -17,6 +17,7 @@ const ItemInWorldManager = @import("../world/ItemInWorldManager.zig");
 const PlayerManager = @import("../world/PlayerManager.zig");
 const Teleporter = @import("../world/Teleporter.zig");
 const ConsoleCommandHandler = @import("ConsoleCommandHandler.zig");
+const EntityTracker = @import("EntityTracker.zig");
 
 const Class = @This();
 
@@ -24,13 +25,6 @@ const oop = java.oop;
 const EntityPlayerMP = ItemInWorldManager.EntityPlayerMP;
 const WorldServer = ChunkProviderServer.WorldServer;
 const StringSet = java.HashSet([]const u8, java.StringContext);
-
-// TODO(port: entitytracker)
-pub const EntityTracker = struct {
-    ptr: *anyopaque,
-    removeTrackedPlayerSymmetricFn: *const fn (*anyopaque, *EntityPlayerMP) anyerror!void,
-    untrackEntityFn: *const fn (*anyopaque, *Entity) anyerror!void,
-};
 
 // TODO(port: server-2)
 pub const NetLoginHandler = struct {
@@ -45,7 +39,7 @@ pub const MinecraftServer = struct {
     config_manager: ?*Class = null,
     world_mngr: []const *WorldServer = &.{},
     property_manager_obj: *PropertyManager,
-    entity_tracker: [2]EntityTracker = undefined,
+    entity_tracker: [2]*EntityTracker = undefined,
     /// Where getFile resolves names.
     directory: []const u8 = ".",
     ptr: *anyopaque,
@@ -61,7 +55,7 @@ pub const MinecraftServer = struct {
         return if (dimension == -1) self.world_mngr[1] else self.world_mngr[0];
     }
 
-    pub fn getEntityTracker(self: *const MinecraftServer, dimension: i32) EntityTracker {
+    pub fn getEntityTracker(self: *const MinecraftServer, dimension: i32) *EntityTracker {
         return if (dimension == -1) self.entity_tracker[1] else self.entity_tracker[0];
     }
 };
@@ -256,9 +250,9 @@ pub fn login(self: *Class, handler: NetLoginHandler, username: []const u8) !?*En
 /// java: ServerConfigurationManager.recreatePlayerEntity(LEntityPlayerMP;I)LEntityPlayerMP;
 pub fn recreatePlayerEntity(self: *Class, var1: *EntityPlayerMP, dimension: i32) !*EntityPlayerMP {
     const tracker = self.mc_server.getEntityTracker(var1.base.dimension);
-    try tracker.removeTrackedPlayerSymmetricFn(tracker.ptr, var1);
+    try tracker.removeTrackedPlayerSymmetric(var1);
     const untracker = self.mc_server.getEntityTracker(var1.base.dimension);
-    try untracker.untrackEntityFn(untracker.ptr, entityOf(var1));
+    try untracker.untrackEntity(entityOf(var1));
     try self.getPlayerManager(var1.base.dimension).removePlayer(var1);
     self.removeFromList(var1);
     self.mc_server.getWorldManager(var1.base.dimension).base.removePlayer(entityOf(var1));

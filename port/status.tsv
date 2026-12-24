@@ -845,6 +845,8 @@ EntitySnowball.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowbal
 EntitySpider	verified	parity:EntityCreeper	
 EntitySquid	verified	parity:EntityCreeper	
 EntityTNTPrimed	verified	parity:EntityCreature	
+EntityTracker	verified	parity:EntityTracker	
+EntityTrackerEntry	verified	parity:EntityTracker	
 EntityWaterMob	verified	parity:EntityMob	
 EntityWeatherEffect	verified	parity:EntityCreature	
 EntityWolf	verified	parity:EntityWolf	

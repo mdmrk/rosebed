@@ -49,6 +49,8 @@ pub const EntityPlayerMP = struct {
     field_420_ah: java.HashSet(ChunkCoordIntPair, ChunkContext) = .empty,
     item_in_world_manager: ?ItemInWorldManager = null,
     hooks: ?*const Hooks = null,
+    // TODO(port: EntityPlayerMP) what getInventory returns.
+    player_inventory: [5]?ItemStack = @splat(null),
 
     pub const Hooks = struct {
         func_20057_k: *const fn (*EntityPlayerMP) anyerror!void,
