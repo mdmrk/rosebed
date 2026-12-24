@@ -5,55 +5,17 @@ const java = @import("java");
 const Entity = @import("../entity/Entity.zig");
 const Item = @import("../item/Item.zig");
 const ItemStack = @import("../item/ItemStack.zig");
-const Packet = @import("../net/Packet.zig");
 const Packet3Chat = @import("../net/Packet3Chat.zig");
 const ICommandListener = @import("../util/ICommandListener.zig");
-const PropertyManager = @import("../util/PropertyManager.zig");
 const ServerCommand = @import("../util/ServerCommand.zig");
-const ChunkProviderServer = @import("../world/ChunkProviderServer.zig");
 const ItemInWorldManager = @import("../world/ItemInWorldManager.zig");
 
 const Class = @This();
 
 const EntityPlayerMP = ItemInWorldManager.EntityPlayerMP;
-const WorldServer = ChunkProviderServer.WorldServer;
 
-// TODO(port: ServerConfigurationManager)
-pub const ServerConfigurationManager = struct {
-    player_entities: std.ArrayList(*EntityPlayerMP) = .empty,
-    ptr: *anyopaque,
-    vtable: *const VTable,
-
-    pub const VTable = struct {
-        getPlayerList: *const fn (*anyopaque, std.mem.Allocator) anyerror![]const u8,
-        savePlayerStates: *const fn (*anyopaque) anyerror!void,
-        opPlayer: *const fn (*anyopaque, []const u8) anyerror!void,
-        deopPlayer: *const fn (*anyopaque, []const u8) anyerror!void,
-        sendChatMessageToPlayer: *const fn (*anyopaque, []const u8, []const u8) anyerror!void,
-        banIP: *const fn (*anyopaque, []const u8) anyerror!void,
-        pardonIP: *const fn (*anyopaque, []const u8) anyerror!void,
-        banPlayer: *const fn (*anyopaque, []const u8) anyerror!void,
-        pardonPlayer: *const fn (*anyopaque, []const u8) anyerror!void,
-        getPlayerEntity: *const fn (*anyopaque, []const u8) ?*EntityPlayerMP,
-        sendPacketToAllPlayers: *const fn (*anyopaque, *Packet) anyerror!void,
-        sendPacketToPlayer: *const fn (*anyopaque, []const u8, *Packet) anyerror!bool,
-        sendChatMessageToAllOps: *const fn (*anyopaque, []const u8) anyerror!void,
-        addToWhiteList: *const fn (*anyopaque, []const u8) anyerror!void,
-        removeFromWhiteList: *const fn (*anyopaque, []const u8) anyerror!void,
-        // In the iteration order of the set.
-        getWhiteListedIPs: *const fn (*anyopaque) []const []const u8,
-        reloadWhiteList: *const fn (*anyopaque) anyerror!void,
-    };
-};
-
-// TODO(port: MinecraftServer)
-pub const MinecraftServer = struct {
-    config_manager: ?*ServerConfigurationManager,
-    world_mngr: []const *WorldServer,
-    property_manager_obj: *PropertyManager,
-    ptr: *anyopaque,
-    initiateShutdownFn: *const fn (*anyopaque) void,
-};
+pub const ServerConfigurationManager = @import("ServerConfigurationManager.zig");
+pub const MinecraftServer = ServerConfigurationManager.MinecraftServer;
 
 fn logInfo(message: []const u8) void {
     std.log.info("{s}", .{message});
@@ -83,14 +45,14 @@ pub fn handleCommand(self: *Class, command: ServerCommand) !void {
     const lower = try toLowerCase(arena, var2);
     if (!startsWith(lower, "help") and !startsWith(lower, "?")) {
         if (startsWith(lower, "list")) {
-            const list = try var5.?.vtable.getPlayerList(var5.?.ptr, arena);
+            const list = try var5.?.getPlayerList(arena);
             var3.log(try std.fmt.allocPrint(arena, "Connected players: {s}", .{list}));
         } else if (startsWith(lower, "stop")) {
             try self.sendNoticeToOps(var4, "Stopping the server..");
             self.minecraft_server.initiateShutdownFn(self.minecraft_server.ptr);
         } else if (startsWith(lower, "save-all")) {
             try self.sendNoticeToOps(var4, "Forcing save..");
-            if (var5) |manager| try manager.vtable.savePlayerStates(manager.ptr);
+            if (var5) |manager| try manager.savePlayerStates();
 
             var var6: usize = 0;
             while (var6 < self.minecraft_server.world_mngr.len) : (var6 += 1) {
@@ -109,32 +71,32 @@ pub fn handleCommand(self: *Class, command: ServerCommand) !void {
             for (self.minecraft_server.world_mngr) |var7| var7.level_saving = false;
         } else if (startsWith(lower, "op ")) {
             const var13 = try argument(var2);
-            try var5.?.vtable.opPlayer(var5.?.ptr, var13);
+            try var5.?.opPlayer(var13);
             try self.sendNoticeToOps(var4, try std.fmt.allocPrint(arena, "Opping {s}", .{var13}));
-            try var5.?.vtable.sendChatMessageToPlayer(var5.?.ptr, var13, "\u{a7}eYou are now op!");
+            try var5.?.sendChatMessageToPlayer(var13, "\u{a7}eYou are now op!");
         } else if (startsWith(lower, "deop ")) {
             const var13 = try argument(var2);
-            try var5.?.vtable.deopPlayer(var5.?.ptr, var13);
-            try var5.?.vtable.sendChatMessageToPlayer(var5.?.ptr, var13, "\u{a7}eYou are no longer op!");
+            try var5.?.deopPlayer(var13);
+            try var5.?.sendChatMessageToPlayer(var13, "\u{a7}eYou are no longer op!");
             try self.sendNoticeToOps(var4, try std.fmt.allocPrint(arena, "De-opping {s}", .{var13}));
         } else if (startsWith(lower, "ban-ip ")) {
             const var13 = try argument(var2);
-            try var5.?.vtable.banIP(var5.?.ptr, var13);
+            try var5.?.banIP(var13);
             try self.sendNoticeToOps(var4, try std.fmt.allocPrint(arena, "Banning ip {s}", .{var13}));
         } else if (startsWith(lower, "pardon-ip ")) {
             const var13 = try argument(var2);
-            try var5.?.vtable.pardonIP(var5.?.ptr, var13);
+            try var5.?.pardonIP(var13);
             try self.sendNoticeToOps(var4, try std.fmt.allocPrint(arena, "Pardoning ip {s}", .{var13}));
         } else if (startsWith(lower, "ban ")) {
             const var13 = try argument(var2);
-            try var5.?.vtable.banPlayer(var5.?.ptr, var13);
+            try var5.?.banPlayer(var13);
             try self.sendNoticeToOps(var4, try std.fmt.allocPrint(arena, "Banning {s}", .{var13}));
-            if (var5.?.vtable.getPlayerEntity(var5.?.ptr, var13)) |var14| {
+            if (var5.?.getPlayerEntity(var13)) |var14| {
                 try var14.player_net_server_handler.kickPlayer("Banned by admin");
             }
         } else if (startsWith(lower, "pardon ")) {
             const var13 = try argument(var2);
-            try var5.?.vtable.pardonPlayer(var5.?.ptr, var13);
+            try var5.?.pardonPlayer(var13);
             try self.sendNoticeToOps(var4, try std.fmt.allocPrint(arena, "Pardoning {s}", .{var13}));
         } else if (startsWith(lower, "kick ")) {
             const var13 = try argument(var2);
@@ -155,8 +117,8 @@ pub fn handleCommand(self: *Class, command: ServerCommand) !void {
         } else if (startsWith(lower, "tp ")) {
             const var18 = try split(arena, var2);
             if (var18.len == 3) {
-                const found14 = var5.?.vtable.getPlayerEntity(var5.?.ptr, var18[1]);
-                const found15 = var5.?.vtable.getPlayerEntity(var5.?.ptr, var18[2]);
+                const found14 = var5.?.getPlayerEntity(var18[1]);
+                const found15 = var5.?.getPlayerEntity(var18[2]);
                 if (found14 == null) {
                     var3.log(try std.fmt.allocPrint(arena, "Can't find user {s}. No tp.", .{var18[1]}));
                 } else if (found15 == null) {
@@ -176,7 +138,7 @@ pub fn handleCommand(self: *Class, command: ServerCommand) !void {
             if (var18.len != 3 and var18.len != 4) return;
 
             const var16 = var18[1];
-            if (var5.?.vtable.getPlayerEntity(var5.?.ptr, var16)) |var15| {
+            if (var5.?.getPlayerEntity(var16)) |var15| {
                 if (java.int.parseInt(var18[2])) |var17| {
                     if (var17 < 0 or var17 >= Item.itemsList.len) return error.ArrayIndexOutOfBounds;
                     if (Item.itemsList[@intCast(var17)] != null) {
@@ -229,7 +191,7 @@ pub fn handleCommand(self: *Class, command: ServerCommand) !void {
             minecraft_logger(try std.fmt.allocPrint(arena, "[{s}] {s}", .{ var4, var2 }));
             const packet = try Packet3Chat.initMessage(self.gpa, try std.fmt.allocPrint(arena, "\u{a7}d[Server] {s}", .{var2}));
             defer packet.base.release();
-            try var5.?.vtable.sendPacketToAllPlayers(var5.?.ptr, &packet.base);
+            try var5.?.sendPacketToAllPlayers(&packet.base);
         } else if (startsWith(lower, "tell ")) {
             const var18 = try split(arena, var2);
             if (var18.len >= 3) {
@@ -240,7 +202,7 @@ pub fn handleCommand(self: *Class, command: ServerCommand) !void {
                 minecraft_logger(var2);
                 const packet = try Packet3Chat.initMessage(self.gpa, var2);
                 defer packet.base.release();
-                if (!try var5.?.vtable.sendPacketToPlayer(var5.?.ptr, var18[1], &packet.base)) {
+                if (!try var5.?.sendPacketToPlayer(var18[1], &packet.base)) {
                     var3.log("There's no player by that name online.");
                 }
             }
@@ -272,7 +234,7 @@ fn handleWhitelist(self: *Class, var1: []const u8, var2: []const u8, var3: IComm
         } else if (std.mem.eql(u8, "list", var5)) {
             const manager = self.minecraft_server.config_manager.?;
             var var7: std.ArrayList(u8) = .empty;
-            for (manager.vtable.getWhiteListedIPs(manager.ptr)) |var9| {
+            for (try manager.getWhiteListedIPs(arena)) |var9| {
                 try var7.appendSlice(arena, var9);
                 try var7.append(arena, ' ');
             }
@@ -281,16 +243,16 @@ fn handleWhitelist(self: *Class, var1: []const u8, var2: []const u8, var3: IComm
         } else if (std.mem.eql(u8, "add", var5) and var4.len == 3) {
             const var10 = try toLowerCase(arena, var4[2]);
             const manager = self.minecraft_server.config_manager.?;
-            try manager.vtable.addToWhiteList(manager.ptr, var10);
+            try manager.addToWhiteList(var10);
             try self.sendNoticeToOps(var1, try std.fmt.allocPrint(arena, "Added {s} to white-list", .{var10}));
         } else if (std.mem.eql(u8, "remove", var5) and var4.len == 3) {
             const var10 = try toLowerCase(arena, var4[2]);
             const manager = self.minecraft_server.config_manager.?;
-            try manager.vtable.removeFromWhiteList(manager.ptr, var10);
+            try manager.removeFromWhiteList(var10);
             try self.sendNoticeToOps(var1, try std.fmt.allocPrint(arena, "Removed {s} from white-list", .{var10}));
         } else if (std.mem.eql(u8, "reload", var5)) {
             const manager = self.minecraft_server.config_manager.?;
-            try manager.vtable.reloadWhiteList(manager.ptr);
+            try manager.reloadWhiteList();
             try self.sendNoticeToOps(var1, "Reloaded white-list from file");
         }
     }
@@ -328,7 +290,7 @@ fn sendNoticeToOps(self: *Class, var1: []const u8, var2: []const u8) !void {
     const message = try std.fmt.allocPrint(self.gpa, "\u{a7}7({s})", .{var3});
     defer self.gpa.free(message);
     const manager = self.minecraft_server.config_manager.?;
-    try manager.vtable.sendChatMessageToAllOps(manager.ptr, message);
+    try manager.sendChatMessageToAllOps(message);
     minecraft_logger(var3);
 }
 
@@ -342,7 +304,7 @@ fn startsWith(s: []const u8, prefix: []const u8) bool {
 }
 
 // String.trim: every char up to the space goes.
-fn trim(s: []const u8) []const u8 {
+pub fn trim(s: []const u8) []const u8 {
     var start: usize = 0;
     var end = s.len;
     while (start < end and s[start] <= ' ') start += 1;
@@ -376,7 +338,7 @@ fn lowerChar(c: u21) u21 {
     };
 }
 
-fn toLowerCase(arena: std.mem.Allocator, s: []const u8) ![]const u8 {
+pub fn toLowerCase(arena: std.mem.Allocator, s: []const u8) ![]const u8 {
     var out: std.ArrayList(u8) = .empty;
     var it: java.string.Utf16Iterator = .{ .bytes = s };
     var i: usize = 0;
@@ -410,7 +372,7 @@ fn foldChar(c: u16) u21 {
     };
 }
 
-fn equalsIgnoreCase(a: []const u8, b: []const u8) bool {
+pub fn equalsIgnoreCase(a: []const u8, b: []const u8) bool {
     var x: java.string.Utf16Iterator = .{ .bytes = a };
     var y: java.string.Utf16Iterator = .{ .bytes = b };
     while (true) {

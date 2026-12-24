@@ -366,6 +366,7 @@ pub const SaveHandlerMP = @import("world/SaveHandlerMP.zig");
 pub const SaveOldDir = @import("world/SaveOldDir.zig");
 pub const ScaledResolution = @import("client/ScaledResolution.zig");
 pub const ServerCommand = @import("util/ServerCommand.zig");
+pub const ServerConfigurationManager = @import("server/ServerConfigurationManager.zig");
 pub const Session = @import("client/Session.zig");
 pub const ShapedRecipes = @import("item/ShapedRecipes.zig");
 pub const ShapelessRecipes = @import("item/ShapelessRecipes.zig");

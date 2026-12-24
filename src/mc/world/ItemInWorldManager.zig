@@ -3,7 +3,9 @@ const std = @import("std");
 const java = @import("java");
 
 const Block = @import("../block/Block.zig");
+const Entity = @import("../entity/Entity.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const Container = @import("../item/Container.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const Packet = @import("../net/Packet.zig");
 const Packet53BlockChange = @import("../net/Packet53BlockChange.zig");
@@ -45,6 +47,37 @@ pub const EntityPlayerMP = struct {
     field_9154_e: f64 = 0,
     loaded_chunks: std.ArrayList(ChunkCoordIntPair) = .empty,
     field_420_ah: java.HashSet(ChunkCoordIntPair, ChunkContext) = .empty,
+    item_in_world_manager: ?ItemInWorldManager = null,
+    hooks: ?*const Hooks = null,
+
+    pub const Hooks = struct {
+        func_20057_k: *const fn (*EntityPlayerMP) anyerror!void,
+        func_22068_s: *const fn (*EntityPlayerMP) anyerror!void,
+        func_28017_a: *const fn (*EntityPlayerMP, *Container) anyerror!void,
+        func_30001_B: *const fn (*EntityPlayerMP) anyerror!void,
+    };
+
+    pub fn func_20057_k(self: *EntityPlayerMP) !void {
+        try self.hooks.?.func_20057_k(self);
+    }
+
+    pub fn func_22068_s(self: *EntityPlayerMP) !void {
+        try self.hooks.?.func_22068_s(self);
+    }
+
+    pub fn func_28017_a(self: *EntityPlayerMP, container: *Container) !void {
+        try self.hooks.?.func_28017_a(self, container);
+    }
+
+    pub fn func_30001_B(self: *EntityPlayerMP) !void {
+        try self.hooks.?.func_30001_B(self);
+    }
+
+    pub fn setWorldHandler(self: *EntityPlayerMP, world: *World) void {
+        oop.cast(Entity, &self.base).setWorld(world);
+        self.item_in_world_manager = .init(world);
+        self.item_in_world_manager.?.this_player = &self.base;
+    }
 };
 
 pub const ChunkContext = struct {

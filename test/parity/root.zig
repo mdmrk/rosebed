@@ -91,6 +91,7 @@ test {
     _ = @import("SaveFormatOld.zig");
     _ = @import("SaveHandler.zig");
     _ = @import("ScaledResolution.zig");
+    _ = @import("ServerConfigurationManager.zig");
     _ = @import("Slot.zig");
     _ = @import("SpawnerAnimals.zig");
     _ = @import("StatCollector.zig");

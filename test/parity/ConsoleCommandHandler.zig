@@ -63,7 +63,7 @@ const fake = struct {
         note("reloadWhiteList", .{});
     }
 
-    const vtable: Manager.VTable = .{
+    const vtable: Manager.Hooks.VTable = .{
         .getPlayerList = getPlayerList,
         .savePlayerStates = savePlayerStates,
         .opPlayer = named("opPlayer"),
@@ -151,7 +151,7 @@ test "console commands do what those of b1.7.3 do" {
     addPlayer(6, "b\u{d6}b", 0, 8.0, 3.0);
 
     var dummy_manager: u8 = 0;
-    var manager: Manager = .{ .ptr = &dummy_manager, .vtable = &fake.vtable };
+    var manager: Manager = .{ .gpa = gpa, .mc_server = undefined, .hooks = .{ .ptr = &dummy_manager, .vtable = &fake.vtable } };
     defer manager.player_entities.deinit(gpa);
     for (&players) |*p| try manager.player_entities.append(gpa, p);
 
@@ -185,6 +185,7 @@ test "console commands do what those of b1.7.3 do" {
         .ptr = &dummy_manager,
         .initiateShutdownFn = fake.shutdown,
     };
+    manager.mc_server = &server;
     const saved_logger = Handler.minecraft_logger;
     defer Handler.minecraft_logger = saved_logger;
     Handler.minecraft_logger = fake.logger;

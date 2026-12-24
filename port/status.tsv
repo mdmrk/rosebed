@@ -1318,6 +1318,40 @@ SaveOldDir.getChunkLoader(LWorldProvider;)LIChunkLoader;	verified	parity:SaveHan
 SaveOldDir.saveWorldInfoAndPlayer(LWorldInfo;Ljava/util/List;)V	verified	parity:SaveHandler	
 ScaledResolution	ported	-	
 ServerCommand	ported	-	
+ServerConfigurationManager	ported	-	
+ServerConfigurationManager.<init>(LMinecraftServer;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.addToWhiteList(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.banIP(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.banPlayer(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.deopPlayer(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.func_28170_a(LEntityPlayerMP;LWorldServer;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.func_28171_a(LEntityPlayer;DDDDILPacket;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.getMaxTrackingDistance()I	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.getPlayerEntity(Ljava/lang/String;)LEntityPlayerMP;	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.getPlayerList()Ljava/lang/String;	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.getWhiteListedIPs()Ljava/util/Set;	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.isAllowedToLogin(Ljava/lang/String;)Z	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.isOp(Ljava/lang/String;)Z	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.loadBannedList()V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.loadOps()V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.loadWhiteList()V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.login(LNetLoginHandler;Ljava/lang/String;)LEntityPlayerMP;	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.opPlayer(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.pardonIP(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.pardonPlayer(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.readBannedPlayers()V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.reloadWhiteList()V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.removeFromWhiteList(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.saveBannedList()V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.saveOps()V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.saveWhiteList()V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.sendChatMessageToAllOps(Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.sendChatMessageToPlayer(Ljava/lang/String;Ljava/lang/String;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.sendPacketToAllPlayers(LPacket;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.sendPacketToAllPlayersInDimension(LPacket;I)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.sendPacketToPlayer(Ljava/lang/String;LPacket;)Z	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.sendPacketToPlayersAroundPoint(DDDDILPacket;)V	verified	parity:ServerConfigurationManager	
+ServerConfigurationManager.writeBannedPlayers()V	verified	parity:ServerConfigurationManager	
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging
