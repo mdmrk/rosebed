@@ -86,10 +86,6 @@ const Harness = struct {
         }
         return null;
     }
-    fn worldManager(p: *anyopaque, _: i32) *Provider.WorldServer {
-        const h: *Harness = @ptrCast(@alignCast(p));
-        return &h.server;
-    }
 };
 
 const Loaded = std.AutoArrayHashMapUnmanaged(i64, void);
@@ -170,8 +166,9 @@ test "PlayerManager and PlayerInstance stream chunks and block changes as b1.7.3
     defer provider.deinit();
     h.server.chunk_provider_server = &provider;
 
-    const server: mc.PlayerManager.MinecraftServer = .{ .ptr = &h, .getWorldManagerFn = Harness.worldManager };
-    const manager = try Manager.init(gpa, server, 0, 3);
+    var worlds = [_]*Provider.WorldServer{ &h.server, &h.server };
+    var server: mc.MinecraftServer = .{ .world_mngr = &worlds };
+    const manager = try Manager.init(gpa, &server, 0, 3);
     defer manager.deinit();
 
     var handlers = [_]Handler{ .{ .id = 0 }, .{ .id = 1 }, .{ .id = 2 } };
@@ -218,7 +215,7 @@ test "PlayerManager and PlayerInstance stream chunks and block changes as b1.7.3
             try h.world.loaded_tile_entity_list.append(gpa, tile);
             continue;
         } else if (r.is("init")) {
-            if (Manager.init(gpa, server, 0, r.arg(i32, 0))) |other| {
+            if (Manager.init(gpa, &server, 0, r.arg(i32, 0))) |other| {
                 defer other.deinit();
                 try r.expect(bool, 0, false);
                 try r.expect(i32, 1, other.getMaxTrackingDistance());

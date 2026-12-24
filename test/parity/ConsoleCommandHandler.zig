@@ -182,8 +182,7 @@ test "console commands do what those of b1.7.3 do" {
         .config_manager = &manager,
         .world_mngr = &worlds,
         .property_manager_obj = &properties,
-        .ptr = &dummy_manager,
-        .initiateShutdownFn = fake.shutdown,
+        .hooks = .{ .ptr = &dummy_manager, .vtable = &.{ .initiateShutdown = fake.shutdown } },
     };
     manager.mc_server = &server;
     const saved_logger = Handler.minecraft_logger;

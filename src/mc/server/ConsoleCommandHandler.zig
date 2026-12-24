@@ -49,7 +49,7 @@ pub fn handleCommand(self: *Class, command: ServerCommand) !void {
             var3.log(try std.fmt.allocPrint(arena, "Connected players: {s}", .{list}));
         } else if (startsWith(lower, "stop")) {
             try self.sendNoticeToOps(var4, "Stopping the server..");
-            self.minecraft_server.initiateShutdownFn(self.minecraft_server.ptr);
+            self.minecraft_server.initiateShutdown();
         } else if (startsWith(lower, "save-all")) {
             try self.sendNoticeToOps(var4, "Forcing save..");
             if (var5) |manager| try manager.savePlayerStates();

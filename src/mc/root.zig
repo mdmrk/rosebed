@@ -253,6 +253,7 @@ pub const MCHashEntry = @import("util/MCHashEntry.zig");
 pub const McRegionChunkLoader = @import("world/McRegionChunkLoader.zig");
 pub const MetadataChunkBlock = @import("world/MetadataChunkBlock.zig");
 pub const Minecraft = @import("client/Minecraft.zig");
+pub const MinecraftServer = @import("server/MinecraftServer.zig");
 pub const MovementInput = @import("client/MovementInput.zig");
 pub const MovementInputFromOptions = @import("client/MovementInputFromOptions.zig");
 pub const MovingObjectPosition = @import("util/MovingObjectPosition.zig");

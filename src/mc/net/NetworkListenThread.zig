@@ -1,5 +1,6 @@
 const std = @import("std");
 
+const MinecraftServer = @import("../server/MinecraftServer.zig");
 const NetworkManager = @import("NetworkManager.zig");
 
 const NetworkListenThread = @This();
@@ -32,13 +33,6 @@ pub const NetServerHandler = struct {
     };
 };
 
-// TODO(port: MinecraftServer)
-pub const MinecraftServer = struct {
-    ptr: *anyopaque,
-    /// `new NetLoginHandler(mcServer, socket, name)`; the name is only valid during the call.
-    newLoginHandler: *const fn (*anyopaque, std.Io.net.Stream, []const u8) anyerror!NetLoginHandler,
-};
-
 gpa: std.mem.Allocator,
 io: std.Io,
 server_socket: std.Io.net.Server,
@@ -49,11 +43,11 @@ field_977_f: i32 = 0,
 pending_lock: std.Io.Mutex = .init,
 pending_connections: std.ArrayList(NetLoginHandler) = .empty,
 player_list: std.ArrayList(NetServerHandler) = .empty,
-mc_server: MinecraftServer,
+mc_server: *MinecraftServer,
 
 /// java: NetworkListenThread.<init>(LMinecraftServer;Ljava/net/InetAddress;I)V
 /// A null `ip` listens on every interface; the port of `ip` is ignored.
-pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: MinecraftServer, ip: ?IpAddress, port: i32) !*NetworkListenThread {
+pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, ip: ?IpAddress, port: i32) !*NetworkListenThread {
     const self = try gpa.create(NetworkListenThread);
     errdefer gpa.destroy(self);
     const number = std.math.cast(u16, port) orelse return error.IllegalArgument;
@@ -128,7 +122,7 @@ fn acceptLoop(self: *NetworkListenThread) void {
         } else {
             var name: [32]u8 = undefined;
             const text = std.fmt.bufPrint(&name, "Connection #{d}", .{self.func_712_b()}) catch unreachable;
-            const login = self.mc_server.newLoginHandler(self.mc_server.ptr, socket, text) catch |e| {
+            const login = self.newLoginHandler(socket, text) catch |e| {
                 std.log.warn("login: {t}", .{e});
                 socket.close(io);
                 continue;
@@ -136,6 +130,12 @@ fn acceptLoop(self: *NetworkListenThread) void {
             self.func_716_a(login) catch |e| std.log.warn("login: {t}", .{e});
         }
     }
+}
+
+fn newLoginHandler(self: *NetworkListenThread, socket: std.Io.net.Stream, name: []const u8) !NetLoginHandler {
+    const hooks = self.mc_server.hooks orelse return error.NotPorted;
+    const make = hooks.vtable.newLoginHandler orelse return error.NotPorted;
+    return make(hooks.ptr, socket, name);
 }
 
 /// java: NetworkListenThread.addPlayer(LNetServerHandler;)V
@@ -219,6 +219,7 @@ test "the accept thread stops with the listener" {
     };
     var context: u8 = 0;
     const loopback: IpAddress = .{ .ip4 = .loopback(0) };
-    const listener = try init(std.testing.allocator, std.testing.io, .{ .ptr = &context, .newLoginHandler = refuse.login }, loopback, 0);
+    var server: MinecraftServer = .{ .hooks = .{ .ptr = &context, .vtable = &.{ .newLoginHandler = refuse.login } } };
+    const listener = try init(std.testing.allocator, std.testing.io, &server, loopback, 0);
     listener.deinit();
 }

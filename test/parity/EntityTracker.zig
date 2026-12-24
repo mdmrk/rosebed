@@ -191,7 +191,7 @@ const Run = struct {
         self.world_server = .{ .base = &self.world };
         self.worlds = .{ &self.world_server, &self.world_server };
         self.player_manager.player_view_radius = radius;
-        self.server = .{ .property_manager_obj = undefined, .ptr = undefined, .initiateShutdownFn = undefined, .world_mngr = &self.worlds };
+        self.server = .{ .world_mngr = &self.worlds };
         self.manager = .{ .gpa = gpa, .mc_server = &self.server };
         self.manager.player_manager_obj[0] = &self.player_manager;
         self.server.config_manager = &self.manager;

@@ -2,6 +2,7 @@ const std = @import("std");
 
 const java = @import("java");
 
+const MinecraftServer = @import("../server/MinecraftServer.zig");
 const PlayerHash = @import("../util/PlayerHash.zig");
 const ChunkProviderServer = @import("ChunkProviderServer.zig");
 const ItemInWorldManager = @import("ItemInWorldManager.zig");
@@ -12,16 +13,6 @@ const PlayerManager = @This();
 const EntityPlayerMP = ItemInWorldManager.EntityPlayerMP;
 const WorldServer = ChunkProviderServer.WorldServer;
 
-// TODO(port: MinecraftServer)
-pub const MinecraftServer = struct {
-    ptr: *anyopaque,
-    getWorldManagerFn: *const fn (*anyopaque, i32) *WorldServer,
-
-    pub fn getWorldManager(self: MinecraftServer, dimension: i32) *WorldServer {
-        return self.getWorldManagerFn(self.ptr, dimension);
-    }
-};
-
 const field_22089_e = [4][2]i32{ .{ 1, 0 }, .{ 0, 1 }, .{ -1, 0 }, .{ 0, -1 } };
 
 // Allocates the instances, the packets and the players' chunk containers.
@@ -29,12 +20,12 @@ gpa: std.mem.Allocator,
 players: std.ArrayList(*EntityPlayerMP) = .empty,
 player_instances: PlayerHash,
 player_instances_to_update: std.ArrayList(*PlayerInstance) = .empty,
-mc_server: MinecraftServer,
+mc_server: *MinecraftServer,
 field_28110_e: i32,
 player_view_radius: i32,
 
 /// java: PlayerManager.<init>(LMinecraftServer;II)V
-pub fn init(gpa: std.mem.Allocator, mc_server: MinecraftServer, dimension: i32, view_radius: i32) !*PlayerManager {
+pub fn init(gpa: std.mem.Allocator, mc_server: *MinecraftServer, dimension: i32, view_radius: i32) !*PlayerManager {
     if (view_radius > 15) return error.ViewRadiusTooBig;
     if (view_radius < 3) return error.ViewRadiusTooSmall;
     var player_instances: PlayerHash = try .init(gpa);

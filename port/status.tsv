@@ -1097,6 +1097,23 @@ MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay beha
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftError	na	-	empty marker or exception type
 MinecraftException	na	-	empty marker or exception type
+MinecraftServer	ported	-	
+MinecraftServer.<init>()V	verified	parity:MinecraftServer	
+MinecraftServer.addCommand(Ljava/lang/String;LICommandListener;)V	verified	parity:MinecraftServer	
+MinecraftServer.clearCurrentTask()V	verified	parity:MinecraftServer	
+MinecraftServer.commandLineParser()V	verified	parity:MinecraftServer	
+MinecraftServer.func_6022_a(LIUpdatePlayerListBox;)V	verified	parity:MinecraftServer	
+MinecraftServer.getEntityTracker(I)LEntityTracker;	verified	parity:MinecraftServer	
+MinecraftServer.getFile(Ljava/lang/String;)Ljava/io/File;	verified	parity:MinecraftServer	
+MinecraftServer.getUsername()Ljava/lang/String;	verified	parity:MinecraftServer	
+MinecraftServer.getWorldManager(I)LWorldServer;	verified	parity:MinecraftServer	
+MinecraftServer.initiateShutdown()V	verified	parity:MinecraftServer	
+MinecraftServer.isServerRunning(LMinecraftServer;)Z	verified	parity:MinecraftServer	
+MinecraftServer.log(Ljava/lang/String;)V	verified	parity:MinecraftServer	
+MinecraftServer.logWarning(Ljava/lang/String;)V	verified	parity:MinecraftServer	
+MinecraftServer.outputPercentRemaining(Ljava/lang/String;I)V	verified	parity:MinecraftServer	
+MinecraftServer.saveServerWorld()V	verified	parity:MinecraftServer	
+MinecraftServer.stopServer()V	verified	parity:MinecraftServer	
 MovementInput	ported	-	
 MovementInputFromOptions	ported	-	
 MovingObjectPosition	verified	fixture:MovingObjectPosition	

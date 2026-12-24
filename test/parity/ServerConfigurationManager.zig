@@ -40,7 +40,6 @@ const fake = struct {
         note("new|{s}", .{name});
         return error.NotBuilt;
     }
-    fn shutdown(_: *anyopaque) void {}
     fn silent(_: []const u8) void {}
 };
 
@@ -106,9 +105,7 @@ const Setup = struct {
         self.server = .{
             .property_manager_obj = &self.properties,
             .directory = self.dir(),
-            .ptr = &self.dummy,
-            .initiateShutdownFn = fake.shutdown,
-            .newPlayerFn = fake.newPlayer,
+            .hooks = .{ .ptr = &self.dummy, .vtable = &.{ .newPlayer = fake.newPlayer } },
         };
         self.manager = try Manager.init(gpa, &self.server);
         return self.manager.?;

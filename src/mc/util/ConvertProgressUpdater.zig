@@ -1,9 +1,8 @@
 const std = @import("std");
 
-const ConvertProgressUpdater = @This();
+const MinecraftServer = @import("../server/MinecraftServer.zig");
 
-// TODO(port: MinecraftServer)
-pub const MinecraftServer = opaque {};
+const ConvertProgressUpdater = @This();
 
 io: std.Io,
 last_time_millis: i64,

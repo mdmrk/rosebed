@@ -69,6 +69,7 @@ test {
     _ = @import("MapStorage.zig");
     _ = @import("MathHelper.zig");
     _ = @import("MetadataChunkBlock.zig");
+    _ = @import("MinecraftServer.zig");
     _ = @import("MovementInputFromOptions.zig");
     _ = @import("MovingObjectPosition.zig");
     _ = @import("NBTBase.zig");

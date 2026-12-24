@@ -10,14 +10,12 @@ const Packet3Chat = @import("../net/Packet3Chat.zig");
 const Packet4UpdateTime = @import("../net/Packet4UpdateTime.zig");
 const Packet9Respawn = @import("../net/Packet9Respawn.zig");
 const Packet70Bed = @import("../net/Packet70Bed.zig");
-const PropertyManager = @import("../util/PropertyManager.zig");
 const ChunkProviderServer = @import("../world/ChunkProviderServer.zig");
 const IPlayerFileData = @import("../world/IPlayerFileData.zig");
 const ItemInWorldManager = @import("../world/ItemInWorldManager.zig");
 const PlayerManager = @import("../world/PlayerManager.zig");
 const Teleporter = @import("../world/Teleporter.zig");
 const ConsoleCommandHandler = @import("ConsoleCommandHandler.zig");
-const EntityTracker = @import("EntityTracker.zig");
 
 const Class = @This();
 
@@ -34,31 +32,7 @@ pub const NetLoginHandler = struct {
     kickUserFn: *const fn (*anyopaque, []const u8) anyerror!void,
 };
 
-// TODO(port: MinecraftServer)
-pub const MinecraftServer = struct {
-    config_manager: ?*Class = null,
-    world_mngr: []const *WorldServer = &.{},
-    property_manager_obj: *PropertyManager,
-    entity_tracker: [2]*EntityTracker = undefined,
-    /// Where getFile resolves names.
-    directory: []const u8 = ".",
-    ptr: *anyopaque,
-    initiateShutdownFn: *const fn (*anyopaque) void,
-    // TODO(port: EntityPlayerMP) the constructor.
-    newPlayerFn: ?*const fn (*anyopaque, *WorldServer, []const u8, ItemInWorldManager) anyerror!*EntityPlayerMP = null,
-
-    pub fn getFile(self: *const MinecraftServer, gpa: std.mem.Allocator, name: []const u8) ![]u8 {
-        return std.fs.path.join(gpa, &.{ self.directory, name });
-    }
-
-    pub fn getWorldManager(self: *const MinecraftServer, dimension: i32) *WorldServer {
-        return if (dimension == -1) self.world_mngr[1] else self.world_mngr[0];
-    }
-
-    pub fn getEntityTracker(self: *const MinecraftServer, dimension: i32) *EntityTracker {
-        return if (dimension == -1) self.entity_tracker[1] else self.entity_tracker[0];
-    }
-};
+pub const MinecraftServer = @import("MinecraftServer.zig");
 
 /// Stands in for a subclass: what a test overrides.
 pub const Hooks = struct {
@@ -111,11 +85,6 @@ player_nbt_manager_obj: ?IPlayerFileData = null,
 white_list_enforced: bool = false,
 hooks: ?Hooks = null,
 
-fn worldManagerOf(ptr: *anyopaque, dimension: i32) *WorldServer {
-    const server: *MinecraftServer = @ptrCast(@alignCast(ptr));
-    return server.getWorldManager(dimension);
-}
-
 /// java: ServerConfigurationManager.<init>(LMinecraftServer;)V
 pub fn init(gpa: std.mem.Allocator, mc_server: *MinecraftServer) !*Class {
     const self = try gpa.create(Class);
@@ -126,9 +95,8 @@ pub fn init(gpa: std.mem.Allocator, mc_server: *MinecraftServer) !*Class {
     self.op_file = try mc_server.getFile(gpa, "ops.txt");
     self.whitelist_players_file = try mc_server.getFile(gpa, "white-list.txt");
     const var2 = try mc_server.property_manager_obj.getIntProperty("view-distance", 10);
-    const server: PlayerManager.MinecraftServer = .{ .ptr = mc_server, .getWorldManagerFn = worldManagerOf };
-    self.player_manager_obj[0] = try PlayerManager.init(gpa, server, 0, var2);
-    self.player_manager_obj[1] = try PlayerManager.init(gpa, server, -1, var2);
+    self.player_manager_obj[0] = try PlayerManager.init(gpa, mc_server, 0, var2);
+    self.player_manager_obj[1] = try PlayerManager.init(gpa, mc_server, -1, var2);
     self.max_players = try mc_server.property_manager_obj.getIntProperty("max-players", 20);
     self.white_list_enforced = try mc_server.property_manager_obj.getBooleanProperty("white-list", false);
     try self.readBannedPlayers();
@@ -242,7 +210,7 @@ pub fn login(self: *Class, handler: NetLoginHandler, username: []const u8) !?*En
             }
 
             const world = self.mc_server.getWorldManager(0);
-            return try self.mc_server.newPlayerFn.?(self.mc_server.ptr, world, username, .init(self.mc_server.getWorldManager(0).base));
+            return try self.newPlayer(world, username, .init(self.mc_server.getWorldManager(0).base));
         }
     }
 }
@@ -258,8 +226,7 @@ pub fn recreatePlayerEntity(self: *Class, var1: *EntityPlayerMP, dimension: i32)
     self.mc_server.getWorldManager(var1.base.dimension).base.removePlayer(entityOf(var1));
     const var3 = var1.base.getPlayerSpawnCoordinate();
     var1.base.dimension = dimension;
-    const var4 = try self.mc_server.newPlayerFn.?(
-        self.mc_server.ptr,
+    const var4 = try self.newPlayer(
         self.mc_server.getWorldManager(var1.base.dimension),
         var1.base.username,
         .init(self.mc_server.getWorldManager(var1.base.dimension).base),
@@ -605,6 +572,12 @@ pub fn func_30008_g(_: *Class, player: *EntityPlayerMP) !void {
 
 fn entityOf(player: *EntityPlayerMP) *Entity {
     return oop.cast(Entity, &player.base);
+}
+
+fn newPlayer(self: *Class, world: *WorldServer, username: []const u8, manager: ItemInWorldManager) !*EntityPlayerMP {
+    const hooks = self.mc_server.hooks orelse return error.NotPorted;
+    const make = hooks.vtable.newPlayer orelse return error.NotPorted;
+    return make(hooks.ptr, world, username, manager);
 }
 
 // Takes over the reference of a new packet.
