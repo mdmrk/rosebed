@@ -74,6 +74,7 @@ test {
     _ = @import("NibbleArray.zig");
     _ = @import("PacketBase.zig");
     _ = @import("Packets0.zig");
+    _ = @import("Packets1.zig");
     _ = @import("Pathfinder.zig");
     _ = @import("PistonBlockTextures.zig");
     _ = @import("PlayerNBTManager.zig");

@@ -11,7 +11,20 @@ const Packet17Sleep = @import("Packet17Sleep.zig");
 const Packet18Animation = @import("Packet18Animation.zig");
 const Packet19EntityAction = @import("Packet19EntityAction.zig");
 const Packet1Login = @import("Packet1Login.zig");
+const Packet20NamedEntitySpawn = @import("Packet20NamedEntitySpawn.zig");
+const Packet21PickupSpawn = @import("Packet21PickupSpawn.zig");
+const Packet22Collect = @import("Packet22Collect.zig");
+const Packet23VehicleSpawn = @import("Packet23VehicleSpawn.zig");
+const Packet24MobSpawn = @import("Packet24MobSpawn.zig");
+const Packet25EntityPainting = @import("Packet25EntityPainting.zig");
+const Packet27Position = @import("Packet27Position.zig");
+const Packet28EntityVelocity = @import("Packet28EntityVelocity.zig");
+const Packet29DestroyEntity = @import("Packet29DestroyEntity.zig");
 const Packet2Handshake = @import("Packet2Handshake.zig");
+const Packet30Entity = @import("Packet30Entity.zig");
+const Packet34EntityTeleport = @import("Packet34EntityTeleport.zig");
+const Packet38EntityStatus = @import("Packet38EntityStatus.zig");
+const Packet39AttachEntity = @import("Packet39AttachEntity.zig");
 const Packet3Chat = @import("Packet3Chat.zig");
 const Packet4UpdateTime = @import("Packet4UpdateTime.zig");
 const Packet5PlayerInventory = @import("Packet5PlayerInventory.zig");
@@ -21,60 +34,6 @@ const Packet8UpdateHealth = @import("Packet8UpdateHealth.zig");
 const Packet9Respawn = @import("Packet9Respawn.zig");
 
 const NetHandler = @This();
-
-// TODO(port: packets-1): stand-ins for the packet classes the handlers name.
-pub const Packet20NamedEntitySpawn = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet21PickupSpawn = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet22Collect = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet23VehicleSpawn = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet24MobSpawn = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet25EntityPainting = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet27Position = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet28EntityVelocity = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet29DestroyEntity = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet30Entity = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet34EntityTeleport = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet38EntityStatus = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet39AttachEntity = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
 
 // TODO(port: packets-2): stand-ins for the packet classes the handlers name.
 pub const Packet40EntityMetadata = struct {

@@ -60,3 +60,6 @@ difference on purpose, and say why and where it lives.
   Java would stop after 5 s.
 - `Packet15Place` (packets-0) holds a copy of the `ItemStack`. Java holds the player's instance, so
   a change made before the writer thread serialises the packet can reach the wire there.
+- `Packet24MobSpawn` (packets-1) serialises the mob's `DataWatcher` in the constructor. Java keeps
+  the live watcher, so a change made before the writer thread serialises the packet can reach
+  the wire there.
