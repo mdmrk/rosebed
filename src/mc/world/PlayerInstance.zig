@@ -165,7 +165,7 @@ pub fn sendPacketToPlayersInInstance(self: *PlayerInstance, packet: *Packet) !vo
 /// java: PlayerInstance.onUpdate()V
 pub fn onUpdate(self: *PlayerInstance) !void {
     const var1 = self.player_manager.getMinecraftServer();
-    const world = var1.base;
+    const world = &var1.base;
     const gpa = self.player_manager.gpa;
     if (self.num_blocks_to_update != 0) {
         if (self.num_blocks_to_update == 1) {

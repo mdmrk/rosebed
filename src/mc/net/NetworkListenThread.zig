@@ -1,24 +1,12 @@
 const std = @import("std");
 
 const MinecraftServer = @import("../server/MinecraftServer.zig");
+const NetLoginHandler = @import("NetLoginHandler.zig");
 const NetworkManager = @import("NetworkManager.zig");
 
 const NetworkListenThread = @This();
 
 const IpAddress = std.Io.net.IpAddress;
-
-// TODO(port: server-2)
-pub const NetLoginHandler = struct {
-    ptr: *anyopaque,
-    vtable: *const VTable,
-
-    pub const VTable = struct {
-        tryLogin: *const fn (*anyopaque) anyerror!void,
-        kickUser: *const fn (*anyopaque, []const u8) void,
-        finishedProcessing: *const fn (*anyopaque) bool,
-        netManager: *const fn (*anyopaque) *NetworkManager,
-    };
-};
 
 // TODO(port: NetServerHandler)
 pub const NetServerHandler = struct {
@@ -41,7 +29,9 @@ field_973_b: std.atomic.Value(bool) = .init(false),
 field_977_f: i32 = 0,
 // Java shares the list between both threads unguarded, which would corrupt memory here.
 pending_lock: std.Io.Mutex = .init,
-pending_connections: std.ArrayList(NetLoginHandler) = .empty,
+pending_connections: std.ArrayList(*NetLoginHandler) = .empty,
+// Stands in for the garbage collector: their connections still hold them, so deinit frees them.
+finished_logins: std.ArrayList(*NetLoginHandler) = .empty,
 player_list: std.ArrayList(NetServerHandler) = .empty,
 mc_server: *MinecraftServer,
 
@@ -65,7 +55,7 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, ip:
     return self;
 }
 
-/// Stops the accept thread and frees the lists, not the handlers in them.
+/// Stops the accept thread and frees the lists and the login handlers.
 pub fn deinit(self: *NetworkListenThread) void {
     const io = self.io;
     self.field_973_b.store(false, .release);
@@ -82,7 +72,10 @@ pub fn deinit(self: *NetworkListenThread) void {
         thread.join();
     }
     self.server_socket.deinit(io);
+    for (self.pending_connections.items) |login| login.deinit();
     self.pending_connections.deinit(self.gpa);
+    for (self.finished_logins.items) |login| login.deinit();
+    self.finished_logins.deinit(self.gpa);
     self.player_list.deinit(self.gpa);
     self.gpa.destroy(self);
 }
@@ -122,7 +115,7 @@ fn acceptLoop(self: *NetworkListenThread) void {
         } else {
             var name: [32]u8 = undefined;
             const text = std.fmt.bufPrint(&name, "Connection #{d}", .{self.func_712_b()}) catch unreachable;
-            const login = self.newLoginHandler(socket, text) catch |e| {
+            const login = NetLoginHandler.init(self.gpa, io, self.mc_server, socket, text) catch |e| {
                 std.log.warn("login: {t}", .{e});
                 socket.close(io);
                 continue;
@@ -132,25 +125,19 @@ fn acceptLoop(self: *NetworkListenThread) void {
     }
 }
 
-fn newLoginHandler(self: *NetworkListenThread, socket: std.Io.net.Stream, name: []const u8) !NetLoginHandler {
-    const hooks = self.mc_server.hooks orelse return error.NotPorted;
-    const make = hooks.vtable.newLoginHandler orelse return error.NotPorted;
-    return make(hooks.ptr, socket, name);
-}
-
 /// java: NetworkListenThread.addPlayer(LNetServerHandler;)V
 pub fn addPlayer(self: *NetworkListenThread, handler: NetServerHandler) !void {
     try self.player_list.append(self.gpa, handler);
 }
 
 /// java: NetworkListenThread.addPendingConnection(LNetLoginHandler;)V
-fn addPendingConnection(self: *NetworkListenThread, handler: NetLoginHandler) !void {
+fn addPendingConnection(self: *NetworkListenThread, handler: *NetLoginHandler) !void {
     self.pending_lock.lockUncancelable(self.io);
     defer self.pending_lock.unlock(self.io);
     try self.pending_connections.append(self.gpa, handler);
 }
 
-fn pendingAt(self: *NetworkListenThread, index: usize) ?NetLoginHandler {
+fn pendingAt(self: *NetworkListenThread, index: usize) ?*NetLoginHandler {
     self.pending_lock.lockUncancelable(self.io);
     defer self.pending_lock.unlock(self.io);
     return if (index < self.pending_connections.items.len) self.pending_connections.items[index] else null;
@@ -166,15 +153,18 @@ fn removePending(self: *NetworkListenThread, index: usize) void {
 pub fn handleNetworkListenThread(self: *NetworkListenThread) void {
     var i: usize = 0;
     while (self.pendingAt(i)) |login| {
-        login.vtable.tryLogin(login.ptr) catch |e| {
-            login.vtable.kickUser(login.ptr, "Internal server error");
+        login.tryLogin() catch |e| {
+            login.kickUser("Internal server error");
             std.log.warn("Failed to handle packet: {t}", .{e});
         };
 
-        const finished = login.vtable.finishedProcessing(login.ptr);
-        if (finished) self.removePending(i);
+        const finished = login.finished_processing;
+        if (finished) {
+            self.removePending(i);
+            self.finished_logins.append(self.gpa, login) catch @panic("OOM");
+        }
 
-        login.vtable.netManager(login.ptr).wakeThreads();
+        login.net_manager.wakeThreads();
         if (!finished) i += 1;
     }
 
@@ -207,19 +197,13 @@ pub fn func_712_b(self: *NetworkListenThread) i32 {
 }
 
 /// java: NetworkListenThread.func_716_a(LNetworkListenThread;LNetLoginHandler;)V
-pub fn func_716_a(self: *NetworkListenThread, handler: NetLoginHandler) !void {
+pub fn func_716_a(self: *NetworkListenThread, handler: *NetLoginHandler) !void {
     try self.addPendingConnection(handler);
 }
 
 test "the accept thread stops with the listener" {
-    const refuse = struct {
-        fn login(_: *anyopaque, _: std.Io.net.Stream, _: []const u8) anyerror!NetLoginHandler {
-            return error.Refused;
-        }
-    };
-    var context: u8 = 0;
     const loopback: IpAddress = .{ .ip4 = .loopback(0) };
-    var server: MinecraftServer = .{ .hooks = .{ .ptr = &context, .vtable = &.{ .newLoginHandler = refuse.login } } };
+    var server: MinecraftServer = .{};
     const listener = try init(std.testing.allocator, std.testing.io, &server, loopback, 0);
     listener.deinit();
 }

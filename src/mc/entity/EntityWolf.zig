@@ -214,7 +214,7 @@ pub fn onLivingUpdate(self: *EntityWolf) void {
         self.field_25052_g = true;
         self.time_wolf_is_shaking = 0.0;
         self.prev_time_wolf_is_shaking = 0.0;
-        self.theWorld().func_9425_a(e, 8);
+        oop.virtual(World, "func_9425_a", self.theWorld(), .{ e, 8 });
     }
 }
 
@@ -451,10 +451,10 @@ pub fn interact(self: *EntityWolf, player: *EntityPlayer) bool {
                     living.health = 20;
                     self.setWolfOwner(player.username);
                     self.showHeartsOrSmokeFX(true);
-                    world.func_9425_a(e, 7);
+                    oop.virtual(World, "func_9425_a", world, .{ e, 7 });
                 } else {
                     self.showHeartsOrSmokeFX(false);
-                    world.func_9425_a(e, 6);
+                    oop.virtual(World, "func_9425_a", world, .{ e, 6 });
                 }
             }
 

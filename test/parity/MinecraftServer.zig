@@ -7,7 +7,7 @@ const fixture = @import("fixture.zig");
 const Server = mc.MinecraftServer;
 const Manager = mc.ServerConfigurationManager;
 const Handler = mc.ConsoleCommandHandler;
-const WorldServer = mc.ChunkProviderServer.WorldServer;
+const WorldServer = mc.WorldServer;
 const gpa = std.testing.allocator;
 
 var events: std.Io.Writer.Allocating = undefined;
@@ -111,13 +111,11 @@ test "the server's console queue, accessors, saving and tick behave as b1.7.3's"
 
     var fakes = [_]Fake{ .{ .id = 0 }, .{ .id = 1 } };
     var vtables: [2]mc.IChunkProvider.VTable = undefined;
-    var bases: [2]mc.World = undefined;
     var worlds_storage: [2]WorldServer = undefined;
     var worlds: [2]*WorldServer = undefined;
-    for (&fakes, &vtables, &bases, &worlds_storage, &worlds) |*f, *vtable, *base, *world_server, *world| {
+    for (&fakes, &vtables, &worlds_storage, &worlds) |*f, *vtable, *world_server, *world| {
         vtable.canSave = Fake.canSave;
-        base.* = .{ .rand = .init(0), .chunk_provider = .{ .ptr = f, .vtable = vtable } };
-        world_server.* = .{ .base = base };
+        world_server.* = .{ .base = .{ .rand = .init(0), .chunk_provider = .{ .ptr = f, .vtable = vtable } } };
         world.* = world_server;
     }
 

@@ -10,27 +10,19 @@ const Packet3Chat = @import("../net/Packet3Chat.zig");
 const Packet4UpdateTime = @import("../net/Packet4UpdateTime.zig");
 const Packet9Respawn = @import("../net/Packet9Respawn.zig");
 const Packet70Bed = @import("../net/Packet70Bed.zig");
-const ChunkProviderServer = @import("../world/ChunkProviderServer.zig");
 const IPlayerFileData = @import("../world/IPlayerFileData.zig");
 const ItemInWorldManager = @import("../world/ItemInWorldManager.zig");
 const PlayerManager = @import("../world/PlayerManager.zig");
 const Teleporter = @import("../world/Teleporter.zig");
+const World = @import("../world/World.zig");
 const ConsoleCommandHandler = @import("ConsoleCommandHandler.zig");
 
 const Class = @This();
 
 const oop = java.oop;
 const EntityPlayerMP = ItemInWorldManager.EntityPlayerMP;
-const WorldServer = ChunkProviderServer.WorldServer;
+const WorldServer = @import("../world/WorldServer.zig");
 const StringSet = java.HashSet([]const u8, java.StringContext);
-
-// TODO(port: server-2)
-pub const NetLoginHandler = struct {
-    ptr: *anyopaque,
-    /// What netManager.getRemoteAddress().toString() gives.
-    remote_address: []const u8,
-    kickUserFn: *const fn (*anyopaque, []const u8) anyerror!void,
-};
 
 pub const MinecraftServer = @import("MinecraftServer.zig");
 
@@ -178,26 +170,27 @@ pub fn playerLoggedOut(self: *Class, player: *EntityPlayerMP) !void {
 }
 
 /// java: ServerConfigurationManager.login(LNetLoginHandler;Ljava/lang/String;)LEntityPlayerMP;
-pub fn login(self: *Class, handler: NetLoginHandler, username: []const u8) !?*EntityPlayerMP {
+pub fn login(self: *Class, handler: anytype, username: []const u8) !?*EntityPlayerMP {
     var arena_state: std.heap.ArenaAllocator = .init(self.gpa);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
 
     if (self.banned_players.contains(try normalize(arena, username))) {
-        try handler.kickUserFn(handler.ptr, "You are banned from this server!");
+        handler.kickUser("You are banned from this server!");
         return null;
     } else if (!try self.isAllowedToLogin(username)) {
-        try handler.kickUserFn(handler.ptr, "You are not white-listed on this server!");
+        handler.kickUser("You are not white-listed on this server!");
         return null;
     } else {
-        var var3 = handler.remote_address;
+        var address_buf: [64]u8 = undefined;
+        var var3 = handler.getRemoteAddressText(&address_buf);
         var3 = var3[if (std.mem.indexOfScalar(u8, var3, '/')) |slash| slash + 1 else 0..];
         var3 = var3[0 .. std.mem.indexOfScalar(u8, var3, ':') orelse return error.StringIndexOutOfBounds];
         if (self.banned_ips.contains(var3)) {
-            try handler.kickUserFn(handler.ptr, "Your IP address is banned from this server!");
+            handler.kickUser("Your IP address is banned from this server!");
             return null;
         } else if (self.playerCount() >= self.max_players) {
-            try handler.kickUserFn(handler.ptr, "The server is full!");
+            handler.kickUser("The server is full!");
             return null;
         } else {
             // Kicking removes the player from the list while it is walked.
@@ -210,7 +203,7 @@ pub fn login(self: *Class, handler: NetLoginHandler, username: []const u8) !?*En
             }
 
             const world = self.mc_server.getWorldManager(0);
-            return try self.newPlayer(world, username, .init(self.mc_server.getWorldManager(0).base));
+            return try self.newPlayer(world, username, .init(&self.mc_server.getWorldManager(0).base));
         }
     }
 }
@@ -229,13 +222,13 @@ pub fn recreatePlayerEntity(self: *Class, var1: *EntityPlayerMP, dimension: i32)
     const var4 = try self.newPlayer(
         self.mc_server.getWorldManager(var1.base.dimension),
         var1.base.username,
-        .init(self.mc_server.getWorldManager(var1.base.dimension).base),
+        .init(&self.mc_server.getWorldManager(var1.base.dimension).base),
     );
     entityOf(var4).entity_id = entityOf(var1).entity_id;
     var4.player_net_server_handler = var1.player_net_server_handler;
     const var5 = self.mc_server.getWorldManager(var1.base.dimension);
     if (var3) |spawn| {
-        if (try EntityPlayer.func_25060_a(self.mc_server.getWorldManager(var1.base.dimension).base, spawn)) |var6| {
+        if (try EntityPlayer.func_25060_a(&self.mc_server.getWorldManager(var1.base.dimension).base, spawn)) |var6| {
             oop.virtual(Entity, "setLocationAndAngles", entityOf(var4), .{
                 @as(f64, @as(f32, @floatFromInt(var6.x)) + 0.5),
                 @as(f64, @as(f32, @floatFromInt(var6.y)) + 0.1),
@@ -286,22 +279,22 @@ pub fn sendPlayerToOtherDimension(self: *Class, var1: *EntityPlayerMP) !void {
     }
     oop.virtual(Entity, "setLocationAndAngles", entity, .{ var5, entity.pos_y, var7, entity.rotation_yaw, entity.rotation_pitch });
     if (oop.virtual(Entity, "isEntityAlive", entity, .{})) {
-        var2.base.updateEntityWithOptionalForce(entity, false);
+        oop.virtual(World, "updateEntityWithOptionalForce", &var2.base, .{ entity, false });
     }
 
     if (oop.virtual(Entity, "isEntityAlive", entity, .{})) {
         _ = var4.base.entityJoinedWorld(entity);
         oop.virtual(Entity, "setLocationAndAngles", entity, .{ var5, entity.pos_y, var7, entity.rotation_yaw, entity.rotation_pitch });
-        var4.base.updateEntityWithOptionalForce(entity, false);
+        oop.virtual(World, "updateEntityWithOptionalForce", &var4.base, .{ entity, false });
         var4.chunk_provider_server.?.chunk_load_override = true;
         var teleporter: Teleporter = .init();
-        teleporter.func_4107_a(var4.base, entity);
+        teleporter.func_4107_a(&var4.base, entity);
         var4.chunk_provider_server.?.chunk_load_override = false;
     }
 
     try self.func_28172_a(var1);
     try teleport(var1);
-    var1.setWorldHandler(var4.base);
+    var1.setWorldHandler(&var4.base);
     try self.func_28170_a(var1, var4);
     try self.func_30008_g(var1);
 }

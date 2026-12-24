@@ -5,6 +5,7 @@ const java = @import("java");
 const EntityPlayerMP = @import("../world/ItemInWorldManager.zig").EntityPlayerMP;
 const ItemInWorldManager = @import("../world/ItemInWorldManager.zig");
 const NetworkListenThread = @import("../net/NetworkListenThread.zig");
+const NetworkManager = @import("../net/NetworkManager.zig");
 const Packet4UpdateTime = @import("../net/Packet4UpdateTime.zig");
 const StatList = @import("../stats/StatList.zig");
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
@@ -15,19 +16,25 @@ const IUpdatePlayerListBox = @import("../util/IUpdatePlayerListBox.zig");
 const PropertyManager = @import("../util/PropertyManager.zig");
 const ServerCommand = @import("../util/ServerCommand.zig");
 const Vec3D = @import("../util/Vec3D.zig");
-const ChunkProviderServer = @import("../world/ChunkProviderServer.zig");
 const ISaveFormat = @import("../world/ISaveFormat.zig");
 const ISaveHandler = @import("../world/ISaveHandler.zig");
 const IWorldAccess = @import("../world/IWorldAccess.zig");
 const SaveConverterMcRegion = @import("../world/SaveConverterMcRegion.zig");
 const SaveOldDir = @import("../world/SaveOldDir.zig");
+const WorldManager = @import("../world/WorldManager.zig");
+const WorldServer = @import("../world/WorldServer.zig");
+const WorldServerMulti = @import("../world/WorldServerMulti.zig");
 const ConsoleCommandHandler = @import("ConsoleCommandHandler.zig");
 const EntityTracker = @import("EntityTracker.zig");
 const ServerConfigurationManager = @import("ServerConfigurationManager.zig");
 
 const Class = @This();
 
-const WorldServer = ChunkProviderServer.WorldServer;
+// TODO(port: NetServerHandler) the two faces of one handler.
+pub const NewNetServerHandler = struct {
+    player: ItemInWorldManager.NetServerHandler,
+    listener: NetworkListenThread.NetServerHandler,
+};
 
 /// What the classes that are not ported yet do for the server, and what a test overrides.
 pub const Hooks = struct {
@@ -36,16 +43,11 @@ pub const Hooks = struct {
 
     pub const VTable = struct {
         initiateShutdown: ?*const fn (*anyopaque) void = null,
-        // TODO(port: server-2) WorldServer, or WorldServerMulti when there is a first world.
-        newWorldServer: ?*const fn (*anyopaque, *Class, ISaveHandler, []const u8, i32, i64, ?*WorldServer) anyerror!*WorldServer = null,
-        // TODO(port: server-2) WorldManager.
-        newWorldManager: ?*const fn (*anyopaque, *Class, *WorldServer) anyerror!IWorldAccess = null,
-        // TODO(port: server-2)
         func_30006_w: ?*const fn (*anyopaque, *WorldServer) void = null,
         // TODO(port: EntityPlayerMP) the constructor.
         newPlayer: ?*const fn (*anyopaque, *WorldServer, []const u8, ItemInWorldManager) anyerror!*EntityPlayerMP = null,
-        // TODO(port: server-2) `new NetLoginHandler`; the name is only valid during the call.
-        newLoginHandler: ?*const fn (*anyopaque, std.Io.net.Stream, []const u8) anyerror!NetworkListenThread.NetLoginHandler = null,
+        // TODO(port: NetServerHandler) the constructor, which also takes over the connection.
+        newNetServerHandler: ?*const fn (*anyopaque, *Class, *NetworkManager, *EntityPlayerMP) anyerror!NewNetServerHandler = null,
     };
 };
 
@@ -88,6 +90,9 @@ spawn_peaceful_mobs: bool = false,
 pvp_on: bool = false,
 allow_flight: bool = false,
 world_storage: [2]*WorldServer = undefined,
+world_managers: [2]WorldManager = undefined,
+// The worlds of world_storage that startServer made.
+owned_worlds: usize = 0,
 save_format: ?SaveConverterMcRegion = null,
 save_old_dir: ?SaveOldDir = null,
 owned_property_manager: ?PropertyManager = null,
@@ -98,11 +103,17 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io) Class {
     return .{ .gpa = gpa, .io = io };
 }
 
-/// Frees what the server made; the worlds belong to whoever built them.
+/// Frees what the server made; worlds that a test put there stay with it.
 pub fn deinit(self: *Class) void {
     if (self.network_server) |n| n.deinit();
     for (self.entity_tracker) |tracker| if (tracker) |t| t.deinit();
     if (self.config_manager) |m| m.deinit();
+    // The second world borrows from the first.
+    while (self.owned_worlds > 0) {
+        self.owned_worlds -= 1;
+        const world = self.world_storage[self.owned_worlds];
+        if (self.owned_worlds == 0) world.destroy() else java.oop.cast(WorldServerMulti, &world.base).destroy();
+    }
     if (self.save_old_dir) |*s| s.deinit();
     if (self.save_format) |*s| s.deinit();
     if (self.owned_property_manager) |*p| p.deinit();
@@ -205,16 +216,17 @@ fn initWorld(self: *Class, var1: ISaveFormat, var2: []const u8, var3: i64) !void
 
     var var6: usize = 0;
     while (var6 < self.world_storage.len) : (var6 += 1) {
-        const hooks = self.hooks orelse return error.NotPorted;
-        const newWorldServer = hooks.vtable.newWorldServer orelse return error.NotPorted;
-        const newWorldManager = hooks.vtable.newWorldManager orelse return error.NotPorted;
         const dimension: i32 = if (var6 == 0) 0 else -1;
-        const first: ?*WorldServer = if (var6 == 0) null else self.world_storage[0];
-        self.world_storage[var6] = try newWorldServer(hooks.ptr, self, var5, var2, dimension, var3, first);
+        self.world_storage[var6] = if (var6 == 0)
+            try WorldServer.init(self.gpa, self.io, self, var5, var2, dimension, var3)
+        else
+            &(try WorldServerMulti.init(self.gpa, self.io, self, var5, var2, dimension, var3, self.world_storage[0])).base;
+        self.owned_worlds = var6 + 1;
         self.world_mngr = self.world_storage[0 .. var6 + 1];
 
         const world = self.world_storage[var6];
-        world.base.addWorldAccess(try newWorldManager(hooks.ptr, self, world));
+        self.world_managers[var6] = .init(self, world);
+        world.base.addWorldAccess(.from(WorldManager, &self.world_managers[var6]));
         world.base.difficulty_setting = if (try self.property_manager_obj.getBooleanProperty("spawn-monsters", true)) 1 else 0;
         world.base.setAllowedMobSpawns(try self.property_manager_obj.getBooleanProperty("spawn-monsters", true), self.spawn_peaceful_mobs);
         self.config_manager.?.setPlayerManager(self.world_mngr);
@@ -282,10 +294,16 @@ pub fn saveServerWorld(self: *Class) !void {
     }
 }
 
-// TODO(port: server-2) WorldServer.func_30006_w.
+// A test may stand in for the call.
 fn func_30006_w(self: *Class, world: *WorldServer) void {
     if (self.hooks) |h| if (h.vtable.func_30006_w) |f| return f(h.ptr, world);
-    if (world.base.save_handler) |handler| handler.flush();
+    world.func_30006_w();
+}
+
+pub fn newNetServerHandler(self: *Class, net_manager: *NetworkManager, player: *EntityPlayerMP) !NewNetServerHandler {
+    const hooks = self.hooks orelse return error.NotPorted;
+    const make = hooks.vtable.newNetServerHandler orelse return error.NotPorted;
+    return make(hooks.ptr, self, net_manager, player);
 }
 
 /// java: MinecraftServer.stopServer()V

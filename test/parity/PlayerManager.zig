@@ -53,8 +53,8 @@ const Handler = struct {
 };
 
 const Harness = struct {
-    world: World,
-    server: Provider.WorldServer = undefined,
+    world: *World,
+    server: mc.WorldServer,
     chunk: *mc.Chunk = undefined,
     vtable: World.Hooks.VTable = undefined,
     light_vtable: World.LightHooks.VTable = undefined,
@@ -151,22 +151,25 @@ test "PlayerManager and PlayerInstance stream chunks and block changes as b1.7.3
     mc.Block.blocksList = @splat(null);
     mc.Blocks.clinit();
 
-    var h: Harness = .{ .world = .{ .gpa = gpa, .rand = .init(0) } };
+    var info: mc.WorldInfo = try .initSeed(gpa, 0, "w");
+    defer info.deinit();
+    info.setSpawn(8, 64, -8);
+    var h: Harness = .{ .world = undefined, .server = .{ .base = .{ .gpa = gpa, .rand = .init(0), .world_info = &info } } };
+    h.world = &h.server.base;
     defer h.world.loaded_tile_entity_list.deinit(gpa);
     defer for (h.world.loaded_tile_entity_list.items) |t| t.destroy(gpa);
     h.attach();
-    h.server = .{ .base = &h.world, .spawn_point = .init(8, 64, -8) };
 
     const blocks = try gpa.alloc(i8, 32768);
     @memset(blocks, 0);
-    h.chunk = try mc.Chunk.initBlocks(gpa, &h.world, blocks, 0, 0);
+    h.chunk = try mc.Chunk.initBlocks(gpa, h.world, blocks, 0, 0);
     defer h.chunk.deinit();
 
     var provider: Provider = try .init(gpa, &h.server, null, null);
     defer provider.deinit();
     h.server.chunk_provider_server = &provider;
 
-    var worlds = [_]*Provider.WorldServer{ &h.server, &h.server };
+    var worlds = [_]*mc.WorldServer{ &h.server, &h.server };
     var server: mc.MinecraftServer = .{ .world_mngr = &worlds };
     const manager = try Manager.init(gpa, &server, 0, 3);
     defer manager.deinit();
@@ -211,7 +214,7 @@ test "PlayerManager and PlayerInstance stream chunks and block changes as b1.7.3
             tile.x_coord = r.arg(i32, 0);
             tile.y_coord = r.arg(i32, 1);
             tile.z_coord = r.arg(i32, 2);
-            tile.world_obj = &h.world;
+            tile.world_obj = h.world;
             try h.world.loaded_tile_entity_list.append(gpa, tile);
             continue;
         } else if (r.is("init")) {

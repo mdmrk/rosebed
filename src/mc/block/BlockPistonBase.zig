@@ -94,11 +94,11 @@ fn func_31043_h(_: *BlockPistonBase, world: *World, x: i32, y: i32, z: i32) void
         if (powered and !isPowered(meta)) {
             if (func_31045_h(world, x, y, z, orientation)) {
                 _ = world.setBlockMetadata(x, y, z, orientation | 8);
-                world.playNoteAt(x, y, z, 0, orientation);
+                oop.virtual(World, "playNoteAt", world, .{ x, y, z, 0, orientation });
             }
         } else if (!powered and isPowered(meta)) {
             _ = world.setBlockMetadata(x, y, z, orientation);
-            world.playNoteAt(x, y, z, 1, orientation);
+            oop.virtual(World, "playNoteAt", world, .{ x, y, z, 1, orientation });
         }
     }
 }

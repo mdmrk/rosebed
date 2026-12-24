@@ -69,6 +69,6 @@ pub fn triggerNote(self: *TileEntityNote, var1: *World, var2: i32, var3: i32, va
             var6 = 4;
         }
 
-        var1.playNoteAt(var2, var3, var4, var6, self.note);
+        java.oop.virtual(World, "playNoteAt", var1, .{ var2, var3, var4, var6, self.note });
     }
 }

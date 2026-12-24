@@ -62,7 +62,7 @@ pub fn blockActivated(self: *BlockBed, world: *World, x_in: i32, y: i32, z_in: i
                 _ = world.setBlockWithNotify(x, y, z, 0);
             }
 
-            world.newExplosion(null, @as(f32, @floatFromInt(x)) + 0.5, @as(f32, @floatFromInt(y)) + 0.5, @as(f32, @floatFromInt(z)) + 0.5, 5.0, true);
+            oop.virtual(World, "newExplosion", world, .{ null, @as(f32, @floatFromInt(x)) + 0.5, @as(f32, @floatFromInt(y)) + 0.5, @as(f32, @floatFromInt(z)) + 0.5, 5.0, true });
             return true;
         } else {
             if (isBedOccupied(meta)) {

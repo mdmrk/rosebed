@@ -11,7 +11,7 @@ const Entity = mc.Entity;
 const EntityPlayerMP = mc.ItemInWorldManager.EntityPlayerMP;
 const Manager = mc.ServerConfigurationManager;
 const Packet = mc.Packet3Chat.Base;
-const WorldServer = mc.ChunkProviderServer.WorldServer;
+const WorldServer = mc.WorldServer;
 const oop = java.oop;
 
 const gpa = std.testing.allocator;
@@ -163,8 +163,7 @@ fn destroy(e: *Entity, kind: i32) void {
 }
 
 const Run = struct {
-    world: mc.World = .{ .rand = .init(0), .gpa = gpa },
-    world_server: WorldServer = undefined,
+    world_server: WorldServer = .{ .base = .{ .rand = .init(0), .gpa = gpa } },
     worlds: [2]*WorldServer = undefined,
     player_manager: mc.PlayerManager = undefined,
     manager: Manager = undefined,
@@ -177,18 +176,17 @@ const Run = struct {
         self.tracker = null;
         for (self.all.items) |s| destroy(s.entity, s.kind);
         self.all.clearRetainingCapacity();
-        self.world.player_entities.clearRetainingCapacity();
+        self.world_server.base.player_entities.clearRetainingCapacity();
     }
 
     fn deinit(self: *Run) void {
         self.clear();
         self.all.deinit(gpa);
-        self.world.player_entities.deinit(gpa);
+        self.world_server.base.player_entities.deinit(gpa);
     }
 
     fn reset(self: *Run, radius: i32) !void {
         self.clear();
-        self.world_server = .{ .base = &self.world };
         self.worlds = .{ &self.world_server, &self.world_server };
         self.player_manager.player_view_radius = radius;
         self.server = .{ .world_mngr = &self.worlds };
@@ -229,9 +227,9 @@ const Run = struct {
         const t = self.tracker.?;
         const e: *Entity = if (i < 0) undefined else self.all.items[@intCast(i)].entity;
         if (r.is("join")) {
-            try self.world.player_entities.append(gpa, oop.cast(mc.EntityPlayer, e));
+            try self.world_server.base.player_entities.append(gpa, oop.cast(mc.EntityPlayer, e));
         } else if (r.is("leave")) {
-            const list = &self.world.player_entities;
+            const list = &self.world_server.base.player_entities;
             _ = list.orderedRemove(std.mem.findScalar(*mc.EntityPlayer, list.items, oop.cast(mc.EntityPlayer, e)).?);
         } else if (r.is("track")) {
             try t.trackEntity(e);
@@ -300,7 +298,7 @@ test "who is told what about which entity is as in b1.7.3" {
             events.clearRetainingCapacity();
         } else if (r.is("spawn")) {
             const kind = r.arg(i32, 0);
-            try run.all.append(gpa, .{ .entity = try build(&run.world, kind, r.arg(i32, 1)), .kind = kind });
+            try run.all.append(gpa, .{ .entity = try build(&run.world_server.base, kind, r.arg(i32, 1)), .kind = kind });
         } else if (r.is("move")) {
             const e = run.all.items[@intCast(r.arg(i32, 0))].entity;
             e.pos_x = r.arg(f64, 1);
@@ -312,9 +310,9 @@ test "who is told what about which entity is as in b1.7.3" {
             e.motion_y = r.arg(f64, 7);
             e.motion_z = r.arg(f64, 8);
         } else if (r.is("entry")) {
-            const a = try build(&run.world, 5, r.arg(i32, 0));
+            const a = try build(&run.world_server.base, 5, r.arg(i32, 0));
             defer destroy(a, 5);
-            const b = try build(&run.world, 6, r.arg(i32, 1));
+            const b = try build(&run.world_server.base, 6, r.arg(i32, 1));
             defer destroy(b, 6);
             a.pos_x = r.arg(f64, 2);
             a.pos_y = r.arg(f64, 3);

@@ -9,7 +9,7 @@ const Handler = mc.ConsoleCommandHandler;
 const Manager = Handler.ServerConfigurationManager;
 const Item = mc.Item;
 const EntityPlayerMP = mc.ItemInWorldManager.EntityPlayerMP;
-const WorldServer = mc.ChunkProviderServer.WorldServer;
+const WorldServer = mc.WorldServer;
 
 const gpa = std.testing.allocator;
 
@@ -158,17 +158,15 @@ test "console commands do what those of b1.7.3 do" {
     var chunk_vtable: mc.IChunkProvider.VTable = undefined;
     chunk_vtable.canSave = fake.canSave;
     var infos: [2]mc.WorldInfo = undefined;
-    var bases: [2]mc.World = undefined;
     var servers: [2]WorldServer = undefined;
     var worlds: [2]*WorldServer = undefined;
-    for (&infos, &bases, &servers, &worlds) |*info, *base, *server, *world| {
+    for (&infos, &servers, &worlds) |*info, *server, *world| {
         info.* = try .initSeed(gpa, 0, "w");
-        base.* = .{ .rand = .init(0), .random_seed = 0, .world_info = info, .chunk_provider = .{ .ptr = &dummy_manager, .vtable = &chunk_vtable } };
-        server.* = .{ .base = base };
+        server.* = .{ .base = .{ .rand = .init(0), .random_seed = 0, .world_info = info, .chunk_provider = .{ .ptr = &dummy_manager, .vtable = &chunk_vtable } } };
         world.* = server;
     }
     defer for (&infos) |*info| info.deinit();
-    bases[1].func_32005_b(123);
+    servers[1].base.func_32005_b(123);
 
     var tmp = std.testing.tmpDir(.{});
     defer tmp.cleanup();

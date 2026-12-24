@@ -4,14 +4,13 @@ const java = @import("java");
 
 const MinecraftServer = @import("../server/MinecraftServer.zig");
 const PlayerHash = @import("../util/PlayerHash.zig");
-const ChunkProviderServer = @import("ChunkProviderServer.zig");
 const ItemInWorldManager = @import("ItemInWorldManager.zig");
 const PlayerInstance = @import("PlayerInstance.zig");
+const WorldServer = @import("WorldServer.zig");
 
 const PlayerManager = @This();
 
 const EntityPlayerMP = ItemInWorldManager.EntityPlayerMP;
-const WorldServer = ChunkProviderServer.WorldServer;
 
 const field_22089_e = [4][2]i32{ .{ 1, 0 }, .{ 0, 1 }, .{ -1, 0 }, .{ 0, -1 } };
 

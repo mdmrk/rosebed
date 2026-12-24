@@ -8,7 +8,7 @@ const fixture = @import("fixture.zig");
 const Manager = mc.ServerConfigurationManager;
 const EntityPlayerMP = mc.ItemInWorldManager.EntityPlayerMP;
 const Packet = mc.Packet3Chat.Base;
-const WorldServer = mc.ChunkProviderServer.WorldServer;
+const WorldServer = mc.WorldServer;
 const oop = java.oop;
 
 const gpa = std.testing.allocator;
@@ -33,14 +33,22 @@ const fake = struct {
         const who: *EntityPlayerMP = @ptrCast(@alignCast(p));
         note("kick|{s}|{s}", .{ who.base.username, reason });
     }
-    fn kickUser(_: *anyopaque, reason: []const u8) anyerror!void {
-        note("kickUser|{s}", .{reason});
-    }
     fn newPlayer(_: *anyopaque, _: *WorldServer, name: []const u8, _: mc.ItemInWorldManager) anyerror!*EntityPlayerMP {
         note("new|{s}", .{name});
         return error.NotBuilt;
     }
     fn silent(_: []const u8) void {}
+};
+
+const LoginHandler = struct {
+    remote_address: []const u8,
+
+    pub fn kickUser(_: LoginHandler, reason: []const u8) void {
+        note("kickUser|{s}", .{reason});
+    }
+    pub fn getRemoteAddressText(self: LoginHandler, _: *[64]u8) []const u8 {
+        return self.remote_address;
+    }
 };
 
 fn initPlayer(player: *EntityPlayerMP, id: i32, name: []const u8, dimension: i32, x: f64, y: f64, z: f64) void {
@@ -172,8 +180,7 @@ test "the lists, the refused logins and the packets are those of b1.7.3" {
     var stage: Stage = .lists;
     var info: mc.WorldInfo = try .initSeed(gpa, 0, "w");
     defer info.deinit();
-    var login_base: mc.World = .{ .rand = .init(0) };
-    var login_world: WorldServer = .{ .base = &login_base };
+    var login_world: WorldServer = .{ .base = .{ .rand = .init(0) } };
     const login_worlds = [2]*WorldServer{ &login_world, &login_world };
 
     var it = fixture.iter(@embedFile("fixtures/ServerConfigurationManager.server.tsv"));
@@ -231,7 +238,7 @@ test "the lists, the refused logins and the packets are those of b1.7.3" {
                 setup.server.world_mngr = &login_worlds;
             }
             events.clearRetainingCapacity();
-            const handler: Manager.NetLoginHandler = .{ .ptr = &setup.dummy, .remote_address = text(r.args[3], &b), .kickUserFn = fake.kickUser };
+            const handler: LoginHandler = .{ .remote_address = text(r.args[3], &b) };
             if (setup.manager.?.login(handler, text(r.args[2], &a))) |found| {
                 try std.testing.expect(found == null);
             } else |e| switch (e) {
@@ -302,8 +309,7 @@ test "the lists, the refused logins and the packets are those of b1.7.3" {
                 vtable.getWorldTime = Weather.time;
                 vtable.isRaining = Weather.raining;
                 var weather: Weather = .{ .now = r.arg(i64, 0), .rain = r.arg(bool, 1) };
-                var base: mc.World = .{ .rand = .init(0), .world_info = &info, .hooks = .{ .ptr = &weather, .vtable = &vtable } };
-                var world: WorldServer = .{ .base = &base };
+                var world: WorldServer = .{ .base = .{ .rand = .init(0), .world_info = &info, .hooks = .{ .ptr = &weather, .vtable = &vtable } } };
                 try manager.func_28170_a(&players[1], &world);
                 try expectEvents(r);
             } else try cov.skip(gpa, &rec);

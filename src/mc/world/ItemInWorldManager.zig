@@ -16,9 +16,6 @@ const oop = java.oop;
 
 const ItemInWorldManager = @This();
 
-// TODO(port: server-2)
-const WorldServer = World;
-
 // TODO(port: NetServerHandler)
 pub const NetServerHandler = struct {
     ptr: *anyopaque,
@@ -92,7 +89,7 @@ pub const ChunkContext = struct {
     }
 };
 
-this_world: *WorldServer,
+this_world: *World,
 /// Set by the owning EntityPlayerMP.
 this_player: *EntityPlayer = undefined,
 field_672_d: f32 = 0.0,
@@ -108,7 +105,7 @@ field_22047_n: i32 = 0,
 field_22046_o: i32 = 0,
 
 /// java: ItemInWorldManager.<init>(LWorldServer;)V
-pub fn init(world: *WorldServer) ItemInWorldManager {
+pub fn init(world: *World) ItemInWorldManager {
     return .{ .this_world = world };
 }
 

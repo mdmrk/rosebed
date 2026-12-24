@@ -16,7 +16,7 @@ fn note(values: []const i32) void {
 }
 
 const Harness = struct {
-    world: World,
+    world: *World,
     time: i64 = 0,
     vtable: World.Hooks.VTable = undefined,
     chunk_vtable: World.ChunkHooks.VTable = undefined,
@@ -128,11 +128,13 @@ test "the server's chunks are loaded, populated, saved and unloaded as in b1.7.3
     defer cov.deinit(gpa);
     defer log.deinit(gpa);
 
-    var harness: Harness = .{ .world = .{ .rand = .init(0) } };
+    var info: mc.WorldInfo = try .initSeed(gpa, 0, "w");
+    defer info.deinit();
+    var world_server: mc.WorldServer = .{ .base = .{ .rand = .init(0), .world_info = &info } };
+    var harness: Harness = .{ .world = &world_server.base };
     harness.attach();
-    var world_server: Provider.WorldServer = .{ .base = &harness.world };
     var loader: Loader = .{};
-    var generator: Generator = .{ .world = &harness.world };
+    var generator: Generator = .{ .world = harness.world };
     var provider: ?Provider = null;
     defer if (provider) |*p| p.deinit();
 
@@ -145,7 +147,8 @@ test "the server's chunks are loaded, populated, saved and unloaded as in b1.7.3
             provider = null;
             harness.time = 0;
             harness.world.finding_spawn_point = false;
-            world_server = .{ .base = &harness.world, .spawn_point = .init(r.arg(i32, 1), 64, r.arg(i32, 2)) };
+            world_server.level_saving = false;
+            info.setSpawn(r.arg(i32, 1), 64, r.arg(i32, 2));
             const chunk_loader: ?IChunkLoader = if (r.arg(bool, 0)) .from(Loader, &loader) else null;
             provider = try .init(gpa, &world_server, chunk_loader, .from(Generator, &generator));
             log.clearRetainingCapacity();

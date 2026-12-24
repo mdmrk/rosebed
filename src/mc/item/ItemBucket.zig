@@ -54,7 +54,7 @@ pub fn onItemRightClick(self: *ItemBucket, stack: *ItemStack, world: *World, pla
             var bx = hit.block_x;
             var by = hit.block_y;
             var bz = hit.block_z;
-            if (!world.func_6466_a(player, bx, by, bz)) {
+            if (!oop.virtual(World, "func_6466_a", world, .{ player, bx, by, bz })) {
                 return stack;
             }
 

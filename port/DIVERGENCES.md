@@ -77,3 +77,7 @@ difference on purpose, and say why and where it lives.
   match its case.
 - `NetworkListenThread` (server-1) guards the pending connections with a mutex; Java shares the
   list between the accept thread and the tick unguarded.
+- `NetLoginHandler` (server-2): `ThreadLoginVerifier` is not ported (na). In online mode an
+  application must install `NetLoginHandler.verify_login`, otherwise the login is refused with
+  "Failed to verify username!". The address in log lines and in the IP ban check is always
+  numeric, as for an accepted socket whose host name was never resolved.

@@ -1139,6 +1139,7 @@ NetHandler	verified	parity:PacketBase
 NetHandler.<init>()V	na	-	abstract class with an empty constructor; the handler is an interface in Zig
 NetHandler.isServerHandler()Z	ported	-	
 NetHandler.registerPacket(LPacket;)V	ported	-	
+NetLoginHandler	ported	-	
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkListenThread	ported	-	
 NetworkListenThread.<clinit>()V	na	-	only creates the java.util.logging Logger; std.log
@@ -1644,6 +1645,7 @@ WorldGenTrees.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBe
 WorldGenerator	ported	-	
 WorldInfo	verified	parity:WorldInfo	
 WorldInfo.getNBTTagCompoundWithPlayer(Ljava/util/List;)LNBTTagCompound;	ported	-	
+WorldManager	ported	-	
 WorldProvider	verified	parity:WorldProvider	
 WorldProvider.getChunkProvider()LIChunkProvider;	ported	-	
 WorldProviderHell	verified	parity:WorldProvider	
@@ -1651,3 +1653,5 @@ WorldProviderHell.getChunkProvider()LIChunkProvider;	ported	-
 WorldProviderSky	verified	parity:WorldProvider	
 WorldProviderSky.getChunkProvider()LIChunkProvider;	ported	-	
 WorldProviderSurface	verified	parity:WorldProvider	
+WorldServer	ported	-	
+WorldServerMulti	ported	-	

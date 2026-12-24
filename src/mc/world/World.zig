@@ -47,10 +47,14 @@ const WorldChunkManager = IBlockAccess.WorldChunkManager;
 
 pub const Kind = enum {
     plain,
+    server,
+    server_multi,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => World,
+            .server => @import("WorldServer.zig"),
+            .server_multi => @import("WorldServerMulti.zig"),
         };
     }
 };
@@ -231,17 +235,29 @@ pub const Hooks = struct {
 };
 
 // The fields every constructor starts from.
-fn create(gpa: std.mem.Allocator, io: std.Io) !*World {
-    const self = try gpa.create(World);
+pub fn initFields(gpa: std.mem.Allocator, io: std.Io) World {
     var seeder = java.Random.initUnseeded();
-    self.* = .{ .gpa = gpa, .rand = java.Random.initUnseeded() };
+    var self: World = .{ .gpa = gpa, .rand = java.Random.initUnseeded() };
     self.field_9437_g = seeder.nextInt();
     self.lock_timestamp = @intCast(@divFloor(std.Io.Clock.now(.real, io).nanoseconds, std.time.ns_per_ms));
     self.sound_counter = self.rand.nextIntBound(12000);
     return self;
 }
 
+fn create(gpa: std.mem.Allocator, io: std.Io) !*World {
+    const self = try gpa.create(World);
+    self.* = initFields(gpa, io);
+    return self;
+}
+
 pub fn deinit(self: *World) void {
+    const gpa = self.gpa;
+    self.deinitContents();
+    gpa.destroy(self);
+}
+
+// Frees what a constructor made, not the object itself.
+pub fn deinitContents(self: *World) void {
     const gpa = self.gpa;
     if (self.owned_chunk_provider) |p| {
         p.deinit();
@@ -257,7 +273,6 @@ pub fn deinit(self: *World) void {
         gpa.destroy(i);
     }
     self.deinitLists();
-    gpa.destroy(self);
 }
 
 // Frees the containers only: the entities, tile entities, chunks and the rest belong to others.
@@ -302,6 +317,13 @@ pub fn initSeed(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveHandler, 
 pub fn init(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveHandler, name: []const u8, seed: i64, provider: ?*WorldProvider) !*World {
     const self = try create(gpa, io);
     errdefer self.deinit();
+    try self.construct(io, save_handler, name, seed, provider);
+    return self;
+}
+
+// The body of that constructor, in place for a subclass.
+pub fn construct(self: *World, io: std.Io, save_handler: ISaveHandler, name: []const u8, seed: i64, provider: ?*WorldProvider) !void {
+    const gpa = self.gpa;
     self.save_handler = save_handler;
     try self.makeMapStorage(io);
     if (try save_handler.loadWorldInfo()) |info| try self.ownWorldInfo(info);
@@ -329,7 +351,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveHandler, name
 
     self.calculateInitialSkylight();
     self.func_27163_E();
-    return self;
 }
 
 /// java: World.<init>(LISaveHandler;Ljava/lang/String;LWorldProvider;J)V (client only)
@@ -1971,7 +1992,7 @@ pub fn updateBlocksAndPlayCaveSounds(self: *World) void {
             const y = self.getTopSolidOrLiquidBlock(x, z);
             if (self.canBlockBeRainedOn(x, y, z)) {
                 const bolt = EntityLightningBolt.init(self, @floatFromInt(x), @floatFromInt(y), @floatFromInt(z));
-                _ = self.addWeatherEffect(oop.cast(Entity, bolt));
+                _ = oop.virtual(World, "addWeatherEffect", self, .{oop.cast(Entity, bolt)});
                 self.field_27168_f = 2;
             }
         }

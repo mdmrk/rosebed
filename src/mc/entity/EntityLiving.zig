@@ -389,7 +389,7 @@ pub fn attackEntityFrom(self: *EntityLiving, attacker: ?*Entity, damage: i32) bo
 
     self.attacked_at_yaw = 0.0;
     if (fresh) {
-        self.theWorld().func_9425_a(e, 2);
+        oop.virtual(World, "func_9425_a", self.theWorld(), .{ e, 2 });
         oop.virtual(Entity, "setBeenAttacked", e, .{});
         if (attacker) |by| {
             var dx = by.pos_x - e.pos_x;
@@ -484,7 +484,7 @@ pub fn onDeath(self: *EntityLiving, killer: ?*Entity) void {
         oop.virtual(EntityLiving, "dropFewItems", self, .{});
     }
 
-    self.theWorld().func_9425_a(&self.base, 3);
+    oop.virtual(World, "func_9425_a", self.theWorld(), .{ &self.base, 3 });
 }
 
 /// java: EntityLiving.dropFewItems()V
