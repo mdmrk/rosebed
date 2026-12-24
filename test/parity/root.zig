@@ -43,6 +43,7 @@ test {
     _ = @import("EntityWolf.zig");
     _ = @import("Enums.zig");
     _ = @import("Explosion.zig");
+    _ = @import("GameSettings.zig");
     _ = @import("Hash.zig");
     _ = @import("InventoryPlayer.zig");
     _ = @import("Item.zig");

@@ -879,6 +879,9 @@ EnumMovingObjectType.values()[LEnumMovingObjectType;	verified	fixture:Enums
 EnumOS1	na	-	platform/JVM plumbing with no gameplay behaviour
 EnumOS2	na	-	platform/JVM plumbing with no gameplay behaviour
 EnumOSMappingHelper	na	-	platform/JVM plumbing with no gameplay behaviour
+EnumOptions	verified	parity:GameSettings	
+EnumOptionsMappingHelper.<clinit>()V	verified	parity:GameSettings	
+EnumOptionsMappingHelper.<init>()V	na	-	never instantiated: the class only holds a static table
 EnumSkyBlock.<clinit>()V	verified	fixture:Enums	
 EnumSkyBlock.<init>(Ljava/lang/String;II)V	verified	fixture:Enums	
 EnumSkyBlock.valueOf(Ljava/lang/String;)LEnumSkyBlock;	na	-	compiler-generated; the game never calls it (the constants are Zig enum tags)
@@ -896,6 +899,7 @@ Explosion.<init>(LWorld;LEntity;DDDF)V	verified	parity:Explosion
 Explosion.doExplosionA()V	verified	parity:Explosion	
 Explosion.doExplosionB(Z)V	verified	parity:Explosion	
 FurnaceRecipes	verified	parity:CraftingManager	
+GameSettings	verified	parity:GameSettings	
 GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Gui	ported	-	
 GuiLogFormatter	na	-	Swing server console/logging
@@ -1057,6 +1061,7 @@ J_ObjectNodeContainer	na	-	bundled argo JSON library; rosebed uses std.json
 J_PositionTrackingPushbackReader	na	-	bundled argo JSON library; rosebed uses std.json
 J_SajParser	na	-	bundled argo JSON library; rosebed uses std.json
 J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
+KeyBinding	verified	parity:GameSettings	
 LoadingScreenRenderer	ported	-	
 MCHash	verified	parity:MCHash	
 MCHashEntry	ported	-	

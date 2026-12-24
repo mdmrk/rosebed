@@ -176,6 +176,46 @@ fn digitsOf(value: anytype) Digits {
     return dtoa(bin_exp - std.math.floatExponentMax(F), fract << (exp_shift - mantissa_bits), n_significant_bits);
 }
 
+// Float.parseFloat(String): the grammar of JDK 8, rounded once to f32.
+pub fn parseFloat(s: []const u8) error{NumberFormat}!f32 {
+    var start: usize = 0;
+    var end = s.len;
+    while (start < end and s[start] <= ' ') start += 1;
+    while (end > start and s[end - 1] <= ' ') end -= 1;
+    const signed = s[start..end];
+    var body = signed;
+    if (body.len > 0 and (body[0] == '+' or body[0] == '-')) body = body[1..];
+    if (std.mem.eql(u8, body, "NaN")) return std.math.nan(f32);
+    if (std.mem.eql(u8, body, "Infinity")) return if (signed[0] == '-') -std.math.inf(f32) else std.math.inf(f32);
+
+    const hex = body.len > 1 and body[0] == '0' and (body[1] == 'x' or body[1] == 'X');
+    var i: usize = if (hex) 2 else 0;
+    var digits: usize = 0;
+    var dot = false;
+    while (i < body.len) : (i += 1) {
+        const c = body[i];
+        if (if (hex) std.ascii.isHex(c) else std.ascii.isDigit(c)) {
+            digits += 1;
+        } else if (c == '.' and !dot) {
+            dot = true;
+        } else break;
+    }
+    if (digits == 0) return error.NumberFormat;
+    const exponent: u8 = if (hex) 'p' else 'e';
+    if (i < body.len and std.ascii.toLower(body[i]) == exponent) {
+        i += 1;
+        if (i < body.len and (body[i] == '+' or body[i] == '-')) i += 1;
+        const first = i;
+        while (i < body.len and std.ascii.isDigit(body[i])) i += 1;
+        if (i == first) return error.NumberFormat;
+    } else if (hex) return error.NumberFormat;
+    const number_end = i;
+    if (i < body.len and (std.ascii.toLower(body[i]) == 'f' or std.ascii.toLower(body[i]) == 'd')) i += 1;
+    if (i != body.len) return error.NumberFormat;
+    const number = signed[0 .. signed.len - (body.len - number_end)];
+    return std.fmt.parseFloat(f32, number) catch error.NumberFormat;
+}
+
 // Double.toString and Float.toString of JDK 8, digit for digit.
 pub fn toString(gpa: std.mem.Allocator, value: anytype) std.mem.Allocator.Error![]u8 {
     if (std.math.isNan(value)) return gpa.dupe(u8, "NaN");
