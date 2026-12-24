@@ -178,7 +178,7 @@ pub fn doLogin(self: *NetLoginHandler, packet: *Packet1Login) !void {
     const config = server.config_manager.?;
     if (try config.login(self, packet.username.?)) |player| {
         try config.readPlayerDataFromFile(player);
-        player.setWorldHandler(&server.getWorldManager(player.base.dimension).base);
+        player.setWorld(&server.getWorldManager(player.base.dimension).base);
         const entity = oop.cast(Entity, &player.base);
         {
             const x = try java.FloatingDecimal.toString(self.gpa, entity.pos_x);

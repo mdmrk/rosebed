@@ -298,7 +298,7 @@ pub fn sendPlayerToOtherDimension(self: *Class, var1: *EntityPlayerMP) !void {
 
     try self.func_28172_a(var1);
     try teleport(var1);
-    var1.setWorldHandler(&var4.base);
+    var1.setWorld(&var4.base);
     try self.func_28170_a(var1, var4);
     try self.func_30008_g(var1);
 }
@@ -572,9 +572,10 @@ fn entityOf(player: *EntityPlayerMP) *Entity {
 }
 
 fn newPlayer(self: *Class, world: *WorldServer, username: []const u8, manager: ItemInWorldManager) !*EntityPlayerMP {
-    const hooks = self.mc_server.hooks orelse return error.NotPorted;
-    const make = hooks.vtable.newPlayer orelse return error.NotPorted;
-    return make(hooks.ptr, world, username, manager);
+    if (self.mc_server.hooks) |hooks| {
+        if (hooks.vtable.newPlayer) |make| return make(hooks.ptr, world, username, manager);
+    }
+    return EntityPlayerMP.init(world.base.gpa, self.mc_server, &world.base, username, manager);
 }
 
 // Takes over the reference of a new packet.

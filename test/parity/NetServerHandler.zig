@@ -150,10 +150,6 @@ const Scene = struct {
     var chunk_vtable: mc.IChunkProvider.VTable = undefined;
     var manager_vtable: Manager.Hooks.VTable = undefined;
     const player_hooks: EntityPlayerMP.Hooks = .{
-        .func_20057_k = undefined,
-        .func_22068_s = undefined,
-        .func_28017_a = undefined,
-        .func_30001_B = undefined,
         .onUpdateEntity = fake.update,
         .handleFalling = fake.fall,
     };

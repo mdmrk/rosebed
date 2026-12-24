@@ -2133,7 +2133,7 @@ fn isCreature(kind: Entity.Kind, class: CreatureClass) bool {
         .slime, .mob, .giant_zombie, .ghast, .creeper, .skeleton, .spider, .zombie, .pig_zombie => class == .imob,
         .chicken, .cow, .sheep, .wolf, .pig => class == .entity_animal,
         .squid => class == .entity_water_mob,
-        .creature, .flying, .lightning_bolt, .plain, .item, .falling_sand, .tnt_primed, .player, .boat, .fish, .living, .fireball, .arrow, .snowball, .egg, .minecart, .painting => false,
+        .creature, .flying, .lightning_bolt, .plain, .item, .falling_sand, .tnt_primed, .player, .player_mp, .boat, .fish, .living, .fireball, .arrow, .snowball, .egg, .minecart, .painting => false,
     };
 }
 

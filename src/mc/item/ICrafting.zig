@@ -1,5 +1,3 @@
-const side = @import("mc_options").side;
-
 const Container = @import("Container.zig");
 const ItemStack = @import("ItemStack.zig");
 
@@ -9,7 +7,8 @@ ptr: *anyopaque,
 vtable: *const VTable,
 
 pub const VTable = struct {
-    updateCraftingInventory: if (side == .server) *const fn (*anyopaque, *Container, []const ?*ItemStack) void else void,
+    // Only the server's listeners have it; null for a client listener.
+    updateCraftingInventory: ?*const fn (*anyopaque, *Container, []const ?*ItemStack) void,
     updateCraftingInventorySlot: *const fn (*anyopaque, *Container, i32, ?*ItemStack) void,
     updateCraftingInventoryInfo: *const fn (*anyopaque, *Container, i32, i32) void,
 };
@@ -26,7 +25,7 @@ pub fn from(comptime T: type, impl: *T) ICrafting {
             T.updateCraftingInventoryInfo(@ptrCast(@alignCast(p)), container, id, value);
         }
         const vtable: VTable = .{
-            .updateCraftingInventory = if (side == .server) call_updateCraftingInventory else {},
+            .updateCraftingInventory = if (@hasDecl(T, "updateCraftingInventory")) call_updateCraftingInventory else null,
             .updateCraftingInventorySlot = call_updateCraftingInventorySlot,
             .updateCraftingInventoryInfo = call_updateCraftingInventoryInfo,
         };
@@ -36,8 +35,7 @@ pub fn from(comptime T: type, impl: *T) ICrafting {
 
 /// java: ICrafting.updateCraftingInventory(LContainer;Ljava/util/List;)V
 pub fn updateCraftingInventory(self: ICrafting, container: *Container, items: []const ?*ItemStack) void {
-    if (comptime side != .server) unreachable; // server-only method
-    self.vtable.updateCraftingInventory(self.ptr, container, items);
+    if (self.vtable.updateCraftingInventory) |f| f(self.ptr, container, items);
 }
 
 /// java: ICrafting.func_20159_a(LContainer;ILItemStack;)V

@@ -138,6 +138,7 @@ const Key = struct { name: []const u8, id: i32 };
 fn keyOf(entity: *const Entity) ?Key {
     switch (entity.kind) {
         inline else => |k| {
+            @setEvalBranchQuota(4000);
             const found: ?Key = comptime for (mappings) |mapping| {
                 if (mapping.class) |T| {
                     if (T == k.Type()) break Key{ .name = mapping.name, .id = mapping.id };

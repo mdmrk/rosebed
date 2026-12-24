@@ -37,6 +37,8 @@ const Spawned = struct {
 
 var held: [4096]mc.ItemStack = undefined;
 var held_len: usize = 0;
+var worn: [4096]mc.ItemStack = undefined;
+var worn_len: usize = 0;
 
 fn create(comptime T: type, value: *T) *Entity {
     return oop.cast(Entity, value);
@@ -257,7 +259,12 @@ const Run = struct {
             oop.cast(mc.EntityPlayer, e).sleeping = a != 0;
         } else if (r.is("inv")) {
             const p = Tracker.playerMP(oop.cast(mc.EntityPlayer, e));
-            p.player_inventory[@intCast(a)] = if (b < 0) null else .init(b, 1, c);
+            p.player_inventory[@intCast(a)] = if (b < 0) null else blk: {
+                const stack = &worn[worn_len % worn.len];
+                worn_len += 1;
+                stack.* = .init(b, 1, c);
+                break :blk stack;
+            };
         } else if (r.is("hold")) {
             held[held_len] = .init(a, 1, 0);
             oop.cast(mc.EntityPlayer, e).inventory.main_inventory[0] = &held[held_len];

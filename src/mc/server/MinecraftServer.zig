@@ -39,7 +39,6 @@ pub const Hooks = struct {
     pub const VTable = struct {
         initiateShutdown: ?*const fn (*anyopaque) void = null,
         func_30006_w: ?*const fn (*anyopaque, *WorldServer) void = null,
-        // TODO(port: EntityPlayerMP) the constructor.
         newPlayer: ?*const fn (*anyopaque, *WorldServer, []const u8, ItemInWorldManager) anyerror!*EntityPlayerMP = null,
     };
 };

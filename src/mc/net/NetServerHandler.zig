@@ -107,8 +107,11 @@ pub fn handle(self: *Class) ItemInWorldManager.NetServerHandler {
         fn teleport(p: *anyopaque, x: f64, y: f64, z: f64, yaw: f32, pitch: f32) anyerror!void {
             try from(p).teleportTo(x, y, z, yaw, pitch);
         }
+        fn chunkPackets(p: *anyopaque) i32 {
+            return from(p).getNumChunkDataPackets();
+        }
     };
-    return .{ .ptr = self, .sendPacketFn = gen.send, .kickPlayerFn = gen.kick, .teleportToFn = gen.teleport };
+    return .{ .ptr = self, .sendPacketFn = gen.send, .kickPlayerFn = gen.kick, .teleportToFn = gen.teleport, .getNumChunkDataPacketsFn = gen.chunkPackets };
 }
 
 pub fn netHandler(self: *Class) NetHandler {
@@ -643,7 +646,7 @@ fn handleSlashCommand(self: *Class, command: []const u8) !void {
 /// java: NetServerHandler.handleArmAnimation(LPacket18Animation;)V
 pub fn handleArmAnimation(self: *Class, packet: *Packet18Animation) !void {
     if (packet.animate == 1) {
-        self.player_entity.base.swingItem();
+        oop.virtual(EntityPlayer, "swingItem", &self.player_entity.base, .{});
     }
 }
 
@@ -724,7 +727,7 @@ pub fn func_20007_a(self: *Class, packet: *Packet102WindowClick) !void {
             try self.sendToPlayer(try Packet106Transaction.initTransaction(self.gpa, packet.window_id, packet.action, true));
             self.player_entity.is_changing_quantity_only = true;
             oop.virtual(Container, "updateCraftingResults", player.crafting_inventory.?, .{});
-            try self.player_entity.updateHeldItem();
+            self.player_entity.updateHeldItem();
             self.player_entity.is_changing_quantity_only = false;
         } else {
             _ = try self.field_10_k.put(self.gpa, player.crafting_inventory.?.window_id, packet.action);
@@ -733,7 +736,7 @@ pub fn func_20007_a(self: *Class, packet: *Packet102WindowClick) !void {
             const container = player.crafting_inventory.?;
             const stacks = try container.func_28127_b(self.gpa);
             defer self.gpa.free(stacks);
-            try self.player_entity.updateCraftingInventory(container, stacks);
+            self.player_entity.updateCraftingInventory(container, stacks);
         }
     }
 }

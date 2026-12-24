@@ -256,16 +256,11 @@ pub fn updatePlayerEntity(self: *EntityTrackerEntry, var1: *EntityPlayerMP) !voi
                     try send(var1, &(try Packet28EntityVelocity.initVelocity(self.gpa, entity.entity_id, entity.motion_x, entity.motion_y, entity.motion_z)).base);
                 }
 
-                // getInventory, which only EntityPlayerMP overrides.
-                const var6: ?[]?ItemStack = if (oop.instanceOf(EntityPlayer, entity))
-                    &EntityTracker.playerMP(oop.cast(EntityPlayer, entity)).player_inventory
-                else
-                    oop.virtual(Entity, "getInventory", entity, .{});
+                const var6 = oop.virtual(Entity, "getInventory", entity, .{});
                 if (var6) |inventory| {
                     var var7: usize = 0;
                     while (var7 < inventory.len) : (var7 += 1) {
-                        const stack = if (inventory[var7]) |*s| s else null;
-                        try send(var1, &(try Packet5PlayerInventory.initItem(self.gpa, entity.entity_id, @intCast(var7), stack)).base);
+                        try send(var1, &(try Packet5PlayerInventory.initItem(self.gpa, entity.entity_id, @intCast(var7), inventory[var7])).base);
                     }
                 }
 

@@ -32,6 +32,7 @@ pub const Kind = enum {
     falling_sand,
     tnt_primed,
     player,
+    player_mp,
     boat,
     fish,
     living,
@@ -70,6 +71,7 @@ pub const Kind = enum {
             .falling_sand => @import("EntityFallingSand.zig"),
             .tnt_primed => @import("EntityTNTPrimed.zig"),
             .player => @import("EntityPlayer.zig"),
+            .player_mp => @import("EntityPlayerMP.zig"),
             .fireball => @import("EntityFireball.zig"),
             .arrow => @import("EntityArrow.zig"),
             .snowball => @import("EntitySnowball.zig"),
@@ -1268,7 +1270,7 @@ pub fn setSneaking(self: *Entity, value: bool) void {
 }
 
 /// java: Entity.getInventory()[LItemStack;
-pub fn getInventory(_: *Entity) ?[]?ItemStack {
+pub fn getInventory(_: *Entity) ?[]?*ItemStack {
     return null;
 }
 

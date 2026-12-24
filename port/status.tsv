@@ -827,6 +827,7 @@ EntityPlayer.updateRidden()V	verified	parity:EntityPlayer
 EntityPlayer.useCurrentItemOnEntity(LEntity;)V	verified	parity:EntityPlayer	
 EntityPlayer.wakeUpPlayer(ZZZ)V	verified	parity:EntityPlayer	
 EntityPlayer.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntityPlayer	
+EntityPlayerMP	verified	parity:EntityPlayerMP	
 EntitySheep	verified	parity:EntityMob	
 EntitySkeleton	verified	parity:EntityCreeper	
 EntitySlime	verified	parity:EntityCreature	
