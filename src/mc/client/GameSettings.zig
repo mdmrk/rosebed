@@ -2,6 +2,8 @@ const KeyBinding = @import("KeyBinding.zig");
 
 const GameSettings = @This();
 
+music_volume: f32 = 1.0,
+sound_volume: f32 = 1.0,
 key_bind_forward: KeyBinding = .{},
 key_bind_back: KeyBinding = .{},
 key_bind_left: KeyBinding = .{},

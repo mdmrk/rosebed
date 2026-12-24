@@ -101,6 +101,7 @@ test {
     _ = @import("ServerConfigurationManager.zig");
     _ = @import("Session.zig");
     _ = @import("Slot.zig");
+    _ = @import("SoundManager.zig");
     _ = @import("SpawnerAnimals.zig");
     _ = @import("StatCollector.zig");
     _ = @import("StatList.zig");

@@ -1393,6 +1393,23 @@ Slot.isHere(LIInventory;I)Z	ported	-
 SlotArmor	verified	parity:Slot	
 SlotCrafting	verified	parity:Slot	
 SlotFurnace	verified	parity:Slot	
+SoundManager	ported	-	
+SoundManager.addMusic(Ljava/lang/String;Ljava/io/File;)V	verified	parity:SoundManager	
+SoundManager.addSound(Ljava/lang/String;Ljava/io/File;)V	verified	parity:SoundManager	
+SoundManager.addStreaming(Ljava/lang/String;Ljava/io/File;)V	verified	parity:SoundManager	
+SoundManager.closeMinecraft()V	verified	parity:SoundManager	
+SoundManager.func_338_a(LEntityLiving;F)V	verified	parity:SoundManager	
+SoundManager.loadSoundSettings(LGameSettings;)V	verified	parity:SoundManager	
+SoundManager.onSoundOptionsChanged()V	verified	parity:SoundManager	
+SoundManager.playRandomMusicIfReady()V	verified	parity:SoundManager	
+SoundManager.playSound(Ljava/lang/String;FFFFF)V	verified	parity:SoundManager	
+SoundManager.playSoundFX(Ljava/lang/String;FF)V	verified	parity:SoundManager	
+SoundManager.playStreaming(Ljava/lang/String;FFFFF)V	verified	parity:SoundManager	
+SoundPool	ported	-	
+SoundPool.addSound(Ljava/lang/String;Ljava/io/File;)LSoundPoolEntry;	verified	parity:SoundManager	
+SoundPool.getRandomSound()LSoundPoolEntry;	verified	parity:SoundManager	
+SoundPool.getRandomSoundFromSoundPool(Ljava/lang/String;)LSoundPoolEntry;	verified	parity:SoundManager	
+SoundPoolEntry.<init>(Ljava/lang/String;Ljava/net/URL;)V	verified	parity:SoundManager	
 SpawnListEntry	verified	parity:BiomeGenBase	
 SpawnerAnimals.<clinit>()V	replaced	-	static initialisers of eligible_chunks_for_spawning and night_spawn_entities
 SpawnerAnimals.<init>()V	na	-	never instantiated, only static members
