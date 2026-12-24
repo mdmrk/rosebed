@@ -3,6 +3,7 @@ const std = @import("std");
 const java = @import("java");
 const oop = java.oop;
 
+const TileEntity = @import("../block/TileEntity.zig");
 const ChunkCoordIntPair = @import("../util/ChunkCoordIntPair.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
 const IProgressUpdate = @import("../util/IProgressUpdate.zig");
@@ -19,9 +20,22 @@ pub const WorldServer = struct {
     base: *World,
     level_saving: bool = false,
     spawn_point: ChunkCoordinates = .zero,
+    chunk_provider_server: ?*ChunkProviderServer = null,
 
     pub fn getSpawnPoint(self: *const WorldServer) ChunkCoordinates {
         return self.spawn_point;
+    }
+
+    // The tiles of the box, upper bounds excluded; the caller frees the list.
+    pub fn getTileEntityList(self: *const WorldServer, gpa: std.mem.Allocator, x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32) !std.ArrayList(*TileEntity) {
+        var list: std.ArrayList(*TileEntity) = .empty;
+        errdefer list.deinit(gpa);
+        for (self.base.loaded_tile_entity_list.items) |tile| {
+            if (tile.x_coord >= x0 and tile.y_coord >= y0 and tile.z_coord >= z0 and tile.x_coord < x1 and tile.y_coord < y1 and tile.z_coord < z1) {
+                try list.append(gpa, tile);
+            }
+        }
+        return list;
     }
 };
 

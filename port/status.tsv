@@ -1242,7 +1242,9 @@ PistonBlockTextures	ported	-
 PlayerHash	verified	parity:PlayerHash	
 PlayerHashEntry	ported	-	
 PlayerHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
+PlayerInstance	verified	parity:PlayerManager	
 PlayerListBox	na	-	Swing server console/logging
+PlayerManager	verified	parity:PlayerManager	
 PlayerNBTManager	ported	-	
 PlayerNBTManager.<clinit>()V	na	-	logger only
 PlayerNBTManager.<init>(Ljava/io/File;Ljava/lang/String;Z)V	verified	parity:PlayerNBTManager	

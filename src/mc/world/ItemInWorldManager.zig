@@ -7,6 +7,7 @@ const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const Packet = @import("../net/Packet.zig");
 const Packet53BlockChange = @import("../net/Packet53BlockChange.zig");
+const ChunkCoordIntPair = @import("../util/ChunkCoordIntPair.zig");
 const World = @import("World.zig");
 
 const oop = java.oop;
@@ -21,7 +22,7 @@ pub const NetServerHandler = struct {
     ptr: *anyopaque,
     sendPacketFn: *const fn (*anyopaque, *Packet) anyerror!void,
 
-    fn sendPacket(self: NetServerHandler, packet: *Packet) !void {
+    pub fn sendPacket(self: NetServerHandler, packet: *Packet) !void {
         try self.sendPacketFn(self.ptr, packet);
     }
 };
@@ -30,6 +31,20 @@ pub const NetServerHandler = struct {
 pub const EntityPlayerMP = struct {
     base: EntityPlayer = .{},
     player_net_server_handler: NetServerHandler,
+    field_9155_d: f64 = 0,
+    field_9154_e: f64 = 0,
+    loaded_chunks: std.ArrayList(ChunkCoordIntPair) = .empty,
+    field_420_ah: java.HashSet(ChunkCoordIntPair, ChunkContext) = .empty,
+};
+
+pub const ChunkContext = struct {
+    pub fn hashCode(k: ChunkCoordIntPair) i32 {
+        return k.hashCode();
+    }
+
+    pub fn equals(a: ChunkCoordIntPair, b: ChunkCoordIntPair) bool {
+        return a.equals(b);
+    }
 };
 
 this_world: *WorldServer,
