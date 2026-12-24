@@ -1274,6 +1274,23 @@ PathEntity	verified	parity:Pathfinder
 PathPoint	verified	parity:Pathfinder	
 Pathfinder	verified	parity:Pathfinder	
 PistonBlockTextures	ported	-	
+PlayerController	ported	-	
+PlayerController.<init>(LMinecraft;)V	verified	parity:PlayerController	
+PlayerController.clickBlock(IIII)V	verified	parity:PlayerController	
+PlayerController.createPlayer(LWorld;)LEntityPlayer;	blocked	-	needs EntityPlayerSP (client-10); only a stub EntityPlayer is made
+PlayerController.flipPlayer(LEntityPlayer;)V	verified	parity:PlayerController	
+PlayerController.func_6473_b(LEntityPlayer;)V	verified	parity:PlayerController	
+PlayerController.func_717_a(LWorld;)V	verified	parity:PlayerController	
+PlayerController.getBlockReachDistance()F	verified	parity:PlayerController	
+PlayerController.resetBlockRemoving()V	verified	parity:PlayerController	
+PlayerController.sendBlockRemoved(IIII)Z	verified	parity:PlayerController	
+PlayerController.sendBlockRemoving(IIII)V	verified	parity:PlayerController	
+PlayerController.sendPlaceBlock(LEntityPlayer;LWorld;LItemStack;IIII)Z	verified	parity:PlayerController	
+PlayerController.sendUseItem(LEntityPlayer;LWorld;LItemStack;)Z	verified	parity:PlayerController	
+PlayerController.setPartialTime(F)V	verified	parity:PlayerController	
+PlayerController.shouldDrawHUD()Z	verified	parity:PlayerController	
+PlayerController.updateController()V	verified	parity:PlayerController	
+PlayerControllerSP	verified	parity:PlayerController	
 PlayerHash	verified	parity:PlayerHash	
 PlayerHashEntry	ported	-	
 PlayerHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type

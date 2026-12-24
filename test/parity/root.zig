@@ -89,6 +89,7 @@ test {
     _ = @import("Packets3.zig");
     _ = @import("Pathfinder.zig");
     _ = @import("PistonBlockTextures.zig");
+    _ = @import("PlayerController.zig");
     _ = @import("PlayerManager.zig");
     _ = @import("PlayerNBTManager.zig");
     _ = @import("PropertyManager.zig");

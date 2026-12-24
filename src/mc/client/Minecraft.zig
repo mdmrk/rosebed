@@ -1,4 +1,7 @@
+const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const World = @import("../world/World.zig");
 const GameSettings = @import("GameSettings.zig");
+const Session = @import("Session.zig");
 const SoundManager = @import("SoundManager.zig");
 const TexturePackBase = @import("TexturePackBase.zig");
 
@@ -11,10 +14,21 @@ display_height: i32 = 0,
 render_engine: RenderEngine = .{},
 render_global: RenderGlobal = .{},
 snd_manager: *SoundManager = undefined,
+the_world: ?*World = null,
+// TODO(port: client-10) EntityPlayerSP
+the_player: ?*EntityPlayer = null,
+session: *Session = undefined,
+ingame_gui: GuiIngame = .{},
 
-// TODO(port: RenderGlobal) only the call GameSettings makes is stubbed, counted for its parity test
+// TODO(port: GuiIngame) only the field PlayerControllerSP sets
+pub const GuiIngame = struct {
+    damage_gui_partial_time: f32 = 0,
+};
+
+// TODO(port: RenderGlobal) only what GameSettings and PlayerControllerSP use
 pub const RenderGlobal = struct {
     load_renderers_calls: i32 = 0,
+    damage_partial_time: f32 = 0,
 
     pub fn loadRenderers(self: *RenderGlobal) void {
         self.load_renderers_calls += 1;
