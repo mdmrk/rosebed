@@ -313,13 +313,13 @@ pub fn trim(s: []const u8) []const u8 {
 }
 
 // s.substring(s.indexOf(" ")).trim()
-fn argument(s: []const u8) error{StringIndexOutOfBounds}![]const u8 {
+pub fn argument(s: []const u8) error{StringIndexOutOfBounds}![]const u8 {
     const space = std.mem.indexOfScalar(u8, s, ' ') orelse return error.StringIndexOutOfBounds;
     return trim(s[space..]);
 }
 
 // String.split(" "): trailing empty strings are dropped, unless there is no space at all.
-fn split(arena: std.mem.Allocator, s: []const u8) ![]const []const u8 {
+pub fn split(arena: std.mem.Allocator, s: []const u8) ![]const []const u8 {
     var parts: std.ArrayList([]const u8) = .empty;
     var it = std.mem.splitScalar(u8, s, ' ');
     while (it.next()) |part| try parts.append(arena, part);

@@ -49,6 +49,8 @@ pub const Hooks = struct {
         removeFromWhiteList: *const fn (*anyopaque, []const u8) anyerror!void,
         getWhiteListedIPs: *const fn (*anyopaque) []const []const u8,
         reloadWhiteList: *const fn (*anyopaque) anyerror!void,
+        playerLoggedOut: ?*const fn (*anyopaque, *EntityPlayerMP) anyerror!void = null,
+        func_613_b: ?*const fn (*anyopaque, *EntityPlayerMP) anyerror!void = null,
     };
 };
 
@@ -157,11 +159,13 @@ pub fn playerLoggedIn(self: *Class, player: *EntityPlayerMP) !void {
 
 /// java: ServerConfigurationManager.func_613_b(LEntityPlayerMP;)V
 pub fn func_613_b(self: *Class, player: *EntityPlayerMP) !void {
+    if (self.hooks) |h| if (h.vtable.func_613_b) |f| return f(h.ptr, player);
     try self.getPlayerManager(player.base.dimension).func_543_c(player);
 }
 
 /// java: ServerConfigurationManager.playerLoggedOut(LEntityPlayerMP;)V
 pub fn playerLoggedOut(self: *Class, player: *EntityPlayerMP) !void {
+    if (self.hooks) |h| if (h.vtable.playerLoggedOut) |f| return f(h.ptr, player);
     try self.player_nbt_manager_obj.?.writePlayerData(&player.base);
     // The server's name for it is removePlayerForLogoff.
     self.mc_server.getWorldManager(player.base.dimension).base.setEntityDead(entityOf(player));

@@ -2,24 +2,11 @@ const std = @import("std");
 
 const MinecraftServer = @import("../server/MinecraftServer.zig");
 const NetLoginHandler = @import("NetLoginHandler.zig");
-const NetworkManager = @import("NetworkManager.zig");
+const NetServerHandler = @import("NetServerHandler.zig");
 
 const NetworkListenThread = @This();
 
 const IpAddress = std.Io.net.IpAddress;
-
-// TODO(port: NetServerHandler)
-pub const NetServerHandler = struct {
-    ptr: *anyopaque,
-    vtable: *const VTable,
-
-    pub const VTable = struct {
-        handlePackets: *const fn (*anyopaque) anyerror!void,
-        kickPlayer: *const fn (*anyopaque, []const u8) void,
-        connectionClosed: *const fn (*anyopaque) bool,
-        netManager: *const fn (*anyopaque) *NetworkManager,
-    };
-};
 
 gpa: std.mem.Allocator,
 io: std.Io,
@@ -32,7 +19,9 @@ pending_lock: std.Io.Mutex = .init,
 pending_connections: std.ArrayList(*NetLoginHandler) = .empty,
 // Stands in for the garbage collector: their connections still hold them, so deinit frees them.
 finished_logins: std.ArrayList(*NetLoginHandler) = .empty,
-player_list: std.ArrayList(NetServerHandler) = .empty,
+player_list: std.ArrayList(*NetServerHandler) = .empty,
+// As finished_logins: players may still hold a closed handler, so deinit frees them.
+finished_players: std.ArrayList(*NetServerHandler) = .empty,
 mc_server: *MinecraftServer,
 
 /// java: NetworkListenThread.<init>(LMinecraftServer;Ljava/net/InetAddress;I)V
@@ -76,7 +65,10 @@ pub fn deinit(self: *NetworkListenThread) void {
     self.pending_connections.deinit(self.gpa);
     for (self.finished_logins.items) |login| login.deinit();
     self.finished_logins.deinit(self.gpa);
+    for (self.player_list.items) |handler| handler.deinit();
     self.player_list.deinit(self.gpa);
+    for (self.finished_players.items) |handler| handler.deinit();
+    self.finished_players.deinit(self.gpa);
     self.gpa.destroy(self);
 }
 
@@ -126,7 +118,7 @@ fn acceptLoop(self: *NetworkListenThread) void {
 }
 
 /// java: NetworkListenThread.addPlayer(LNetServerHandler;)V
-pub fn addPlayer(self: *NetworkListenThread, handler: NetServerHandler) !void {
+pub fn addPlayer(self: *NetworkListenThread, handler: *NetServerHandler) !void {
     try self.player_list.append(self.gpa, handler);
 }
 
@@ -171,15 +163,18 @@ pub fn handleNetworkListenThread(self: *NetworkListenThread) void {
     i = 0;
     while (i < self.player_list.items.len) {
         const player = self.player_list.items[i];
-        player.vtable.handlePackets(player.ptr) catch |e| {
+        player.handlePackets() catch |e| {
             std.log.warn("Failed to handle packet: {t}", .{e});
-            player.vtable.kickPlayer(player.ptr, "Internal server error");
+            player.kickPlayer("Internal server error") catch |k| std.log.warn("kick: {t}", .{k});
         };
 
-        const closed = player.vtable.connectionClosed(player.ptr);
-        if (closed) _ = self.player_list.orderedRemove(i);
+        const closed = player.connection_closed;
+        if (closed) {
+            _ = self.player_list.orderedRemove(i);
+            self.finished_players.append(self.gpa, player) catch @panic("OOM");
+        }
 
-        player.vtable.netManager(player.ptr).wakeThreads();
+        player.net_manager.wakeThreads();
         if (!closed) i += 1;
     }
 }

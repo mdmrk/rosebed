@@ -5,6 +5,7 @@ const java = @import("java");
 const EntityPlayerMP = @import("../world/ItemInWorldManager.zig").EntityPlayerMP;
 const ItemInWorldManager = @import("../world/ItemInWorldManager.zig");
 const NetworkListenThread = @import("../net/NetworkListenThread.zig");
+const NetServerHandler = @import("../net/NetServerHandler.zig");
 const NetworkManager = @import("../net/NetworkManager.zig");
 const Packet4UpdateTime = @import("../net/Packet4UpdateTime.zig");
 const StatList = @import("../stats/StatList.zig");
@@ -30,12 +31,6 @@ const ServerConfigurationManager = @import("ServerConfigurationManager.zig");
 
 const Class = @This();
 
-// TODO(port: NetServerHandler) the two faces of one handler.
-pub const NewNetServerHandler = struct {
-    player: ItemInWorldManager.NetServerHandler,
-    listener: NetworkListenThread.NetServerHandler,
-};
-
 /// What the classes that are not ported yet do for the server, and what a test overrides.
 pub const Hooks = struct {
     ptr: *anyopaque,
@@ -46,8 +41,6 @@ pub const Hooks = struct {
         func_30006_w: ?*const fn (*anyopaque, *WorldServer) void = null,
         // TODO(port: EntityPlayerMP) the constructor.
         newPlayer: ?*const fn (*anyopaque, *WorldServer, []const u8, ItemInWorldManager) anyerror!*EntityPlayerMP = null,
-        // TODO(port: NetServerHandler) the constructor, which also takes over the connection.
-        newNetServerHandler: ?*const fn (*anyopaque, *Class, *NetworkManager, *EntityPlayerMP) anyerror!NewNetServerHandler = null,
     };
 };
 
@@ -300,10 +293,8 @@ fn func_30006_w(self: *Class, world: *WorldServer) void {
     world.func_30006_w();
 }
 
-pub fn newNetServerHandler(self: *Class, net_manager: *NetworkManager, player: *EntityPlayerMP) !NewNetServerHandler {
-    const hooks = self.hooks orelse return error.NotPorted;
-    const make = hooks.vtable.newNetServerHandler orelse return error.NotPorted;
-    return make(hooks.ptr, self, net_manager, player);
+pub fn newNetServerHandler(self: *Class, net_manager: *NetworkManager, player: *EntityPlayerMP) !*NetServerHandler {
+    return NetServerHandler.init(self.gpa, self, net_manager, player);
 }
 
 /// java: MinecraftServer.stopServer()V

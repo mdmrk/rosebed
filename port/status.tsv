@@ -1140,6 +1140,8 @@ NetHandler.<init>()V	na	-	abstract class with an empty constructor; the handler 
 NetHandler.isServerHandler()Z	ported	-	
 NetHandler.registerPacket(LPacket;)V	ported	-	
 NetLoginHandler	ported	-	
+NetServerHandler	verified	parity:NetServerHandler	
+NetServerHandler.handleRespawnPacket(LPacket9Respawn;)V	ported	-	
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkListenThread	ported	-	
 NetworkListenThread.<clinit>()V	na	-	only creates the java.util.logging Logger; std.log

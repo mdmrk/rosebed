@@ -271,6 +271,7 @@ pub const NBTTagShort = @import("nbt/NBTTagShort.zig");
 pub const NBTTagString = @import("nbt/NBTTagString.zig");
 pub const NetHandler = @import("net/NetHandler.zig");
 pub const NetLoginHandler = @import("net/NetLoginHandler.zig");
+pub const NetServerHandler = @import("net/NetServerHandler.zig");
 pub const NetworkListenThread = @import("net/NetworkListenThread.zig");
 pub const NetworkManager = @import("net/NetworkManager.zig");
 pub const NextTickListEntry = @import("util/NextTickListEntry.zig");

@@ -194,8 +194,7 @@ pub fn doLogin(self: *NetLoginHandler, packet: *Packet1Login) !void {
         const spawn = world.base.getSpawnPoint();
         const handler = try server.newNetServerHandler(self.net_manager, player);
         self.handed_over = true;
-        const net = handler.player;
-        player.player_net_server_handler = net;
+        const net = handler.handle();
         try sendTo(net, try Packet1Login.initServer(self.gpa, "", entity.entity_id, world.base.getRandomSeed(), @truncate(world.base.worldProvider().world_type)));
         try sendTo(net, try Packet6SpawnPosition.initPosition(self.gpa, spawn.x, spawn.y, spawn.z));
         try config.func_28170_a(player, world);
@@ -208,7 +207,7 @@ pub fn doLogin(self: *NetLoginHandler, packet: *Packet1Login) !void {
         }
         try config.playerLoggedIn(player);
         try net.teleportTo(entity.pos_x, entity.pos_y, entity.pos_z, entity.rotation_yaw, entity.rotation_pitch);
-        try server.network_server.?.addPlayer(handler.listener);
+        try server.network_server.?.addPlayer(handler);
         try sendTo(net, try Packet4UpdateTime.initTime(self.gpa, world.base.getWorldTime()));
         try player.func_20057_k();
     }
