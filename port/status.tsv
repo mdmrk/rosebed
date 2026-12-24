@@ -898,6 +898,7 @@ GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
 IBlockAccess	ported	-	
 IChunkLoader	verified	parity:ChunkProvider	
 IChunkProvider	verified	parity:ChunkProvider	
+ICommandListener	ported	-	
 ICrafting	ported	-	
 IInventory	ported	-	
 IPlayerFileData	ported	-	
@@ -907,6 +908,7 @@ ISaveFormat	ported	-
 ISaveHandler	ported	-	
 IStatStringFormat	verified	parity:StatList	
 IStatType	verified	parity:StatList	
+IUpdatePlayerListBox	ported	-	
 IWorldAccess	ported	-	
 ImageBuffer	na	-	platform/JVM plumbing with no gameplay behaviour
 ImageBufferDownload	na	-	platform/JVM plumbing with no gameplay behaviour
@@ -948,6 +950,7 @@ ItemFood.<init>(IIZ)V	verified	parity:Items2
 ItemFood.getHealAmount()I	verified	parity:Items2	
 ItemFood.getIsWolfsFavoriteMeat()Z	verified	parity:Items2	
 ItemHoe	verified	parity:Items2	
+ItemInWorldManager	verified	parity:ItemInWorldManager	
 ItemLeaves	verified	parity:Items3	
 ItemLog	verified	parity:Items3	
 ItemMap	ported	-	
@@ -1116,6 +1119,8 @@ NetHandler.<init>()V	na	-	abstract class with an empty constructor; the handler 
 NetHandler.isServerHandler()Z	ported	-	
 NetHandler.registerPacket(LPacket;)V	ported	-	
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+NetworkListenThread	ported	-	
+NetworkListenThread.<clinit>()V	na	-	only creates the java.util.logging Logger; std.log
 NetworkManager	ported	-	
 NetworkManager.<clinit>()V	verified	parity:NetworkManager	
 NetworkManager.addToSendQueue(LPacket;)V	verified	parity:NetworkManager	
@@ -1244,6 +1249,14 @@ PlayerNBTManager.<init>(Ljava/io/File;Ljava/lang/String;Z)V	verified	parity:Play
 PlayerNBTManager.func_22090_d()LIPlayerFileData;	verified	parity:PlayerNBTManager	
 PlayerNBTManager.func_22098_f()V	replaced	-	same body as SaveHandler.func_22154_d, run by the shared SaveHandler.init
 PlayerNBTManager.getPlayerData(Ljava/lang/String;)LNBTTagCompound;	verified	parity:PlayerNBTManager	
+PropertyManager.<clinit>()V	na	-	only creates the java.util.logging Logger; std.log
+PropertyManager.<init>(Ljava/io/File;)V	verified	parity:PropertyManager	
+PropertyManager.generateNewProperties()V	verified	parity:PropertyManager	
+PropertyManager.getBooleanProperty(Ljava/lang/String;Z)Z	verified	parity:PropertyManager	
+PropertyManager.getIntProperty(Ljava/lang/String;I)I	verified	parity:PropertyManager	
+PropertyManager.getStringProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	verified	parity:PropertyManager	
+PropertyManager.saveProperties()V	verified	parity:PropertyManager	
+PropertyManager.setProperty(Ljava/lang/String;Z)V	verified	parity:PropertyManager	
 RailLogic	ported	-	
 RailLogic.handleKeyPress(LRailLogic;)Z	verified	parity:RailLogic	
 RailLogic.isConnectedTo(LRailLogic;)Z	verified	parity:RailLogic	
@@ -1300,6 +1313,7 @@ SaveOldDir.<init>(Ljava/io/File;Ljava/lang/String;Z)V	verified	parity:SaveHandle
 SaveOldDir.getChunkLoader(LWorldProvider;)LIChunkLoader;	verified	parity:SaveHandler	
 SaveOldDir.saveWorldInfoAndPlayer(LWorldInfo;Ljava/util/List;)V	verified	parity:SaveHandler	
 ScaledResolution	ported	-	
+ServerCommand	ported	-	
 ServerGUI	na	-	Swing server console/logging
 ServerGuiCommandListener	na	-	Swing server console/logging
 ServerGuiFocusAdapter	na	-	Swing server console/logging

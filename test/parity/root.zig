@@ -50,6 +50,7 @@ test {
     _ = @import("ItemCoal.zig");
     _ = @import("ItemDoor.zig");
     _ = @import("ItemDye.zig");
+    _ = @import("ItemInWorldManager.zig");
     _ = @import("ItemMap.zig");
     _ = @import("ItemStack.zig");
     _ = @import("Items2.zig");
@@ -80,6 +81,7 @@ test {
     _ = @import("Pathfinder.zig");
     _ = @import("PistonBlockTextures.zig");
     _ = @import("PlayerNBTManager.zig");
+    _ = @import("PropertyManager.zig");
     _ = @import("RailLogic.zig");
     _ = @import("RedstoneUpdateInfo.zig");
     _ = @import("RegionFile.zig");

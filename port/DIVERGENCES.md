@@ -68,3 +68,8 @@ difference on purpose, and say why and where it lives.
 - `Packet24MobSpawn` (packets-1) serialises the mob's `DataWatcher` in the constructor. Java keeps
   the live watcher, so a change made before the writer thread serialises the packet can reach
   the wire there.
+- `PropertyManager` (server-1) writes the date comment of `server.properties` in UTC; Java uses
+  the local time zone. A save that keeps failing returns `error.StackOverflow` after 64 retries
+  where Java recurses until the stack overflows.
+- `NetworkListenThread` (server-1) guards the pending connections with a mutex; Java shares the
+  list between the accept thread and the tick unguarded.

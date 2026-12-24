@@ -1,0 +1,182 @@
+const std = @import("std");
+
+const java = @import("java");
+
+const Block = @import("../block/Block.zig");
+const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const ItemStack = @import("../item/ItemStack.zig");
+const Packet = @import("../net/Packet.zig");
+const Packet53BlockChange = @import("../net/Packet53BlockChange.zig");
+const World = @import("World.zig");
+
+const oop = java.oop;
+
+const ItemInWorldManager = @This();
+
+// TODO(port: server-2)
+const WorldServer = World;
+
+// TODO(port: NetServerHandler)
+pub const NetServerHandler = struct {
+    ptr: *anyopaque,
+    sendPacketFn: *const fn (*anyopaque, *Packet) anyerror!void,
+
+    fn sendPacket(self: NetServerHandler, packet: *Packet) !void {
+        try self.sendPacketFn(self.ptr, packet);
+    }
+};
+
+// TODO(port: EntityPlayerMP)
+pub const EntityPlayerMP = struct {
+    base: EntityPlayer = .{},
+    player_net_server_handler: NetServerHandler,
+};
+
+this_world: *WorldServer,
+/// Set by the owning EntityPlayerMP.
+this_player: *EntityPlayer = undefined,
+field_672_d: f32 = 0.0,
+field_22055_d: i32 = 0,
+field_22054_g: i32 = 0,
+field_22053_h: i32 = 0,
+field_22052_i: i32 = 0,
+field_22051_j: i32 = 0,
+field_22050_k: bool = false,
+field_22049_l: i32 = 0,
+field_22048_m: i32 = 0,
+field_22047_n: i32 = 0,
+field_22046_o: i32 = 0,
+
+/// java: ItemInWorldManager.<init>(LWorldServer;)V
+pub fn init(world: *WorldServer) ItemInWorldManager {
+    return .{ .this_world = world };
+}
+
+fn blockAt(id: i32) *Block {
+    return Block.blocksList[@intCast(id)].?;
+}
+
+fn strength(self: *ItemInWorldManager, id: i32) f32 {
+    return oop.virtual(Block, "blockStrength", blockAt(id), .{self.this_player});
+}
+
+/// java: ItemInWorldManager.func_328_a()V
+pub fn func_328_a(self: *ItemInWorldManager) !void {
+    self.field_22051_j +%= 1;
+    if (self.field_22050_k) {
+        const elapsed = self.field_22051_j -% self.field_22046_o;
+        const id = self.this_world.getBlockId(self.field_22049_l, self.field_22048_m, self.field_22047_n);
+        if (id != 0) {
+            const damage = self.strength(id) * @as(f32, @floatFromInt(elapsed +% 1));
+            if (damage >= 1.0) {
+                self.field_22050_k = false;
+                _ = try self.func_325_c(self.field_22049_l, self.field_22048_m, self.field_22047_n);
+            }
+        } else {
+            self.field_22050_k = false;
+        }
+    }
+}
+
+/// java: ItemInWorldManager.func_324_a(IIII)V
+pub fn func_324_a(self: *ItemInWorldManager, x: i32, y: i32, z: i32, face: i32) !void {
+    self.this_world.onBlockHit(null, x, y, z, face);
+    self.field_22055_d = self.field_22051_j;
+    const id = self.this_world.getBlockId(x, y, z);
+    if (id > 0) {
+        oop.virtual(Block, "onBlockClicked", blockAt(id), .{ self.this_world, x, y, z, self.this_player });
+    }
+
+    if (id > 0 and self.strength(id) >= 1.0) {
+        _ = try self.func_325_c(x, y, z);
+    } else {
+        self.field_22054_g = x;
+        self.field_22053_h = y;
+        self.field_22052_i = z;
+    }
+}
+
+/// java: ItemInWorldManager.func_22045_b(III)V
+pub fn func_22045_b(self: *ItemInWorldManager, x: i32, y: i32, z: i32) !void {
+    if (x == self.field_22054_g and y == self.field_22053_h and z == self.field_22052_i) {
+        const elapsed = self.field_22051_j -% self.field_22055_d;
+        const id = self.this_world.getBlockId(x, y, z);
+        if (id != 0) {
+            const damage = self.strength(id) * @as(f32, @floatFromInt(elapsed +% 1));
+            if (damage >= 0.7) {
+                _ = try self.func_325_c(x, y, z);
+            } else if (!self.field_22050_k) {
+                self.field_22050_k = true;
+                self.field_22049_l = x;
+                self.field_22048_m = y;
+                self.field_22047_n = z;
+                self.field_22046_o = self.field_22055_d;
+            }
+        }
+    }
+
+    self.field_672_d = 0.0;
+}
+
+/// java: ItemInWorldManager.removeBlock(III)Z
+pub fn removeBlock(self: *ItemInWorldManager, x: i32, y: i32, z: i32) bool {
+    const block = Block.blocksList[@intCast(self.this_world.getBlockId(x, y, z))];
+    const meta = self.this_world.getBlockMetadata(x, y, z);
+    const removed = self.this_world.setBlockWithNotify(x, y, z, 0);
+    if (block) |b| {
+        if (removed) oop.virtual(Block, "onBlockDestroyedByPlayer", b, .{ self.this_world, x, y, z, meta });
+    }
+
+    return removed;
+}
+
+/// java: ItemInWorldManager.func_325_c(III)Z
+pub fn func_325_c(self: *ItemInWorldManager, x: i32, y: i32, z: i32) !bool {
+    const id = self.this_world.getBlockId(x, y, z);
+    const meta = self.this_world.getBlockMetadata(x, y, z);
+    const effect = id +% self.this_world.getBlockMetadata(x, y, z) *% 256;
+    self.this_world.playAuxSFXFrom(self.this_player, 2001, x, y, z, effect);
+    const removed = self.removeBlock(x, y, z);
+    if (self.this_player.getCurrentEquippedItem()) |stack| {
+        stack.onDestroyBlock(id, x, y, z, self.this_player);
+        if (stack.stack_size == 0) {
+            stack.func_1097_a(self.this_player);
+            self.this_player.destroyCurrentEquippedItem();
+        }
+    }
+
+    if (removed and self.this_player.canHarvestBlock(blockAt(id))) {
+        oop.virtual(Block, "harvestBlock", blockAt(id), .{ self.this_world, self.this_player, x, y, z, meta });
+        const player_mp: *EntityPlayerMP = @alignCast(@fieldParentPtr("base", self.this_player));
+        const change = try Packet53BlockChange.initBlock(self.this_world.gpa, x, y, z, self.this_world);
+        defer change.base.release();
+        try player_mp.player_net_server_handler.sendPacket(&change.base);
+    }
+
+    return removed;
+}
+
+/// java: ItemInWorldManager.func_6154_a(LEntityPlayer;LWorld;LItemStack;)Z
+pub fn func_6154_a(_: *ItemInWorldManager, player: *EntityPlayer, world: *World, stack: *ItemStack) bool {
+    const size = stack.stack_size;
+    const result = stack.useItemRightClick(world, player);
+    if (result != stack or result.stack_size != size) {
+        const current: usize = @intCast(player.inventory.current_item);
+        player.inventory.main_inventory[current] = result;
+        if (result.stack_size == 0) {
+            player.inventory.main_inventory[current] = null;
+        }
+
+        return true;
+    } else {
+        return false;
+    }
+}
+
+/// java: ItemInWorldManager.activeBlockOrUseItem(LEntityPlayer;LWorld;LItemStack;IIII)Z
+pub fn activeBlockOrUseItem(_: *ItemInWorldManager, player: *EntityPlayer, world: *World, stack: ?*ItemStack, x: i32, y: i32, z: i32, face: i32) bool {
+    const id = world.getBlockId(x, y, z);
+    return if (id > 0 and oop.virtual(Block, "blockActivated", blockAt(id), .{ world, x, y, z, player }))
+        true
+    else if (stack) |s| s.useItem(player, world, x, y, z, face) else false;
+}
