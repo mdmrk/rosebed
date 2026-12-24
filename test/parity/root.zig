@@ -69,6 +69,7 @@ test {
     _ = @import("MovementInputFromOptions.zig");
     _ = @import("MovingObjectPosition.zig");
     _ = @import("NBTBase.zig");
+    _ = @import("NetworkManager.zig");
     _ = @import("NextTickListEntry.zig");
     _ = @import("NibbleArray.zig");
     _ = @import("Pathfinder.zig");

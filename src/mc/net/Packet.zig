@@ -2,7 +2,57 @@ const std = @import("std");
 
 const java = @import("java");
 
-// TODO(port: packet-base): only the string helpers DataWatcher needs so far.
+const NetHandler = @import("NetHandler.zig");
+
+// TODO(port: packet-base): only the string helpers and what NetworkManager calls.
+
+const Packet = @This();
+
+vtable: *const VTable,
+creation_time_millis: i64,
+is_chunk_data_packet: bool = false,
+// Java shares one instance between connections and leaves it to the GC.
+refs: std.atomic.Value(u32) = .init(1),
+
+pub const VTable = struct {
+    getPacketId: *const fn (self: *Packet) i32,
+    getPacketSize: *const fn (self: *Packet) i32,
+    writePacketData: *const fn (self: *Packet, w: *std.Io.Writer) anyerror!void,
+    processPacket: *const fn (self: *Packet, handler: NetHandler) void,
+    destroy: *const fn (self: *Packet) void,
+};
+
+pub var read_hook: ?*const fn (gpa: std.mem.Allocator, r: *std.Io.Reader, is_server: bool) anyerror!?*Packet = null;
+
+pub fn readPacket(gpa: std.mem.Allocator, r: *std.Io.Reader, is_server: bool) anyerror!?*Packet {
+    const hook = read_hook orelse return error.PacketsNotPorted;
+    return hook(gpa, r, is_server);
+}
+
+pub fn writePacket(packet: *Packet, w: *std.Io.Writer) anyerror!void {
+    try w.writeByte(@truncate(@as(u32, @bitCast(packet.getPacketId()))));
+    try packet.vtable.writePacketData(packet, w);
+}
+
+pub fn getPacketId(self: *Packet) i32 {
+    return self.vtable.getPacketId(self);
+}
+
+pub fn getPacketSize(self: *Packet) i32 {
+    return self.vtable.getPacketSize(self);
+}
+
+pub fn processPacket(self: *Packet, handler: NetHandler) void {
+    self.vtable.processPacket(self, handler);
+}
+
+pub fn retain(self: *Packet) void {
+    _ = self.refs.fetchAdd(1, .monotonic);
+}
+
+pub fn release(self: *Packet) void {
+    if (self.refs.fetchSub(1, .acq_rel) == 1) self.vtable.destroy(self);
+}
 
 pub fn writeString(text: []const u8, w: *std.Io.Writer) !void {
     if (java.string.length(text) > std.math.maxInt(i16)) return error.StringTooBig;

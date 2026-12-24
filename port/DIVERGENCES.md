@@ -53,3 +53,8 @@ difference on purpose, and say why and where it lives.
   the port starts it at seed 0, so every dispenser draws the same sequence.
 - `Math.random()`: Java seeds the generator from the clock on first use; `java.Math.random_source`
   is seeded by whoever runs the game (the parity tests seed both sides).
+- `NetworkManager` (NetworkManager): the argument of `disconnect.genericReason` is
+  `Internal exception: ` plus the Zig error name, not the Java exception's `toString()`.
+  `setTrafficClass(24)` is not set. The 30 s read timeout is checked by the writer thread.
+  `NetworkMasterThread` has no counterpart: shutting the socket down ends both threads, which
+  Java would stop after 5 s.

@@ -4,7 +4,7 @@ const Packet131MapData = @This();
 
 pub const Base = Packet;
 
-base: Packet = .{},
+base: Packet = undefined,
 map_id: i16 = 0,
 damage: i16 = 0,
 data: []const u8 = "",

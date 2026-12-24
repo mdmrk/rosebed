@@ -1112,6 +1112,17 @@ NBTTagLong	verified	parity:NBTBase
 NBTTagShort	verified	parity:NBTBase	
 NBTTagString	verified	parity:NBTBase	
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
+NetworkManager	ported	-	
+NetworkManager.<clinit>()V	verified	parity:NetworkManager	
+NetworkManager.addToSendQueue(LPacket;)V	verified	parity:NetworkManager	
+NetworkManager.isRunning(LNetworkManager;)Z	verified	parity:NetworkManager	
+NetworkManager.networkShutdown(Ljava/lang/String;[Ljava/lang/Object;)V	verified	parity:NetworkManager	
+NetworkManager.onNetworkError(Ljava/lang/Exception;)V	verified	parity:NetworkManager	
+NetworkManager.processReadPackets()V	verified	parity:NetworkManager	
+NetworkManager.readNetworkPacket(LNetworkManager;)Z	verified	parity:NetworkManager	
+NetworkManager.readPacket()Z	verified	parity:NetworkManager	
+NetworkManager.sendNetworkPacket(LNetworkManager;)Z	verified	parity:NetworkManager	
+NetworkManager.sendPacket()Z	verified	parity:NetworkManager	
 NetworkMasterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkReaderThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkWriterThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
