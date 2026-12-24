@@ -3,6 +3,7 @@ pub const Format = @import("Format.zig");
 const hash_map = @import("HashMap.zig");
 pub const HashMap = hash_map.HashMap;
 pub const HashSet = hash_map.HashSet;
+pub const Inflater = @import("Inflater.zig");
 pub const IntegerContext = hash_map.IntegerContext;
 pub const StringContext = hash_map.StringContext;
 pub const int = @import("int.zig");
@@ -17,6 +18,7 @@ test {
     _ = FloatingDecimal;
     _ = Format;
     _ = hash_map;
+    _ = Inflater;
     _ = Properties;
     _ = oop;
     _ = Random;

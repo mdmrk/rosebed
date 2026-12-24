@@ -89,7 +89,8 @@ pub fn hasObjectChanged(self: DataWatcher) bool {
 pub fn writeObjectsInListToStream(list: ?[]const ?WatchableObject, w: *std.Io.Writer) !void {
     if (list) |objects| {
         for (objects) |watchable| {
-            try writeWatchableObject(w, watchable.?);
+            // An entry of unknown type reads as null.
+            try writeWatchableObject(w, watchable orelse return error.NullPointer);
         }
     }
 

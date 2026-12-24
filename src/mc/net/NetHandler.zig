@@ -26,56 +26,24 @@ const Packet34EntityTeleport = @import("Packet34EntityTeleport.zig");
 const Packet38EntityStatus = @import("Packet38EntityStatus.zig");
 const Packet39AttachEntity = @import("Packet39AttachEntity.zig");
 const Packet3Chat = @import("Packet3Chat.zig");
+const Packet40EntityMetadata = @import("Packet40EntityMetadata.zig");
 const Packet4UpdateTime = @import("Packet4UpdateTime.zig");
+const Packet50PreChunk = @import("Packet50PreChunk.zig");
+const Packet51MapChunk = @import("Packet51MapChunk.zig");
+const Packet52MultiBlockChange = @import("Packet52MultiBlockChange.zig");
+const Packet53BlockChange = @import("Packet53BlockChange.zig");
+const Packet54PlayNoteBlock = @import("Packet54PlayNoteBlock.zig");
 const Packet5PlayerInventory = @import("Packet5PlayerInventory.zig");
+const Packet60Explosion = @import("Packet60Explosion.zig");
+const Packet61DoorChange = @import("Packet61DoorChange.zig");
+const Packet70Bed = @import("Packet70Bed.zig");
+const Packet71Weather = @import("Packet71Weather.zig");
 const Packet6SpawnPosition = @import("Packet6SpawnPosition.zig");
 const Packet7UseEntity = @import("Packet7UseEntity.zig");
 const Packet8UpdateHealth = @import("Packet8UpdateHealth.zig");
 const Packet9Respawn = @import("Packet9Respawn.zig");
 
 const NetHandler = @This();
-
-// TODO(port: packets-2): stand-ins for the packet classes the handlers name.
-pub const Packet40EntityMetadata = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet50PreChunk = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet51MapChunk = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet52MultiBlockChange = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet53BlockChange = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet54PlayNoteBlock = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet60Explosion = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet61DoorChange = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet70Bed = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet71Weather = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
 
 // TODO(port: packets-3): stand-ins for the packet classes the handlers name.
 pub const Packet100OpenWindow = struct {

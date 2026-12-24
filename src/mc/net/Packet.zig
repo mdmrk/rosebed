@@ -184,17 +184,16 @@ fn clinit() !Mappings {
     try addIdClassMapping(&m, 34, true, false, classOf(34, @import("Packet34EntityTeleport.zig"), "Packet34EntityTeleport"));
     try addIdClassMapping(&m, 38, true, false, classOf(38, @import("Packet38EntityStatus.zig"), "Packet38EntityStatus"));
     try addIdClassMapping(&m, 39, true, false, classOf(39, @import("Packet39AttachEntity.zig"), "Packet39AttachEntity"));
-    // TODO(port: packets-2): these classes cannot be constructed yet, give them classOf.
-    try addIdClassMapping(&m, 40, true, false, .{ .name = "Packet40EntityMetadata" });
-    try addIdClassMapping(&m, 50, true, false, .{ .name = "Packet50PreChunk" });
-    try addIdClassMapping(&m, 51, true, false, .{ .name = "Packet51MapChunk" });
-    try addIdClassMapping(&m, 52, true, false, .{ .name = "Packet52MultiBlockChange" });
-    try addIdClassMapping(&m, 53, true, false, .{ .name = "Packet53BlockChange" });
-    try addIdClassMapping(&m, 54, true, false, .{ .name = "Packet54PlayNoteBlock" });
-    try addIdClassMapping(&m, 60, true, false, .{ .name = "Packet60Explosion" });
-    try addIdClassMapping(&m, 61, true, false, .{ .name = "Packet61DoorChange" });
-    try addIdClassMapping(&m, 70, true, false, .{ .name = "Packet70Bed" });
-    try addIdClassMapping(&m, 71, true, false, .{ .name = "Packet71Weather" });
+    try addIdClassMapping(&m, 40, true, false, classOf(40, @import("Packet40EntityMetadata.zig"), "Packet40EntityMetadata"));
+    try addIdClassMapping(&m, 50, true, false, classOf(50, @import("Packet50PreChunk.zig"), "Packet50PreChunk"));
+    try addIdClassMapping(&m, 51, true, false, classOf(51, @import("Packet51MapChunk.zig"), "Packet51MapChunk"));
+    try addIdClassMapping(&m, 52, true, false, classOf(52, @import("Packet52MultiBlockChange.zig"), "Packet52MultiBlockChange"));
+    try addIdClassMapping(&m, 53, true, false, classOf(53, @import("Packet53BlockChange.zig"), "Packet53BlockChange"));
+    try addIdClassMapping(&m, 54, true, false, classOf(54, @import("Packet54PlayNoteBlock.zig"), "Packet54PlayNoteBlock"));
+    try addIdClassMapping(&m, 60, true, false, classOf(60, @import("Packet60Explosion.zig"), "Packet60Explosion"));
+    try addIdClassMapping(&m, 61, true, false, classOf(61, @import("Packet61DoorChange.zig"), "Packet61DoorChange"));
+    try addIdClassMapping(&m, 70, true, false, classOf(70, @import("Packet70Bed.zig"), "Packet70Bed"));
+    try addIdClassMapping(&m, 71, true, false, classOf(71, @import("Packet71Weather.zig"), "Packet71Weather"));
     // TODO(port: packets-3): these classes cannot be constructed yet, give them classOf.
     try addIdClassMapping(&m, 100, true, false, .{ .name = "Packet100OpenWindow" });
     try addIdClassMapping(&m, 101, true, true, .{ .name = "Packet101CloseWindow" });
