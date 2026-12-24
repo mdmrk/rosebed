@@ -21,6 +21,16 @@ const WorldServer = World;
 pub const NetServerHandler = struct {
     ptr: *anyopaque,
     sendPacketFn: *const fn (*anyopaque, *Packet) anyerror!void,
+    kickPlayerFn: ?*const fn (*anyopaque, []const u8) anyerror!void = null,
+    teleportToFn: ?*const fn (*anyopaque, f64, f64, f64, f32, f32) anyerror!void = null,
+
+    pub fn kickPlayer(self: NetServerHandler, reason: []const u8) !void {
+        try self.kickPlayerFn.?(self.ptr, reason);
+    }
+
+    pub fn teleportTo(self: NetServerHandler, x: f64, y: f64, z: f64, yaw: f32, pitch: f32) !void {
+        try self.teleportToFn.?(self.ptr, x, y, z, yaw, pitch);
+    }
 
     pub fn sendPacket(self: NetServerHandler, packet: *Packet) !void {
         try self.sendPacketFn(self.ptr, packet);

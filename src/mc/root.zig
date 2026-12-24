@@ -107,6 +107,7 @@ pub const ChunkProviderServer = @import("world/ChunkProviderServer.zig");
 pub const ChunkProviderSky = @import("worldgen/ChunkProviderSky.zig");
 pub const ColorizerFoliage = @import("world/ColorizerFoliage.zig");
 pub const CompressedStreamTools = @import("misc/CompressedStreamTools.zig");
+pub const ConsoleCommandHandler = @import("server/ConsoleCommandHandler.zig");
 pub const Container = @import("item/Container.zig");
 pub const ContainerChest = @import("item/ContainerChest.zig");
 pub const ContainerDispenser = @import("item/ContainerDispenser.zig");

@@ -17,6 +17,7 @@ test {
     _ = @import("ChunkProviderServer.zig");
     _ = @import("ChunkProviderSky.zig");
     _ = @import("CompressedStreamTools.zig");
+    _ = @import("ConsoleCommandHandler.zig");
     _ = @import("Container.zig");
     _ = @import("Coords.zig");
     _ = @import("CraftingManager.zig");

@@ -652,6 +652,8 @@ ChunkProviderSky.provideChunk(II)LChunk;	ported	-
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
 CompressedStreamTools	verified	parity:CompressedStreamTools	
 CompressedStreamTools.<init>()V	na	-	empty constructor, static class
+ConsoleCommandHandler	verified	parity:ConsoleCommandHandler	
+ConsoleCommandHandler.<clinit>()V	replaced	-	the java.util.logging Logger is the minecraft_logger hook over std.log
 ConsoleLogFormatter	na	-	Swing server console/logging
 ConsoleLogManager	na	-	Swing server console/logging
 Container	ported	-	

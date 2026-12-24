@@ -71,5 +71,9 @@ difference on purpose, and say why and where it lives.
 - `PropertyManager` (server-1) writes the date comment of `server.properties` in UTC; Java uses
   the local time zone. A save that keeps failing returns `error.StackOverflow` after 64 retries
   where Java recurses until the stack overflows.
+- `ConsoleCommandHandler` folds case for ASCII, Latin-1 and the few other characters that can
+  spell a command. Java's `toLowerCase`/`equalsIgnoreCase` also fold the rest of Unicode, so a
+  player name with, say, Greek capitals is not lowercased by `whitelist add`, and `kick` must
+  match its case.
 - `NetworkListenThread` (server-1) guards the pending connections with a mutex; Java shares the
   list between the accept thread and the tick unguarded.
