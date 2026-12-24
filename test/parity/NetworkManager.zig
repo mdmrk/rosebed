@@ -8,7 +8,7 @@ const Manager = mc.NetworkManager;
 const Packet = Manager.Packet;
 const NetHandler = Manager.NetHandler;
 
-// Packet3Chat as the fixtures use it, until the packets are ported.
+// A queued packet with the size and bytes of the Packet3Chat the fixtures send.
 const Chat = struct {
     packet: Packet,
     len: usize,
@@ -18,6 +18,7 @@ const Chat = struct {
         .getPacketSize = getPacketSize,
         .writePacketData = writePacketData,
         .processPacket = processPacket,
+        .readPacketData = readPacketData,
         .destroy = destroy,
     };
 
@@ -54,13 +55,8 @@ const Chat = struct {
         std.testing.allocator.destroy(of(p));
     }
 
-    fn read(_: std.mem.Allocator, r: *std.Io.Reader, _: bool) anyerror!?*Packet {
-        const id = r.takeByte() catch |e| return if (e == error.EndOfStream) null else e;
-        if (id != 3) return error.BadPacketId;
-        const len: usize = @intCast(try r.takeInt(i16, .big));
-        try r.discardAll(len * 2);
-        const chat = try create(len);
-        return &chat.packet;
+    fn readPacketData(_: *Packet, _: *std.Io.Reader) anyerror!void {
+        return error.Unused;
     }
 };
 
@@ -81,8 +77,13 @@ const Handler = struct {
         self.args = @intCast(args.len);
     }
 
+    fn handleChat(ptr: *anyopaque, _: *mc.Packet3Chat) void {
+        const self: *Handler = @ptrCast(@alignCast(ptr));
+        self.processed += 1;
+    }
+
     fn interface(self: *Handler) NetHandler {
-        return .{ .ptr = self, .vtable = &.{ .isServerHandler = isServerHandler, .handleErrorMessage = handleErrorMessage } };
+        return .{ .ptr = self, .vtable = &.{ .isServerHandler = isServerHandler, .handleErrorMessage = handleErrorMessage, .handleChat = handleChat } };
     }
 };
 
@@ -91,9 +92,6 @@ test "queues, delays, timeouts and shutdowns behave as in b1.7.3" {
     const io = std.testing.io;
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
-
-    Packet.read_hook = Chat.read;
-    defer Packet.read_hook = null;
 
     var handler: Handler = .{};
     var out: std.Io.Writer.Allocating = .init(gpa);

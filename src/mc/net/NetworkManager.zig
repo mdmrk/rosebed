@@ -415,14 +415,8 @@ test "the threads of a connection notice the other end closing" {
             const handler: *@This() = @ptrCast(@alignCast(ptr));
             handler.reason = reason;
         }
-        fn read(_: std.mem.Allocator, r: *std.Io.Reader, _: bool) anyerror!?*Packet {
-            _ = r.takeByte() catch |e| return if (e == error.EndOfStream) null else e;
-            return error.BadPacketId;
-        }
     };
     var handler: Handler = .{};
-    Packet.read_hook = Handler.read;
-    defer Packet.read_hook = null;
 
     var address: std.Io.net.IpAddress = .{ .ip4 = .loopback(0) };
     var listener = try address.listen(io, .{});

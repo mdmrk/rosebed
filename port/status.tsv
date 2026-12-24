@@ -1111,6 +1111,10 @@ NBTTagList	verified	parity:NBTBase
 NBTTagLong	verified	parity:NBTBase	
 NBTTagShort	verified	parity:NBTBase	
 NBTTagString	verified	parity:NBTBase	
+NetHandler	verified	parity:PacketBase	
+NetHandler.<init>()V	na	-	abstract class with an empty constructor; the handler is an interface in Zig
+NetHandler.isServerHandler()Z	ported	-	
+NetHandler.registerPacket(LPacket;)V	ported	-	
 NetworkAcceptThread	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 NetworkManager	ported	-	
 NetworkManager.<clinit>()V	verified	parity:NetworkManager	
@@ -1153,6 +1157,15 @@ NoiseGeneratorPerlin.grad(IDDD)D	verified	parity:TerrainBehaviour
 NoiseGeneratorPerlin.lerp(DDD)D	verified	parity:TerrainBehaviour	
 OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
+Packet	ported	-	
+Packet.<clinit>()V	verified	parity:PacketBase	
+Packet.addIdClassMapping(IZZLjava/lang/Class;)V	verified	parity:PacketBase	
+Packet.getNewPacket(I)LPacket;	verified	parity:PacketBase	
+Packet.getPacketId()I	verified	parity:Packets0	
+Packet.readPacket(Ljava/io/DataInputStream;Z)LPacket;	verified	parity:PacketBase	
+Packet.readString(Ljava/io/DataInputStream;I)Ljava/lang/String;	verified	parity:PacketBase	
+Packet.writePacket(LPacket;Ljava/io/DataOutputStream;)V	verified	parity:Packets0	
+Packet.writeString(Ljava/lang/String;Ljava/io/DataOutputStream;)V	verified	parity:PacketBase	
 Packet0KeepAlive	verified	parity:Packets0	
 Packet10Flying	verified	parity:Packets0	
 Packet11PlayerPosition	verified	parity:Packets0	

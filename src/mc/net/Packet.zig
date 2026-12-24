@@ -4,8 +4,7 @@ const java = @import("java");
 const oop = java.oop;
 
 const NetHandler = @import("NetHandler.zig");
-
-// TODO(port: packet-base): only the string helpers and what NetworkManager calls.
+const PacketCounter = @import("PacketCounter.zig");
 
 const Packet = @This();
 
@@ -22,13 +21,10 @@ pub const VTable = struct {
     writePacketData: *const fn (self: *Packet, w: *std.Io.Writer) anyerror!void,
     processPacket: *const fn (self: *Packet, handler: NetHandler) void,
     destroy: *const fn (self: *Packet) void,
-    readPacketData: *const fn (self: *Packet, r: *std.Io.Reader) anyerror!void = unread,
+    readPacketData: *const fn (self: *Packet, r: *std.Io.Reader) anyerror!void,
 };
 
-fn unread(_: *Packet, _: *std.Io.Reader) anyerror!void {
-    return error.PacketsNotPorted;
-}
-
+/// java: Packet.<init>()V
 /// Allocates a subclass `T` of Packet and fills in its Packet part; the other fields are `value`'s.
 pub fn create(comptime T: type, gpa: std.mem.Allocator, value: T) std.mem.Allocator.Error!*T {
     const self = try gpa.create(T);
@@ -114,26 +110,170 @@ pub const stream = struct {
     }
 };
 
-pub var read_hook: ?*const fn (gpa: std.mem.Allocator, r: *std.Io.Reader, is_server: bool) anyerror!?*Packet = null;
+/// One entry of the two class maps of Java.
+pub const Class = struct {
+    name: []const u8,
+    new: ?*const fn (gpa: std.mem.Allocator) std.mem.Allocator.Error!*Packet = null,
+};
 
-pub fn readPacket(gpa: std.mem.Allocator, r: *std.Io.Reader, is_server: bool) anyerror!?*Packet {
-    const hook = read_hook orelse return error.PacketsNotPorted;
-    return hook(gpa, r, is_server);
+pub const Mappings = struct {
+    id_to_class: [256]?Class = @splat(null),
+    client_ids: [256]bool = @splat(false),
+    server_ids: [256]bool = @splat(false),
+};
+
+/// java: Packet.addIdClassMapping(IZZLjava/lang/Class;)V
+pub fn addIdClassMapping(m: *Mappings, id: i32, client: bool, server: bool, class: Class) error{ DuplicatePacketId, DuplicatePacketClass }!void {
+    const i: usize = @intCast(id);
+    if (m.id_to_class[i] != null) return error.DuplicatePacketId;
+    for (m.id_to_class) |other| {
+        if (other) |o| if (std.mem.eql(u8, o.name, class.name)) return error.DuplicatePacketClass;
+    }
+    m.id_to_class[i] = class;
+    if (client) m.client_ids[i] = true;
+    if (server) m.server_ids[i] = true;
 }
 
-pub fn writePacket(packet: *Packet, w: *std.Io.Writer) anyerror!void {
-    try w.writeByte(@truncate(@as(u32, @bitCast(packet.getPacketId()))));
-    try packet.vtable.writePacketData(packet, w);
+fn classOf(comptime id: i32, comptime T: type, comptime name: []const u8) Class {
+    comptime std.debug.assert(T.packet_id == id);
+    const adapter = struct {
+        fn new(gpa: std.mem.Allocator) std.mem.Allocator.Error!*Packet {
+            return oop.cast(Packet, try T.init(gpa));
+        }
+    };
+    return .{ .name = name, .new = adapter.new };
 }
 
+/// java: Packet.<clinit>()V
+fn clinit() !Mappings {
+    @setEvalBranchQuota(100_000);
+    var m: Mappings = .{};
+    try addIdClassMapping(&m, 0, true, true, classOf(0, @import("Packet0KeepAlive.zig"), "Packet0KeepAlive"));
+    try addIdClassMapping(&m, 1, true, true, classOf(1, @import("Packet1Login.zig"), "Packet1Login"));
+    try addIdClassMapping(&m, 2, true, true, classOf(2, @import("Packet2Handshake.zig"), "Packet2Handshake"));
+    try addIdClassMapping(&m, 3, true, true, classOf(3, @import("Packet3Chat.zig"), "Packet3Chat"));
+    try addIdClassMapping(&m, 4, true, false, classOf(4, @import("Packet4UpdateTime.zig"), "Packet4UpdateTime"));
+    try addIdClassMapping(&m, 5, true, false, classOf(5, @import("Packet5PlayerInventory.zig"), "Packet5PlayerInventory"));
+    try addIdClassMapping(&m, 6, true, false, classOf(6, @import("Packet6SpawnPosition.zig"), "Packet6SpawnPosition"));
+    try addIdClassMapping(&m, 7, false, true, classOf(7, @import("Packet7UseEntity.zig"), "Packet7UseEntity"));
+    try addIdClassMapping(&m, 8, true, false, classOf(8, @import("Packet8UpdateHealth.zig"), "Packet8UpdateHealth"));
+    try addIdClassMapping(&m, 9, true, true, classOf(9, @import("Packet9Respawn.zig"), "Packet9Respawn"));
+    try addIdClassMapping(&m, 10, true, true, classOf(10, @import("Packet10Flying.zig"), "Packet10Flying"));
+    try addIdClassMapping(&m, 11, true, true, classOf(11, @import("Packet11PlayerPosition.zig"), "Packet11PlayerPosition"));
+    try addIdClassMapping(&m, 12, true, true, classOf(12, @import("Packet12PlayerLook.zig"), "Packet12PlayerLook"));
+    try addIdClassMapping(&m, 13, true, true, classOf(13, @import("Packet13PlayerLookMove.zig"), "Packet13PlayerLookMove"));
+    try addIdClassMapping(&m, 14, false, true, classOf(14, @import("Packet14BlockDig.zig"), "Packet14BlockDig"));
+    try addIdClassMapping(&m, 15, false, true, classOf(15, @import("Packet15Place.zig"), "Packet15Place"));
+    try addIdClassMapping(&m, 16, false, true, classOf(16, @import("Packet16BlockItemSwitch.zig"), "Packet16BlockItemSwitch"));
+    try addIdClassMapping(&m, 17, true, false, classOf(17, @import("Packet17Sleep.zig"), "Packet17Sleep"));
+    try addIdClassMapping(&m, 18, true, true, classOf(18, @import("Packet18Animation.zig"), "Packet18Animation"));
+    try addIdClassMapping(&m, 19, false, true, classOf(19, @import("Packet19EntityAction.zig"), "Packet19EntityAction"));
+    // TODO(port: packets-1): these classes cannot be constructed yet, give them classOf.
+    try addIdClassMapping(&m, 20, true, false, .{ .name = "Packet20NamedEntitySpawn" });
+    try addIdClassMapping(&m, 21, true, false, .{ .name = "Packet21PickupSpawn" });
+    try addIdClassMapping(&m, 22, true, false, .{ .name = "Packet22Collect" });
+    try addIdClassMapping(&m, 23, true, false, .{ .name = "Packet23VehicleSpawn" });
+    try addIdClassMapping(&m, 24, true, false, .{ .name = "Packet24MobSpawn" });
+    try addIdClassMapping(&m, 25, true, false, .{ .name = "Packet25EntityPainting" });
+    try addIdClassMapping(&m, 27, false, true, .{ .name = "Packet27Position" });
+    try addIdClassMapping(&m, 28, true, false, .{ .name = "Packet28EntityVelocity" });
+    try addIdClassMapping(&m, 29, true, false, .{ .name = "Packet29DestroyEntity" });
+    try addIdClassMapping(&m, 30, true, false, .{ .name = "Packet30Entity" });
+    try addIdClassMapping(&m, 31, true, false, .{ .name = "Packet31RelEntityMove" });
+    try addIdClassMapping(&m, 32, true, false, .{ .name = "Packet32EntityLook" });
+    try addIdClassMapping(&m, 33, true, false, .{ .name = "Packet33RelEntityMoveLook" });
+    try addIdClassMapping(&m, 34, true, false, .{ .name = "Packet34EntityTeleport" });
+    try addIdClassMapping(&m, 38, true, false, .{ .name = "Packet38EntityStatus" });
+    try addIdClassMapping(&m, 39, true, false, .{ .name = "Packet39AttachEntity" });
+    // TODO(port: packets-2): these classes cannot be constructed yet, give them classOf.
+    try addIdClassMapping(&m, 40, true, false, .{ .name = "Packet40EntityMetadata" });
+    try addIdClassMapping(&m, 50, true, false, .{ .name = "Packet50PreChunk" });
+    try addIdClassMapping(&m, 51, true, false, .{ .name = "Packet51MapChunk" });
+    try addIdClassMapping(&m, 52, true, false, .{ .name = "Packet52MultiBlockChange" });
+    try addIdClassMapping(&m, 53, true, false, .{ .name = "Packet53BlockChange" });
+    try addIdClassMapping(&m, 54, true, false, .{ .name = "Packet54PlayNoteBlock" });
+    try addIdClassMapping(&m, 60, true, false, .{ .name = "Packet60Explosion" });
+    try addIdClassMapping(&m, 61, true, false, .{ .name = "Packet61DoorChange" });
+    try addIdClassMapping(&m, 70, true, false, .{ .name = "Packet70Bed" });
+    try addIdClassMapping(&m, 71, true, false, .{ .name = "Packet71Weather" });
+    // TODO(port: packets-3): these classes cannot be constructed yet, give them classOf.
+    try addIdClassMapping(&m, 100, true, false, .{ .name = "Packet100OpenWindow" });
+    try addIdClassMapping(&m, 101, true, true, .{ .name = "Packet101CloseWindow" });
+    try addIdClassMapping(&m, 102, false, true, .{ .name = "Packet102WindowClick" });
+    try addIdClassMapping(&m, 103, true, false, .{ .name = "Packet103SetSlot" });
+    try addIdClassMapping(&m, 104, true, false, .{ .name = "Packet104WindowItems" });
+    try addIdClassMapping(&m, 105, true, false, .{ .name = "Packet105UpdateProgressbar" });
+    try addIdClassMapping(&m, 106, true, true, .{ .name = "Packet106Transaction" });
+    try addIdClassMapping(&m, 130, true, true, .{ .name = "Packet130UpdateSign" });
+    try addIdClassMapping(&m, 131, true, false, .{ .name = "Packet131MapData" });
+    try addIdClassMapping(&m, 200, true, false, .{ .name = "Packet200Statistic" });
+    try addIdClassMapping(&m, 255, true, true, .{ .name = "Packet255KickDisconnect" });
+    return m;
+}
+
+pub const mappings: Mappings = clinit() catch |e| @compileError(@errorName(e));
+
+pub var packet_stats: [256]?PacketCounter = @splat(null);
+pub var total_packets_count: i32 = 0;
+// Every connection's read thread counts into these.
+var stats_lock: std.atomic.Mutex = .unlocked;
+
+/// java: Packet.getNewPacket(I)LPacket;
+pub fn getNewPacket(gpa: std.mem.Allocator, id: i32) !?*Packet {
+    const class = mappings.id_to_class[std.math.cast(u8, id) orelse return null] orelse return null;
+    const new = class.new orelse return error.PacketNotPorted;
+    return try new(gpa);
+}
+
+/// java: Packet.getPacketId()I
 pub fn getPacketId(self: *Packet) i32 {
     return self.vtable.getPacketId(self);
 }
 
+/// java: Packet.readPacket(Ljava/io/DataInputStream;Z)LPacket;
+pub fn readPacket(gpa: std.mem.Allocator, r: *std.Io.Reader, is_server: bool) !?*Packet {
+    const id = try stream.read(r);
+    if (id == -1) return null;
+    const i: usize = @intCast(id);
+    if (is_server and !mappings.server_ids[i] or !is_server and !mappings.client_ids[i]) return error.BadPacketId;
+    const packet = try getNewPacket(gpa, id) orelse return error.BadPacketId;
+    errdefer packet.release();
+    packet.readPacketData(r) catch |e| {
+        if (e != error.EndOfStream) return e;
+        std.log.info("Reached end of stream", .{});
+        packet.release();
+        return null;
+    };
+    while (!stats_lock.tryLock()) std.atomic.spinLoopHint();
+    defer stats_lock.unlock();
+    if (packet_stats[i] == null) packet_stats[i] = .init();
+    packet_stats[i].?.addPacket(packet.getPacketSize());
+    total_packets_count +%= 1;
+    return packet;
+}
+
+/// java: Packet.writePacket(LPacket;Ljava/io/DataOutputStream;)V
+pub fn writePacket(packet: *Packet, w: *std.Io.Writer) anyerror!void {
+    try stream.write(w, packet.getPacketId());
+    try packet.writePacketData(w);
+}
+
+/// java: Packet.readPacketData(Ljava/io/DataInputStream;)V
+pub fn readPacketData(self: *Packet, r: *std.Io.Reader) anyerror!void {
+    return self.vtable.readPacketData(self, r);
+}
+
+/// java: Packet.writePacketData(Ljava/io/DataOutputStream;)V
+pub fn writePacketData(self: *Packet, w: *std.Io.Writer) anyerror!void {
+    return self.vtable.writePacketData(self, w);
+}
+
+/// java: Packet.getPacketSize()I
 pub fn getPacketSize(self: *Packet) i32 {
     return self.vtable.getPacketSize(self);
 }
 
+/// java: Packet.processPacket(LNetHandler;)V
 pub fn processPacket(self: *Packet, handler: NetHandler) void {
     self.vtable.processPacket(self, handler);
 }
@@ -146,6 +286,7 @@ pub fn release(self: *Packet) void {
     if (self.refs.fetchSub(1, .acq_rel) == 1) self.vtable.destroy(self);
 }
 
+/// java: Packet.writeString(Ljava/lang/String;Ljava/io/DataOutputStream;)V
 pub fn writeString(text: []const u8, w: *std.Io.Writer) !void {
     if (java.string.length(text) > std.math.maxInt(i16)) return error.StringTooBig;
     try w.writeInt(i16, @intCast(java.string.length(text)), .big);
@@ -153,6 +294,7 @@ pub fn writeString(text: []const u8, w: *std.Io.Writer) !void {
     while (it.next()) |unit| try w.writeInt(u16, unit, .big);
 }
 
+/// java: Packet.readString(Ljava/io/DataInputStream;I)Ljava/lang/String;
 pub fn readString(gpa: std.mem.Allocator, r: *std.Io.Reader, max_length: i32) ![]u8 {
     const length = try r.takeInt(i16, .big);
     if (length > max_length) return error.StringTooLong;
