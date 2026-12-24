@@ -6,11 +6,13 @@ test {
     _ = @import("Block.zig");
     _ = @import("BlockBehaviour.zig");
     _ = @import("ChatAllowedCharacters.zig");
+    _ = @import("ChatLine.zig");
     _ = @import("Chunk.zig");
     _ = @import("ChunkBlockMap.zig");
     _ = @import("ChunkCache.zig");
     _ = @import("ChunkLoader.zig");
     _ = @import("ChunkProvider.zig");
+    _ = @import("ChunkProviderClient.zig");
     _ = @import("ChunkProviderGenerate.zig");
     _ = @import("ChunkProviderHell.zig");
     _ = @import("ChunkProviderLoadOrGenerate.zig");
@@ -71,6 +73,7 @@ test {
     _ = @import("MathHelper.zig");
     _ = @import("MetadataChunkBlock.zig");
     _ = @import("MinecraftServer.zig");
+    _ = @import("MouseFilter.zig");
     _ = @import("MovementInputFromOptions.zig");
     _ = @import("MovingObjectPosition.zig");
     _ = @import("NBTBase.zig");
@@ -96,6 +99,7 @@ test {
     _ = @import("SaveHandler.zig");
     _ = @import("ScaledResolution.zig");
     _ = @import("ServerConfigurationManager.zig");
+    _ = @import("Session.zig");
     _ = @import("Slot.zig");
     _ = @import("SpawnerAnimals.zig");
     _ = @import("StatCollector.zig");
@@ -115,6 +119,7 @@ test {
     _ = @import("TileEntityPiston.zig");
     _ = @import("TileEntityRecordPlayer.zig");
     _ = @import("TileEntitySign.zig");
+    _ = @import("Timer.zig");
     _ = @import("Vec3D.zig");
     _ = @import("TerrainBehaviour.zig");
     _ = @import("World.zig");
