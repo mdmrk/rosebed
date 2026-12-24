@@ -76,6 +76,7 @@ test {
     _ = @import("Packets0.zig");
     _ = @import("Packets1.zig");
     _ = @import("Packets2.zig");
+    _ = @import("Packets3.zig");
     _ = @import("Pathfinder.zig");
     _ = @import("PistonBlockTextures.zig");
     _ = @import("PlayerNBTManager.zig");

@@ -194,18 +194,17 @@ fn clinit() !Mappings {
     try addIdClassMapping(&m, 61, true, false, classOf(61, @import("Packet61DoorChange.zig"), "Packet61DoorChange"));
     try addIdClassMapping(&m, 70, true, false, classOf(70, @import("Packet70Bed.zig"), "Packet70Bed"));
     try addIdClassMapping(&m, 71, true, false, classOf(71, @import("Packet71Weather.zig"), "Packet71Weather"));
-    // TODO(port: packets-3): these classes cannot be constructed yet, give them classOf.
-    try addIdClassMapping(&m, 100, true, false, .{ .name = "Packet100OpenWindow" });
-    try addIdClassMapping(&m, 101, true, true, .{ .name = "Packet101CloseWindow" });
-    try addIdClassMapping(&m, 102, false, true, .{ .name = "Packet102WindowClick" });
-    try addIdClassMapping(&m, 103, true, false, .{ .name = "Packet103SetSlot" });
-    try addIdClassMapping(&m, 104, true, false, .{ .name = "Packet104WindowItems" });
-    try addIdClassMapping(&m, 105, true, false, .{ .name = "Packet105UpdateProgressbar" });
-    try addIdClassMapping(&m, 106, true, true, .{ .name = "Packet106Transaction" });
-    try addIdClassMapping(&m, 130, true, true, .{ .name = "Packet130UpdateSign" });
-    try addIdClassMapping(&m, 131, true, false, .{ .name = "Packet131MapData" });
-    try addIdClassMapping(&m, 200, true, false, .{ .name = "Packet200Statistic" });
-    try addIdClassMapping(&m, 255, true, true, .{ .name = "Packet255KickDisconnect" });
+    try addIdClassMapping(&m, 100, true, false, classOf(100, @import("Packet100OpenWindow.zig"), "Packet100OpenWindow"));
+    try addIdClassMapping(&m, 101, true, true, classOf(101, @import("Packet101CloseWindow.zig"), "Packet101CloseWindow"));
+    try addIdClassMapping(&m, 102, false, true, classOf(102, @import("Packet102WindowClick.zig"), "Packet102WindowClick"));
+    try addIdClassMapping(&m, 103, true, false, classOf(103, @import("Packet103SetSlot.zig"), "Packet103SetSlot"));
+    try addIdClassMapping(&m, 104, true, false, classOf(104, @import("Packet104WindowItems.zig"), "Packet104WindowItems"));
+    try addIdClassMapping(&m, 105, true, false, classOf(105, @import("Packet105UpdateProgressbar.zig"), "Packet105UpdateProgressbar"));
+    try addIdClassMapping(&m, 106, true, true, classOf(106, @import("Packet106Transaction.zig"), "Packet106Transaction"));
+    try addIdClassMapping(&m, 130, true, true, classOf(130, @import("Packet130UpdateSign.zig"), "Packet130UpdateSign"));
+    try addIdClassMapping(&m, 131, true, false, classOf(131, @import("Packet131MapData.zig"), "Packet131MapData"));
+    try addIdClassMapping(&m, 200, true, false, classOf(200, @import("Packet200Statistic.zig"), "Packet200Statistic"));
+    try addIdClassMapping(&m, 255, true, true, classOf(255, @import("Packet255KickDisconnect.zig"), "Packet255KickDisconnect"));
     return m;
 }
 

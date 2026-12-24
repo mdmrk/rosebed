@@ -232,9 +232,11 @@ pub fn onCreated(_: *ItemMap, stack: *ItemStack, world: *World, player: *EntityP
 
 /// java: ItemMap.func_28022_b(LItemStack;LWorld;LEntityPlayer;)LPacket;
 pub fn func_28022_b(self: *ItemMap, stack: *ItemStack, world: *World, player: *EntityPlayer) ?*Packet {
-    const map_bytes = self.func_28012_a(stack, world).func_28154_a(stack, world, player);
+    const data = self.func_28012_a(stack, world);
+    const map_bytes = data.func_28154_a(stack, world, player);
     if (map_bytes) |bytes| {
-        return &Packet131MapData.init(int.i2s(item_map_shifted_index), int.i2s(@intCast(stack.getItemDamage())), bytes).base;
+        const packet = Packet131MapData.initMap(data.gpa, int.i2s(item_map_shifted_index), int.i2s(stack.getItemDamage()), bytes) catch @panic("OutOfMemory");
+        return &packet.base;
     }
     return null;
 }

@@ -2,8 +2,18 @@ const java = @import("java");
 const oop = java.oop;
 
 const Packet = @import("Packet.zig");
+const Packet100OpenWindow = @import("Packet100OpenWindow.zig");
+const Packet101CloseWindow = @import("Packet101CloseWindow.zig");
+const Packet102WindowClick = @import("Packet102WindowClick.zig");
+const Packet103SetSlot = @import("Packet103SetSlot.zig");
+const Packet104WindowItems = @import("Packet104WindowItems.zig");
+const Packet105UpdateProgressbar = @import("Packet105UpdateProgressbar.zig");
+const Packet106Transaction = @import("Packet106Transaction.zig");
 const Packet10Flying = @import("Packet10Flying.zig");
+const Packet130UpdateSign = @import("Packet130UpdateSign.zig");
 const Packet131MapData = @import("Packet131MapData.zig");
+const Packet200Statistic = @import("Packet200Statistic.zig");
+const Packet255KickDisconnect = @import("Packet255KickDisconnect.zig");
 const Packet14BlockDig = @import("Packet14BlockDig.zig");
 const Packet15Place = @import("Packet15Place.zig");
 const Packet16BlockItemSwitch = @import("Packet16BlockItemSwitch.zig");
@@ -44,48 +54,6 @@ const Packet8UpdateHealth = @import("Packet8UpdateHealth.zig");
 const Packet9Respawn = @import("Packet9Respawn.zig");
 
 const NetHandler = @This();
-
-// TODO(port: packets-3): stand-ins for the packet classes the handlers name.
-pub const Packet100OpenWindow = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet101CloseWindow = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet102WindowClick = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet103SetSlot = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet104WindowItems = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet105UpdateProgressbar = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet106Transaction = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet130UpdateSign = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet200Statistic = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
-pub const Packet255KickDisconnect = struct {
-    pub const Base = Packet;
-    base: Packet = undefined,
-};
 
 ptr: *anyopaque,
 vtable: *const VTable,

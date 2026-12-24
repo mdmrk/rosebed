@@ -67,7 +67,8 @@ pub fn getDescriptionPacket(self: *TileEntitySign) ?*Packet {
         var1[var2] = self.sign_text[var2];
     }
 
-    return Packet130UpdateSign.init(self.base.x_coord, self.base.y_coord, self.base.z_coord, var1);
+    const packet = Packet130UpdateSign.initSign(self.gpa, self.base.x_coord, self.base.y_coord, self.base.z_coord, var1) catch @panic("OOM");
+    return &packet.base;
 }
 
 /// java: TileEntitySign.getIsEditAble()Z (server only)
