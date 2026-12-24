@@ -58,3 +58,5 @@ difference on purpose, and say why and where it lives.
   `setTrafficClass(24)` is not set. The 30 s read timeout is checked by the writer thread.
   `NetworkMasterThread` has no counterpart: shutting the socket down ends both threads, which
   Java would stop after 5 s.
+- `Packet15Place` (packets-0) holds a copy of the `ItemStack`. Java holds the player's instance, so
+  a change made before the writer thread serialises the packet can reach the wire there.

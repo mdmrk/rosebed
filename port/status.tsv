@@ -1153,6 +1153,29 @@ NoiseGeneratorPerlin.grad(IDDD)D	verified	parity:TerrainBehaviour
 NoiseGeneratorPerlin.lerp(DDD)D	verified	parity:TerrainBehaviour	
 OpenGlCapsChecker	na	-	platform/JVM plumbing with no gameplay behaviour
 OsMap	na	-	platform/JVM plumbing with no gameplay behaviour
+Packet0KeepAlive	verified	parity:Packets0	
+Packet10Flying	verified	parity:Packets0	
+Packet11PlayerPosition	verified	parity:Packets0	
+Packet12PlayerLook	verified	parity:Packets0	
+Packet13PlayerLookMove	verified	parity:Packets0	
+Packet14BlockDig	verified	parity:Packets0	
+Packet15Place	verified	parity:Packets0	
+Packet16BlockItemSwitch	verified	parity:Packets0	
+Packet17Sleep	verified	parity:Packets0	
+Packet18Animation	verified	parity:Packets0	
+Packet19EntityAction	verified	parity:Packets0	
+Packet1Login	verified	parity:Packets0	
+Packet2Handshake	verified	parity:Packets0	
+Packet3Chat	verified	parity:Packets0	
+Packet4UpdateTime	verified	parity:Packets0	
+Packet5PlayerInventory	verified	parity:Packets0	
+Packet6SpawnPosition	verified	parity:Packets0	
+Packet7UseEntity	verified	parity:Packets0	
+Packet8UpdateHealth	verified	parity:Packets0	
+Packet9Respawn	verified	parity:Packets0	
+PacketCounter.<init>()V	verified	parity:Packets0	
+PacketCounter.<init>(LEmpty1;)V	na	-	javac access constructor of the private one, Empty1 has no behaviour
+PacketCounter.addPacket(I)V	verified	parity:Packets0	
 PanelCrashReport	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Particle	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Path	verified	parity:Pathfinder	
