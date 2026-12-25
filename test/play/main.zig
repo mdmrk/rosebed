@@ -15,58 +15,25 @@ const oop = java.oop;
 const Block = mc.Block;
 const Chunk = mc.Chunk;
 const Entity = mc.Entity;
-const EntityLiving = mc.EntityLiving;
 const EntityPlayer = mc.EntityPlayer;
-const IInventory = mc.IInventory;
 const ItemStack = mc.ItemStack;
 const TileEntity = mc.TileEntity;
 const World = mc.World;
 
+const trace = @import("trace.zig");
+const line = trace.line;
+const text = trace.text;
+const entityName = trace.entityName;
+const stackText = trace.stackText;
+const inventory = trace.inventory;
+
 const gpa = std.heap.smp_allocator;
 const ground = 64;
 
-var log: std.ArrayList(u8) = .empty;
 var flat: Flat = .{};
 var save_handler: mc.SaveHandlerMP = .init();
 var world: *World = undefined;
 var player: *EntityPlayer = undefined;
-
-// Java's names, where the port's differ or have none.
-fn className(comptime T: type) []const u8 {
-    const full = @typeName(T);
-    return full[if (std.mem.lastIndexOfScalar(u8, full, '.')) |dot| dot + 1 else 0..];
-}
-
-fn entityName(e: *const Entity) []const u8 {
-    return switch (e.kind) {
-        inline else => |k| comptime className(k.Type()),
-    };
-}
-
-fn tileName(t: *const TileEntity) []const u8 {
-    return switch (t.kind) {
-        inline else => |k| comptime className(k.Type()),
-    };
-}
-
-fn line(tag: []const u8, values: anytype) void {
-    text("{s}", .{tag});
-    inline for (values) |v| switch (@typeInfo(@TypeOf(v))) {
-        .float => |f| {
-            const U = @Int(.unsigned, f.bits);
-            const nan: U = if (f.bits == 32) 0x7fc00000 else 0x7ff8000000000000;
-            text(" {x}", .{if (std.math.isNan(v)) nan else @as(U, @bitCast(v))});
-        },
-        .bool => text(" {d}", .{@intFromBool(v)}),
-        .int, .comptime_int => text(" {d}", .{v}),
-        else => text(" {s}", .{v}),
-    };
-    text("\n", .{});
-}
-
-fn text(comptime format: []const u8, args: anytype) void {
-    log.print(gpa, format, args) catch @panic("OOM");
-}
 
 const Flat = struct {
     chunks: std.ArrayList(*Chunk) = .empty, // sorted by x, then z
@@ -159,43 +126,6 @@ const Listener = struct {
 };
 var listener: Listener = .{};
 
-fn stackText(buffer: []u8, stack: ?*const ItemStack) []const u8 {
-    const s = stack orelse return "-";
-    return std.fmt.bufPrint(buffer, "{d}:{d}:{d}", .{ s.item_id, s.stack_size, s.getItemDamage() }) catch unreachable;
-}
-
-fn inventory(t: *TileEntity) ?IInventory {
-    return switch (t.kind) {
-        .chest => .from(mc.TileEntityChest, oop.cast(mc.TileEntityChest, t)),
-        .dispenser => .from(mc.TileEntityDispenser, oop.cast(mc.TileEntityDispenser, t)),
-        .furnace => .from(mc.TileEntityFurnace, oop.cast(mc.TileEntityFurnace, t)),
-        else => null,
-    };
-}
-
-fn state() void {
-    var buffer: [64]u8 = undefined;
-    line("t", .{ world.getWorldTime(), world.rand.seed, world.scheduled_tick_set.count(), world.lighting_to_update.items.len });
-    for (world.loaded_entity_list.items) |e| {
-        line("e", .{ e.entity_id, entityName(e), e.pos_x, e.pos_y, e.pos_z, e.motion_x, e.motion_y, e.motion_z, e.rotation_yaw, e.rotation_pitch, e.on_ground, e.is_dead, e.fire, e.air, e.rand.seed });
-        if (oop.instanceOf(EntityLiving, e)) line(" health", .{oop.cast(EntityLiving, e).health});
-        if (e.kind == .item) {
-            const item = oop.cast(mc.EntityItem, e);
-            line(" item", .{ stackText(&buffer, &item.item), item.age });
-        }
-    }
-    for (world.loaded_tile_entity_list.items) |t| {
-        line("b", .{ t.x_coord, t.y_coord, t.z_coord, tileName(t) });
-        const slots = inventory(t) orelse continue;
-        text(" slots", .{});
-        var k: i32 = 0;
-        while (k < slots.getSizeInventory()) : (k += 1) {
-            if (slots.getStackInSlot(k)) |s| text(" {d}={s}", .{ k, stackText(&buffer, s) });
-        }
-        text("\n", .{});
-    }
-}
-
 const Part = enum { blocks, data, skylight, blocklight, heights };
 
 fn hash(comptime part: Part) [40]u8 {
@@ -287,7 +217,7 @@ fn run(io: std.Io, script: []const u8) !void {
                 try world.tick();
                 world.updateEntities();
                 while (world.updatingLighting()) {}
-                state();
+                trace.state(world);
             }
             blocksLine();
         },
@@ -382,17 +312,17 @@ pub fn main(init: std.process.Init) !void {
         number += 1;
         if (std.mem.eql(u8, script, "> end")) break;
         const op_line = number;
-        log.clearRetainingCapacity();
+        trace.log.clearRetainingCapacity();
         // A crash in the port shows which operation it was in.
         if (!all) current = .{ .file = args[1], .line = op_line, .script = script };
         try run(init.io, script[2..]);
         if (all) {
             var buffer: [4096]u8 = undefined;
             var out = std.Io.File.stdout().writerStreaming(init.io, &buffer);
-            try out.interface.print("{s}\n{s}", .{ script, log.items });
+            try out.interface.print("{s}\n{s}", .{ script, trace.log.items });
             try out.interface.flush();
         }
-        var got = std.mem.splitScalar(u8, log.items, '\n');
+        var got = std.mem.splitScalar(u8, trace.log.items, '\n');
         var tick: []const u8 = "";
         while (true) {
             const theirs = expected.next() orelse "> end";

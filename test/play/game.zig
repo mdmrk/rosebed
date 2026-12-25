@@ -1,0 +1,871 @@
+//! Plays a session (a script of keys and clicks) in the whole client, with a window, OpenGL, sound
+//! and clock that only take notes, and writes one line per frame. ../oracle/game.sh does the same
+//! with the real game, and ../oracle/compare-game.sh compares the two.
+//!
+//!     play-game <script> <game folder> <trace> [first frame to write out in full] [last]
+
+const std = @import("std");
+
+const gl = @import("gl");
+const java = @import("java");
+const mc = @import("mc");
+const oop = java.oop;
+
+const Entity = mc.Entity;
+const GuiContainer = mc.GuiContainer;
+const ItemStack = mc.ItemStack;
+const MathHelper = mc.MathHelper;
+const Minecraft = mc.Minecraft;
+const SoundSystem = mc.SoundManager.SoundSystem;
+
+const trace = @import("trace.zig");
+
+const gpa = std.heap.smp_allocator;
+
+var game: *Minecraft = undefined;
+var script: []const []const u8 = &.{};
+var sounds: []const []const u8 = &.{};
+var at: usize = 0;
+var frame: i32 = 0;
+var left: i32 = 0;
+var step: i32 = 0;
+var dump_from: i32 = -1;
+var dump_to: i32 = -1;
+var out: *std.Io.Writer = undefined;
+
+// The clock.
+var nanos: i64 = 0;
+var real_io: std.Io = undefined;
+const epoch_ms = 1300000000000;
+
+fn now(_: ?*anyopaque, clock: std.Io.Clock) std.Io.Timestamp {
+    return .{ .nanoseconds = if (clock == .real) @as(i96, epoch_ms) * std.time.ns_per_ms + nanos else nanos + 1000000000 };
+}
+
+fn sleep(_: ?*anyopaque, timeout: std.Io.Timeout) std.Io.Cancelable!void {
+    switch (timeout) {
+        // The statistics wait 100 ms at a time for their thread, which has no part in the clock.
+        .duration => |d| if (d.raw.nanoseconds == 100 * std.time.ns_per_ms)
+            real_io.sleep(.fromMilliseconds(1), .awake) catch {}
+        else {
+            nanos += @intCast(d.raw.nanoseconds);
+        },
+        else => {},
+    }
+}
+
+// The notes of a frame.
+var hash: u64 = 0;
+var calls: i32 = 0;
+var dump: ?std.ArrayList(u8) = null;
+
+fn mix(v: u32) void {
+    hash = (hash ^ v) *% 0x100000001b3;
+    hash ^= hash >> 32;
+}
+
+fn write(comptime format: []const u8, args: anytype) void {
+    if (dump) |*d| d.print(gpa, format, args) catch @panic("OOM");
+}
+
+fn note(v: anytype) void {
+    switch (@TypeOf(v)) {
+        f32 => {
+            const bits: u32 = if (std.math.isNan(v)) 0x7fc00000 else @bitCast(v);
+            mix(bits);
+            write(" {x}", .{bits});
+        },
+        f64 => {
+            const bits: u64 = if (std.math.isNan(v)) 0x7ff8000000000000 else @bitCast(v);
+            mix(@truncate(bits));
+            mix(@truncate(bits >> 32));
+            write(" {x}", .{bits});
+        },
+        u8 => note(@as(i32, v)),
+        bool => note(@as(i32, @intFromBool(v))),
+        i32, u32 => {
+            mix(@bitCast(v));
+            write(" {d}", .{@as(i32, @bitCast(v))});
+        },
+        []const u8 => {
+            for (v) |c| mix(c);
+            write(" {s}", .{v});
+        },
+        else => @compileError(@typeName(@TypeOf(v))),
+    }
+}
+
+fn call(comptime name: []const u8, args: anytype) void {
+    calls += 1;
+    mix(comptime name_hash: {
+        var h: u32 = 0;
+        for (name) |c| h = h *% 31 +% c;
+        break :name_hash h;
+    });
+    write("\n  {s}", .{name});
+    inline for (args) |a| note(a);
+}
+
+fn raw(v: u32) void {
+    mix(v);
+    write(" {x}", .{v});
+}
+
+fn wordAt(address: usize) u32 {
+    return @as(*align(1) const u32, @ptrFromInt(address)).*;
+}
+
+fn bytes(data: ?*const anyopaque, count: i32) void {
+    const before = hash;
+    const p = @intFromPtr(data.?);
+    var k: usize = 0;
+    while (k + 4 <= count) : (k += 4) mix(wordAt(p + k));
+    write(" #{x}", .{hash ^ before});
+}
+
+// The matrices, so that the game sees what it would.
+const Matrix = [16]f32;
+const identity: Matrix = .{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+var stack: [3][64]Matrix = @splat(@splat(identity));
+var top: [3]usize = @splat(0);
+var mode: usize = 0;
+var compiling = false;
+
+fn mult(b: Matrix) void {
+    if (compiling) return;
+    const a = stack[mode][top[mode]];
+    const r = &stack[mode][top[mode]];
+    for (0..4) |c| for (0..4) |w| {
+        var sum = a[w] * b[c * 4];
+        sum += a[4 + w] * b[c * 4 + 1];
+        sum += a[8 + w] * b[c * 4 + 2];
+        sum += a[12 + w] * b[c * 4 + 3];
+        r[c * 4 + w] = sum;
+    };
+}
+
+fn scale(x: f32, y: f32, z: f32) void {
+    var m = identity;
+    m[0] = x;
+    m[5] = y;
+    m[10] = z;
+    mult(m);
+}
+
+const cc = gl.APIENTRY;
+
+const Gl = struct {
+    var errors: i32 = 0;
+    var lists: u32 = 1;
+    var textures: u32 = 1;
+    var queries: u32 = 1;
+    // vertex, normal, color, texture
+    var on: [4]bool = @splat(false);
+    var vertex: usize = 0;
+    var normal: usize = 0;
+    var color: usize = 0;
+    var texture: usize = 0;
+
+    /// The calls that are only noted: OpenGL's name and ours.
+    const plain = [_][2][:0]const u8{
+        .{ "Enable", "enable" },               .{ "Disable", "disable" },
+        .{ "ShadeModel", "shadeModel" },       .{ "ClearDepth", "clearDepth" },
+        .{ "ClearColor", "clearColor" },       .{ "Clear", "clear" },
+        .{ "DepthFunc", "depthFunc" },         .{ "AlphaFunc", "alphaFunc" },
+        .{ "CullFace", "cullFace" },           .{ "Viewport", "viewport" },
+        .{ "BindTexture", "bind" },            .{ "BlendFunc", "blendFunc" },
+        .{ "DepthMask", "depthMask" },         .{ "ColorMask", "colorMask" },
+        .{ "Color3f", "color3" },              .{ "Color4f", "color4" },
+        .{ "Normal3f", "normal" },             .{ "LineWidth", "lineWidth" },
+        .{ "PolygonOffset", "polygonOffset" }, .{ "ColorMaterial", "colorMaterial" },
+        .{ "Fogi", "fogi" },                   .{ "Fogf", "fogf" },
+        .{ "TexParameteri", "texParameter" },  .{ "PixelStorei", "pixelStore" },
+        .{ "DeleteLists", "deleteLists" },     .{ "CallList", "callList" },
+        .{ "BeginQuery", "beginQuery" },       .{ "EndQuery", "endQuery" },
+    };
+
+    fn Noted(comptime F: type, comptime name: []const u8) type {
+        const p = @typeInfo(F).@"fn".param_types;
+        return switch (p.len) {
+            1 => struct {
+                fn f(a: p[0].?) callconv(cc) void {
+                    call(name, .{a});
+                }
+            },
+            2 => struct {
+                fn f(a: p[0].?, b: p[1].?) callconv(cc) void {
+                    call(name, .{ a, b });
+                }
+            },
+            3 => struct {
+                fn f(a: p[0].?, b: p[1].?, c: p[2].?) callconv(cc) void {
+                    call(name, .{ a, b, c });
+                }
+            },
+            4 => struct {
+                fn f(a: p[0].?, b: p[1].?, c: p[2].?, d: p[3].?) callconv(cc) void {
+                    call(name, .{ a, b, c, d });
+                }
+            },
+            else => unreachable,
+        };
+    }
+
+    fn table() gl.ProcTable {
+        var procs: gl.ProcTable = undefined;
+        inline for (plain) |names| {
+            const F = @typeInfo(@FieldType(gl.ProcTable, names[0])).pointer.child;
+            @field(procs, names[0]) = Noted(F, names[1]).f;
+        }
+        inline for (@typeInfo(Special).@"struct".decl_names) |name| @field(procs, name) = @field(Special, name);
+        return procs;
+    }
+
+    const Special = struct {
+        // The game asks three times while it starts, then before and after each frame.
+        pub fn GetError() callconv(cc) gl.@"enum" {
+            errors += 1;
+            if (errors > 3 and @mod(errors, 2) == 1) endOfFrame();
+            return 0;
+        }
+        pub fn MatrixMode(m: gl.@"enum") callconv(cc) void {
+            call("matrixMode", .{m});
+            mode = m - 5888;
+        }
+        pub fn LoadIdentity() callconv(cc) void {
+            call("loadIdentity", .{});
+            if (!compiling) stack[mode][top[mode]] = identity;
+        }
+        pub fn PushMatrix() callconv(cc) void {
+            call("push", .{});
+            if (compiling) return;
+            stack[mode][top[mode] + 1] = stack[mode][top[mode]];
+            top[mode] += 1;
+        }
+        pub fn PopMatrix() callconv(cc) void {
+            call("pop", .{});
+            if (!compiling) top[mode] -= 1;
+        }
+        pub fn Ortho(l: f64, r: f64, b: f64, t: f64, n: f64, z: f64) callconv(cc) void {
+            call("ortho", .{ l, r, b, t, n, z });
+            var m = identity;
+            m[0] = @floatCast(2 / (r - l));
+            m[5] = @floatCast(2 / (t - b));
+            m[10] = @floatCast(-2 / (z - n));
+            m[12] = @floatCast(-(r + l) / (r - l));
+            m[13] = @floatCast(-(t + b) / (t - b));
+            m[14] = @floatCast(-(z + n) / (z - n));
+            mult(m);
+        }
+        pub fn Translatef(x: f32, y: f32, z: f32) callconv(cc) void {
+            call("translate", .{ x, y, z });
+            var m = identity;
+            m[12] = x;
+            m[13] = y;
+            m[14] = z;
+            mult(m);
+        }
+        pub fn Rotatef(angle: f32, ax: f32, ay: f32, az: f32) callconv(cc) void {
+            call("rotate", .{ angle, ax, ay, az });
+            if (compiling) return;
+            const len: f32 = @floatCast(@sqrt(@as(f64, ax * ax + ay * ay + az * az)));
+            const x = ax / len;
+            const y = ay / len;
+            const z = az / len;
+            const rad = @as(f64, angle) * (@as(f64, std.math.pi) / 180.0);
+            const s: f32 = @floatCast(java.StrictMath.sin(rad));
+            const c: f32 = @floatCast(java.StrictMath.cos(rad));
+            const o = 1 - c;
+            var m = identity;
+            m[0] = x * x * o + c;
+            m[1] = y * x * o + z * s;
+            m[2] = x * z * o - y * s;
+            m[4] = x * y * o - z * s;
+            m[5] = y * y * o + c;
+            m[6] = y * z * o + x * s;
+            m[8] = x * z * o + y * s;
+            m[9] = y * z * o - x * s;
+            m[10] = z * z * o + c;
+            mult(m);
+        }
+        pub fn Scalef(x: f32, y: f32, z: f32) callconv(cc) void {
+            call("scale", .{ x, y, z });
+            scale(x, y, z);
+        }
+        pub fn Scaled(x: f64, y: f64, z: f64) callconv(cc) void {
+            call("scaled", .{ x, y, z });
+            scale(@floatCast(x), @floatCast(y), @floatCast(z));
+        }
+        pub fn MultMatrixf(m: *const [16]f32) callconv(cc) void {
+            call("multMatrix", .{});
+            for (m) |v| note(v);
+            mult(m.*);
+        }
+        pub fn Lightfv(l: gl.@"enum", n: gl.@"enum", p: [*]const f32) callconv(cc) void {
+            call("light", .{ l, n, p[0], p[1], p[2], p[3] });
+        }
+        pub fn LightModelfv(n: gl.@"enum", p: [*]const f32) callconv(cc) void {
+            call("lightModel", .{ n, p[0], p[1], p[2], p[3] });
+        }
+        pub fn Fogfv(n: gl.@"enum", p: [*]const f32) callconv(cc) void {
+            call("fog", .{ n, p[0], p[1], p[2], p[3] });
+        }
+        pub fn TexImage2D(t: gl.@"enum", l: i32, in: i32, w: i32, h: i32, b: i32, f: gl.@"enum", k: gl.@"enum", data: ?*const anyopaque) callconv(cc) void {
+            call("texImage", .{ t, l, in, w, h, b, f, k });
+            bytes(data, w * h * 4);
+        }
+        pub fn TexSubImage2D(t: gl.@"enum", l: i32, x: i32, y: i32, w: i32, h: i32, f: gl.@"enum", k: gl.@"enum", data: ?*const anyopaque) callconv(cc) void {
+            call("texSubImage", .{ t, l, x, y, w, h, f, k });
+            bytes(data, w * h * 4);
+        }
+        pub fn ReadPixels(x: i32, y: i32, w: i32, h: i32, f: gl.@"enum", k: gl.@"enum", _: ?*anyopaque) callconv(cc) void {
+            call("readPixels", .{ x, y, w, h, f, k });
+        }
+        pub fn GenTextures(n: i32, names: [*]u32) callconv(cc) void {
+            for (names[0..@intCast(n)]) |*name| {
+                name.* = textures;
+                textures += 1;
+            }
+        }
+        pub fn GenQueries(n: i32, names: [*]u32) callconv(cc) void {
+            for (names[0..@intCast(n)]) |*name| {
+                name.* = queries;
+                queries += 1;
+            }
+        }
+        pub fn DeleteTextures(n: i32, names: [*]const u32) callconv(cc) void {
+            call("deleteTextures", .{n});
+            for (names[0..@intCast(n)]) |name| note(name);
+        }
+        pub fn GetFloatv(n: gl.@"enum", p: [*]f32) callconv(cc) void {
+            p[0..16].* = stack[n - 2982][top[n - 2982]];
+        }
+        pub fn GetString(_: gl.@"enum") callconv(cc) ?[*:0]const u8 {
+            return "fake";
+        }
+        pub fn GenLists(n: i32) callconv(cc) u32 {
+            defer lists += @intCast(n);
+            return lists;
+        }
+        pub fn NewList(l: u32, m: gl.@"enum") callconv(cc) void {
+            call("newList", .{ l, m });
+            compiling = true;
+        }
+        pub fn EndList() callconv(cc) void {
+            call("endList", .{});
+            compiling = false;
+        }
+        pub fn CallLists(n: i32, _: gl.@"enum", p: ?*const anyopaque) callconv(cc) void {
+            call("callLists", .{});
+            if (n > 0) for (@as([*]align(1) const i32, @ptrCast(p.?))[0..@intCast(n)]) |l| note(l);
+        }
+        pub fn GetQueryObjectuiv(q: u32, what: gl.@"enum", result: ?[*]u32) callconv(cc) void {
+            // Ready at once; one chunk in seven is hidden.
+            result.?[0] = if (what == 34919) 1 else @intFromBool(q % 7 != 0);
+        }
+        pub fn EnableClientState(a: gl.@"enum") callconv(cc) void {
+            on[array(a)] = true;
+        }
+        pub fn DisableClientState(a: gl.@"enum") callconv(cc) void {
+            on[array(a)] = false;
+        }
+        pub fn VertexPointer(_: i32, _: gl.@"enum", _: i32, p: usize) callconv(cc) void {
+            vertex = p;
+        }
+        pub fn NormalPointer(_: gl.@"enum", _: i32, p: usize) callconv(cc) void {
+            normal = p;
+        }
+        pub fn ColorPointer(_: i32, _: gl.@"enum", _: i32, p: usize) callconv(cc) void {
+            color = p;
+        }
+        pub fn TexCoordPointer(_: i32, _: gl.@"enum", _: i32, p: usize) callconv(cc) void {
+            texture = p;
+        }
+        pub fn DrawArrays(m: gl.@"enum", first: i32, count: i32) callconv(cc) void {
+            call("draw", .{ m, count });
+            for (@intCast(first)..@intCast(first + count)) |v| {
+                write("\n   ", .{});
+                if (on[0]) for (0..3) |k| note(@as(f32, @bitCast(wordAt(vertex + v * 32 + k * 4))));
+                if (on[3]) for (0..2) |k| note(@as(f32, @bitCast(wordAt(texture + v * 32 + k * 4))));
+                if (on[2]) raw(wordAt(color + v * 32));
+                if (on[1]) raw(wordAt(normal + v * 32) & 0xffffff);
+            }
+        }
+    };
+
+    fn array(a: gl.@"enum") usize {
+        return switch (a) {
+            32884 => 0,
+            32885 => 1,
+            32886 => 2,
+            32888 => 3,
+            else => unreachable,
+        };
+    }
+};
+
+// The window and what the player does.
+const Input = struct {
+    const Key = struct { key: i32 = 0, character: u16 = 0, down: bool = false };
+    const Button = struct { button: i32 = -1, down: bool = false, wheel: i32 = 0, x: i32 = 0, y: i32 = 0 };
+    var keys: std.ArrayList(Key) = .empty;
+    var mice: std.ArrayList(Button) = .empty;
+    var key_down: [256]bool = @splat(false);
+    var button_down: [8]bool = @splat(false);
+    var key: Key = .{};
+    var mouse: Button = .{};
+    var x: i32 = 0;
+    var y: i32 = 0;
+    var dx: i32 = 0;
+    var dy: i32 = 0;
+    var active = true;
+
+    fn pushMouse(button: i32, down: bool, wheel: i32) void {
+        mice.append(gpa, .{ .button = button, .down = down, .wheel = wheel, .x = x, .y = y }) catch @panic("OOM");
+    }
+
+    fn create() anyerror!void {
+        mc.GL11.active = true;
+        mc.RenderGlobal.GL11.arb_occlusion = true;
+        mc.EntityRenderer.GL11.nv_fog_distance = true;
+    }
+    // Between the ticks and the drawing.
+    fn update() void {
+        // The size of a saved world hangs on the compressor, so both sides show the same one.
+        if (game.select_world) |screen| for (screen.save_list) |save| {
+            save.field_22168_d = 1 << 20;
+        };
+        call("update", .{});
+    }
+    fn swap() void {
+        call("swap", .{});
+    }
+    fn isActive() bool {
+        return active;
+    }
+    fn setFullscreen(on: bool) void {
+        call("fullscreen", .{on});
+    }
+    fn displayMode() Minecraft.Lwjgl.DisplayMode {
+        return .{ .width = 1280, .height = 720 };
+    }
+    fn repeat(on: bool) void {
+        call("repeat", .{on});
+    }
+    fn nextKey() bool {
+        if (keys.items.len == 0) return false;
+        key = keys.orderedRemove(0);
+        return true;
+    }
+    fn eventKey() i32 {
+        return key.key;
+    }
+    fn eventCharacter() u16 {
+        return key.character;
+    }
+    fn eventKeyState() bool {
+        return key.down;
+    }
+    fn isKeyDown(k: i32) bool {
+        return key_down[@intCast(k)];
+    }
+    fn nextMouse() bool {
+        if (mice.items.len == 0) return false;
+        mouse = mice.orderedRemove(0);
+        return true;
+    }
+    fn eventButton() i32 {
+        return mouse.button;
+    }
+    fn eventButtonState() bool {
+        return mouse.down;
+    }
+    fn eventWheel() i32 {
+        return mouse.wheel;
+    }
+    fn eventX() i32 {
+        return mouse.x;
+    }
+    fn eventY() i32 {
+        return mouse.y;
+    }
+    fn isButtonDown(b: i32) bool {
+        return button_down[@intCast(b)];
+    }
+    fn getX() i32 {
+        return x;
+    }
+    fn getY() i32 {
+        return y;
+    }
+    fn getDX() i32 {
+        defer dx = 0;
+        return dx;
+    }
+    fn getDY() i32 {
+        defer dy = 0;
+        return dy;
+    }
+    fn setGrabbed(on: bool) void {
+        call("grab", .{on});
+        dx = 0;
+        dy = 0;
+    }
+    fn setCursor(nx: i32, ny: i32) void {
+        call("cursor", .{ nx, ny });
+        x = nx;
+        y = ny;
+    }
+
+    const lwjgl: Minecraft.Lwjgl = .{
+        .displayCreate = create,
+        .displayUpdate = update,
+        .swapBuffers = swap,
+        .isActive = isActive,
+        .setFullscreen = setFullscreen,
+        .getDisplayMode = displayMode,
+        .getDesktopDisplayMode = displayMode,
+        .enableRepeatEvents = repeat,
+        .keyboardNext = nextKey,
+        .getEventKey = eventKey,
+        .getEventCharacter = eventCharacter,
+        .getEventKeyState = eventKeyState,
+        .isKeyDown = isKeyDown,
+        .mouseNext = nextMouse,
+        .getEventButton = eventButton,
+        .getEventButtonState = eventButtonState,
+        .getEventDWheel = eventWheel,
+        .getEventX = eventX,
+        .getEventY = eventY,
+        .isButtonDown = isButtonDown,
+        .getMouseX = getX,
+        .getMouseY = getY,
+        .getDX = getDX,
+        .getDY = getDY,
+        .setGrabbed = setGrabbed,
+        .setCursorPosition = setCursor,
+    };
+};
+
+const Sound = struct {
+    // A sound plays until something stops it or 40 more have started.
+    var going: std.StringHashMapUnmanaged(i32) = .empty;
+    var started: i32 = 0;
+
+    fn create() anyerror!SoundSystem {
+        return .{ .ptr = undefined, .vtable = &.{
+            .backgroundMusic = music,
+            .newSource = newSource,
+            .newStreamingSource = newStream,
+            .play = play,
+            .stop = stop,
+            .playing = playing,
+            .setVolume = volume,
+            .setPitch = pitch,
+            .setListenerPosition = listener,
+            .setListenerOrientation = look,
+            .cleanup = cleanup,
+        } };
+    }
+    fn music(_: *anyopaque, name: []const u8, _: []const u8, id: []const u8, loop: bool) void {
+        call("music", .{ name, id, loop });
+    }
+    fn source(comptime kind: []const u8, s: SoundSystem.Source) void {
+        call(kind, .{ s.priority, s.name, s.identifier, s.to_loop, s.x, s.y, s.z, s.att_model, s.dist_or_roll });
+    }
+    fn newSource(_: *anyopaque, s: SoundSystem.Source) void {
+        source("source", s);
+    }
+    fn newStream(_: *anyopaque, s: SoundSystem.Source) void {
+        source("stream", s);
+    }
+    fn play(_: *anyopaque, name: []const u8) void {
+        call("play", .{name});
+        started += 1;
+        const entry = going.getOrPut(gpa, name) catch @panic("OOM");
+        if (!entry.found_existing) entry.key_ptr.* = gpa.dupe(u8, name) catch @panic("OOM");
+        entry.value_ptr.* = started;
+    }
+    fn stop(_: *anyopaque, name: []const u8) void {
+        call("stop", .{name});
+        _ = going.remove(name);
+    }
+    fn playing(_: *anyopaque, name: []const u8) bool {
+        return if (going.get(name)) |when| started - when < 40 else false;
+    }
+    fn volume(_: *anyopaque, name: []const u8, v: f32) void {
+        call("volume", .{ name, v });
+    }
+    fn pitch(_: *anyopaque, name: []const u8, v: f32) void {
+        call("pitch", .{ name, v });
+    }
+    fn listener(_: *anyopaque, x: f32, y: f32, z: f32) void {
+        call("listener", .{ x, y, z });
+    }
+    fn look(_: *anyopaque, a: f32, b: f32, c: f32, d: f32, e: f32, f: f32) void {
+        call("look", .{ a, b, c, d, e, f });
+    }
+    fn cleanup(_: *anyopaque) void {
+        call("cleanup", .{});
+    }
+    fn install(minecraft: *Minecraft) void {
+        for (sounds) |s| minecraft.installResource(s, s) catch |e| std.debug.panic("{s}: {t}", .{ s, e });
+    }
+};
+
+fn slots(inventory: mc.IInventory) void {
+    var buffer: [64]u8 = undefined;
+    trace.text(" [", .{});
+    var k: i32 = 0;
+    while (k < inventory.getSizeInventory()) : (k += 1) {
+        if (inventory.getStackInSlot(k)) |s| trace.text("{d}={s},", .{ k, trace.stackText(&buffer, s) });
+    }
+    trace.text("]", .{});
+}
+
+fn worldState(world: *mc.World) void {
+    trace.header(world);
+    for (world.loaded_entity_list.items) |e| trace.entity(e);
+    for (world.loaded_tile_entity_list.items) |t| {
+        trace.text("b {d} {d} {d} {s}", .{ t.x_coord, t.y_coord, t.z_coord, trace.tileName(t) });
+        if (trace.inventory(t)) |inventory| slots(inventory) else trace.text(" ", .{});
+        trace.text("\n", .{});
+    }
+}
+
+fn chunks() !void {
+    const world = game.the_world orelse return;
+    const p = world.getIChunkProvider().?;
+    const e = oop.cast(Entity, game.the_player.?);
+    const cx = MathHelper.floorDouble(e.pos_x) >> 4;
+    const cz = MathHelper.floorDouble(e.pos_z) >> 4;
+    var all: u64 = 0;
+    var n: i32 = 0;
+    var x = cx - 14;
+    while (x <= cx + 14) : (x += 1) {
+        var z = cz - 14;
+        while (z <= cz + 14) : (z += 1) {
+            if (!p.chunkExists(x, z)) continue;
+            const c = try p.provideChunk(gpa, x, z);
+            var h: u64 = 0;
+            inline for (.{ c.blocks, c.data.data, c.skylight_map.data, c.blocklight_map.data, c.height_map }) |part| {
+                for (part) |v| h = h *% 31 +% @as(u64, @bitCast(@as(i64, @as(i8, @bitCast(v)))));
+            }
+            if (frame >= dump_from and frame <= dump_to) try out.print("chunk {d} {d} {x} {}\n", .{ x, z, h, c.is_terrain_populated });
+            all = all *% 1000003 +% h;
+            n += 1;
+        }
+    }
+    try out.print("chunks {d} {x}\n", .{ n, all });
+}
+
+/// Writes the frame that ended, and does what the script says before the next.
+fn endOfFrame() void {
+    endOfFrameOrError() catch |e| std.debug.panic("{t}", .{e});
+}
+
+fn endOfFrameOrError() !void {
+    trace.log.clearRetainingCapacity();
+    if (game.the_world) |world| worldState(world);
+    var state: u64 = 0;
+    for (trace.log.items) |c| state = state *% 31 +% c;
+    _ = java.Math.random();
+    try out.print("frame {d} gl {d}:{x} world {x} {d}", .{ frame, calls, hash, state, java.Math.random_source.seed });
+    if (dump == null) trace.log.clearRetainingCapacity();
+    if (game.the_player) |p| {
+        var buffer: [64]u8 = undefined;
+        const e = oop.cast(Entity, p);
+        const world_part = trace.log.items.len;
+        trace.line("", .{ e.pos_x, e.pos_y, e.pos_z, e.motion_x, e.motion_y, e.motion_z, e.rotation_yaw, e.rotation_pitch, "hp", oop.cast(mc.EntityLiving, p).health, e.air, e.fire, e.on_ground, e.fall_distance, "dim", p.dimension, "inv", p.inventory.current_item });
+        trace.log.items.len -= 1;
+        slots(.from(mc.InventoryPlayer, &p.inventory));
+        trace.text(" {s}", .{trace.stackText(&buffer, p.inventory.item_stack)});
+        try out.writeAll(trace.log.items[world_part..]);
+        trace.log.items.len = world_part;
+    }
+    try out.writeAll("\n");
+    if (dump) |*d| {
+        try out.print("{s}{s}\n", .{ trace.log.items, d.items });
+        d.deinit(gpa);
+        dump = null;
+    }
+    hash = 0;
+    calls = 0;
+    frame += 1;
+    if (left > 0) left -= 1;
+    while (left == 0 and at < script.len) {
+        at += 1;
+        try command(script[at - 1]);
+    }
+    if (left == 0) game.shutdown();
+    nanos += @as(i64, step) * std.time.ns_per_ms;
+    if (frame >= dump_from and frame <= dump_to) dump = .empty;
+}
+
+/// Clicks on a point of the screen, in the units of its layout.
+fn press(gx: i32, gy: i32, button: i32) void {
+    const g = game.current_screen.?;
+    Input.x = @divTrunc(gx * game.display_width, g.width) + 1;
+    Input.y = @divTrunc((g.height - 1 - gy) * game.display_height, g.height) + 1;
+    Input.pushMouse(button, true, 0);
+    Input.pushMouse(button, false, 0);
+}
+
+const Command = enum { f, key, move, turn, btn, wheel, button, slot, active, resize, hash, give, wear, hp, time, tp, top, put, fill, spawn, rain };
+
+fn newStack(id: i32, count: i32, damage: i32) !*ItemStack {
+    const s = try gpa.create(ItemStack);
+    s.* = .init(id, count, damage);
+    return s;
+}
+
+fn command(words: []const u8) !void {
+    var it = std.mem.splitScalar(u8, words, ' ');
+    const what = std.meta.stringToEnum(Command, it.first()) orelse return error.UnknownCommand;
+    var n: [9]i32 = @splat(0);
+    var name: []const u8 = "";
+    var count: usize = 1;
+    while (it.next()) |w| : (count += 1) {
+        if (count == 1) name = w;
+        n[count] = std.fmt.parseInt(i32, w, 10) catch 0;
+    }
+    switch (what) {
+        .f => {
+            left = n[1];
+            step = n[2];
+        },
+        .key => {
+            Input.key_down[@intCast(n[1])] = n[3] != 0;
+            try Input.keys.append(gpa, .{ .key = n[1], .character = @intCast(n[2]), .down = n[3] != 0 });
+        },
+        .move => {
+            Input.x = n[1];
+            Input.y = n[2];
+            Input.pushMouse(-1, false, 0);
+        },
+        .turn => {
+            Input.dx += n[1];
+            Input.dy += n[2];
+        },
+        .btn => {
+            Input.button_down[@intCast(n[1])] = n[2] != 0;
+            Input.pushMouse(n[1], n[2] != 0, 0);
+        },
+        .wheel => Input.pushMouse(-1, false, n[1]),
+        .button => {
+            const screen = game.current_screen orelse return;
+            for (screen.control_list.items) |b| if (b.id == n[1]) {
+                press(b.x_position + @divTrunc(b.width, 2), b.y_position + @divTrunc(b.height, 2), 0);
+                break;
+            };
+        },
+        .slot => {
+            const screen = game.current_screen orelse return;
+            if (!oop.instanceOf(GuiContainer, screen)) return;
+            const g = oop.cast(GuiContainer, screen);
+            const all = g.inventory_slots.slots.items;
+            const s = all[@as(usize, @intCast(n[1])) % all.len];
+            press(@divTrunc(screen.width - g.x_size, 2) + s.x_display_position + 8, @divTrunc(screen.height - g.y_size, 2) + s.y_display_position + 8, n[2]);
+        },
+        .active => Input.active = n[1] != 0,
+        .resize => game.mc_canvas.?.* = .{ .width = n[1], .height = n[2] },
+        .hash => try chunks(),
+        else => {
+            const p = game.the_player orelse return;
+            const e = oop.cast(Entity, p);
+            const world = game.the_world.?;
+            const x = MathHelper.floorDouble(e.pos_x);
+            const y = MathHelper.floorDouble(e.bounding_box.min_y);
+            const z = MathHelper.floorDouble(e.pos_z);
+            switch (what) {
+                .give => p.inventory.main_inventory[@intCast(n[1])] = if (n[2] == 0) null else try newStack(n[2], n[3], n[4]),
+                .wear => p.inventory.armor_inventory[@intCast(n[1])] = try newStack(n[2], 1, 0),
+                .hp => oop.cast(mc.EntityLiving, p).health = n[1],
+                .time => world.setWorldTime(n[1]),
+                .tp => e.setPosition(center(x + n[1]), e.pos_y + @as(f64, @floatFromInt(n[2])), center(z + n[3])),
+                .top => e.setPosition(center(x + n[1]), @as(f64, @floatFromInt(world.getHeightValue(x + n[1], z + n[2]))) + 2.7, center(z + n[2])),
+                .put => _ = world.setBlockAndMetadataWithNotify(x + n[1], y + n[2], z + n[3], n[4], n[5]),
+                .fill => {
+                    const t = world.getBlockTileEntity(x + n[1], y + n[2], z + n[3]) orelse return;
+                    const inventory = trace.inventory(t) orelse return;
+                    if (n[4] < inventory.getSizeInventory()) inventory.setInventorySlotContents(n[4], try newStack(n[5], n[6], n[7]));
+                },
+                .spawn => {
+                    const made = mc.EntityList.createEntityInWorld(name, world).?;
+                    made.setLocationAndAngles(center(x + n[2]), @floatFromInt(y + n[3]), center(z + n[4]), 0, 0);
+                    _ = world.entityJoinedWorld(made);
+                },
+                .rain => {
+                    const info = world.worldInfo();
+                    info.setRaining(n[1] != 0);
+                    info.setRainTime(100000);
+                    info.setThundering(n[2] != 0);
+                    info.setThunderTime(100000);
+                },
+                else => unreachable,
+            }
+        },
+    }
+}
+
+fn center(v: i32) f64 {
+    return @as(f64, @floatFromInt(v)) + 0.5;
+}
+
+fn crashed(_: *Minecraft, throwable: Minecraft.UnexpectedThrowable) void {
+    std.debug.print("crash {s}: {t}\n", .{ throwable.description, throwable.cause });
+}
+
+// The game ends the process itself, right after this.
+fn destroyed() void {
+    out.writeAll("end\n") catch {};
+    out.flush() catch {};
+}
+
+pub fn main(init: std.process.Init) !void {
+    const args = try init.minimal.args.toSlice(init.arena.allocator());
+    if (args.len < 4) std.process.fatal("usage: play-game <script> <game folder> <trace> [first frame] [last]", .{});
+    real_io = init.io;
+    var vtable = init.io.vtable.*;
+    vtable.now = now;
+    vtable.sleep = sleep;
+    const io: std.Io = .{ .userdata = init.io.userdata, .vtable = &vtable };
+
+    var lines: std.ArrayList([]const u8) = .empty;
+    var it = std.mem.tokenizeScalar(u8, try std.Io.Dir.cwd().readFileAlloc(io, args[1], gpa, .unlimited), '\n');
+    while (it.next()) |l| {
+        if (std.mem.eql(u8, l, "start")) sounds = try lines.toOwnedSlice(gpa) else try lines.append(gpa, l);
+    }
+    script = lines.items;
+    if (args.len > 5) {
+        dump_from = try std.fmt.parseInt(i32, args[4], 10);
+        dump_to = try std.fmt.parseInt(i32, args[5], 10);
+        if (dump_from == 0) dump = .empty;
+    }
+    var buffer: [1 << 16]u8 = undefined;
+    var writer = (try std.Io.Dir.cwd().createFile(io, args[3], .{})).writerStreaming(io, &buffer);
+    out = &writer.interface;
+
+    mc.Items.clinit();
+    mc.BiomeGenBase.clinit();
+    mc.ChunkBlockMap.clinit();
+    mc.StatList.init();
+    mc.RenderEngine.clinit();
+    mc.EntityRenderer.clinit();
+    mc.TileEntityRenderer.clinit();
+    mc.ScreenShotHelper.clinit();
+    mc.Session.clinit();
+    try Minecraft.clinit(gpa);
+    java.Random.unseeded_count.store(1, .monotonic);
+    Minecraft.minecraft_dir = args[2];
+    mc.GuiIngame.runtime = .{ .max_memory = 1024 << 20, .total_memory = 512 << 20, .free_memory = 300 << 20 };
+    const procs = Gl.table();
+    gl.makeProcTableCurrent(&procs);
+    Minecraft.lwjgl = Input.lwjgl;
+    Minecraft.lwjgl.displayDestroy = destroyed;
+    Minecraft.ThreadDownloadResources.install = Sound.install;
+    mc.SoundManager.createSoundSystem = Sound.create;
+    game = try Minecraft.main(gpa, io, &.{"Player"});
+    game.display_unexpected_throwable = crashed;
+    game.run();
+}
