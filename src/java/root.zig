@@ -3,6 +3,7 @@ pub const Format = @import("Format.zig");
 const hash_map = @import("HashMap.zig");
 pub const HashMap = hash_map.HashMap;
 pub const HashSet = hash_map.HashSet;
+pub const ImageIO = @import("ImageIO.zig");
 pub const Inflater = @import("Inflater.zig");
 pub const IntegerContext = hash_map.IntegerContext;
 pub const StringContext = hash_map.StringContext;
@@ -19,6 +20,7 @@ test {
     _ = FloatingDecimal;
     _ = Format;
     _ = hash_map;
+    _ = ImageIO;
     _ = Inflater;
     _ = Properties;
     _ = oop;

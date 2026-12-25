@@ -281,6 +281,10 @@ const GLAllocation = @import("GLAllocation.zig");
 // TODO(port: WorldRenderer)
 pub const WorldRenderer = struct {
     pub var chunks_updated: i32 = 0;
+
+    pos_x_plus: i32 = 0,
+    pos_y_plus: i32 = 0,
+    pos_z_plus: i32 = 0,
 };
 
 // TODO(port: RenderBlocks)
@@ -355,6 +359,7 @@ pub const RenderEngine = struct {
         return 0;
     }
     pub fn bindTexture(_: *RenderEngine, _: i32) void {}
+    pub fn func_28150_a(_: *RenderEngine, _: []const i32, _: i32, _: i32, _: i32) void {}
     pub fn getTexture(_: *RenderEngine, _: []const u8) i32 {
         return 0;
     }
@@ -525,7 +530,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.game_settings.* = try .init(self.gpa, self.io, self, self.mc_data_dir);
     self.texture_pack_list = try TexturePackList.init(self.gpa, self.io, self, self.mc_data_dir);
     self.render_engine = .{};
-    self.font_renderer = .{};
+    self.font_renderer = try .init(self.gpa, self.game_settings, "/font/default.png", &self.render_engine);
     ColorizerWater.func_28182_a(self.render_engine.func_28149_a("/misc/watercolor.png"));
     ColorizerGrass.func_28181_a(self.render_engine.func_28149_a("/misc/grasscolor.png"));
     ColorizerFoliage.func_28152_a(self.render_engine.func_28149_a("/misc/foliagecolor.png"));

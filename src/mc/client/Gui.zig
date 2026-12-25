@@ -31,29 +31,7 @@ const GL11 = struct {
 
 const Tessellator = @import("Tessellator.zig");
 
-// TODO(port: render-3)
-pub const FontRenderer = struct {
-    // Stands in for the glyph widths until the font is ported.
-    measure: ?*const fn ([]const u8) i32 = null,
-
-    pub fn drawStringWithShadow(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32) void {
-        @panic("TODO(port: render-3)");
-    }
-    pub fn drawString(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32) void {
-        @panic("TODO(port: render-3)");
-    }
-    pub fn func_27278_a(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32, _: i32) void {
-        @panic("TODO(port: render-3)");
-    }
-    // The height of the text wrapped to a width.
-    pub fn func_27277_a(_: *FontRenderer, _: []const u8, _: i32) i32 {
-        @panic("TODO(port: render-3)");
-    }
-    pub fn getStringWidth(self: *FontRenderer, text: []const u8) i32 {
-        if (self.measure) |measure| return measure(text);
-        @panic("TODO(port: render-3)");
-    }
-};
+pub const FontRenderer = @import("FontRenderer.zig");
 
 kind: Kind = .plain,
 z_level: f32 = 0.0,

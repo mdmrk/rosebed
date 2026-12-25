@@ -41,10 +41,12 @@ test {
     _ = @import("EntityPlayer.zig");
     _ = @import("EntityPlayerMP.zig");
     _ = @import("EntitySnowball.zig");
+    _ = @import("EntitySorter.zig");
     _ = @import("EntityTracker.zig");
     _ = @import("EntityWolf.zig");
     _ = @import("Enums.zig");
     _ = @import("Explosion.zig");
+    _ = @import("FontRenderer.zig");
     _ = @import("GameSettings.zig");
     _ = @import("GuiAchievements.zig");
     _ = @import("GuiButton.zig");
@@ -90,6 +92,7 @@ test {
     _ = @import("JavaString.zig");
     _ = @import("MapData.zig");
     _ = @import("MapInfo.zig");
+    _ = @import("MapItemRenderer.zig");
     _ = @import("MapStorage.zig");
     _ = @import("MathHelper.zig");
     _ = @import("MetadataChunkBlock.zig");
@@ -128,6 +131,7 @@ test {
     _ = @import("ScaledResolution.zig");
     _ = @import("ServerConfigurationManager.zig");
     _ = @import("Session.zig");
+    _ = @import("SignModel.zig");
     _ = @import("Slot.zig");
     _ = @import("SoundManager.zig");
     _ = @import("SpawnerAnimals.zig");
@@ -161,4 +165,5 @@ test {
     _ = @import("WorldGenerator.zig");
     _ = @import("WorldInfo.zig");
     _ = @import("WorldProvider.zig");
+    _ = @import("gl_log.zig");
 }

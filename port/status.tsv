@@ -883,6 +883,7 @@ EntitySnowball.readEntityFromNBT(LNBTTagCompound;)V	verified	parity:EntitySnowba
 EntitySnowball.setSnowballHeading(DDDFF)V	verified	parity:EntitySnowball	
 EntitySnowball.setVelocity(DDD)V	verified	parity:EntitySnowball	
 EntitySnowball.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
+EntitySorter	verified	parity:EntitySorter	
 EntitySpider	verified	parity:EntityCreeper	
 EntitySquid	verified	parity:EntityCreeper	
 EntityTNTPrimed	verified	parity:EntityCreature	
@@ -936,6 +937,7 @@ EnumToolMaterial.values()[LEnumToolMaterial;	verified	fixture:Enums
 Explosion.<init>(LWorld;LEntity;DDDF)V	verified	parity:Explosion	
 Explosion.doExplosionA()V	verified	parity:Explosion	
 Explosion.doExplosionB(Z)V	verified	parity:Explosion	
+FontRenderer	verified	parity:FontRenderer	
 Frustrum	ported	-	
 Frustrum.isBoundingBoxInFrustum(LAxisAlignedBB;)Z	verified	parity:RenderMath	
 Frustrum.isBoxInFrustum(DDDDDD)Z	verified	parity:RenderMath	
@@ -1381,6 +1383,7 @@ MapGenCaves.releaseEntitySkin(II[BDDDFFFIID)V	verified	parity:TerrainBehaviour
 MapGenCavesHell	verified	parity:TerrainBehaviour	
 MapInfo.<init>(LMapData;LEntityPlayer;)V	verified	parity:MapData	
 MapInfo.func_28118_a(LItemStack;)[B	verified	parity:MapInfo	
+MapItemRenderer	verified	parity:MapItemRenderer	
 MapStorage	verified	parity:MapStorage	
 Material	verified	parity:Registry1	
 MaterialLiquid	verified	parity:Registry1	
@@ -1786,6 +1789,7 @@ ServerWindowAdapter	na	-	Swing server console/logging
 Session	verified	parity:Session	
 ShapedRecipes	verified	parity:CraftingManager	
 ShapelessRecipes	verified	parity:CraftingManager	
+SignModel	verified	parity:SignModel	
 Slot	verified	parity:Slot	
 Slot.isHere(LIInventory;I)Z	ported	-	
 SlotArmor	verified	parity:Slot	
