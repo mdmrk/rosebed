@@ -143,8 +143,7 @@ pub fn actionPerformed(self: *GuiMultiplayer, button: *GuiButton) anyerror!void 
             gpa.free(self.connect_host);
             self.connect_host = host;
             self.connect_port = if (count > 1) parseIntWithDefault(var3[1], 25565) else 25565;
-            // TODO(port: client-8) GuiConnecting(mc, connect_host, connect_port)
-            try mc.displayGuiScreen(mc.newScreen(.connecting));
+            try mc.displayGuiScreen(try mc.newConnecting(self.connect_host, self.connect_port));
         }
     }
 }

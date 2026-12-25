@@ -11,6 +11,7 @@ const StringTranslate = @import("../misc/StringTranslate.zig");
 const MathHelper = @import("../util/MathHelper.zig");
 const ChatLine = @import("ChatLine.zig");
 const Gui = @import("Gui.zig");
+const GuiChat = @import("GuiChat.zig");
 const Minecraft = @import("Minecraft.zig");
 const PlayerController = @import("PlayerController.zig");
 const ScaledResolution = @import("ScaledResolution.zig");
@@ -367,7 +368,8 @@ pub fn renderGameOverlay(self: *GuiIngame, partial: f32, _: bool, _: i32, _: i32
 
     var lines: i32 = 10;
     var chat_open = false;
-    if (mc.current_screen != null and mc.current_screen.?.screen == .chat) {
+    // TODO(port: client-10) GuiSleepMP is a GuiChat.
+    if (mc.current_screen != null and (oop.instanceOf(GuiChat, mc.current_screen.?) or mc.current_screen.?.screen == .sleep_mp)) {
         lines = 20;
         chat_open = true;
     }

@@ -33,6 +33,13 @@ pub const Kind = enum {
 kind: Kind = .plain,
 mc: *Minecraft,
 field_1064_b: bool = false,
+/// What a Java subclass does with a container screen's calls (a test's).
+window_override: ?*const WindowOverride = null,
+
+pub const WindowOverride = struct {
+    click: *const fn (i32, i32, i32, bool, *EntityPlayer) void,
+    close: *const fn (i32, *EntityPlayer) void,
+};
 
 /// java: PlayerController.<init>(LMinecraft;)V
 pub fn init(mc: *Minecraft) PlayerController {
@@ -135,12 +142,17 @@ pub fn attackEntity(_: *PlayerController, player: *EntityPlayer, target: *Entity
 }
 
 /// java: PlayerController.func_27174_a(IIIZLEntityPlayer;)LItemStack;
-pub fn func_27174_a(_: *PlayerController, _: i32, slot: i32, button: i32, shift: bool, player: *EntityPlayer) ?ItemStack {
+pub fn func_27174_a(self: *PlayerController, window: i32, slot: i32, button: i32, shift: bool, player: *EntityPlayer) ?ItemStack {
+    if (self.window_override) |override| {
+        override.click(window, slot, button, shift, player);
+        return null;
+    }
     return oop.virtual(Container, "func_27280_a", player.crafting_inventory.?, .{ slot, button, shift, player });
 }
 
 /// java: PlayerController.func_20086_a(ILEntityPlayer;)V
-pub fn func_20086_a(_: *PlayerController, _: i32, player: *EntityPlayer) void {
+pub fn func_20086_a(self: *PlayerController, window: i32, player: *EntityPlayer) void {
+    if (self.window_override) |override| return override.close(window, player);
     oop.virtual(Container, "onCraftGuiClosed", player.crafting_inventory.?, .{player});
     player.crafting_inventory = player.inventory_slots;
 }

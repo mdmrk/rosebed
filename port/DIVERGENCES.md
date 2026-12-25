@@ -86,3 +86,7 @@ difference on purpose, and say why and where it lives.
 - `NetClientHandler` (NetClientHandler): the session check of `joinserver.jsp` on minecraft.net is not made,
   so no session id leaves the game. `join_server` fails unless an application installs one, which shows
   "Internal client error".
+- `GuiConnecting` (client-8): the connecting thread does not change the screen itself; a failure is
+  shown by the next `updateScreen` on the main thread. Refused connections, timeouts and unknown
+  hosts read as in Java 8 on Linux; any other error shows its Zig name where Java shows the
+  exception's `toString()`.

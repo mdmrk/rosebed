@@ -31,12 +31,18 @@ fn display(_: *mc.Minecraft, screen: ?*Screen) anyerror!void {
         .texture_packs => "GuiTexturePacks",
         .achievements => "GuiAchievements",
         .options => "GuiOptions",
+        .connecting => "GuiConnecting",
         else => switch (s.screen.?) {
             .select_world => "GuiSelectWorld",
-            .connecting => "GuiConnecting",
             else => "other",
         },
     };
+}
+
+fn changeWorld(_: *mc.Minecraft, _: ?*mc.World, _: []const u8, _: ?*mc.EntityPlayer) anyerror!void {}
+
+fn noThread(screen: *mc.GuiConnecting) anyerror!void {
+    screen.finished.store(true, .release);
 }
 
 fn act(screen: *Screen, id: i32, enabled: bool) !void {
@@ -85,7 +91,13 @@ test "the title, pause, server, statistics and texture pack screens are those of
         if (game.texture_packs) |*s| s.deinit(gpa);
         if (game.achievements) |*s| s.deinit(gpa);
         if (game.options_screen) |*s| s.deinit(gpa);
+        if (game.connecting) |s| s.destroy();
     }
+
+    game.change_world_override = &changeWorld;
+    const launch = mc.GuiConnecting.launch;
+    defer mc.GuiConnecting.launch = launch;
+    mc.GuiConnecting.launch = &noThread;
 
     var parent: Screen = .init();
     var ingame_parent: mc.GuiIngameMenu = .init();

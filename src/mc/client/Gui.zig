@@ -101,6 +101,11 @@ pub const Kind = enum {
     multiplayer,
     stats,
     texture_packs,
+    chat,
+    connecting,
+    create_world,
+    game_over,
+    container,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -129,6 +134,11 @@ pub const Kind = enum {
             .multiplayer => @import("GuiMultiplayer.zig"),
             .stats => @import("GuiStats.zig"),
             .texture_packs => @import("GuiTexturePacks.zig"),
+            .chat => @import("GuiChat.zig"),
+            .connecting => @import("GuiConnecting.zig"),
+            .create_world => @import("GuiCreateWorld.zig"),
+            .game_over => @import("GuiGameOver.zig"),
+            .container => @import("GuiContainer.zig"),
         };
     }
 };

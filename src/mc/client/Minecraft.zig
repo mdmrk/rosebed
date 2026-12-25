@@ -137,6 +137,15 @@ stats_screen: ?GuiStats = null,
 texture_packs: ?GuiTexturePacks = null,
 achievements: ?GuiAchievements = null,
 options_screen: ?GuiOptions = null,
+chat: ?GuiChat = null,
+// The connecting thread holds it, so it has its own memory.
+connecting: ?*GuiConnecting = null,
+create_world: ?GuiCreateWorld = null,
+game_over: ?GuiGameOver = null,
+/// What a Java subclass's changeWorld does instead (a test's).
+change_world_override: ?*const fn (*Minecraft, ?*World, []const u8, ?*EntityPlayer) anyerror!void = null,
+/// What a Java subclass's startWorld does instead (a test's).
+start_world_override: ?*const fn (*Minecraft, []const u8, []const u8, i64) anyerror!void = null,
 
 /// The LWJGL calls this class and MouseHelper make, which the window backend provides.
 pub const Lwjgl = struct {
@@ -298,6 +307,10 @@ const GuiStats = @import("GuiStats.zig");
 const GuiTexturePacks = @import("GuiTexturePacks.zig");
 const GuiAchievements = @import("GuiAchievements.zig");
 const GuiOptions = @import("GuiOptions.zig");
+const GuiChat = @import("GuiChat.zig");
+const GuiConnecting = @import("GuiConnecting.zig");
+const GuiCreateWorld = @import("GuiCreateWorld.zig");
+const GuiGameOver = @import("GuiGameOver.zig");
 
 // TODO(port: RenderGlobal) only what the ported classes use
 pub const RenderGlobal = struct {
@@ -541,7 +554,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.checkGLError("Post startup");
     self.ingame_gui = .init(self);
     if (self.server_name != null) {
-        try self.displayGuiScreen(self.newScreen(.connecting));
+        try self.displayGuiScreen(try self.newConnecting(self.server_name.?, self.server_port));
     } else {
         try self.displayGuiScreen(self.newMainMenu());
     }
@@ -656,6 +669,34 @@ pub fn newScreen(self: *Minecraft, which: GuiScreen.Screen) *GuiScreen {
 }
 
 // Java's new of the screens. Each has one place, which the next one of its class takes over.
+pub fn newChat(self: *Minecraft) *GuiScreen {
+    if (self.chat) |*old| old.deinit(self.gpa);
+    self.chat = .init();
+    return &self.chat.?.base;
+}
+
+pub fn newConnecting(self: *Minecraft, host: []const u8, port: i32) anyerror!*GuiScreen {
+    const screen = try GuiConnecting.init(self, host, port);
+    // One whose thread still runs is left to it.
+    if (self.connecting) |old| {
+        if (old.finished.load(.acquire) and self.current_screen != &old.base) old.destroy();
+    }
+    self.connecting = screen;
+    return &screen.base;
+}
+
+pub fn newCreateWorld(self: *Minecraft, parent: *GuiScreen) *GuiScreen {
+    if (self.create_world) |*old| old.deinit(self.gpa);
+    self.create_world = .init(parent);
+    return &self.create_world.?.base;
+}
+
+pub fn newGameOver(self: *Minecraft) *GuiScreen {
+    if (self.game_over) |*old| old.deinit(self.gpa);
+    self.game_over = .init();
+    return &self.game_over.?.base;
+}
+
 pub fn newMainMenu(self: *Minecraft) *GuiScreen {
     if (self.main_menu) |*old| old.deinit(self.gpa);
     self.main_menu = .init();
@@ -709,7 +750,7 @@ pub fn displayGuiScreen(self: *Minecraft, screen_in: ?*GuiScreen) anyerror!void 
     if (screen == null and self.the_world == null) {
         screen = self.newMainMenu();
     } else if (screen == null and self.the_player.?.base.health <= 0) {
-        screen = self.newScreen(.game_over);
+        screen = self.newGameOver();
     }
     if (screen != null and screen.?.base.kind == .main_menu) self.ingame_gui.clearChatMessages();
     self.current_screen = screen;
@@ -1249,7 +1290,7 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
             if (lwjgl.getEventKey() == Keys.f8) self.game_settings.smooth_camera = !self.game_settings.smooth_camera;
             if (lwjgl.getEventKey() == self.game_settings.key_bind_inventory.key_code) try self.displayGuiScreen(self.newScreen(.inventory));
             if (lwjgl.getEventKey() == self.game_settings.key_bind_drop.key_code) oop.virtual(EntityPlayer, "dropCurrentItem", self.the_player.?, .{});
-            if (self.isMultiplayerWorld() and lwjgl.getEventKey() == self.game_settings.key_bind_chat.key_code) try self.displayGuiScreen(self.newScreen(.chat));
+            if (self.isMultiplayerWorld() and lwjgl.getEventKey() == self.game_settings.key_bind_chat.key_code) try self.displayGuiScreen(self.newChat());
         }
         var slot: i32 = 0;
         while (slot < 9) : (slot += 1) {
@@ -1288,6 +1329,7 @@ pub fn isMultiplayerWorld(self: *const Minecraft) bool {
 
 /// java: Minecraft.startWorld(Ljava/lang/String;Ljava/lang/String;J)V
 pub fn startWorld(self: *Minecraft, folder: []const u8, name: []const u8, seed: i64) anyerror!void {
+    if (self.start_world_override) |start| return start(self, folder, name, seed);
     try self.changeWorld1(null);
     if (try self.save_loader.?.isOldMapFormat(folder)) {
         try self.convertMapFormat(folder, name);
@@ -1358,6 +1400,7 @@ pub fn changeWorld2(self: *Minecraft, world: ?*World, message: []const u8) anyer
 // The world that is left behind is the garbage collector's in Java; here it is not freed.
 /// java: Minecraft.changeWorld(LWorld;Ljava/lang/String;LEntityPlayer;)V
 pub fn changeWorld(self: *Minecraft, world_in: ?*World, message: []const u8, carried: ?*EntityPlayer) anyerror!void {
+    if (self.change_world_override) |change| return change(self, world_in, message, carried);
     self.stat_file_writer.func_27175_b();
     try self.stat_file_writer.syncStats();
     self.render_view_entity = null;
@@ -1528,7 +1571,7 @@ pub fn respawn(self: *Minecraft, ignore_bed: bool, dimension: i32) anyerror!void
     EntityPlayerSP.func_6420_o(self.the_player.?);
     oop.virtual(PlayerController, "func_6473_b", self.player_controller.?, .{self.the_player.?});
     try self.func_6255_d("Respawning");
-    if (self.current_screen != null and self.current_screen.?.screen == .game_over) try self.displayGuiScreen(null);
+    if (self.current_screen != null and self.current_screen.?.base.kind == .game_over) try self.displayGuiScreen(null);
 }
 
 /// java: Minecraft.func_6269_a(Ljava/lang/String;Ljava/lang/String;)V
