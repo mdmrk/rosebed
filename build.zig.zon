@@ -5,7 +5,7 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .sdl3 = .{
-            .url = "git+https://codeberg.org/mdmrk/zig-sdl3?ref=master#9cd0f627488d2794e7de0b1f02993234e1aa06a6",
+            .url = "git+https://codeberg.org/mdmrk/zig-sdl3#9cd0f627488d2794e7de0b1f02993234e1aa06a6",
             .hash = "sdl3-0.2.8-NmT1Q3vLNwDKBRwWjjPw-fmBFU6niigmo7HC46N9Ygt5",
         },
         .zigglgen = .{
