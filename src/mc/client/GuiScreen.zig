@@ -48,7 +48,7 @@ const Tessellator = struct {
 };
 
 // TODO(port: client-7) the screens that are not ported yet: which one it is, and nothing they do
-pub const Screen = enum { unused, main_menu, game_over, sleep_mp, conflict_warning, connecting, ingame_menu, inventory, chat, connect_failed };
+pub const Screen = enum { unused, main_menu, game_over, sleep_mp, connecting, ingame_menu, inventory, chat };
 
 base: Gui = .{ .kind = .screen },
 screen: ?Screen = null,

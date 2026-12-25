@@ -916,8 +916,32 @@ GuiButton.<init>(IIIIILjava/lang/String;)V	verified	parity:GuiButton
 GuiButton.<init>(IIILjava/lang/String;)V	verified	parity:GuiButton	
 GuiButton.getHoverState(Z)I	verified	parity:GuiButton	
 GuiButton.mousePressed(LMinecraft;II)Z	verified	parity:GuiButton	
+GuiConflictWarning	ported	-	
+GuiConflictWarning.<init>()V	verified	parity:GuiConnectFailed	
+GuiConflictWarning.actionPerformed(LGuiButton;)V	verified	parity:GuiConnectFailed	
+GuiConflictWarning.initGui()V	verified	parity:GuiConnectFailed	
+GuiConflictWarning.updateScreen()V	verified	parity:GuiConnectFailed	
+GuiConnectFailed	ported	-	
+GuiConnectFailed.<init>(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V	verified	parity:GuiConnectFailed	
+GuiConnectFailed.actionPerformed(LGuiButton;)V	verified	parity:GuiConnectFailed	
+GuiConnectFailed.initGui()V	verified	parity:GuiConnectFailed	
+GuiConnectFailed.keyTyped(CI)V	verified	parity:GuiConnectFailed	
+GuiConnectFailed.updateScreen()V	verified	parity:GuiConnectFailed	
+GuiControls	ported	-	
+GuiControls.<init>(LGuiScreen;LGameSettings;)V	verified	parity:GuiOptions	
+GuiControls.actionPerformed(LGuiButton;)V	verified	parity:GuiOptions	
+GuiControls.func_20080_j()I	verified	parity:GuiOptions	
+GuiControls.initGui()V	verified	parity:GuiOptions	
+GuiControls.keyTyped(CI)V	verified	parity:GuiOptions	
 GuiDownloadTerrain	verified	parity:GuiDownloadTerrain	
 GuiDownloadTerrain.drawScreen(IIF)V	ported	-	
+GuiEditSign	ported	-	
+GuiEditSign.<clinit>()V	verified	parity:GuiEditSign	
+GuiEditSign.<init>(LTileEntitySign;)V	verified	parity:GuiEditSign	
+GuiEditSign.actionPerformed(LGuiButton;)V	verified	parity:GuiEditSign	
+GuiEditSign.initGui()V	verified	parity:GuiEditSign	
+GuiEditSign.keyTyped(CI)V	verified	parity:GuiEditSign	
+GuiEditSign.updateScreen()V	verified	parity:GuiEditSign	
 GuiErrorScreen	verified	parity:GuiDownloadTerrain	
 GuiErrorScreen.drawScreen(IIF)V	ported	-	
 GuiIngame	ported	-	
@@ -929,6 +953,11 @@ GuiIngame.setRecordPlayingMessage(Ljava/lang/String;)V	verified	parity:GuiIngame
 GuiIngame.updateTick()V	verified	parity:GuiIngame	
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
+GuiOptions	ported	-	
+GuiOptions.<clinit>()V	verified	parity:GuiOptions	
+GuiOptions.<init>(LGuiScreen;LGameSettings;)V	verified	parity:GuiOptions	
+GuiOptions.actionPerformed(LGuiButton;)V	verified	parity:GuiOptions	
+GuiOptions.initGui()V	verified	parity:GuiOptions	
 GuiParticle	ported	-	
 GuiRenameWorld	verified	parity:GuiDownloadTerrain	
 GuiRenameWorld.drawScreen(IIF)V	ported	-	
@@ -937,6 +966,11 @@ GuiScreen.<init>()V	verified	parity:GuiScreen
 GuiScreen.mouseClicked(III)V	verified	parity:GuiScreen	
 GuiScreen.mouseMovedOrUp(III)V	verified	parity:GuiScreen	
 GuiScreen.setWorldAndResolution(LMinecraft;II)V	verified	parity:GuiScreen	
+GuiSlider	ported	-	
+GuiSlider.<init>(IIILEnumOptions;Ljava/lang/String;F)V	verified	parity:GuiOptions	
+GuiSlider.getHoverState(Z)I	verified	parity:GuiOptions	
+GuiSlider.mousePressed(LMinecraft;II)Z	verified	parity:GuiOptions	
+GuiSlider.mouseReleased(II)V	verified	parity:GuiOptions	
 GuiSlot	ported	-	
 GuiSlot.<init>(LMinecraft;IIIII)V	verified	parity:GuiSlot	
 GuiSlot.actionPerformed(LGuiButton;)V	verified	parity:GuiSlot	
@@ -975,6 +1009,11 @@ GuiTextField.textboxKeyTyped(CI)V	verified	parity:GuiTextField
 GuiTextField.updateCursorCounter()V	verified	parity:GuiTextField	
 GuiTexturePackSlot	ported	-	
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
+GuiVideoSettings	ported	-	
+GuiVideoSettings.<clinit>()V	verified	parity:GuiOptions	
+GuiVideoSettings.<init>(LGuiScreen;LGameSettings;)V	verified	parity:GuiOptions	
+GuiVideoSettings.actionPerformed(LGuiButton;)V	verified	parity:GuiOptions	
+GuiVideoSettings.initGui()V	verified	parity:GuiOptions	
 GuiWorldSlot	ported	-	
 GuiWorldSlot.<init>(LGuiSelectWorld;)V	verified	parity:GuiSlot	
 GuiWorldSlot.elementClicked(IZ)V	verified	parity:GuiSlot	

@@ -46,8 +46,11 @@ test {
     _ = @import("GameSettings.zig");
     _ = @import("GuiAchievements.zig");
     _ = @import("GuiButton.zig");
+    _ = @import("GuiConnectFailed.zig");
     _ = @import("GuiDownloadTerrain.zig");
+    _ = @import("GuiEditSign.zig");
     _ = @import("GuiIngame.zig");
+    _ = @import("GuiOptions.zig");
     _ = @import("GuiScreen.zig");
     _ = @import("GuiSlot.zig");
     _ = @import("GuiTextField.zig");

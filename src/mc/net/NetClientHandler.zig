@@ -8,6 +8,7 @@ const Blocks = @import("../block/Blocks.zig");
 const TileEntityDispenser = @import("../block/TileEntityDispenser.zig");
 const TileEntityFurnace = @import("../block/TileEntityFurnace.zig");
 const TileEntitySign = @import("../block/TileEntitySign.zig");
+const GuiConnectFailed = @import("../client/GuiConnectFailed.zig");
 const Minecraft = @import("../client/Minecraft.zig");
 const PlayerControllerMP = @import("../client/PlayerControllerMP.zig");
 const Entity = @import("../entity/Entity.zig");
@@ -99,13 +100,6 @@ pub const Overrides = struct {
     addToSendQueue: ?*const fn (*NetClientHandler, *Packet) void = null,
 };
 
-// TODO(port: client-6) GuiConnectFailed: what it was built with, until the screen is ported.
-pub const ConnectFailed = struct {
-    title: []const u8,
-    reason: []const u8,
-    argument: ?[]const u8,
-};
-
 gpa: std.mem.Allocator,
 io: std.Io,
 disconnected: bool = false,
@@ -117,7 +111,6 @@ field_1210_g: bool = false,
 field_28118_b: *MapStorage,
 rand: java.Random,
 overrides: ?*const Overrides = null,
-connect_failed: ?ConnectFailed = null,
 // TODO(port: client-10) EntityClientPlayerMP.field_21093_bH: the player that already got a health.
 health_player: ?*EntityPlayer = null,
 /// The session check of minecraft.net, which is gone: returns the line it answered.
@@ -166,9 +159,6 @@ pub fn initStreams(gpa: std.mem.Allocator, io: std.Io, mc: *Minecraft, in: *std.
 }
 
 pub fn deinit(self: *NetClientHandler) void {
-    if (self.connect_failed) |failed| {
-        if (failed.argument) |argument| self.gpa.free(argument);
-    }
     self.net_manager.deinit();
     self.destroyUnconnected();
 }
@@ -571,13 +561,14 @@ pub fn handleBlockChange(self: *NetClientHandler, packet: *Packet53BlockChange) 
     _ = self.client().func_714_c(packet.x_position, packet.y_position, packet.z_position, packet.type, packet.metadata);
 }
 
-fn showConnectFailed(self: *NetClientHandler, title: []const u8, reason: []const u8, argument: ?[]const u8) !void {
-    if (self.connect_failed) |old| {
-        if (old.argument) |a| self.gpa.free(a);
-    }
-    self.connect_failed = .{ .title = title, .reason = reason, .argument = if (argument) |a| try self.gpa.dupe(u8, a) else null };
-    // TODO(port: client-6) GuiConnectFailed(title, reason, args)
-    try self.mc.displayGuiScreen(self.mc.newScreen(.connect_failed));
+fn showConnectFailed(self: *NetClientHandler, title: []const u8, reason: []const u8, args: []const []const u8) !void {
+    const values = try self.gpa.alloc(java.Format.Arg, args.len);
+    defer self.gpa.free(values);
+    for (values, args) |*value, arg| value.* = .{ .string = arg };
+    const screen = try GuiConnectFailed.init(self.mc.gpa, title, reason, values);
+    if (self.mc.connect_failed) |*old| old.deinit(self.mc.gpa);
+    self.mc.connect_failed = screen;
+    try self.mc.displayGuiScreen(&self.mc.connect_failed.?.base);
 }
 
 /// java: NetClientHandler.handleKickDisconnect(LPacket255KickDisconnect;)V
@@ -585,7 +576,7 @@ pub fn handleKickDisconnect(self: *NetClientHandler, packet: *Packet255KickDisco
     self.net_manager.networkShutdown("disconnect.kicked", &.{});
     self.disconnected = true;
     try self.mc.changeWorld1(null);
-    try self.showConnectFailed("disconnect.disconnected", "disconnect.genericReason", packet.reason);
+    try self.showConnectFailed("disconnect.disconnected", "disconnect.genericReason", &.{packet.reason orelse "null"});
 }
 
 /// java: NetClientHandler.handleErrorMessage(Ljava/lang/String;[Ljava/lang/Object;)V
@@ -593,7 +584,7 @@ pub fn handleErrorMessage(self: *NetClientHandler, reason: []const u8, args: []c
     if (!self.disconnected) {
         self.disconnected = true;
         try self.mc.changeWorld1(null);
-        try self.showConnectFailed("disconnect.lost", reason, if (args.len > 0) args[0] else null);
+        try self.showConnectFailed("disconnect.lost", reason, args);
     }
 }
 

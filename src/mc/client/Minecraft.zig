@@ -124,6 +124,10 @@ display_unexpected_throwable: ?*const fn (*Minecraft, UnexpectedThrowable) void 
 display_gui_screen_override: ?*const fn (*Minecraft, ?*GuiScreen) anyerror!void = null,
 download_terrain: ?GuiDownloadTerrain = null,
 error_screen: ?GuiErrorScreen = null,
+conflict_warning: ?GuiConflictWarning = null,
+connect_failed: ?GuiConnectFailed = null,
+controls: ?GuiControls = null,
+video_settings: ?GuiVideoSettings = null,
 
 /// The LWJGL calls this class and MouseHelper make, which the window backend provides.
 pub const Lwjgl = struct {
@@ -272,6 +276,10 @@ pub const GuiAchievement = @import("GuiAchievement.zig");
 const GuiDownloadTerrain = @import("GuiDownloadTerrain.zig");
 const GuiErrorScreen = @import("GuiErrorScreen.zig");
 pub const GuiScreen = @import("GuiScreen.zig");
+const GuiConflictWarning = @import("GuiConflictWarning.zig");
+const GuiConnectFailed = @import("GuiConnectFailed.zig");
+const GuiControls = @import("GuiControls.zig");
+const GuiVideoSettings = @import("GuiVideoSettings.zig");
 
 // TODO(port: RenderGlobal) only what the ported classes use
 pub const RenderGlobal = struct {
@@ -729,7 +737,9 @@ fn runLoop(self: *Minecraft) anyerror!void {
 fn onSaveConflict(self: *Minecraft) anyerror!void {
     self.the_world = null;
     try self.changeWorld1(null);
-    try self.displayGuiScreen(self.newScreen(.conflict_warning));
+    if (self.conflict_warning) |*old| old.deinit(self.gpa);
+    self.conflict_warning = .init();
+    try self.displayGuiScreen(&self.conflict_warning.?.base);
 }
 
 // One iteration of run's loop; false is its break.

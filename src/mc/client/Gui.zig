@@ -89,6 +89,13 @@ pub const Kind = enum {
     small_button,
     yes_no,
     achievements,
+    conflict_warning,
+    connect_failed,
+    controls,
+    edit_sign,
+    options,
+    slider,
+    video_settings,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -105,6 +112,13 @@ pub const Kind = enum {
             .small_button => @import("GuiSmallButton.zig"),
             .yes_no => @import("GuiYesNo.zig"),
             .achievements => @import("GuiAchievements.zig"),
+            .conflict_warning => @import("GuiConflictWarning.zig"),
+            .connect_failed => @import("GuiConnectFailed.zig"),
+            .controls => @import("GuiControls.zig"),
+            .edit_sign => @import("GuiEditSign.zig"),
+            .options => @import("GuiOptions.zig"),
+            .slider => @import("GuiSlider.zig"),
+            .video_settings => @import("GuiVideoSettings.zig"),
         };
     }
 };
