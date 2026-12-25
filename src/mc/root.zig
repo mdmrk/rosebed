@@ -256,6 +256,7 @@ pub const FurnaceRecipes = @import("item/FurnaceRecipes.zig");
 pub const IRecipe = @import("item/IRecipe.zig");
 pub const ItemInWorldManager = @import("world/ItemInWorldManager.zig");
 pub const ItemMap = @import("item/ItemMap.zig");
+pub const ItemRenderer = @import("client/ItemRenderer.zig");
 pub const IUpdatePlayerListBox = @import("util/IUpdatePlayerListBox.zig");
 pub const IWorldAccess = @import("world/IWorldAccess.zig");
 pub const Item = @import("item/Item.zig");

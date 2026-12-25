@@ -1273,6 +1273,7 @@ ItemPiston	verified	parity:Items4
 ItemRecord	verified	parity:Items2	
 ItemRedstone	verified	parity:Items2	
 ItemReed	verified	parity:Items2	
+ItemRenderer	verified	parity:ItemRenderer	
 ItemSaddle	ported	-	
 ItemSaddle.<init>(I)V	verified	parity:Items2	
 ItemSapling	verified	parity:Items4	

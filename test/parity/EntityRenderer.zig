@@ -76,6 +76,10 @@ fn glSink(call: Renderer.GL11.Call) void {
     }
 }
 
+fn noTexture(_: *Minecraft.RenderEngine, _: @import("java").ImageIO.Image) i32 {
+    return 0;
+}
+
 fn itemSink(call: Renderer.ItemRenderer.Call) void {
     switch (call) {
         .update_equipped_item => note(.{"item_update"}),
@@ -685,7 +689,12 @@ test "the renderer makes the calls of b1.7.3" {
         const r = &rec;
         if (r.is("new")) {
             scene = .{ .millis = 4242 };
+            // The fixture's ItemRenderer is a stand-in; the real one makes the map texture.
+            const item_hooks: Minecraft.RenderEngine.Hooks = .{ .allocateAndSetupTexture = noTexture };
+            const scene_hooks = game.render_engine.hooks;
+            game.render_engine.hooks = &item_hooks;
             h.er = .init(game);
+            game.render_engine.hooks = scene_hooks;
             try r.expect(i64, 0, h.er.prev_frame_time);
             continue;
         }

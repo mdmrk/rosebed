@@ -82,6 +82,7 @@ test {
     _ = @import("ItemDye.zig");
     _ = @import("ItemInWorldManager.zig");
     _ = @import("ItemMap.zig");
+    _ = @import("ItemRenderer.zig");
     _ = @import("ItemStack.zig");
     _ = @import("Items2.zig");
     _ = @import("Items3.zig");

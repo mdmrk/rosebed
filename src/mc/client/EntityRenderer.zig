@@ -190,28 +190,7 @@ pub const GL11 = struct {
     }
 };
 
-// TODO(port: ItemRenderer) only what the ported classes use
-pub const ItemRenderer = struct {
-    pub const Call = union(enum) {
-        update_equipped_item,
-        render_item_in_first_person: f32,
-        render_overlays: f32,
-    };
-
-    pub var sink: ?*const fn (Call) void = null;
-
-    pub fn updateEquippedItem(_: *ItemRenderer) void {
-        if (sink) |f| f(.update_equipped_item);
-    }
-    pub fn renderItemInFirstPerson(_: *ItemRenderer, partial: f32) void {
-        if (sink) |f| f(.{ .render_item_in_first_person = partial });
-    }
-    pub fn renderOverlays(_: *ItemRenderer, partial: f32) void {
-        if (sink) |f| f(.{ .render_overlays = partial });
-    }
-    pub fn func_9449_b(_: *ItemRenderer) void {}
-    pub fn func_9450_c(_: *ItemRenderer) void {}
-};
+pub const ItemRenderer = @import("ItemRenderer.zig");
 
 // TODO(port: particles) `new EntitySmokeFX(...)` and `new EntityRainFX(...)`; none is made until these are set.
 pub const FxArgs = struct { world: *World, x: f64, y: f64, z: f64 };
@@ -276,7 +255,7 @@ pub fn clinit() void {
 
 /// java: EntityRenderer.<init>(LMinecraft;)V
 pub fn init(mc: *Minecraft) EntityRenderer {
-    var self: EntityRenderer = .{ .mc = mc, .random = .initUnseeded() };
+    var self: EntityRenderer = .{ .mc = mc, .item_renderer = .init(mc), .random = .initUnseeded() };
     self.prev_frame_time = currentTimeMillis(mc);
     return self;
 }
