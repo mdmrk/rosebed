@@ -27,12 +27,16 @@ fn currentTimeMillis(io: std.Io) i64 {
     return @intCast(@divFloor(std.Io.Clock.now(.real, io).nanoseconds, std.time.ns_per_ms));
 }
 
+// The MinecraftError that Java's methods here throw once the game is stopping. The ones behind
+// IProgressUpdate cannot return it, so whoever calls them directly asks first.
+pub fn checkRunning(self: *const LoadingScreenRenderer) error{MinecraftError}!void {
+    if (!self.mc.running and !self.field_1005_e) return error.MinecraftError;
+}
+
 /// java: LoadingScreenRenderer.displayLoadingString(Ljava/lang/String;)V
 pub fn displayLoadingString(self: *LoadingScreenRenderer, message: []const u8) void {
     if (!self.mc.running) {
-        if (!self.field_1005_e) {
-            @panic("TODO(port: Minecraft)");
-        }
+        return;
     } else {
         self.field_1006_d = 0;
         self.field_1004_a = message;
@@ -44,15 +48,14 @@ pub fn displayLoadingString(self: *LoadingScreenRenderer, message: []const u8) v
 /// java: LoadingScreenRenderer.func_594_b(Ljava/lang/String;)V
 pub fn resetProgressAndMessage(self: *LoadingScreenRenderer, _: []const u8) void {
     self.field_1005_e = true;
-    self.func_597_c(self.field_1007_c);
+    // Cannot throw: field_1005_e was just set.
+    self.func_597_c(self.field_1007_c) catch unreachable;
 }
 
 /// java: LoadingScreenRenderer.func_597_c(Ljava/lang/String;)V
-pub fn func_597_c(self: *LoadingScreenRenderer, text: []const u8) void {
+pub fn func_597_c(self: *LoadingScreenRenderer, text: []const u8) error{MinecraftError}!void {
     if (!self.mc.running) {
-        if (!self.field_1005_e) {
-            @panic("TODO(port: Minecraft)");
-        }
+        try self.checkRunning();
     } else {
         self.field_1007_c = text;
         _ = ScaledResolution.init(self.mc.game_settings, self.mc.display_width, self.mc.display_height);
@@ -61,17 +64,15 @@ pub fn func_597_c(self: *LoadingScreenRenderer, text: []const u8) void {
 }
 
 /// java: LoadingScreenRenderer.printText(Ljava/lang/String;)V
-pub fn printText(self: *LoadingScreenRenderer, text: []const u8) void {
+pub fn printText(self: *LoadingScreenRenderer, text: []const u8) error{MinecraftError}!void {
     self.field_1005_e = false;
-    self.func_597_c(text);
+    try self.func_597_c(text);
 }
 
 /// java: LoadingScreenRenderer.setLoadingProgress(I)V
 pub fn setLoadingProgress(self: *LoadingScreenRenderer, _: i32) void {
     if (!self.mc.running) {
-        if (!self.field_1005_e) {
-            @panic("TODO(port: Minecraft)");
-        }
+        return;
     } else {
         const now = currentTimeMillis(self.io);
         if (now -% self.field_1006_d >= 20) {

@@ -1133,6 +1133,19 @@ McRegionChunkLoader.<init>(Ljava/io/File;)V	verified	parity:RegionFile
 McRegionChunkLoader.loadChunk(LWorld;II)LChunk;	verified	parity:RegionFile	
 McRegionChunkLoader.saveChunk(LWorld;LChunk;)V	verified	parity:RegionFile	
 MetadataChunkBlock	verified	parity:MetadataChunkBlock	
+Minecraft	ported	-	
+Minecraft.clickMiddleMouseButton()V	verified	parity:Minecraft	
+Minecraft.func_28001_B()V	replaced	-	paid-account check against minecraft.net, which is gone; kept as an empty call
+Minecraft.func_6254_a(IZ)V	verified	parity:Minecraft	
+Minecraft.getAppDir(Ljava/lang/String;)Ljava/io/File;	verified	parity:Minecraft	
+Minecraft.getOs()LEnumOS2;	verified	parity:Minecraft	
+Minecraft.installResource(Ljava/lang/String;Ljava/io/File;)V	verified	parity:Minecraft	
+Minecraft.isAmbientOcclusionEnabled()Z	verified	parity:Minecraft	
+Minecraft.isDebugInfoEnabled()Z	verified	parity:Minecraft	
+Minecraft.isFancyGraphicsEnabled()Z	verified	parity:Minecraft	
+Minecraft.isGuiEnabled()Z	verified	parity:Minecraft	
+Minecraft.isMultiplayerWorld()Z	verified	parity:Minecraft	
+Minecraft.lineIsCommand(Ljava/lang/String;)Z	verified	parity:Minecraft	
 MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftError	na	-	empty marker or exception type

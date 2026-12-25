@@ -1,27 +1,13 @@
 const int = @import("java").int;
 
+const Minecraft = @import("Minecraft.zig");
+
 const MouseHelper = @This();
 
-// TODO(port: Minecraft): the AWT canvas, as far as this class asks it.
+// The AWT canvas, as far as the game asks it. The window backend keeps the size up to date.
 pub const Component = struct {
     width: i32,
     height: i32,
-};
-
-// TODO(port: Minecraft): LWJGL's Mouse, over SDL.
-const Mouse = struct {
-    fn setGrabbed(_: bool) void {
-        @panic("TODO(port: Minecraft)");
-    }
-    fn setCursorPosition(_: i32, _: i32) void {
-        @panic("TODO(port: Minecraft)");
-    }
-    fn getDX() i32 {
-        @panic("TODO(port: Minecraft)");
-    }
-    fn getDY() i32 {
-        @panic("TODO(port: Minecraft)");
-    }
 };
 
 field_1117_c: *const Component,
@@ -37,19 +23,19 @@ pub fn init(component: *const Component) MouseHelper {
 
 /// java: MouseHelper.grabMouseCursor()V
 pub fn grabMouseCursor(self: *MouseHelper) void {
-    Mouse.setGrabbed(true);
+    Minecraft.lwjgl.setGrabbed(true);
     self.delta_x = 0;
     self.delta_y = 0;
 }
 
 /// java: MouseHelper.ungrabMouseCursor()V
 pub fn ungrabMouseCursor(self: *MouseHelper) void {
-    Mouse.setCursorPosition(int.idiv(self.field_1117_c.width, 2), int.idiv(self.field_1117_c.height, 2));
-    Mouse.setGrabbed(false);
+    Minecraft.lwjgl.setCursorPosition(int.idiv(self.field_1117_c.width, 2), int.idiv(self.field_1117_c.height, 2));
+    Minecraft.lwjgl.setGrabbed(false);
 }
 
 /// java: MouseHelper.mouseXYChange()V
 pub fn mouseXYChange(self: *MouseHelper) void {
-    self.delta_x = Mouse.getDX();
-    self.delta_y = Mouse.getDY();
+    self.delta_x = Minecraft.lwjgl.getDX();
+    self.delta_y = Minecraft.lwjgl.getDY();
 }

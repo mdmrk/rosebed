@@ -21,10 +21,21 @@ const ImageIO = struct {
     }
 };
 
-// TODO(port: Minecraft): the local-time "yyyy-MM-dd_HH.mm.ss" format of the current date.
+// The local time zone's offset from UTC in seconds, which the platform provides.
+pub var utc_offset_seconds: i64 = 0;
+
+// SimpleDateFormat("yyyy-MM-dd_HH.mm.ss") on the current date.
 const DateFormat = struct {
-    fn formatNow(_: DateFormat, _: std.Io, _: *[32]u8) []const u8 {
-        @panic("TODO(port: Minecraft)");
+    fn formatNow(_: DateFormat, io: std.Io, out: *[32]u8) []const u8 {
+        const now: i64 = @intCast(@divFloor(std.Io.Clock.now(.real, io).nanoseconds, std.time.ns_per_s));
+        const seconds: std.time.epoch.EpochSeconds = .{ .secs = @intCast(now + utc_offset_seconds) };
+        const year_day = seconds.getEpochDay().calculateYearDay();
+        const month_day = year_day.calculateMonthDay();
+        const time = seconds.getDaySeconds();
+        return std.fmt.bufPrint(out, "{d:0>4}-{d:0>2}-{d:0>2}_{d:0>2}.{d:0>2}.{d:0>2}", .{
+            year_day.year,          month_day.month.numeric(), month_day.day_index + 1,
+            time.getHoursIntoDay(), time.getMinutesIntoHour(), time.getSecondsIntoMinute(),
+        }) catch unreachable;
     }
 };
 
