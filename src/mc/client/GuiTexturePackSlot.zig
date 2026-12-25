@@ -85,7 +85,7 @@ pub fn drawSlot(self: *GuiTexturePackSlot, var1: i32, var2: i32, var3: i32, var4
     var5.addVertexWithUV(double(var2), double(var3), 0.0, 0.0, 0.0);
     var5.draw();
     // FontRenderer draws nothing for a null string.
-    gui.base.base.drawString(gui.base.font_renderer, var6.texture_pack_file_name orelse "", var2 +% 32 +% 2, var3 +% 1, 16777215);
-    gui.base.base.drawString(gui.base.font_renderer, var6.first_description_line orelse "", var2 +% 32 +% 2, var3 +% 12, 8421504);
-    gui.base.base.drawString(gui.base.font_renderer, var6.second_description_line orelse "", var2 +% 32 +% 2, var3 +% 12 +% 10, 8421504);
+    if (var6.texture_pack_file_name) |s| gui.base.base.drawString(gui.base.font_renderer, s, var2 +% 32 +% 2, var3 +% 1, 16777215);
+    if (var6.first_description_line) |s| gui.base.base.drawString(gui.base.font_renderer, s, var2 +% 32 +% 2, var3 +% 12, 8421504);
+    if (var6.second_description_line) |s| gui.base.base.drawString(gui.base.font_renderer, s, var2 +% 32 +% 2, var3 +% 12 +% 10, 8421504);
 }
