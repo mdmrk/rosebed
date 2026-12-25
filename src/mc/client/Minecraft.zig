@@ -286,6 +286,15 @@ pub const WorldRenderer = struct {
     pos_x_plus: i32 = 0,
     pos_y_plus: i32 = 0,
     pos_z_plus: i32 = 0,
+    is_in_frustum: bool = false,
+    chunk_index: i32 = 0,
+
+    pub fn distanceToEntitySquared(self: *const WorldRenderer, entity: *const Entity) f32 {
+        const dx: f32 = @floatCast(entity.pos_x - @as(f64, @floatFromInt(self.pos_x_plus)));
+        const dy: f32 = @floatCast(entity.pos_y - @as(f64, @floatFromInt(self.pos_y_plus)));
+        const dz: f32 = @floatCast(entity.pos_z - @as(f64, @floatFromInt(self.pos_z_plus)));
+        return dx * dx + dy * dy + dz * dz;
+    }
 };
 
 pub const RenderBlocks = @import("RenderBlocks.zig");

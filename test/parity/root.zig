@@ -126,6 +126,7 @@ test {
     _ = @import("RedstoneUpdateInfo.zig");
     _ = @import("RegionFile.zig");
     _ = @import("Registry1.zig");
+    _ = @import("Render.zig");
     _ = @import("RenderBlocks.zig");
     _ = @import("RenderEngine.zig");
     _ = @import("RenderMath.zig");

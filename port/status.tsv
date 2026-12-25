@@ -1719,6 +1719,8 @@ RegionFileCache.getChunkOutputStream(Ljava/io/File;II)Ljava/io/DataOutputStream;
 RegionFileCache.getSizeDelta(Ljava/io/File;II)I	verified	parity:RegionFile	
 RegionFileChunkBuffer.<init>(LRegionFile;II)V	verified	parity:RegionFile	
 RegionFileChunkBuffer.close()V	verified	parity:RegionFile	
+Render	verified	parity:Render	
+Render.doRender(LEntity;DDDFF)V	ported	-	abstract
 RenderBlocks	verified	parity:RenderBlocks	
 RenderEngine	verified	parity:RenderEngine	
 RenderHelper	ported	-	
@@ -1730,6 +1732,7 @@ RenderList.func_858_a(I)V	verified	parity:RenderMath
 RenderList.func_859_b()V	verified	parity:RenderMath	
 RenderList.func_861_a(IIIDDD)V	verified	parity:RenderMath	
 RenderList.func_862_a(III)Z	verified	parity:RenderMath	
+RenderSorter	verified	parity:Render	
 SaveConverterMcRegion	verified	parity:SaveFormatOld	
 SaveFormatComparator	verified	parity:SaveFormatOld	
 SaveFormatOld	verified	parity:SaveFormatOld	
@@ -1952,12 +1955,18 @@ TileEntityMobSpawner.writeToNBT(LNBTTagCompound;)V	verified	parity:TileEntityMob
 TileEntityNote	verified	parity:TileEntityNote	
 TileEntityPiston	ported	-	
 TileEntityRecordPlayer	verified	parity:TileEntityRecordPlayer	
+TileEntityRenderer	verified	parity:Render	
+TileEntityRenderer.<clinit>()V	ported	-	
+TileEntityRenderer.func_31072_a(LWorld;)V	ported	-	
 TileEntitySign	ported	-	
 TileEntitySign.<init>()V	verified	parity:TileEntitySign	
 TileEntitySign.func_32001_a(Z)V	verified	parity:TileEntitySign	
 TileEntitySign.getIsEditAble()Z	verified	parity:TileEntitySign	
 TileEntitySign.readFromNBT(LNBTTagCompound;)V	verified	parity:TileEntitySign	
 TileEntitySign.writeToNBT(LNBTTagCompound;)V	verified	parity:TileEntitySign	
+TileEntitySpecialRenderer	verified	parity:Render	
+TileEntitySpecialRenderer.func_31069_a(LWorld;)V	ported	-	
+TileEntitySpecialRenderer.renderTileEntityAt(LTileEntity;DDDF)V	ported	-	abstract
 Timer	verified	parity:Timer	
 UnexpectedThrowable	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Vec3D	verified	parity:Vec3D	

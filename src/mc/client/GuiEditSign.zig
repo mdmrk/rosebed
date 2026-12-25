@@ -4,13 +4,13 @@ const java = @import("java");
 
 const Block = @import("../block/Block.zig");
 const Blocks = @import("../block/Blocks.zig");
-const TileEntity = @import("../block/TileEntity.zig");
 const TileEntitySign = @import("../block/TileEntitySign.zig");
 const ChatAllowedCharacters = @import("../misc/ChatAllowedCharacters.zig");
 const Packet130UpdateSign = @import("../net/Packet130UpdateSign.zig");
 const GuiButton = @import("GuiButton.zig");
 const GuiScreen = @import("GuiScreen.zig");
 const Minecraft = @import("Minecraft.zig");
+const TileEntityRenderer = @import("TileEntityRenderer.zig");
 
 const int = java.int;
 const oop = java.oop;
@@ -35,13 +35,6 @@ const GL11 = struct {
     }
     fn glRotatef(_: f32, _: f32, _: f32, _: f32) void {
         @panic("TODO(port: GL11)");
-    }
-};
-
-// TODO(port: render-4)
-const TileEntityRenderer = struct {
-    fn renderTileEntityAt(_: *TileEntity, _: f64, _: f64, _: f64, _: f32) void {
-        @panic("TODO(port: render-4)");
     }
 };
 
@@ -172,7 +165,8 @@ pub fn drawScreen(self: *GuiEditSign, mouse_x: i32, mouse_y: i32, partial: f32) 
         self.entity_sign.line_being_edited = self.edit_line;
     }
 
-    TileEntityRenderer.renderTileEntityAt(&self.entity_sign.base, -0.5, -0.75, -0.5, 0.0);
+    TileEntityRenderer.clinit();
+    TileEntityRenderer.instance.renderTileEntityAt(&self.entity_sign.base, -0.5, -0.75, -0.5, 0.0);
     self.entity_sign.line_being_edited = -1;
     GL11.glPopMatrix();
     try oop.super(GuiEditSign, "drawScreen", self, .{ mouse_x, mouse_y, partial });
