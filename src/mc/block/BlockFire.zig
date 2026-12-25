@@ -153,7 +153,7 @@ fn tryToCatchBlockOnFire(self: *BlockFire, world: *World, x: i32, y: i32, z: i32
         }
 
         if (is_tnt) {
-            Block.blocksList[Blocks.id.tnt].?.onBlockDestroyedByPlayer(world, x, y, z, 1);
+            oop.virtual(Block, "onBlockDestroyedByPlayer", Block.blocksList[Blocks.id.tnt].?, .{ world, x, y, z, 1 });
         }
     }
 }
