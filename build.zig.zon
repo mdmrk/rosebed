@@ -9,8 +9,8 @@
             .hash = "sdl3-0.2.3-NmT1Q6ADKgAaGng9hAhaL6j-esmlFC0lIvZm5DNqwqmo",
         },
         .zigglgen = .{
-            .url = "git+https://github.com/castholm/zigglgen.git#38bfc858ce2182fcb9d5d1819210f97beb4a19d3",
-            .hash = "zigglgen-0.5.1-ziggliTOLwAZfmk4DG9VLmHGE2BexC4o_O5yZKW37vfl",
+            .url = "git+https://github.com/castholm/zigglgen.git#41963ef61c7bf7099123332ece8e0633ab50ee6d",
+            .hash = "zigglgen-0.6.0-ziggli7MLwAs8tDn3K7yI_GLDra1zd1tNoUidz2e2IMd",
         },
     },
     .paths = .{
