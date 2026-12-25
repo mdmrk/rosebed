@@ -104,6 +104,8 @@ fn getProcAddress(name: [*:0]const u8) ?gl.PROC {
 
 fn displayCreate() anyerror!void {
     if (!c.SDL_Init(c.SDL_INIT_VIDEO)) return sdlError("SDL_Init");
+    const version = c.SDL_GetVersion();
+    std.log.info("SDL {d}.{d}.{d}", .{ @divTrunc(version, 1000000), @mod(@divTrunc(version, 1000), 1000), @mod(version, 1000) });
     // Fixed-function drawing: a compatibility context, or whatever 2.1 gives.
     _ = c.SDL_GL_SetAttribute(c.SDL_GL_CONTEXT_MAJOR_VERSION, 2);
     _ = c.SDL_GL_SetAttribute(c.SDL_GL_CONTEXT_MINOR_VERSION, 1);
