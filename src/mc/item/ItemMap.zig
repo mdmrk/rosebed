@@ -2,6 +2,7 @@ const std = @import("std");
 const Block = @import("../block/Block.zig");
 const Blocks = @import("../block/Blocks.zig");
 const MapColor = @import("../block/MapColor.zig");
+const Material = @import("../block/Material.zig");
 const MapData = @import("../mapdata/MapData.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
@@ -134,13 +135,13 @@ pub fn func_28011_a(_: *ItemMap, world: *World, entity: *Entity, data: *MapData)
                                         }
 
                                         if (solid) {
-                                            if (block_id == 0 or !Block.blocksList[@intCast(block_id)].?.block_material.getIsLiquid()) break;
+                                            if (block_id == 0 or !oop.virtual(Material, "getIsLiquid", Block.blocksList[@intCast(block_id)].?.block_material, .{})) break;
                                             var y = height -% 1;
                                             while (true) {
                                                 const below = oop.virtual(Chunk, "getBlockID", chunk, .{ sx +% cx, y, sz +% cz });
                                                 y -%= 1;
                                                 liquid_count +%= 1;
-                                                if (y <= 0 or below == 0 or !Block.blocksList[@intCast(below)].?.block_material.getIsLiquid()) break :liquid;
+                                                if (y <= 0 or below == 0 or !oop.virtual(Material, "getIsLiquid", Block.blocksList[@intCast(below)].?.block_material, .{})) break :liquid;
                                             }
                                         }
                                     }
