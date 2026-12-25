@@ -711,7 +711,7 @@ fn press(gx: i32, gy: i32, button: i32) void {
     Input.pushMouse(button, false, 0);
 }
 
-const Command = enum { f, key, move, turn, btn, wheel, button, slot, active, resize, hash, give, wear, hp, time, tp, top, put, fill, spawn, rain };
+const Command = enum { f, key, move, turn, btn, wheel, button, slot, active, resize, hash, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
 
 fn newStack(id: i32, count: i32, damage: i32) !*ItemStack {
     const s = try gpa.create(ItemStack);
@@ -770,6 +770,11 @@ fn command(words: []const u8) !void {
         .active => Input.active = n[1] != 0,
         .resize => game.mc_canvas.?.* = .{ .width = n[1], .height = n[2] },
         .hash => try chunks(),
+        // Escape, but only if a screen is open.
+        .close => if (game.current_screen != null) {
+            try Input.keys.append(gpa, .{ .key = 1, .character = 27, .down = true });
+            try Input.keys.append(gpa, .{ .key = 1 });
+        },
         else => {
             const p = game.the_player orelse return;
             const e = oop.cast(Entity, p);
@@ -780,6 +785,15 @@ fn command(words: []const u8) !void {
             switch (what) {
                 .give => p.inventory.main_inventory[@intCast(n[1])] = if (n[2] == 0) null else try newStack(n[2], n[3], n[4]),
                 .wear => p.inventory.armor_inventory[@intCast(n[1])] = try newStack(n[2], 1, 0),
+                // Looks at the middle of a block near the feet, or of the nearest entity.
+                .aim => aim(e, center(x + n[1]), center(y + n[2]), center(z + n[3])),
+                .face => {
+                    var best: ?*Entity = null;
+                    for (world.loaded_entity_list.items) |o| {
+                        if (o != e and o.kind != .item and (best == null or o.getDistanceSqToEntity(e) < best.?.getDistanceSqToEntity(e))) best = o;
+                    }
+                    if (best) |b| aim(e, b.pos_x, (b.bounding_box.min_y + b.bounding_box.max_y) / 2, b.pos_z);
+                },
                 .hp => oop.cast(mc.EntityLiving, p).health = n[1],
                 .time => world.setWorldTime(n[1]),
                 .tp => e.setPosition(center(x + n[1]), e.pos_y + @as(f64, @floatFromInt(n[2])), center(z + n[3])),
@@ -806,6 +820,17 @@ fn command(words: []const u8) !void {
             }
         },
     }
+}
+
+fn aim(e: *Entity, x: f64, y: f64, z: f64) void {
+    const dx = x - e.pos_x;
+    const dy = y - e.pos_y;
+    const dz = z - e.pos_z;
+    const yaw: f32 = @floatCast(java.StrictMath.atan2(dz, dx) * 180 / std.math.pi);
+    e.rotation_yaw = yaw - 90.0;
+    e.prev_rotation_yaw = e.rotation_yaw;
+    e.rotation_pitch = @floatCast(-(java.StrictMath.atan2(dy, @sqrt(dx * dx + dz * dz)) * 180 / std.math.pi));
+    e.prev_rotation_pitch = e.rotation_pitch;
 }
 
 fn center(v: i32) f64 {
