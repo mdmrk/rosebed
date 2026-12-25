@@ -43,7 +43,7 @@ fn glSink(call: Render.GL11.Call) void {
         .depth_func => unreachable,
         .depth_mask => |v| print("M{d};", .{@intFromBool(v)}),
         .normal3f => unreachable,
-        .shade_model => unreachable,
+        .shade_model, .matrix_mode, .load_identity => unreachable,
     }
 }
 

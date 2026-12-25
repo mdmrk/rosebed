@@ -29,7 +29,31 @@ const RenderSnowball = @import("RenderSnowball.zig");
 const RenderTNTPrimed = @import("RenderTNTPrimed.zig");
 const RenderLiving = @import("RenderLiving.zig");
 const RenderItem = @import("RenderItem.zig");
+const ModelBase = @import("ModelBase.zig");
 const ModelBiped = @import("ModelBiped.zig");
+const ModelChicken = @import("ModelChicken.zig");
+const ModelCow = @import("ModelCow.zig");
+const ModelPig = @import("ModelPig.zig");
+const ModelSheep1 = @import("ModelSheep1.zig");
+const ModelSheep2 = @import("ModelSheep2.zig");
+const ModelSkeleton = @import("ModelSkeleton.zig");
+const ModelSlime = @import("ModelSlime.zig");
+const ModelSquid = @import("ModelSquid.zig");
+const ModelWolf = @import("ModelWolf.zig");
+const ModelZombie = @import("ModelZombie.zig");
+const RenderBiped = @import("RenderBiped.zig");
+const RenderChicken = @import("RenderChicken.zig");
+const RenderCow = @import("RenderCow.zig");
+const RenderCreeper = @import("RenderCreeper.zig");
+const RenderGhast = @import("RenderGhast.zig");
+const RenderGiantZombie = @import("RenderGiantZombie.zig");
+const RenderPig = @import("RenderPig.zig");
+const RenderPlayer = @import("RenderPlayer.zig");
+const RenderSheep = @import("RenderSheep.zig");
+const RenderSlime = @import("RenderSlime.zig");
+const RenderSpider = @import("RenderSpider.zig");
+const RenderSquid = @import("RenderSquid.zig");
+const RenderWolf = @import("RenderWolf.zig");
 
 const RenderManager = @This();
 
@@ -73,6 +97,16 @@ fn create(self: *RenderManager, renderer: anytype) *Render {
     return oop.cast(Render, stored);
 }
 
+fn store(a: std.mem.Allocator, value: anytype) *@TypeOf(value) {
+    const stored = a.create(@TypeOf(value)) catch @panic("OOM");
+    stored.* = value;
+    return stored;
+}
+
+fn model(a: std.mem.Allocator, value: anytype) *ModelBase {
+    return oop.cast(ModelBase, store(a, value));
+}
+
 fn itemIcon(id: i32) i32 {
     return oop.virtual(Item, "getIconFromDamage", Item.itemsList[@intCast(id)].?, .{0});
 }
@@ -82,12 +116,21 @@ pub fn init(self: *RenderManager, gpa: std.mem.Allocator) void {
     self.arena = .init(gpa);
     const a = self.arena.?.allocator();
     const map = &self.entity_render_map;
-    // TODO(port: render-8) RenderSpider, RenderPig, RenderSheep, RenderCow, RenderWolf, RenderChicken,
-    // RenderCreeper, RenderBiped (twice), RenderSlime, RenderPlayer, RenderGiantZombie, RenderGhast, RenderSquid
-    for ([_]Entity.Kind{ .spider, .pig, .sheep, .cow, .wolf, .chicken, .creeper, .skeleton, .zombie, .slime, .player, .giant_zombie, .ghast, .squid }) |k| map.set(k, self.create(Render.init()));
-    const biped = a.create(ModelBiped) catch @panic("OOM");
-    biped.* = ModelBiped.init(a);
-    map.set(.living, self.create(RenderLiving.init(&biped.base, 0.5)));
+    map.set(.spider, self.create(RenderSpider.init(a)));
+    map.set(.pig, self.create(RenderPig.init(model(a, ModelPig.init(a)), model(a, ModelPig.initExpanded(a, 0.5)), 0.7)));
+    map.set(.sheep, self.create(RenderSheep.init(model(a, ModelSheep2.init(a)), model(a, ModelSheep1.init(a)), 0.7)));
+    map.set(.cow, self.create(RenderCow.init(model(a, ModelCow.init(a)), 0.7)));
+    map.set(.wolf, self.create(RenderWolf.init(model(a, ModelWolf.init(a)), 0.5)));
+    map.set(.chicken, self.create(RenderChicken.init(model(a, ModelChicken.init(a)), 0.3)));
+    map.set(.creeper, self.create(RenderCreeper.init(a)));
+    map.set(.skeleton, self.create(RenderBiped.init(oop.cast(ModelBiped, store(a, ModelSkeleton.init(a))), 0.5)));
+    map.set(.zombie, self.create(RenderBiped.init(oop.cast(ModelBiped, store(a, ModelZombie.init(a))), 0.5)));
+    map.set(.slime, self.create(RenderSlime.init(model(a, ModelSlime.init(a, 16)), model(a, ModelSlime.init(a, 0)), 0.25)));
+    map.set(.player, self.create(RenderPlayer.init(a)));
+    map.set(.giant_zombie, self.create(RenderGiantZombie.init(model(a, ModelZombie.init(a)), 0.5, 6.0)));
+    map.set(.ghast, self.create(RenderGhast.init(a)));
+    map.set(.squid, self.create(RenderSquid.init(model(a, ModelSquid.init(a)), 0.7)));
+    map.set(.living, self.create(RenderLiving.init(model(a, ModelBiped.init(a)), 0.5)));
     map.set(.plain, self.create(RenderEntity.init()));
     map.set(.painting, self.create(RenderPainting.init()));
     map.set(.arrow, self.create(RenderArrow.init()));

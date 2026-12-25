@@ -1743,13 +1743,19 @@ RegionFileChunkBuffer.close()V	verified	parity:RegionFile
 Render	verified	parity:Render	
 Render.doRender(LEntity;DDDFF)V	ported	-	abstract
 RenderArrow	verified	parity:RenderManager	
+RenderBiped	verified	parity:RenderPlayer	
 RenderBlocks	verified	parity:RenderBlocks	
 RenderBoat	verified	parity:RenderManager	
+RenderChicken	verified	parity:RenderPlayer	
+RenderCow	verified	parity:RenderPlayer	
+RenderCreeper	verified	parity:RenderPlayer	
 RenderEngine	verified	parity:RenderEngine	
 RenderEntity	verified	parity:RenderManager	
 RenderFallingSand	verified	parity:RenderManager	
 RenderFireball	verified	parity:RenderManager	
 RenderFish	verified	parity:RenderManager	
+RenderGhast	verified	parity:RenderPlayer	
+RenderGiantZombie	verified	parity:RenderPlayer	
 RenderGlobal	verified	parity:RenderGlobal	
 RenderGlobal.doNothingWithTileEntity(IIILTileEntity;)V	ported	-	
 RenderGlobal.obtainEntitySkin(LEntity;)V	ported	-	
@@ -1777,9 +1783,16 @@ RenderManager.renderEntity(LEntity;F)V	verified	parity:RenderManager
 RenderManager.renderEntityWithPosYaw(LEntity;DDDFF)V	verified	parity:RenderManager	
 RenderMinecart	verified	parity:RenderManager	
 RenderPainting	verified	parity:RenderPainting	
+RenderPig	verified	parity:RenderPlayer	
+RenderPlayer	verified	parity:RenderPlayer	
+RenderSheep	verified	parity:RenderPlayer	
+RenderSlime	verified	parity:RenderPlayer	
 RenderSnowball	verified	parity:RenderPainting	
 RenderSorter	verified	parity:Render	
+RenderSpider	verified	parity:RenderPlayer	
+RenderSquid	verified	parity:RenderPlayer	
 RenderTNTPrimed	verified	parity:RenderManager	
+RenderWolf	verified	parity:RenderPlayer	
 SaveConverterMcRegion	verified	parity:SaveFormatOld	
 SaveFormatComparator	verified	parity:SaveFormatOld	
 SaveFormatOld	verified	parity:SaveFormatOld	

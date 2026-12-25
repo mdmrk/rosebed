@@ -31,6 +31,19 @@ pub const Kind = enum {
     render_painting,
     render_snowball,
     render_tnt_primed,
+    render_biped,
+    render_chicken,
+    render_cow,
+    render_creeper,
+    render_ghast,
+    render_giant_zombie,
+    render_pig,
+    render_player,
+    render_sheep,
+    render_slime,
+    render_spider,
+    render_squid,
+    render_wolf,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -48,6 +61,19 @@ pub const Kind = enum {
             .render_painting => @import("RenderPainting.zig"),
             .render_snowball => @import("RenderSnowball.zig"),
             .render_tnt_primed => @import("RenderTNTPrimed.zig"),
+            .render_biped => @import("RenderBiped.zig"),
+            .render_chicken => @import("RenderChicken.zig"),
+            .render_cow => @import("RenderCow.zig"),
+            .render_creeper => @import("RenderCreeper.zig"),
+            .render_ghast => @import("RenderGhast.zig"),
+            .render_giant_zombie => @import("RenderGiantZombie.zig"),
+            .render_pig => @import("RenderPig.zig"),
+            .render_player => @import("RenderPlayer.zig"),
+            .render_sheep => @import("RenderSheep.zig"),
+            .render_slime => @import("RenderSlime.zig"),
+            .render_spider => @import("RenderSpider.zig"),
+            .render_squid => @import("RenderSquid.zig"),
+            .render_wolf => @import("RenderWolf.zig"),
         };
     }
 };
@@ -55,6 +81,9 @@ pub const Kind = enum {
 // TODO(port: GL11)
 pub const GL11 = struct {
     pub const GL_SRC_ALPHA: i32 = 770;
+    pub const GL_NORMALIZE: i32 = 2977;
+    pub const GL_MODELVIEW: i32 = 5888;
+    pub const GL_TEXTURE: i32 = 5890;
     pub const GL_ONE_MINUS_SRC_ALPHA: i32 = 771;
     pub const GL_LIGHTING: i32 = 2896;
     pub const GL_BLEND: i32 = 3042;
@@ -86,6 +115,8 @@ pub const GL11 = struct {
         depth_func: i32,
         normal3f: [3]f32,
         shade_model: i32,
+        matrix_mode: i32,
+        load_identity,
     };
 
     // Receives the calls until there is a GL context to send them to.
@@ -134,6 +165,12 @@ pub const GL11 = struct {
     }
     pub fn glShadeModel(mode: i32) void {
         emit(.{ .shade_model = mode });
+    }
+    pub fn glMatrixMode(mode: i32) void {
+        emit(.{ .matrix_mode = mode });
+    }
+    pub fn glLoadIdentity() void {
+        emit(.load_identity);
     }
     pub fn glDepthFunc(func: i32) void {
         emit(.{ .depth_func = func });

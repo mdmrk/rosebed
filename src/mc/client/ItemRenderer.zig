@@ -21,6 +21,8 @@ const MapItemRenderer = @import("MapItemRenderer.zig");
 const Minecraft = @import("Minecraft.zig");
 const RenderBlocks = @import("RenderBlocks.zig");
 const RenderHelper = @import("RenderHelper.zig");
+const RenderManager = @import("RenderManager.zig");
+const RenderPlayer = @import("RenderPlayer.zig");
 const Tessellator = @import("Tessellator.zig");
 
 const ItemRenderer = @This();
@@ -102,8 +104,10 @@ pub const Call = union(enum) {
 };
 pub var sink: ?*const fn (Call) void = null;
 
-// TODO(port: render-8) `((RenderPlayer)RenderManager.instance.getEntityRenderObject(player)).drawFirstPersonHand()`
+// Lets a test stand in for RenderPlayer.drawFirstPersonHand.
 pub var draw_first_person_hand: ?*const fn (*EntityPlayer) void = null;
+// Lets the renderer tests record renderItem instead of drawing.
+pub var render_item_hook: ?*const fn (*EntityLiving, *ItemStack) void = null;
 // Replaces MapItemRenderer.func_28157_a, whose output its own fixture covers.
 pub var draw_map_hook: ?*const fn (*const MapData) void = null;
 
@@ -133,8 +137,10 @@ fn bindSkin(self: *ItemRenderer) void {
 }
 
 fn drawFirstPersonHand(self: *ItemRenderer) void {
-    const draw = draw_first_person_hand orelse @panic("TODO(port: render-8)");
-    draw(self.mc.the_player.?);
+    const player = self.mc.the_player.?;
+    if (draw_first_person_hand) |draw| return draw(player);
+    const render = RenderManager.instance.getEntityRenderObject(oop.cast(Entity, player)).?;
+    oop.cast(RenderPlayer, render).drawFirstPersonHand();
 }
 
 fn brightness(living: *EntityLiving, partial: f32) f32 {
@@ -143,6 +149,7 @@ fn brightness(living: *EntityLiving, partial: f32) f32 {
 
 /// java: ItemRenderer.renderItem(LEntityLiving;LItemStack;)V
 pub fn renderItem(self: *ItemRenderer, var1: *EntityLiving, var2: *ItemStack) void {
+    if (render_item_hook) |f| return f(var1, var2);
     GL11.glPushMatrix();
     if (var2.item_id < 256 and RenderBlocks.renderItemIn3d(oop.virtual(Block, "getRenderType", Block.blocksList[@intCast(var2.item_id)].?, .{}))) {
         self.bindNamed("/terrain.png");

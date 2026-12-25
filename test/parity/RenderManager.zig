@@ -49,7 +49,7 @@ fn glSink(call: Render.GL11.Call) void {
         .depth_func => unreachable,
         .depth_mask => |v| print("M{d};", .{@intFromBool(v)}),
         .normal3f => |v| triple('n', v),
-        .shade_model => unreachable,
+        .shade_model, .matrix_mode, .load_identity => unreachable,
     }
 }
 
@@ -169,6 +169,19 @@ const ported = [_]struct { name: []const u8, kind: Render.Kind }{
     .{ .name = "RenderTNTPrimed", .kind = .render_tnt_primed },
     .{ .name = "RenderLiving", .kind = .render_living },
     .{ .name = "RenderItem", .kind = .render_item },
+    .{ .name = "RenderBiped", .kind = .render_biped },
+    .{ .name = "RenderChicken", .kind = .render_chicken },
+    .{ .name = "RenderCow", .kind = .render_cow },
+    .{ .name = "RenderCreeper", .kind = .render_creeper },
+    .{ .name = "RenderGhast", .kind = .render_ghast },
+    .{ .name = "RenderGiantZombie", .kind = .render_giant_zombie },
+    .{ .name = "RenderPig", .kind = .render_pig },
+    .{ .name = "RenderPlayer", .kind = .render_player },
+    .{ .name = "RenderSheep", .kind = .render_sheep },
+    .{ .name = "RenderSlime", .kind = .render_slime },
+    .{ .name = "RenderSpider", .kind = .render_spider },
+    .{ .name = "RenderSquid", .kind = .render_squid },
+    .{ .name = "RenderWolf", .kind = .render_wolf },
 };
 
 const Entities = struct {

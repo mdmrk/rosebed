@@ -77,6 +77,8 @@ current_target: ?*Entity = null,
 num_ticks_to_chase_target: i32 = 0,
 // Stands for the getDropItemId override of the parity tests.
 drop_item_id_hook: ?i32 = null,
+// Lets a renderer test stand in for an override of getHeldItem.
+held_item_hook: ?*ItemStack = null,
 
 fn theWorld(self: *EntityLiving) *World {
     return self.base.world_obj.?;
@@ -923,8 +925,8 @@ pub fn getMaxSpawnedInChunk(_: *EntityLiving) i32 {
 }
 
 /// java: EntityLiving.getHeldItem()LItemStack; (client only)
-pub fn getHeldItem(_: *EntityLiving) ?*ItemStack {
-    return null;
+pub fn getHeldItem(self: *EntityLiving) ?*ItemStack {
+    return self.held_item_hook;
 }
 
 /// java: EntityLiving.handleHealthUpdate(B)V (client only)
