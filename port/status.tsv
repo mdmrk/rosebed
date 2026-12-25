@@ -703,6 +703,7 @@ ConvertProgressUpdater	ported	-
 CraftingManager	verified	parity:CraftingManager	
 DataWatcher	verified	fixture:DataWatcher	
 DataWatcher.writeWatchableObject(Ljava/io/DataOutputStream;LWatchableObject;)V	ported	-	unregistered item ids: Java NPEs in getItem(); needs Item
+EffectRenderer	verified	parity:EffectRenderer	
 Empty1	na	-	empty marker or exception type
 Empty2	na	-	empty marker or exception type
 EmptyChunk	verified	parity:EmptyChunk	

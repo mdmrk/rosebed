@@ -24,6 +24,7 @@ test {
     _ = @import("Coords.zig");
     _ = @import("CraftingManager.zig");
     _ = @import("DataWatcher.zig");
+    _ = @import("EffectRenderer.zig");
     _ = @import("EmptyChunk.zig");
     _ = @import("Entity.zig");
     _ = @import("EntityArrow.zig");

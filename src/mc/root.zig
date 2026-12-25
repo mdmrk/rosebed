@@ -123,6 +123,7 @@ pub const ContainerWorkbench = @import("item/ContainerWorkbench.zig");
 pub const ConvertProgressUpdater = @import("util/ConvertProgressUpdater.zig");
 pub const CraftingManager = @import("item/CraftingManager.zig");
 pub const DataWatcher = @import("util/DataWatcher.zig");
+pub const EffectRenderer = @import("client/EffectRenderer.zig");
 pub const EmptyChunk = @import("world/EmptyChunk.zig");
 pub const EntityAnimal = @import("entity/EntityAnimal.zig");
 pub const EntityArrow = @import("entity/EntityArrow.zig");

@@ -15,6 +15,14 @@ fn getBlockId(ptr: *anyopaque, _: i32, _: i32, _: i32) i32 {
     return cell.*;
 }
 
+var block_hit_effects: i32 = 0;
+
+fn countBlockHit(_: *Minecraft.EffectRenderer, _: i32, _: i32, _: i32, _: i32) void {
+    block_hit_effects += 1;
+}
+
+const effect_hooks: Minecraft.EffectRenderer.Hooks = .{ .addBlockHitEffects = countBlockHit };
+
 test "the game class answers as b1.7.3 does without a window" {
     const gpa = std.testing.allocator;
     const io = std.testing.io;
@@ -112,10 +120,11 @@ test "the game class answers as b1.7.3 does without a window" {
             hit.type_of_hit = if (over == 1) .entity else .tile;
             game.object_mouse_over = if (over == 0) null else hit;
             controller.field_1064_b = r.arg(bool, 4);
-            game.effect_renderer.block_hit_effects = 0;
+            game.effect_renderer.hooks = &effect_hooks;
+            block_hit_effects = 0;
             game.func_6254_a(r.arg(i32, 1), r.arg(bool, 2));
             try r.expect(i32, 0, game.left_click_counter);
-            try r.expect(i32, 1, game.effect_renderer.block_hit_effects);
+            try r.expect(i32, 1, block_hit_effects);
         } else try cov.skip(gpa, &rec);
     }
     try cov.finish();

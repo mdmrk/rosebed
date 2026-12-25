@@ -348,19 +348,7 @@ pub const TextureEffects = struct {
     flames: [2]@import("TextureFlamesFX.zig"),
 };
 
-// TODO(port: EffectRenderer) the calls are only counted
-pub const EffectRenderer = struct {
-    block_hit_effects: i32 = 0,
-
-    pub fn addBlockHitEffects(self: *EffectRenderer, _: i32, _: i32, _: i32, _: i32) void {
-        self.block_hit_effects += 1;
-    }
-    pub fn clearEffects(_: *EffectRenderer, _: ?*World) void {}
-    pub fn updateEffects(_: *EffectRenderer) void {}
-    pub fn getStatistics(_: *EffectRenderer) []const u8 {
-        return "0";
-    }
-};
+pub const EffectRenderer = @import("EffectRenderer.zig");
 
 // TODO(port: EntityRenderer) with ItemRenderer
 pub const EntityRenderer = struct {
@@ -564,7 +552,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     }
     self.render_global = .{};
     GL11.glViewport(0, 0, self.display_width, self.display_height);
-    self.effect_renderer = .{};
+    self.effect_renderer = .init(self.gpa, self.the_world, &self.render_engine);
     self.download_resources_thread = .{};
     self.checkGLError("Post startup");
     self.ingame_gui = .init(self);
