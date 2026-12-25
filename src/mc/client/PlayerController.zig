@@ -5,6 +5,7 @@ const java = @import("java");
 const Block = @import("../block/Block.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EntityPlayerSP = @import("../entity/EntityPlayerSP.zig");
 const Container = @import("../item/Container.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const World = @import("../world/World.zig");
@@ -121,14 +122,11 @@ pub fn sendPlaceBlock(_: *PlayerController, player: *EntityPlayer, world: *World
     return if (stack) |held| held.useItem(player, world, x, y, z, face) else false;
 }
 
+/// java: PlayerController.createPlayer(LWorld;)LEntityPlayer;
 pub fn createPlayer(self: *PlayerController, world: *World) std.mem.Allocator.Error!*EntityPlayer {
-    // TODO(port: client-10) EntityPlayerSP: only what its constructor sets on EntityPlayer
-    const player = try world.gpa.create(EntityPlayer);
-    player.* = .{};
-    player.init(.player, world);
-    if (self.mc.session.?.username.len > 0) player.username = self.mc.session.?.username;
-    player.dimension = world.worldProvider().world_type;
-    return player;
+    const player = try world.gpa.create(EntityPlayerSP);
+    try player.init(.player_sp, self.mc, world, self.mc.session.?, world.worldProvider().world_type);
+    return &player.base;
 }
 
 /// java: PlayerController.interactWithEntity(LEntityPlayer;LEntity;)V

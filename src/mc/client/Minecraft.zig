@@ -4,6 +4,11 @@ const builtin = @import("builtin");
 const java = @import("java");
 
 const Blocks = @import("../block/Blocks.zig");
+const InventoryPlayer = @import("../entity/InventoryPlayer.zig");
+const IInventory = @import("../item/IInventory.zig");
+const TileEntityFurnace = @import("../block/TileEntityFurnace.zig");
+const TileEntityDispenser = @import("../block/TileEntityDispenser.zig");
+const TileEntitySign = @import("../block/TileEntitySign.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const AchievementList = @import("../stats/AchievementList.zig");
@@ -72,7 +77,6 @@ gl_capabilities: ?OpenGlCapsChecker = null,
 timer: Timer = undefined,
 the_world: ?*World = null,
 render_global: RenderGlobal = .{},
-// TODO(port: client-10) EntityPlayerSP
 the_player: ?*EntityPlayer = null,
 render_view_entity: ?*EntityPlayer = null,
 effect_renderer: EffectRenderer = .{},
@@ -138,6 +142,8 @@ texture_packs: ?GuiTexturePacks = null,
 achievements: ?GuiAchievements = null,
 options_screen: ?GuiOptions = null,
 chat: ?GuiChat = null,
+sleep_mp: ?GuiSleepMP = null,
+player_screens: [2]?PlayerScreen = @splat(null),
 // The connecting thread holds it, so it has its own memory.
 connecting: ?*GuiConnecting = null,
 create_world: ?GuiCreateWorld = null,
@@ -412,17 +418,24 @@ pub const UnexpectedThrowable = struct {
     cause: anyerror,
 };
 
-// TODO(port: client-10) EntityPlayerSP and EntityClientPlayerMP
-const EntityPlayerSP = struct {
-    fn resetPlayerKeyState(_: *EntityPlayer) void {}
-    fn handleKeyPress(_: *EntityPlayer, _: i32, _: bool) void {}
-    fn setMovementInput(_: *EntityPlayer, _: MovementInputFromOptions) void {}
-    fn func_6420_o(_: *EntityPlayer) void {}
-};
+const EntityPlayerSP = @import("../entity/EntityPlayerSP.zig");
+const EntityClientPlayerMP = @import("../entity/EntityClientPlayerMP.zig");
+const GuiInventory = @import("GuiInventory.zig");
+const GuiSleepMP = @import("GuiSleepMP.zig");
+const GuiChest = @import("GuiChest.zig");
+const GuiCrafting = @import("GuiCrafting.zig");
+const GuiFurnace = @import("GuiFurnace.zig");
+const GuiDispenser = @import("GuiDispenser.zig");
+const GuiEditSign = @import("GuiEditSign.zig");
 pub const NetClientHandler = @import("../net/NetClientHandler.zig");
 
 fn isControllerTest(controller: ?*PlayerController) bool {
     return if (controller) |c| c.kind == .controller_test else false;
+}
+
+// thePlayer is an EntityPlayerSP in Java; a test's may be a plain player.
+fn playerSp(player: *EntityPlayer) ?*EntityPlayerSP {
+    return if (oop.instanceOf(EntityPlayerSP, player)) oop.cast(EntityPlayerSP, player) else null;
 }
 
 fn asEntity(player: *EntityPlayer) *Entity {
@@ -763,6 +776,76 @@ pub fn newOptions(self: *Minecraft, parent: *GuiScreen) *GuiScreen {
     return &self.options_screen.?.base;
 }
 
+// The screens a player opens. Two places: the one on screen is still to be closed when the next is made.
+const PlayerScreen = union(enum) {
+    inventory: GuiInventory,
+    chest: GuiChest,
+    crafting: GuiCrafting,
+    furnace: GuiFurnace,
+    dispenser: GuiDispenser,
+    edit_sign: GuiEditSign,
+
+    fn screen(self: *PlayerScreen) *GuiScreen {
+        return switch (self.*) {
+            .edit_sign => |*s| &s.base,
+            inline else => |*s| &s.base.base,
+        };
+    }
+};
+
+fn freePlayerScreen(self: *Minecraft) *?PlayerScreen {
+    const first = &self.player_screens[0];
+    const first_shown = first.* != null and first.*.?.screen() == self.current_screen;
+    const slot = if (first_shown) &self.player_screens[1] else first;
+    if (slot.*) |*old| switch (old.*) {
+        inline else => |*s| s.deinit(self.gpa),
+    };
+    slot.* = null;
+    return slot;
+}
+
+pub fn newInventory(self: *Minecraft, player: *EntityPlayer) *GuiScreen {
+    const slot = self.freePlayerScreen();
+    slot.* = .{ .inventory = .init(player) };
+    return slot.*.?.screen();
+}
+
+pub fn newChest(self: *Minecraft, upper: IInventory, lower: IInventory) std.mem.Allocator.Error!*GuiScreen {
+    const slot = self.freePlayerScreen();
+    slot.* = .{ .chest = try .init(self.gpa, upper, lower) };
+    return slot.*.?.screen();
+}
+
+pub fn newCrafting(self: *Minecraft, inventory: *InventoryPlayer, world: *World, x: i32, y: i32, z: i32) std.mem.Allocator.Error!*GuiScreen {
+    const slot = self.freePlayerScreen();
+    slot.* = .{ .crafting = try .init(self.gpa, inventory, world, x, y, z) };
+    return slot.*.?.screen();
+}
+
+pub fn newFurnace(self: *Minecraft, inventory: *InventoryPlayer, furnace: *TileEntityFurnace) std.mem.Allocator.Error!*GuiScreen {
+    const slot = self.freePlayerScreen();
+    slot.* = .{ .furnace = try .init(self.gpa, inventory, furnace) };
+    return slot.*.?.screen();
+}
+
+pub fn newDispenser(self: *Minecraft, inventory: *InventoryPlayer, dispenser: *TileEntityDispenser) std.mem.Allocator.Error!*GuiScreen {
+    const slot = self.freePlayerScreen();
+    slot.* = .{ .dispenser = try .init(self.gpa, inventory, dispenser) };
+    return slot.*.?.screen();
+}
+
+pub fn newEditSign(self: *Minecraft, sign: *TileEntitySign) *GuiScreen {
+    const slot = self.freePlayerScreen();
+    slot.* = .{ .edit_sign = .init(sign) };
+    return slot.*.?.screen();
+}
+
+pub fn newSleepMp(self: *Minecraft) *GuiScreen {
+    if (self.sleep_mp) |*old| old.deinit(self.gpa);
+    self.sleep_mp = .init();
+    return &self.sleep_mp.?.base.base;
+}
+
 /// java: Minecraft.displayGuiScreen(LGuiScreen;)V
 pub fn displayGuiScreen(self: *Minecraft, screen_in: ?*GuiScreen) anyerror!void {
     if (self.display_gui_screen_override) |display| return display(self, screen_in);
@@ -1058,7 +1141,7 @@ pub fn setIngameFocus(self: *Minecraft) anyerror!void {
 /// java: Minecraft.setIngameNotInFocus()V
 pub fn setIngameNotInFocus(self: *Minecraft) anyerror!void {
     if (self.in_game_has_focus) {
-        if (self.the_player) |player| EntityPlayerSP.resetPlayerKeyState(player);
+        if (self.the_player) |player| if (playerSp(player)) |sp| sp.resetPlayerKeyState();
         self.in_game_has_focus = false;
         self.mouse_helper.ungrabMouseCursor();
     }
@@ -1217,9 +1300,9 @@ pub fn runTick(self: *Minecraft) anyerror!void {
         if (self.the_player.?.base.health <= 0) {
             try self.displayGuiScreen(null);
         } else if (oop.virtual(EntityPlayer, "isPlayerSleeping", self.the_player.?, .{}) and self.the_world != null and self.the_world.?.multiplayer_world) {
-            try self.displayGuiScreen(self.newScreen(.sleep_mp));
+            try self.displayGuiScreen(self.newSleepMp());
         }
-    } else if (self.current_screen != null and self.current_screen.?.screen == .sleep_mp and !oop.virtual(EntityPlayer, "isPlayerSleeping", self.the_player.?, .{})) {
+    } else if (self.current_screen != null and self.current_screen.?.base.kind == .sleep_mp and !oop.virtual(EntityPlayer, "isPlayerSleeping", self.the_player.?, .{})) {
         try self.displayGuiScreen(null);
     }
     if (self.current_screen != null) {
@@ -1297,7 +1380,7 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
     }
     if (self.left_click_counter > 0) self.left_click_counter -= 1;
     while (lwjgl.keyboardNext()) {
-        EntityPlayerSP.handleKeyPress(self.the_player.?, lwjgl.getEventKey(), lwjgl.getEventKeyState());
+        if (playerSp(self.the_player.?)) |sp| sp.handleKeyPress(lwjgl.getEventKey(), lwjgl.getEventKeyState());
         if (!lwjgl.getEventKeyState()) continue;
         if (lwjgl.getEventKey() == Keys.f11) {
             self.toggleFullscreen();
@@ -1312,7 +1395,7 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
             if (lwjgl.getEventKey() == Keys.f3) self.game_settings.show_debug_info = !self.game_settings.show_debug_info;
             if (lwjgl.getEventKey() == Keys.f5) self.game_settings.third_person_view = !self.game_settings.third_person_view;
             if (lwjgl.getEventKey() == Keys.f8) self.game_settings.smooth_camera = !self.game_settings.smooth_camera;
-            if (lwjgl.getEventKey() == self.game_settings.key_bind_inventory.key_code) try self.displayGuiScreen(self.newScreen(.inventory));
+            if (lwjgl.getEventKey() == self.game_settings.key_bind_inventory.key_code) try self.displayGuiScreen(self.newInventory(self.the_player.?));
             if (lwjgl.getEventKey() == self.game_settings.key_bind_drop.key_code) oop.virtual(EntityPlayer, "dropCurrentItem", self.the_player.?, .{});
             if (self.isMultiplayerWorld() and lwjgl.getEventKey() == self.game_settings.key_bind_chat.key_code) try self.displayGuiScreen(self.newChat());
         }
@@ -1448,7 +1531,7 @@ pub fn changeWorld(self: *Minecraft, world_in: ?*World, message: []const u8, car
             oop.virtual(Entity, "preparePlayerToSpawn", asEntity(self.the_player.?), .{});
             oop.virtual(PlayerController, "flipPlayer", self.player_controller.?, .{self.the_player.?});
         }
-        EntityPlayerSP.setMovementInput(self.the_player.?, .init(self.game_settings));
+        if (playerSp(self.the_player.?)) |sp| sp.setMovementInput(.init(self.game_settings));
         self.render_global.changeWorld(world);
         self.effect_renderer.clearEffects(world);
         oop.virtual(PlayerController, "func_6473_b", self.player_controller.?, .{self.the_player.?});
@@ -1590,9 +1673,9 @@ pub fn respawn(self: *Minecraft, ignore_bed: bool, dimension: i32) anyerror!void
     }
     oop.virtual(PlayerController, "flipPlayer", self.player_controller.?, .{self.the_player.?});
     self.the_world.?.spawnPlayerWithLoadedChunks(self.the_player.?);
-    EntityPlayerSP.setMovementInput(self.the_player.?, .init(self.game_settings));
+    if (playerSp(self.the_player.?)) |sp| sp.setMovementInput(.init(self.game_settings));
     asEntity(self.the_player.?).entity_id = entity_id;
-    EntityPlayerSP.func_6420_o(self.the_player.?);
+    if (playerSp(self.the_player.?)) |sp| sp.func_6420_o();
     oop.virtual(PlayerController, "func_6473_b", self.player_controller.?, .{self.the_player.?});
     try self.func_6255_d("Respawning");
     if (self.current_screen != null and self.current_screen.?.base.kind == .game_over) try self.displayGuiScreen(null);
@@ -1639,9 +1722,9 @@ fn splitServer(address: []const u8) !struct { []const u8, i32 } {
 }
 
 /// java: Minecraft.getSendQueue()LNetClientHandler;
-pub fn getSendQueue(_: *Minecraft) ?*NetClientHandler {
-    // TODO(port: client-10) only an EntityClientPlayerMP has a send queue
-    return null;
+pub fn getSendQueue(self: *Minecraft) ?*NetClientHandler {
+    const player = self.the_player orelse return null;
+    return if (oop.instanceOf(EntityClientPlayerMP, player)) oop.cast(EntityClientPlayerMP, player).send_queue else null;
 }
 
 /// java: Minecraft.main([Ljava/lang/String;)V

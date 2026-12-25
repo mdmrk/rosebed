@@ -36,9 +36,9 @@ const Harness = struct {
         self.world.base.multiplayer_world = true;
         self.handler.world_client = self.world;
         self.game.the_world = &self.world.base;
-        self.player = try gpa.create(mc.EntityPlayer);
-        self.player.* = .{};
-        self.player.init(.player, &self.world.base);
+        const own = try gpa.create(mc.EntityClientPlayerMP);
+        try own.init(&self.game, &self.world.base, &self.session, self.handler);
+        self.player = &own.base.base;
         oop.cast(Entity, self.player).entity_id = player_id;
         self.game.the_player = self.player;
         // Java's constructor of the player has had its first health.

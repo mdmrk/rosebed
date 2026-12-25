@@ -26,6 +26,8 @@ const EntityMinecart = @import("../entity/EntityMinecart.zig");
 const EntityPainting = @import("../entity/EntityPainting.zig");
 const EntityOtherPlayerMP = @import("../entity/EntityOtherPlayerMP.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EntityPlayerSP = @import("../entity/EntityPlayerSP.zig");
+const EntityClientPlayerMP = @import("../entity/EntityClientPlayerMP.zig");
 const EntitySnowball = @import("../entity/EntitySnowball.zig");
 const EntityTNTPrimed = @import("../entity/EntityTNTPrimed.zig");
 const Container = @import("../item/Container.zig");
@@ -112,8 +114,6 @@ field_1210_g: bool = false,
 field_28118_b: *MapStorage,
 rand: java.Random,
 overrides: ?*const Overrides = null,
-// TODO(port: client-10) EntityClientPlayerMP.field_21093_bH: the player that already got a health.
-health_player: ?*EntityPlayer = null,
 /// The session check of minecraft.net, which is gone: returns the line it answered.
 join_server: *const fn (*NetClientHandler, []const u8) anyerror![]const u8 = joinServerGone,
 // Java's exception from a packet handler leaves processReadPackets.
@@ -742,29 +742,7 @@ fn getEntityByID(self: *NetClientHandler, id: i32) ?*Entity {
 
 /// java: NetClientHandler.handleHealth(LPacket8UpdateHealth;)V
 pub fn handleHealth(self: *NetClientHandler, packet: *Packet8UpdateHealth) !void {
-    self.setHealth(self.player(), packet.health_mp);
-}
-
-// TODO(port: client-10) EntityClientPlayerMP.setHealth and EntityPlayerSP.setHealth
-fn setHealth(self: *NetClientHandler, target: *EntityPlayer, health: i32) void {
-    const living = &target.base;
-    if (self.health_player != target) {
-        living.health = health;
-        self.health_player = target;
-        return;
-    }
-    const damage = living.health -% health;
-    if (damage <= 0) {
-        living.health = health;
-        if (damage < 0) living.base.hearts_life = int.idiv(living.hearts_halves_life, 2);
-    } else {
-        living.field_9346_af = damage;
-        living.prev_health = living.health;
-        living.base.hearts_life = living.hearts_halves_life;
-        oop.virtual(EntityLiving, "damageEntity", living, .{damage});
-        living.max_hurt_time = 10;
-        living.hurt_time = 10;
-    }
+    oop.virtual(EntityPlayerSP, "setHealth", oop.cast(EntityPlayerSP, self.player()), .{packet.health_mp});
 }
 
 /// java: NetClientHandler.func_9448_a(LPacket9Respawn;)V
@@ -906,7 +884,6 @@ pub fn handlePlayerInventory(self: *NetClientHandler, packet: *Packet5PlayerInve
 
 /// java: NetClientHandler.func_20092_a(LPacket101CloseWindow;)V
 pub fn func_20092_a(self: *NetClientHandler, _: *Packet101CloseWindow) !void {
-    // TODO(port: client-10) EntityClientPlayerMP.closeScreen also sends Packet101 and clears the screen
     oop.virtual(EntityPlayer, "closeScreen", self.player(), .{});
 }
 
@@ -920,9 +897,7 @@ pub fn func_25118_a(self: *NetClientHandler, packet: *Packet70Bed) !void {
     const reason = packet.field_25019_b;
     if (reason >= 0 and reason < Packet70Bed.field_25020_a.len) {
         if (Packet70Bed.field_25020_a[@intCast(reason)]) |message| {
-            _ = self.player();
-            // TODO(port: client-10) EntityPlayerSP.addChatMessage
-            self.mc.ingame_gui.addChatMessageTranslate(message);
+            oop.virtual(EntityPlayer, "addChatMessage", self.player(), .{message});
         }
     }
 
@@ -952,20 +927,8 @@ pub fn func_28115_a(self: *NetClientHandler, packet: *Packet61DoorChange) !void 
 
 /// java: NetClientHandler.func_27245_a(LPacket200Statistic;)V
 pub fn func_27245_a(self: *NetClientHandler, packet: *Packet200Statistic) !void {
-    _ = self.player();
-    // TODO(port: client-10) EntityClientPlayerMP.func_27027_b, through EntityPlayerSP.addStat
-    const stat = StatList.func_27361_a(packet.field_27052_a) orelse return;
-    if (stat.field_27088_g) return;
-    if (oop.virtual(StatBase, "func_25067_a", stat, .{})) {
-        const achievement = oop.cast(@import("../stats/Achievement.zig"), stat);
-        const writer = self.mc.stat_file_writer;
-        if (achievement.parent_achievement == null or writer.hasAchievementUnlocked(achievement.parent_achievement.?)) {
-            if (!writer.hasAchievementUnlocked(achievement)) self.mc.gui_achievement.queueTakenAchievement(achievement);
-            try writer.readStat(stat, packet.field_27051_b);
-        }
-    } else {
-        try self.mc.stat_file_writer.readStat(stat, packet.field_27051_b);
-    }
+    const own = oop.cast(EntityClientPlayerMP, self.player());
+    own.func_27027_b(StatList.func_27361_a(packet.field_27052_a), packet.field_27051_b);
 }
 
 /// java: NetClientHandler.isServerHandler()Z

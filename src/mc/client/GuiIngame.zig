@@ -6,6 +6,7 @@ const Block = @import("../block/Block.zig");
 const Blocks = @import("../block/Blocks.zig");
 const Material = @import("../block/Material.zig");
 const Entity = @import("../entity/Entity.zig");
+const EntityPlayerSP = @import("../entity/EntityPlayerSP.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const StringTranslate = @import("../misc/StringTranslate.zig");
 const MathHelper = @import("../util/MathHelper.zig");
@@ -242,8 +243,7 @@ pub fn renderGameOverlay(self: *GuiIngame, partial: f32, _: bool, _: i32, _: i32
     const prev_health = player.base.prev_health;
     self.rand.setSeed(self.update_counter *% 312871);
     if (oop.virtual(PlayerController, "shouldDrawHUD", mc.player_controller.?, .{})) {
-        // TODO(port: client-10) EntityPlayerSP.getPlayerArmorValue
-        const armor = player.inventory.getTotalArmorValue();
+        const armor = oop.cast(EntityPlayerSP, player).getPlayerArmorValue();
 
         var i: i32 = 0;
         while (i < 10) : (i += 1) {
@@ -368,8 +368,7 @@ pub fn renderGameOverlay(self: *GuiIngame, partial: f32, _: bool, _: i32, _: i32
 
     var lines: i32 = 10;
     var chat_open = false;
-    // TODO(port: client-10) GuiSleepMP is a GuiChat.
-    if (mc.current_screen != null and (oop.instanceOf(GuiChat, mc.current_screen.?) or mc.current_screen.?.screen == .sleep_mp)) {
+    if (mc.current_screen != null and oop.instanceOf(GuiChat, mc.current_screen.?)) {
         lines = 20;
         chat_open = true;
     }

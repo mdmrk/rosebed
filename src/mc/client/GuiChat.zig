@@ -2,7 +2,7 @@ const std = @import("std");
 
 const java = @import("java");
 
-const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EntityPlayerSP = @import("../entity/EntityPlayerSP.zig");
 const ChatAllowedCharacters = @import("../misc/ChatAllowedCharacters.zig");
 const GuiScreen = @import("GuiScreen.zig");
 const Minecraft = @import("Minecraft.zig");
@@ -16,13 +16,6 @@ pub const Base = GuiScreen;
 
 /// java: GuiChat.<clinit>()V
 const field_20082_i = ChatAllowedCharacters.allowedCharacters;
-
-// TODO(port: client-10) EntityPlayerSP.sendChatMessage, which EntityClientPlayerMP overrides to send Packet3Chat
-pub var send_chat_message: *const fn (*EntityPlayer, []const u8) anyerror!void = sendChatMessageMissing;
-
-fn sendChatMessageMissing(_: *EntityPlayer, _: []const u8) anyerror!void {
-    @panic("TODO(port: client-10)");
-}
 
 base: GuiScreen,
 // UTF-16, as a Java String counts it.
@@ -69,7 +62,7 @@ pub fn keyTyped(self: *GuiChat, var1: u16, var2: i32) anyerror!void {
             const var4 = try std.unicode.wtf16LeToWtf8Alloc(mc.gpa, var3);
             defer mc.gpa.free(var4);
             if (!mc.lineIsCommand(var4)) {
-                try send_chat_message(mc.the_player.?, var4);
+                try oop.virtual(EntityPlayerSP, "sendChatMessage", oop.cast(EntityPlayerSP, mc.the_player.?), .{var4});
             }
         }
 

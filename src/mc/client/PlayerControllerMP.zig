@@ -5,6 +5,7 @@ const java = @import("java");
 const Block = @import("../block/Block.zig");
 const StepSound = @import("../block/StepSound.zig");
 const Entity = @import("../entity/Entity.zig");
+const EntityClientPlayerMP = @import("../entity/EntityClientPlayerMP.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const Container = @import("../item/Container.zig");
 const ItemStack = @import("../item/ItemStack.zig");
@@ -202,9 +203,12 @@ pub fn sendUseItem(self: *PlayerControllerMP, player: *EntityPlayer, world: *Wor
     return oop.super(PlayerControllerMP, "sendUseItem", self, .{ player, world, stack });
 }
 
+/// java: PlayerControllerMP.createPlayer(LWorld;)LEntityPlayer;
 pub fn createPlayer(self: *PlayerControllerMP, world: *World) std.mem.Allocator.Error!*EntityPlayer {
-    // TODO(port: client-10) EntityClientPlayerMP(mc, world, session, net_client_handler)
-    return oop.super(PlayerControllerMP, "createPlayer", self, .{world});
+    const mc = self.base.mc;
+    const player = try world.gpa.create(EntityClientPlayerMP);
+    try player.init(mc, world, mc.session.?, self.net_client_handler);
+    return &player.base.base;
 }
 
 /// java: PlayerControllerMP.attackEntity(LEntityPlayer;LEntity;)V

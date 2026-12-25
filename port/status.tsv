@@ -729,6 +729,18 @@ EntityArrow.onCollideWithPlayer(LEntityPlayer;)V	ported	-
 EntityBoat	verified	parity:EntityObjects	
 EntityBoat.interact(LEntityPlayer;)Z	ported	-	
 EntityChicken	verified	parity:EntityMob	
+EntityClientPlayerMP	ported	-	
+EntityClientPlayerMP.<init>(LMinecraft;LWorld;LSession;LNetClientHandler;)V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.attackEntityFrom(LEntity;I)Z	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.closeScreen()V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.damageEntity(I)V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.dropCurrentItem()V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.func_4056_N()V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.heal(I)V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.respawnPlayer()V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.sendChatMessage(Ljava/lang/String;)V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.setHealth(I)V	verified	parity:EntityClientPlayerMP	
+EntityClientPlayerMP.swingItem()V	verified	parity:EntityClientPlayerMP	
 EntityCow	verified	parity:EntityMob	
 EntityCreature	verified	parity:EntityCreature	
 EntityCreeper	verified	parity:EntityCreeper	
@@ -831,6 +843,17 @@ EntityPlayer.useCurrentItemOnEntity(LEntity;)V	verified	parity:EntityPlayer
 EntityPlayer.wakeUpPlayer(ZZZ)V	verified	parity:EntityPlayer	
 EntityPlayer.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntityPlayer	
 EntityPlayerMP	verified	parity:EntityPlayerMP	
+EntityPlayerSP	ported	-	
+EntityPlayerSP.<init>(LMinecraft;LWorld;LSession;I)V	verified	parity:EntityClientPlayerMP	
+EntityPlayerSP.closeScreen()V	verified	parity:EntityClientPlayerMP	
+EntityPlayerSP.isBlockTranslucent(III)Z	verified	parity:EntityClientPlayerMP	
+EntityPlayerSP.isSneaking()Z	verified	parity:EntityClientPlayerMP	
+EntityPlayerSP.onItemPickup(LEntity;I)V	blocked	-	EntityPickupFX (particles) not ported: the pickup effect is not added
+EntityPlayerSP.pushOutOfBlocks(DDD)Z	verified	parity:EntityClientPlayerMP	
+EntityPlayerSP.readEntityFromNBT(LNBTTagCompound;)V	verified	parity:EntityClientPlayerMP	
+EntityPlayerSP.setHealth(I)V	verified	parity:EntityClientPlayerMP	
+EntityPlayerSP.updatePlayerActionState()V	verified	parity:EntityClientPlayerMP	
+EntityPlayerSP.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntityClientPlayerMP	
 EntitySheep	verified	parity:EntityMob	
 EntitySkeleton	verified	parity:EntityCreeper	
 EntitySlime	verified	parity:EntityCreature	
@@ -1008,6 +1031,7 @@ GuiIngameMenu	ported	-
 GuiIngameMenu.<init>()V	verified	parity:GuiMainMenu	
 GuiIngameMenu.initGui()V	verified	parity:GuiMainMenu	
 GuiIngameMenu.updateScreen()V	verified	parity:GuiMainMenu	
+GuiInventory	ported	-	
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
 GuiMainMenu	ported	-	
@@ -1053,6 +1077,13 @@ GuiSelectWorld.initGui()V	verified	parity:GuiSelectWorld
 GuiSelectWorld.loadSaves()V	verified	parity:GuiSelectWorld	
 GuiSelectWorld.onElementSelected(LGuiSelectWorld;I)I	verified	parity:GuiSelectWorld	
 GuiSelectWorld.selectWorld(I)V	verified	parity:GuiSelectWorld	
+GuiSleepMP	ported	-	
+GuiSleepMP.<init>()V	verified	parity:EntityClientPlayerMP	
+GuiSleepMP.actionPerformed(LGuiButton;)V	verified	parity:EntityClientPlayerMP	
+GuiSleepMP.func_22115_j()V	verified	parity:EntityClientPlayerMP	
+GuiSleepMP.initGui()V	verified	parity:EntityClientPlayerMP	
+GuiSleepMP.keyTyped(CI)V	verified	parity:EntityClientPlayerMP	
+GuiSleepMP.onGuiClosed()V	verified	parity:EntityClientPlayerMP	
 GuiSlider	ported	-	
 GuiSlider.<init>(IIILEnumOptions;Ljava/lang/String;F)V	verified	parity:GuiOptions	
 GuiSlider.getHoverState(Z)I	verified	parity:GuiOptions	
@@ -1560,7 +1591,7 @@ PistonBlockTextures	ported	-
 PlayerController	ported	-	
 PlayerController.<init>(LMinecraft;)V	verified	parity:PlayerController	
 PlayerController.clickBlock(IIII)V	verified	parity:PlayerController	
-PlayerController.createPlayer(LWorld;)LEntityPlayer;	blocked	-	needs EntityPlayerSP (client-10); only a stub EntityPlayer is made
+PlayerController.createPlayer(LWorld;)LEntityPlayer;	ported	-	needs EntityPlayerSP (client-10); only a stub EntityPlayer is made
 PlayerController.flipPlayer(LEntityPlayer;)V	verified	parity:PlayerController	
 PlayerController.func_6473_b(LEntityPlayer;)V	verified	parity:PlayerController	
 PlayerController.func_717_a(LWorld;)V	verified	parity:PlayerController	
@@ -1574,7 +1605,7 @@ PlayerController.setPartialTime(F)V	verified	parity:PlayerController
 PlayerController.shouldDrawHUD()Z	verified	parity:PlayerController	
 PlayerController.updateController()V	verified	parity:PlayerController	
 PlayerControllerMP	verified	parity:PlayerControllerMP	
-PlayerControllerMP.createPlayer(LWorld;)LEntityPlayer;	blocked	-	EntityClientPlayerMP is client-10
+PlayerControllerMP.createPlayer(LWorld;)LEntityPlayer;	ported	-	EntityClientPlayerMP is client-10
 PlayerControllerSP	verified	parity:PlayerController	
 PlayerControllerTest	ported	-	
 PlayerControllerTest.<init>(LMinecraft;)V	verified	parity:PlayerControllerTest	

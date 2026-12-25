@@ -27,6 +27,7 @@ test {
     _ = @import("EmptyChunk.zig");
     _ = @import("Entity.zig");
     _ = @import("EntityArrow.zig");
+    _ = @import("EntityClientPlayerMP.zig");
     _ = @import("EntityCreature.zig");
     _ = @import("EntityCreeper.zig");
     _ = @import("EntityFish.zig");

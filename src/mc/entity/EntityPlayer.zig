@@ -291,7 +291,7 @@ pub fn updatePlayerActionState(self: *EntityPlayer) void {
 pub fn onLivingUpdate(self: *EntityPlayer) void {
     const e = self.asEntity();
     if (self.theWorld().difficulty_setting == 0 and self.base.health < 20 and java.int.irem(e.ticks_existed, 20) *% 12 == 0) {
-        self.base.heal(1);
+        oop.virtual(EntityLiving, "heal", &self.base, .{1});
     }
 
     self.inventory.decrementAnimations();

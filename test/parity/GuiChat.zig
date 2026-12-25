@@ -18,7 +18,7 @@ fn display(_: *mc.Minecraft, screen: ?*Screen) anyerror!void {
     shown = if (screen == null) "null" else "other";
 }
 
-fn send(_: *mc.EntityPlayer, message: []const u8) anyerror!void {
+fn send(_: *mc.EntityPlayerSP, message: []const u8) void {
     sent = sent_buf[0..message.len];
     @memcpy(sent_buf[0..message.len], message);
 }
@@ -43,12 +43,9 @@ test "the chat screen edits and sends as in b1.7.3" {
     const old_repeat = mc.Minecraft.lwjgl.enableRepeatEvents;
     defer mc.Minecraft.lwjgl.enableRepeatEvents = old_repeat;
     mc.Minecraft.lwjgl.enableRepeatEvents = &repeat;
-    const old_send = Chat.send_chat_message;
-    defer Chat.send_chat_message = old_send;
-    Chat.send_chat_message = &send;
-
-    var player: mc.EntityPlayer = .{};
-    var game: mc.Minecraft = .{ .gpa = gpa, .the_player = &player, .display_gui_screen_override = &display };
+    var player: mc.EntityPlayerSP = .{ .chat_hook = &send };
+    player.base.base.base.kind = .player_sp;
+    var game: mc.Minecraft = .{ .gpa = gpa, .the_player = &player.base, .display_gui_screen_override = &display };
     var chat: Chat = .init();
     defer chat.deinit(gpa);
 
