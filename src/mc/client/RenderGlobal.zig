@@ -185,6 +185,7 @@ fn renderManager(call: RenderManager.ManagerCall) void {
         .func_852_a => |world| manager.func_852_a(world),
         .cache_active_render_info => |c| manager.cacheActiveRenderInfo(c.world, c.engine, c.font, c.viewer, c.settings, c.partial),
         .render_entity => |c| manager.renderEntity(c.entity, c.partial),
+        .render_entity_with_pos_yaw => unreachable,
     }
 }
 

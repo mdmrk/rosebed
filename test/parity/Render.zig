@@ -43,6 +43,7 @@ fn glSink(call: Render.GL11.Call) void {
         .depth_func => unreachable,
         .depth_mask => |v| print("M{d};", .{@intFromBool(v)}),
         .normal3f => unreachable,
+        .shade_model => unreachable,
     }
 }
 
@@ -172,8 +173,8 @@ test "entities, tile entities and renderer order are drawn and sorted as in b1.7
     defer Render.GL11.sink = null;
     Tessellator.GL11.sink = drawSink;
     defer Tessellator.GL11.sink = null;
-    TileEntityRenderer.stub_hook = tileHook;
-    defer TileEntityRenderer.stub_hook = null;
+    TileEntityRenderer.render_hook = tileHook;
+    defer TileEntityRenderer.render_hook = null;
 
     var manager: Render.RenderManager = .{ .render_engine = &engine, .options = &options, .world_obj = &world, .font_renderer = &font };
     var render: Render = .init();

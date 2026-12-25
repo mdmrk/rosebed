@@ -11,51 +11,16 @@ const FontRenderer = @import("FontRenderer.zig");
 const Render = @import("Render.zig");
 const RenderEngine = @import("RenderEngine.zig");
 const TileEntitySpecialRenderer = @import("TileEntitySpecialRenderer.zig");
+pub const TileEntitySignRenderer = @import("TileEntitySignRenderer.zig");
+pub const TileEntityMobSpawnerRenderer = @import("TileEntityMobSpawnerRenderer.zig");
+pub const TileEntityRendererPiston = @import("TileEntityRendererPiston.zig");
 
 const GL11 = Render.GL11;
 
 const TileEntityRenderer = @This();
 
-// Stands in for the drawing of the renderers that are not ported; a test listens here.
-pub var stub_hook: ?*const fn (*TileEntitySpecialRenderer, *TileEntity, f64, f64, f64, f32) void = null;
-
-fn stubRender(renderer: *TileEntitySpecialRenderer, tile: *TileEntity, x: f64, y: f64, z: f64, partial: f32) void {
-    const f = stub_hook orelse @panic("TODO(port: render-7)");
-    f(renderer, tile, x, y, z, partial);
-}
-
-// TODO(port: render-7)
-pub const TileEntitySignRenderer = struct {
-    pub const Base = TileEntitySpecialRenderer;
-
-    base: TileEntitySpecialRenderer = .{ .kind = .tile_entity_sign_renderer },
-
-    pub fn renderTileEntityAt(self: *TileEntitySignRenderer, tile: *TileEntity, x: f64, y: f64, z: f64, partial: f32) void {
-        stubRender(&self.base, tile, x, y, z, partial);
-    }
-};
-
-// TODO(port: render-7)
-pub const TileEntityMobSpawnerRenderer = struct {
-    pub const Base = TileEntitySpecialRenderer;
-
-    base: TileEntitySpecialRenderer = .{ .kind = .tile_entity_mob_spawner_renderer },
-
-    pub fn renderTileEntityAt(self: *TileEntityMobSpawnerRenderer, tile: *TileEntity, x: f64, y: f64, z: f64, partial: f32) void {
-        stubRender(&self.base, tile, x, y, z, partial);
-    }
-};
-
-// TODO(port: render-7) its func_31069_a makes a RenderBlocks for the world
-pub const TileEntityRendererPiston = struct {
-    pub const Base = TileEntitySpecialRenderer;
-
-    base: TileEntitySpecialRenderer = .{ .kind = .tile_entity_renderer_piston },
-
-    pub fn renderTileEntityAt(self: *TileEntityRendererPiston, tile: *TileEntity, x: f64, y: f64, z: f64, partial: f32) void {
-        stubRender(&self.base, tile, x, y, z, partial);
-    }
-};
+// A test listens here instead of the renderers drawing.
+pub var render_hook: ?*const fn (*TileEntitySpecialRenderer, *TileEntity, f64, f64, f64, f32) void = null;
 
 // Every TileEntity subclass extends TileEntity itself, which is what getSuperclass answers.
 comptime {
@@ -73,7 +38,7 @@ pub var static_player_y: f64 = 0;
 pub var static_player_z: f64 = 0;
 
 special_renderer_map: std.enums.EnumArray(TileEntity.Kind, ?*TileEntitySpecialRenderer) = .initFill(null),
-sign_renderer: TileEntitySignRenderer = .{},
+sign_renderer: TileEntitySignRenderer = undefined,
 mob_spawner_renderer: TileEntityMobSpawnerRenderer = .{},
 piston_renderer: TileEntityRendererPiston = .{},
 font_renderer: ?*FontRenderer = null,
@@ -96,6 +61,7 @@ pub fn clinit() void {
 /// java: TileEntityRenderer.<init>()V
 pub fn init(self: *TileEntityRenderer) void {
     self.* = .{};
+    self.sign_renderer = .init(std.heap.smp_allocator);
     self.special_renderer_map.set(.sign, &self.sign_renderer.base);
     self.special_renderer_map.set(.mob_spawner, &self.mob_spawner_renderer.base);
     self.special_renderer_map.set(.piston, &self.piston_renderer.base);
@@ -155,6 +121,7 @@ pub fn renderTileEntity(self: *TileEntityRenderer, var1: *TileEntity, var2: f32)
 /// java: TileEntityRenderer.renderTileEntityAt(LTileEntity;DDDF)V
 pub fn renderTileEntityAt(self: *TileEntityRenderer, var1: *TileEntity, var2: f64, var4: f64, var6: f64, var8: f32) void {
     if (self.getSpecialRendererForEntity(var1)) |var9| {
+        if (render_hook) |hook| return hook(var9, var1, var2, var4, var6, var8);
         oop.virtual(TileEntitySpecialRenderer, "renderTileEntityAt", var9, .{ var1, var2, var4, var6, var8 });
     }
 }

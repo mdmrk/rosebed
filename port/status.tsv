@@ -1757,6 +1757,8 @@ RenderManager.getFontRenderer()LFontRenderer;	verified	parity:RenderManager
 RenderManager.renderEntity(LEntity;F)V	verified	parity:RenderManager	
 RenderManager.renderEntityWithPosYaw(LEntity;DDDFF)V	verified	parity:RenderManager	
 RenderMinecart	verified	parity:RenderManager	
+RenderPainting	verified	parity:RenderPainting	
+RenderSnowball	verified	parity:RenderPainting	
 RenderSorter	verified	parity:Render	
 RenderTNTPrimed	verified	parity:RenderManager	
 SaveConverterMcRegion	verified	parity:SaveFormatOld	
@@ -1978,18 +1980,21 @@ TileEntityMobSpawner.readFromNBT(LNBTTagCompound;)V	verified	parity:TileEntityMo
 TileEntityMobSpawner.setMobID(Ljava/lang/String;)V	verified	parity:TileEntityMobSpawner	
 TileEntityMobSpawner.updateDelay()V	verified	parity:TileEntityMobSpawner	
 TileEntityMobSpawner.writeToNBT(LNBTTagCompound;)V	verified	parity:TileEntityMobSpawner	
+TileEntityMobSpawnerRenderer	verified	parity:RenderPainting	
 TileEntityNote	verified	parity:TileEntityNote	
 TileEntityPiston	ported	-	
 TileEntityRecordPlayer	verified	parity:TileEntityRecordPlayer	
 TileEntityRenderer	verified	parity:Render	
 TileEntityRenderer.<clinit>()V	ported	-	
 TileEntityRenderer.func_31072_a(LWorld;)V	ported	-	
+TileEntityRendererPiston	verified	parity:RenderPainting	
 TileEntitySign	ported	-	
 TileEntitySign.<init>()V	verified	parity:TileEntitySign	
 TileEntitySign.func_32001_a(Z)V	verified	parity:TileEntitySign	
 TileEntitySign.getIsEditAble()Z	verified	parity:TileEntitySign	
 TileEntitySign.readFromNBT(LNBTTagCompound;)V	verified	parity:TileEntitySign	
 TileEntitySign.writeToNBT(LNBTTagCompound;)V	verified	parity:TileEntitySign	
+TileEntitySignRenderer	verified	parity:RenderPainting	
 TileEntitySpecialRenderer	verified	parity:Render	
 TileEntitySpecialRenderer.func_31069_a(LWorld;)V	ported	-	
 TileEntitySpecialRenderer.renderTileEntityAt(LTileEntity;DDDF)V	ported	-	abstract

@@ -135,6 +135,7 @@ test {
     _ = @import("RenderItem.zig");
     _ = @import("RenderManager.zig");
     _ = @import("RenderMath.zig");
+    _ = @import("RenderPainting.zig");
     _ = @import("SaveFormatOld.zig");
     _ = @import("SaveHandler.zig");
     _ = @import("ScaledResolution.zig");

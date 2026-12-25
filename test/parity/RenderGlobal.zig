@@ -174,6 +174,7 @@ fn managerSink(call: RenderGlobal.RenderManager.ManagerCall) void {
             print("manager render {d}", .{a.entity.entity_id});
             floats("", &.{a.partial});
         },
+        .render_entity_with_pos_yaw => unreachable,
     }
 }
 

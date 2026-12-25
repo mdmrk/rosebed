@@ -49,6 +49,7 @@ fn glSink(call: Render.GL11.Call) void {
         .depth_func => unreachable,
         .depth_mask => |v| print("M{d};", .{@intFromBool(v)}),
         .normal3f => |v| triple('n', v),
+        .shade_model => unreachable,
     }
 }
 
@@ -157,6 +158,8 @@ const drawn = [_]Entity.Kind{ .plain, .arrow, .boat, .falling_sand, .lightning_b
 const ported = [_]struct { name: []const u8, kind: Render.Kind }{
     .{ .name = "RenderEntity", .kind = .render_entity },
     .{ .name = "RenderArrow", .kind = .render_arrow },
+    .{ .name = "RenderPainting", .kind = .render_painting },
+    .{ .name = "RenderSnowball", .kind = .render_snowball },
     .{ .name = "RenderBoat", .kind = .render_boat },
     .{ .name = "RenderFallingSand", .kind = .render_falling_sand },
     .{ .name = "RenderLightningBolt", .kind = .render_lightning_bolt },
@@ -218,6 +221,9 @@ test "the render manager and the entity renderers of b1.7.3 issue the same calls
     var snowball: mc.ItemSnowball = undefined;
     snowball.init(76);
     _ = snowball.base.setIconCoord(14, 0);
+    var egg: mc.ItemEgg = undefined;
+    egg.init(88);
+    _ = egg.base.setIconCoord(12, 0);
 
     const saved_pos = .{ RenderManager.render_pos_x, RenderManager.render_pos_y, RenderManager.render_pos_z };
     defer RenderManager.render_pos_x, RenderManager.render_pos_y, RenderManager.render_pos_z = saved_pos;

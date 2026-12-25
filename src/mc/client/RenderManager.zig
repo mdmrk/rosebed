@@ -5,6 +5,8 @@ const java = @import("java");
 const oop = java.oop;
 
 const Blocks = @import("../block/Blocks.zig");
+const Item = @import("../item/Item.zig");
+const Items = @import("../item/Items.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const MathHelper = @import("../util/MathHelper.zig");
@@ -22,6 +24,8 @@ const RenderFireball = @import("RenderFireball.zig");
 const RenderFish = @import("RenderFish.zig");
 const RenderLightningBolt = @import("RenderLightningBolt.zig");
 const RenderMinecart = @import("RenderMinecart.zig");
+const RenderPainting = @import("RenderPainting.zig");
+const RenderSnowball = @import("RenderSnowball.zig");
 const RenderTNTPrimed = @import("RenderTNTPrimed.zig");
 const RenderLiving = @import("RenderLiving.zig");
 const RenderItem = @import("RenderItem.zig");
@@ -34,6 +38,7 @@ pub const ManagerCall = union(enum) {
     func_852_a: ?*World,
     cache_active_render_info: struct { world: ?*World, engine: *RenderEngine, font: *FontRenderer, viewer: *EntityLiving, settings: *const GameSettings, partial: f32 },
     render_entity: struct { entity: *Entity, partial: f32 },
+    render_entity_with_pos_yaw: struct { entity: *Entity, x: f64, y: f64, z: f64, yaw: f32, partial: f32 },
 };
 pub var sink: ?*const fn (ManagerCall) void = null;
 
@@ -68,6 +73,10 @@ fn create(self: *RenderManager, renderer: anytype) *Render {
     return oop.cast(Render, stored);
 }
 
+fn itemIcon(id: i32) i32 {
+    return oop.virtual(Item, "getIconFromDamage", Item.itemsList[@intCast(id)].?, .{0});
+}
+
 /// java: RenderManager.<init>()V
 pub fn init(self: *RenderManager, gpa: std.mem.Allocator) void {
     self.arena = .init(gpa);
@@ -80,11 +89,10 @@ pub fn init(self: *RenderManager, gpa: std.mem.Allocator) void {
     biped.* = ModelBiped.init(a);
     map.set(.living, self.create(RenderLiving.init(&biped.base, 0.5)));
     map.set(.plain, self.create(RenderEntity.init()));
-    // TODO(port: render-7) RenderPainting
-    map.set(.painting, self.create(Render.init()));
+    map.set(.painting, self.create(RenderPainting.init()));
     map.set(.arrow, self.create(RenderArrow.init()));
-    // TODO(port: render-7) RenderSnowball, for the snowball and the egg
-    for ([_]Entity.Kind{ .snowball, .egg }) |k| map.set(k, self.create(Render.init()));
+    map.set(.snowball, self.create(RenderSnowball.init(itemIcon(Items.id.snowball))));
+    map.set(.egg, self.create(RenderSnowball.init(itemIcon(Items.id.egg))));
     map.set(.fireball, self.create(RenderFireball.init()));
     map.set(.item, self.create(RenderItem.init()));
     map.set(.tnt_primed, self.create(RenderTNTPrimed.init()));
@@ -175,6 +183,7 @@ pub fn renderEntity(self: *RenderManager, var1: *Entity, var2: f32) void {
 
 /// java: RenderManager.renderEntityWithPosYaw(LEntity;DDDFF)V
 pub fn renderEntityWithPosYaw(self: *RenderManager, var1: *Entity, var2: f64, var4: f64, var6: f64, var8: f32, var9: f32) void {
+    if (sink) |f| return f(.{ .render_entity_with_pos_yaw = .{ .entity = var1, .x = var2, .y = var4, .z = var6, .yaw = var8, .partial = var9 } });
     if (self.getEntityRenderObject(var1)) |var10| {
         oop.virtual(Render, "doRender", var10, .{ var1, var2, var4, var6, var8, var9 });
         var10.doRenderShadowAndFire(var1, var2, var4, var6, var8, var9);

@@ -28,6 +28,8 @@ pub const Kind = enum {
     render_lightning_bolt,
     render_living,
     render_minecart,
+    render_painting,
+    render_snowball,
     render_tnt_primed,
 
     pub fn Type(comptime k: Kind) type {
@@ -43,6 +45,8 @@ pub const Kind = enum {
             .render_lightning_bolt => @import("RenderLightningBolt.zig"),
             .render_living => @import("RenderLiving.zig"),
             .render_minecart => @import("RenderMinecart.zig"),
+            .render_painting => @import("RenderPainting.zig"),
+            .render_snowball => @import("RenderSnowball.zig"),
             .render_tnt_primed => @import("RenderTNTPrimed.zig"),
         };
     }
@@ -60,6 +64,8 @@ pub const GL11 = struct {
     pub const GL_CULL_FACE: i32 = 2884;
     pub const GL_DEPTH_TEST: i32 = 2929;
     pub const GL_ALPHA_TEST: i32 = 3008;
+    pub const GL_FLAT: i32 = 7424;
+    pub const GL_SMOOTH: i32 = 7425;
     pub const GL_EQUAL: i32 = 514;
     pub const GL_LEQUAL: i32 = 515;
     // GL12
@@ -79,6 +85,7 @@ pub const GL11 = struct {
         depth_mask: bool,
         depth_func: i32,
         normal3f: [3]f32,
+        shade_model: i32,
     };
 
     // Receives the calls until there is a GL context to send them to.
@@ -124,6 +131,9 @@ pub const GL11 = struct {
     }
     pub fn glDepthMask(flag: bool) void {
         emit(.{ .depth_mask = flag });
+    }
+    pub fn glShadeModel(mode: i32) void {
+        emit(.{ .shade_model = mode });
     }
     pub fn glDepthFunc(func: i32) void {
         emit(.{ .depth_func = func });
