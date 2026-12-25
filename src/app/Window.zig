@@ -161,7 +161,20 @@ fn height() f32 {
     return @floatFromInt(minecraft.mc_canvas.?.height);
 }
 
+// The memory lines of the debug screen: the launcher gave the JVM 1024 MB.
+fn memory() void {
+    mc.GuiIngame.runtime.max_memory = 1024 << 20;
+    if (@import("builtin").os.tag != .linux) return;
+    var buffer: [128]u8 = undefined;
+    const text = std.Io.Dir.cwd().readFile(minecraft.io, "/proc/self/statm", &buffer) catch return;
+    var fields = std.mem.tokenizeScalar(u8, text, ' ');
+    _ = fields.next();
+    const pages = std.fmt.parseInt(i64, fields.next() orelse return, 10) catch return;
+    mc.GuiIngame.runtime.total_memory = pages * std.heap.pageSize();
+}
+
 fn displayUpdate() void {
+    if (minecraft.game_settings.show_debug_info) memory();
     swapBuffers();
     pump();
 }
