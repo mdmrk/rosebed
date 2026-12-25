@@ -3,6 +3,7 @@ const EntityLiving = @import("../entity/EntityLiving.zig");
 const ModelBase = @This();
 
 pub const Kind = enum {
+    plain,
     model_biped,
     model_boat,
     model_chicken,
@@ -23,6 +24,7 @@ pub const Kind = enum {
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
+            .plain => ModelBase,
             .model_biped => @import("ModelBiped.zig"),
             .model_boat => @import("ModelBoat.zig"),
             .model_chicken => @import("ModelChicken.zig"),
@@ -47,6 +49,13 @@ pub const Kind = enum {
 kind: Kind,
 on_ground: f32 = 0,
 is_riding: bool = false,
+// Lets a test record what a renderer asks of a model.
+hooks: ?*const Hooks = null,
+
+pub const Hooks = struct {
+    render: *const fn (*ModelBase, [6]f32) void,
+    setLivingAnimations: *const fn (*ModelBase, *EntityLiving, [3]f32) void,
+};
 
 /// java: ModelBase.<init>()V
 pub fn init(kind: Kind) ModelBase {
@@ -54,10 +63,14 @@ pub fn init(kind: Kind) ModelBase {
 }
 
 /// java: ModelBase.render(FFFFFF)V
-pub fn render(_: *ModelBase, _: f32, _: f32, _: f32, _: f32, _: f32, _: f32) void {}
+pub fn render(self: *ModelBase, a: f32, b: f32, c: f32, d: f32, e: f32, f: f32) void {
+    if (self.hooks) |h| h.render(self, .{ a, b, c, d, e, f });
+}
 
 /// java: ModelBase.setRotationAngles(FFFFFF)V
 pub fn setRotationAngles(_: *ModelBase, _: f32, _: f32, _: f32, _: f32, _: f32, _: f32) void {}
 
 /// java: ModelBase.setLivingAnimations(LEntityLiving;FFF)V
-pub fn setLivingAnimations(_: *ModelBase, _: *EntityLiving, _: f32, _: f32, _: f32) void {}
+pub fn setLivingAnimations(self: *ModelBase, entity: *EntityLiving, a: f32, b: f32, c: f32) void {
+    if (self.hooks) |h| h.setLivingAnimations(self, entity, .{ a, b, c });
+}

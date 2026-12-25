@@ -63,14 +63,7 @@ const GL11 = struct {
 
 const RenderHelper = @import("RenderHelper.zig");
 
-// TODO(port: render-items)
-const RenderItem = struct {
-    field_27004_a: bool = true,
-
-    fn renderItemIntoGUI(_: *RenderItem, _: *Gui.FontRenderer, _: *Minecraft.RenderEngine, _: *ItemStack, _: i32, _: i32) void {
-        @panic("TODO(port: render-items)");
-    }
-};
+const RenderItem = @import("RenderItem.zig");
 
 pub var field_27126_s: i32 = 0;
 pub var field_27125_t: i32 = 0;
@@ -351,7 +344,7 @@ pub fn func_27109_b(self: *GuiAchievements, var1: i32, var2: i32, var3: f32) any
     }
 
     var var27: ?*Achievement = null;
-    var var29: RenderItem = .{};
+    var var29: RenderItem = .init();
     GL11.glPushMatrix();
     GL11.glRotatef(180.0, 1.0, 0.0, 0.0);
     RenderHelper.enableStandardItemLighting();

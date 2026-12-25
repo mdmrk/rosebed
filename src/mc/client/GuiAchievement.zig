@@ -72,12 +72,7 @@ const GL11 = struct {
 
 const RenderHelper = @import("RenderHelper.zig");
 
-// TODO(port: render-items)
-const RenderItem = struct {
-    fn renderItemIntoGUI(_: *RenderItem, _: *Gui.FontRenderer, _: *Minecraft.RenderEngine, _: *ItemStack, _: i32, _: i32) void {
-        @panic("TODO(port: render-items)");
-    }
-};
+const RenderItem = @import("RenderItem.zig");
 
 base: Gui = .{ .kind = .achievement },
 the_game: *Minecraft = undefined,
@@ -89,7 +84,7 @@ field_25084_e: []const u8 = "",
 description: ?[]u8 = null,
 the_achievement: ?*Achievement = null,
 field_25083_f: i64 = 0,
-item_render: RenderItem = .{},
+item_render: RenderItem = .init(),
 field_27103_i: bool = false,
 
 /// java: GuiAchievement.<init>(LMinecraft;)V

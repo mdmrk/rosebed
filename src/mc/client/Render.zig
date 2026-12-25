@@ -24,7 +24,9 @@ pub const Kind = enum {
     render_falling_sand,
     render_fireball,
     render_fish,
+    render_item,
     render_lightning_bolt,
+    render_living,
     render_minecart,
     render_tnt_primed,
 
@@ -37,7 +39,9 @@ pub const Kind = enum {
             .render_falling_sand => @import("RenderFallingSand.zig"),
             .render_fireball => @import("RenderFireball.zig"),
             .render_fish => @import("RenderFish.zig"),
+            .render_item => @import("RenderItem.zig"),
             .render_lightning_bolt => @import("RenderLightningBolt.zig"),
+            .render_living => @import("RenderLiving.zig"),
             .render_minecart => @import("RenderMinecart.zig"),
             .render_tnt_primed => @import("RenderTNTPrimed.zig"),
         };
@@ -53,6 +57,11 @@ pub const GL11 = struct {
     pub const GL_TEXTURE_2D: i32 = 3553;
     pub const GL_ONE: i32 = 1;
     pub const GL_DST_ALPHA: i32 = 772;
+    pub const GL_CULL_FACE: i32 = 2884;
+    pub const GL_DEPTH_TEST: i32 = 2929;
+    pub const GL_ALPHA_TEST: i32 = 3008;
+    pub const GL_EQUAL: i32 = 514;
+    pub const GL_LEQUAL: i32 = 515;
     // GL12
     pub const GL_RESCALE_NORMAL: i32 = 32826;
 
@@ -68,6 +77,7 @@ pub const GL11 = struct {
         color4f: [4]f32,
         blend_func: [2]i32,
         depth_mask: bool,
+        depth_func: i32,
         normal3f: [3]f32,
     };
 
@@ -112,8 +122,11 @@ pub const GL11 = struct {
     pub fn glNormal3f(x: f32, y: f32, z: f32) void {
         emit(.{ .normal3f = .{ x, y, z } });
     }
-    fn glDepthMask(flag: bool) void {
+    pub fn glDepthMask(flag: bool) void {
         emit(.{ .depth_mask = flag });
+    }
+    pub fn glDepthFunc(func: i32) void {
+        emit(.{ .depth_func = func });
     }
 };
 

@@ -1738,6 +1738,7 @@ RenderGlobal.releaseEntitySkin(LEntity;)V	ported	-
 RenderHelper	ported	-	
 RenderHelper.func_1156_a(FFFF)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	
 RenderHelper.func_1157_a(DDDD)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	
+RenderItem	verified	parity:RenderItem	
 RenderLightningBolt	verified	parity:RenderManager	
 RenderList	ported	-	
 RenderList.<init>()V	verified	parity:RenderMath	
@@ -1745,6 +1746,7 @@ RenderList.func_858_a(I)V	verified	parity:RenderMath
 RenderList.func_859_b()V	verified	parity:RenderMath	
 RenderList.func_861_a(IIIDDD)V	verified	parity:RenderMath	
 RenderList.func_862_a(III)Z	verified	parity:RenderMath	
+RenderLiving	verified	parity:RenderItem	
 RenderManager	ported	-	
 RenderManager.cacheActiveRenderInfo(LWorld;LRenderEngine;LFontRenderer;LEntityLiving;LGameSettings;F)V	verified	parity:RenderManager	
 RenderManager.func_851_a(DDD)D	verified	parity:RenderManager	

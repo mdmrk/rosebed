@@ -51,18 +51,10 @@ const GL11 = struct {
 
 const RenderHelper = @import("RenderHelper.zig");
 
-// TODO(port: render-items)
-const RenderItem = struct {
-    fn renderItemIntoGUI(_: *RenderItem, _: *Gui.FontRenderer, _: *Minecraft.RenderEngine, _: ?*ItemStack, _: i32, _: i32) void {
-        @panic("TODO(port: render-items)");
-    }
-    fn renderItemOverlayIntoGUI(_: *RenderItem, _: *Gui.FontRenderer, _: *Minecraft.RenderEngine, _: ?*ItemStack, _: i32, _: i32) void {
-        @panic("TODO(port: render-items)");
-    }
-};
+const RenderItem = @import("RenderItem.zig");
 
 /// java: GuiContainer.<clinit>()V
-var item_renderer: RenderItem = .{};
+var item_renderer: RenderItem = .init();
 
 // What String.trim strips.
 const trim_chars = blk: {

@@ -75,6 +75,8 @@ font_display_lists: i32 = 0,
 buffer: nio.IntBuffer = .{ .data = &.{}, .limit = 0 },
 // Lets a test stand its own font in, as a Java subclass overriding getStringWidth would.
 measure: ?*const fn ([]const u8) i32 = null,
+// The same for renderString.
+draw: ?*const fn ([]const u8, i32, i32, i32, bool) void = null,
 
 /// java: FontRenderer.<init>(LGameSettings;Ljava/lang/String;LRenderEngine;)V
 pub fn init(gpa: std.mem.Allocator, settings: *const GameSettings, path: []const u8, engine: *RenderEngine) !FontRenderer {
@@ -225,6 +227,7 @@ fn put(self: *FontRenderer, list: i32) void {
 
 /// java: FontRenderer.renderString(Ljava/lang/String;IIIZ)V
 pub fn renderString(self: *FontRenderer, var1: []const u8, var2: i32, var3: i32, color: i32, var5: bool) void {
+    if (self.draw) |draw| return draw(var1, var2, var3, color, var5);
     var var4 = color;
     if (var5) {
         const alpha = var4 & -16777216;

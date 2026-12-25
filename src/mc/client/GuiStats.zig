@@ -50,15 +50,10 @@ const Tessellator = @import("Tessellator.zig");
 
 const RenderHelper = @import("RenderHelper.zig");
 
-// TODO(port: render-items)
-const RenderItem = struct {
-    fn drawItemIntoGui(_: *RenderItem, _: *Gui.FontRenderer, _: *Minecraft.RenderEngine, _: i32, _: i32, _: i32, _: i32, _: i32) void {
-        @panic("TODO(port: render-items)");
-    }
-};
+const RenderItem = @import("RenderItem.zig");
 
 /// java: GuiStats.<clinit>()V
-var field_27153_j: RenderItem = .{};
+var field_27153_j: RenderItem = .init();
 
 base: GuiScreen,
 field_27152_a: *GuiScreen,

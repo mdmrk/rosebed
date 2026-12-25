@@ -23,6 +23,9 @@ const RenderFish = @import("RenderFish.zig");
 const RenderLightningBolt = @import("RenderLightningBolt.zig");
 const RenderMinecart = @import("RenderMinecart.zig");
 const RenderTNTPrimed = @import("RenderTNTPrimed.zig");
+const RenderLiving = @import("RenderLiving.zig");
+const RenderItem = @import("RenderItem.zig");
+const ModelBiped = @import("ModelBiped.zig");
 
 const RenderManager = @This();
 
@@ -73,8 +76,9 @@ pub fn init(self: *RenderManager, gpa: std.mem.Allocator) void {
     // TODO(port: render-8) RenderSpider, RenderPig, RenderSheep, RenderCow, RenderWolf, RenderChicken,
     // RenderCreeper, RenderBiped (twice), RenderSlime, RenderPlayer, RenderGiantZombie, RenderGhast, RenderSquid
     for ([_]Entity.Kind{ .spider, .pig, .sheep, .cow, .wolf, .chicken, .creeper, .skeleton, .zombie, .slime, .player, .giant_zombie, .ghast, .squid }) |k| map.set(k, self.create(Render.init()));
-    // TODO(port: render-items) RenderLiving
-    map.set(.living, self.create(Render.init()));
+    const biped = a.create(ModelBiped) catch @panic("OOM");
+    biped.* = ModelBiped.init(a);
+    map.set(.living, self.create(RenderLiving.init(&biped.base, 0.5)));
     map.set(.plain, self.create(RenderEntity.init()));
     // TODO(port: render-7) RenderPainting
     map.set(.painting, self.create(Render.init()));
@@ -82,8 +86,7 @@ pub fn init(self: *RenderManager, gpa: std.mem.Allocator) void {
     // TODO(port: render-7) RenderSnowball, for the snowball and the egg
     for ([_]Entity.Kind{ .snowball, .egg }) |k| map.set(k, self.create(Render.init()));
     map.set(.fireball, self.create(RenderFireball.init()));
-    // TODO(port: render-items) RenderItem
-    map.set(.item, self.create(Render.init()));
+    map.set(.item, self.create(RenderItem.init()));
     map.set(.tnt_primed, self.create(RenderTNTPrimed.init()));
     map.set(.falling_sand, self.create(RenderFallingSand.init()));
     map.set(.minecart, self.create(RenderMinecart.init(a)));

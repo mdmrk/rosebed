@@ -76,15 +76,7 @@ const Tessellator = @import("Tessellator.zig");
 
 const RenderHelper = @import("RenderHelper.zig");
 
-// TODO(port: render-items)
-const RenderItem = struct {
-    fn renderItemIntoGUI(_: *RenderItem, _: *Gui.FontRenderer, _: *Minecraft.RenderEngine, _: *ItemStack, _: i32, _: i32) void {
-        @panic("TODO(port: render-items)");
-    }
-    fn renderItemOverlayIntoGUI(_: *RenderItem, _: *Gui.FontRenderer, _: *Minecraft.RenderEngine, _: *ItemStack, _: i32, _: i32) void {
-        @panic("TODO(port: render-items)");
-    }
-};
+const RenderItem = @import("RenderItem.zig");
 
 // The JVM heap figures of the debug screen; there is no JVM, so the platform fills them in.
 pub const Runtime = struct {
@@ -98,7 +90,7 @@ pub var runtime: Runtime = .{};
 pub var render_override: ?*const fn (f32, bool, i32, i32) void = null;
 
 /// java: GuiIngame.<clinit>()V
-var item_renderer: RenderItem = .{};
+var item_renderer: RenderItem = .init();
 
 base: Gui = .{ .kind = .ingame },
 chat_message_list: std.ArrayList(ChatLine) = .empty,

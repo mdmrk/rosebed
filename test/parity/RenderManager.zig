@@ -46,6 +46,7 @@ fn glSink(call: Render.GL11.Call) void {
         .color3f => |v| triple('c', v),
         .color4f => |v| quad('C', v),
         .blend_func => |v| print("B{d} {d};", .{ v[0], v[1] }),
+        .depth_func => unreachable,
         .depth_mask => |v| print("M{d};", .{@intFromBool(v)}),
         .normal3f => |v| triple('n', v),
     }
@@ -163,6 +164,8 @@ const ported = [_]struct { name: []const u8, kind: Render.Kind }{
     .{ .name = "RenderFish", .kind = .render_fish },
     .{ .name = "RenderMinecart", .kind = .render_minecart },
     .{ .name = "RenderTNTPrimed", .kind = .render_tnt_primed },
+    .{ .name = "RenderLiving", .kind = .render_living },
+    .{ .name = "RenderItem", .kind = .render_item },
 };
 
 const Entities = struct {
