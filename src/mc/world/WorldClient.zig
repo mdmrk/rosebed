@@ -4,8 +4,6 @@ const java = @import("java");
 const oop = java.oop;
 
 const Entity = @import("../entity/Entity.zig");
-const MapStorage = @import("../mapdata/MapStorage.zig");
-const Packet = @import("../net/Packet.zig");
 const Packet255KickDisconnect = @import("../net/Packet255KickDisconnect.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
 const MCHash = @import("../util/MCHash.zig");
@@ -20,13 +18,7 @@ const WorldClient = @This();
 
 pub const Base = World;
 
-// TODO(port: NetClientHandler)
-pub const NetClientHandler = struct {
-    field_28118_b: *MapStorage,
-    processReadPackets: *const fn (*NetClientHandler) anyerror!void,
-    // Takes the reference to the packet.
-    func_28117_a: *const fn (*NetClientHandler, *Packet) void,
-};
+pub const NetClientHandler = @import("../net/NetClientHandler.zig");
 
 const EntityContext = struct {
     pub fn hashCode(k: *Entity) i32 {
@@ -110,7 +102,7 @@ pub fn tick(self: *WorldClient) anyerror!void {
         }
     }
 
-    try self.send_queue.processReadPackets(self.send_queue);
+    try self.send_queue.processReadPackets();
 
     var i: usize = 0;
     while (i < self.field_1057_z.items.len) {
@@ -312,7 +304,7 @@ pub fn func_714_c(self: *WorldClient, x: i32, y: i32, z: i32, id: i32, meta: i32
 /// java: WorldClient.sendQuittingDisconnectingPacket()V
 pub fn sendQuittingDisconnectingPacket(self: *WorldClient) void {
     const packet = Packet255KickDisconnect.initReason(self.base.gpa, "Quitting") catch @panic("OOM");
-    self.send_queue.func_28117_a(self.send_queue, &packet.base);
+    self.send_queue.func_28117_a(&packet.base);
 }
 
 /// java: WorldClient.updateWeather()V

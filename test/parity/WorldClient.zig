@@ -23,7 +23,7 @@ const Harness = struct {
     fn create(seed: i64, dimension: i32) !*Harness {
         const self = try gpa.create(Harness);
         self.* = .{
-            .handler = .{ .field_28118_b = undefined, .processReadPackets = processReadPackets, .func_28117_a = send },
+            .handler = .{ .gpa = gpa, .io = std.testing.io, .mc = undefined, .net_manager = undefined, .rand = .init(0), .field_28118_b = undefined, .overrides = &.{ .processReadPackets = processReadPackets, .func_28117_a = send } },
             .storage = .init(gpa, std.testing.io, null),
             .log = .init(gpa),
         };

@@ -367,7 +367,7 @@ const EntityPlayerSP = struct {
     fn setMovementInput(_: *EntityPlayer, _: MovementInputFromOptions) void {}
     fn func_6420_o(_: *EntityPlayer) void {}
 };
-pub const NetClientHandler = @import("../world/WorldClient.zig").NetClientHandler;
+pub const NetClientHandler = @import("../net/NetClientHandler.zig");
 
 fn isControllerTest(controller: ?*PlayerController) bool {
     return if (controller) |c| c.kind == .controller_test else false;
@@ -614,7 +614,7 @@ pub fn getSaveLoader(self: *Minecraft) ?ISaveFormat {
 }
 
 // Java's new of a screen that is not ported.
-fn newScreen(self: *Minecraft, which: GuiScreen.Screen) *GuiScreen {
+pub fn newScreen(self: *Minecraft, which: GuiScreen.Screen) *GuiScreen {
     const screen = self.stub_screens.getPtr(which);
     screen.deinit(self.gpa);
     screen.* = .init();

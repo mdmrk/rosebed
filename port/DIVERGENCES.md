@@ -83,3 +83,6 @@ difference on purpose, and say why and where it lives.
   numeric, as for an accepted socket whose host name was never resolved.
 - `GuiIngame` (GuiIngame): the memory lines of the debug screen read `GuiIngame.runtime`, which the
   platform fills in; there is no JVM heap to ask.
+- `NetClientHandler` (NetClientHandler): the session check of `joinserver.jsp` on minecraft.net is not made,
+  so no session id leaves the game. `join_server` fails unless an application installs one, which shows
+  "Internal client error".

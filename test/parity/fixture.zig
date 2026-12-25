@@ -74,6 +74,9 @@ pub fn parse(comptime T: type, tok: []const u8) T {
     std.debug.assert(tok.len >= 2 and tok[1] == ':');
     const v = tok[2..];
     return switch (T) {
+        // Java writes a byte or a short with `i`.
+        i8 => std.fmt.parseInt(i8, v, 10) catch unreachable,
+        i16 => std.fmt.parseInt(i16, v, 10) catch unreachable,
         i32 => std.fmt.parseInt(i32, v, 10) catch unreachable,
         i64 => std.fmt.parseInt(i64, v, 10) catch unreachable,
         u16 => std.fmt.parseInt(u16, v, 10) catch unreachable,
