@@ -109,6 +109,8 @@ the workflow in PORTING.md §6. Driver: `tools/port-loop.sh` (one fresh Claude s
 unit; see that file). Then `next --verify` passes add fixtures and traces to `ported` units.
 
 ### Phase 2: cutover, one vertical slice at a time
+**Done on 2026-12-25** in one step: `src/app` runs `src/mc`, and the legacy code is gone. The plan was:
+
 The game must build and run at every commit. Swap consumers to `mc`, then delete the legacy code:
 1. worldgen + chunk + storage → the renderer and server read `mc` chunks
 2. world tick, blocks, fluids, redstone, pistons, lighting

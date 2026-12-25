@@ -33,9 +33,9 @@ tools/port-brief.sh <unit>       # the dossier a porting session works from
 ```
 
 ## Rules that bite
-- Legacy modules (`src/game`, `src/world`, `src/render`, `src/client`, `src/server`, …) were
-  written by eye. **They are not a reference for behaviour.** Port from the Java. They are
-  retired at cutover (PLAN.md, phase 2).
+- The game is `src/mc` + `src/java`; `src/app` is only the platform (SDL3 window, input, sound and
+  the two entry points). The pre-port code was deleted on 2026-12-25; the local tag
+  `codigo-antiguo` still has it. It is not a reference for behaviour.
 - Every ported function carries `/// java: Class.method(desc)`. `zig build port -- check` must
   pass before anything is committed.
 - A failing parity test means the Zig is wrong. Never edit a fixture to make it pass.

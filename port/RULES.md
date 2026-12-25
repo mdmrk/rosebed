@@ -6,8 +6,7 @@ when this page does not settle a question.
 ## Translation
 - One Java method → one Zig function, statements in the same order, same evaluation order,
   same short-circuiting. Put `/// java: Class.method(desc)` right above it; the exact ids are
-  in the dossier's method list. Keep b1.7.3 bugs. Never port from legacy rosebed code
-  (`src/game`, `src/world`, …), only from the Java.
+  in the dossier's method list. Keep b1.7.3 bugs. Port only from the Java.
 - File: `src/mc/<folder>/<Class>.zig`, one class per file, `const Class = @This();`. Fields
   snake_case, functions camelCase, Java names otherwise (MCP names; an unnamed `func_123_a`
   gets a descriptive name, the marker keeps the id).

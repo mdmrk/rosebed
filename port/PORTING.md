@@ -97,8 +97,7 @@ src/mc/        the port: one file per Java class, named after the class
   server/      MinecraftServer, WorldServer, EntityTracker, NetServerHandler…           (11)
   client/      Minecraft (logic), WorldClient, PlayerController*, NetClientHandler, Gui* logic (12)
   render/      RenderBlocks geometry, models, particles, EntityRenderer maths…          (13)
-src/<legacy>   pre-port rosebed modules (game, world, render, client, server, …): consumers
-               of `mc`, retired subsystem by subsystem (PLAN.md, phase 3 "cutover")
+src/app/       the platform: SDL3 window, input, sound and the two entry points
 test/parity/   parity tests + fixtures/ (recorded from the real game, committed)
 test/scenario/ deterministic multi-tick scenarios compared by trace (phase 0 work)
 tools/port.zig the tracker
