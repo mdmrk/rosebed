@@ -3,6 +3,7 @@ const std = @import("std");
 const java = @import("java");
 const oop = java.oop;
 
+const ModelBed = @import("../client/ModelBed.zig");
 const Items = @import("../item/Items.zig");
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const ChunkPosition = @import("../util/ChunkPosition.zig");
@@ -25,9 +26,6 @@ const ChunkPositionContext = struct {
         return a.equals(b);
     }
 };
-
-// TODO(port: BlockRedstoneWire): ModelBed is not ported; this is its field_22279_b.
-const model_bed_field_22279_b = [_]i32{ 2, 3, 0, 1 };
 
 base: Block,
 wires_provide_power: bool,
@@ -401,6 +399,6 @@ pub fn isPowerProviderOrWire(access: IBlockAccess, x: i32, y: i32, z: i32, direc
         return false;
     } else {
         const meta = access.getBlockMetadata(x, y, z);
-        return direction == model_bed_field_22279_b[@intCast(meta & 3)];
+        return direction == ModelBed.field_22279_b[@intCast(meta & 3)];
     }
 }

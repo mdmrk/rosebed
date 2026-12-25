@@ -1,6 +1,7 @@
 const java = @import("java");
 const oop = java.oop;
 
+const ModelBed = @import("../client/ModelBed.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const Items = @import("../item/Items.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
@@ -19,13 +20,7 @@ base: Block,
 /// java: BlockBed.<clinit>()V
 pub const head_block_to_foot_block_map = [4][2]i32{ .{ 0, 1 }, .{ -1, 0 }, .{ 0, -1 }, .{ 1, 0 } };
 
-// TODO(port: models) ModelBed.bedDirection.
-const bed_direction = [4][6]i32{
-    .{ 1, 0, 3, 2, 5, 4 },
-    .{ 1, 0, 5, 4, 2, 3 },
-    .{ 1, 0, 2, 3, 4, 5 },
-    .{ 1, 0, 4, 5, 3, 2 },
-};
+const bed_direction = ModelBed.bed_direction;
 
 /// java: BlockBed.<init>(I)V
 pub fn init(self: *BlockBed, kind: Block.Kind, id: i32) void {

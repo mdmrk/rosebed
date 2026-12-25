@@ -6,9 +6,13 @@ const nio = java.nio;
 const GLAllocation = @This();
 
 // TODO(port: GL11)
-const GL11 = struct {
-    fn glGenLists(_: i32) i32 {
-        @panic("TODO(port: GL11)");
+pub const GL11 = struct {
+    // Names the lists until there is a GL context to ask.
+    pub var gen_lists: ?*const fn (i32) i32 = null;
+
+    fn glGenLists(count: i32) i32 {
+        const f = gen_lists orelse @panic("TODO(port: GL11)");
+        return f(count);
     }
     fn glGenTextures(_: *nio.IntBuffer) void {
         @panic("TODO(port: GL11)");

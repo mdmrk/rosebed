@@ -1429,6 +1429,28 @@ MinecraftServer.logWarning(Ljava/lang/String;)V	verified	parity:MinecraftServer
 MinecraftServer.outputPercentRemaining(Ljava/lang/String;I)V	verified	parity:MinecraftServer	
 MinecraftServer.saveServerWorld()V	verified	parity:MinecraftServer	
 MinecraftServer.stopServer()V	verified	parity:MinecraftServer	
+ModelBase	verified	parity:Models	
+ModelBase.setLivingAnimations(LEntityLiving;FFF)V	ported	-	
+ModelBed	verified	parity:Models	
+ModelBed.<init>()V	ported	-	
+ModelBiped	verified	parity:Models	
+ModelBoat	verified	parity:Models	
+ModelChicken	verified	parity:Models	
+ModelCow	verified	parity:Models	
+ModelCreeper	verified	parity:Models	
+ModelGhast	verified	parity:Models	
+ModelMinecart	verified	parity:Models	
+ModelPig	verified	parity:Models	
+ModelQuadruped	verified	parity:Models	
+ModelRenderer	verified	parity:Models	
+ModelSheep1	verified	parity:Models	
+ModelSheep2	verified	parity:Models	
+ModelSkeleton	verified	parity:Models	
+ModelSlime	verified	parity:Models	
+ModelSpider	verified	parity:Models	
+ModelSquid	verified	parity:Models	
+ModelWolf	verified	parity:Models	
+ModelZombie	verified	parity:Models	
 MouseFilter	verified	parity:MouseFilter	
 MouseHelper	ported	-	
 MovementInput	ported	-	
@@ -1647,6 +1669,7 @@ PlayerNBTManager.<init>(Ljava/io/File;Ljava/lang/String;Z)V	verified	parity:Play
 PlayerNBTManager.func_22090_d()LIPlayerFileData;	verified	parity:PlayerNBTManager	
 PlayerNBTManager.func_22098_f()V	replaced	-	same body as SaveHandler.func_22154_d, run by the shared SaveHandler.init
 PlayerNBTManager.getPlayerData(Ljava/lang/String;)LNBTTagCompound;	verified	parity:PlayerNBTManager	
+PositionTextureVertex	verified	parity:Models	
 PropertyManager.<clinit>()V	na	-	only creates the java.util.logging Logger; std.log
 PropertyManager.<init>(Ljava/io/File;)V	verified	parity:PropertyManager	
 PropertyManager.generateNewProperties()V	verified	parity:PropertyManager	
@@ -1865,6 +1888,7 @@ TexturePackList.<init>(LMinecraft;Ljava/io/File;)V	verified	parity:TexturePackLi
 TexturePackList.availableTexturePacks()Ljava/util/List;	verified	parity:TexturePackList	
 TexturePackList.setTexturePack(LTexturePackBase;)Z	verified	parity:TexturePackList	
 TexturePackList.updateAvaliableTexturePacks()V	verified	parity:TexturePackList	
+TexturedQuad	verified	parity:Models	
 ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadCloseConnection	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadCommandReader	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)

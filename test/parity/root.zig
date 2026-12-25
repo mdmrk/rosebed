@@ -95,6 +95,7 @@ test {
     _ = @import("MetadataChunkBlock.zig");
     _ = @import("Minecraft.zig");
     _ = @import("MinecraftServer.zig");
+    _ = @import("Models.zig");
     _ = @import("MouseFilter.zig");
     _ = @import("MovementInputFromOptions.zig");
     _ = @import("MovingObjectPosition.zig");
