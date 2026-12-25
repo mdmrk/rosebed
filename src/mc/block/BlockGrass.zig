@@ -6,6 +6,7 @@ const World = @import("../world/World.zig");
 const Block = @import("Block.zig");
 const Blocks = @import("Blocks.zig");
 const Material = @import("Material.zig");
+const ColorizerGrass = @import("../world/ColorizerGrass.zig");
 
 const BlockGrass = @This();
 
@@ -25,10 +26,7 @@ pub fn colorMultiplier(_: *BlockGrass, access: IBlockAccess, x: i32, _: i32, z: 
     _ = oop.virtual(IBlockAccess.WorldChunkManager, "getBiomes", access.getWorldChunkManager(), .{ x, z, 1, 1 });
     const temperature = access.getWorldChunkManager().temperature[0];
     const humidity = access.getWorldChunkManager().humidity[0];
-    // TODO(port: render-1) return ColorizerGrass.getGrassColor(temperature, humidity)
-    _ = temperature;
-    _ = humidity;
-    return 0;
+    return ColorizerGrass.getGrassColor(temperature, humidity);
 }
 
 /// java: BlockGrass.getBlockTexture(LIBlockAccess;IIII)I

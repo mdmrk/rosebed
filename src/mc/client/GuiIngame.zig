@@ -85,15 +85,7 @@ const Tessellator = struct {
     }
 };
 
-// TODO(port: render-1)
-const RenderHelper = struct {
-    fn disableStandardItemLighting() void {
-        @panic("TODO(port: render-1)");
-    }
-    fn enableStandardItemLighting() void {
-        @panic("TODO(port: render-1)");
-    }
-};
+const RenderHelper = @import("RenderHelper.zig");
 
 // TODO(port: render-items)
 const RenderItem = struct {

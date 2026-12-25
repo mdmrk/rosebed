@@ -8,6 +8,7 @@ pub const IntegerContext = hash_map.IntegerContext;
 pub const StringContext = hash_map.StringContext;
 pub const int = @import("int.zig");
 pub const Math = @import("Math.zig");
+pub const nio = @import("nio.zig");
 pub const oop = @import("oop.zig");
 pub const Properties = @import("Properties.zig");
 pub const Random = @import("Random.zig");
@@ -23,6 +24,7 @@ test {
     _ = oop;
     _ = Random;
     _ = Math;
+    _ = nio;
     _ = StrictMath;
     _ = int;
     _ = string;

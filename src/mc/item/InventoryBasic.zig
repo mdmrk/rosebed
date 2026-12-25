@@ -5,11 +5,7 @@ const ItemStack = @import("ItemStack.zig");
 
 const InventoryBasic = @This();
 
-// TODO(port: render-1)
-pub const IInvBasic = struct {
-    ptr: *anyopaque,
-    func_20134_a: *const fn (*anyopaque, *InventoryBasic) void,
-};
+pub const IInvBasic = @import("IInvBasic.zig");
 
 gpa: std.mem.Allocator,
 inventory_title: []const u8,
@@ -88,7 +84,7 @@ pub fn onInventoryChanged(self: *InventoryBasic) void {
         var i: usize = 0;
         while (i < self.field_20073_d.?.items.len) : (i += 1) {
             const listener = self.field_20073_d.?.items[i];
-            listener.func_20134_a(listener.ptr, self);
+            listener.func_20134_a(self);
         }
     }
 }

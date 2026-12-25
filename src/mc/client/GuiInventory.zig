@@ -45,15 +45,7 @@ const GL11 = struct {
     }
 };
 
-// TODO(port: render-1)
-const RenderHelper = struct {
-    fn disableStandardItemLighting() void {
-        @panic("TODO(port: render-1)");
-    }
-    fn enableStandardItemLighting() void {
-        @panic("TODO(port: render-1)");
-    }
-};
+const RenderHelper = @import("RenderHelper.zig");
 
 // TODO(port: render-5)
 const RenderManager = struct {

@@ -5,6 +5,7 @@ const IBlockAccess = @import("../world/IBlockAccess.zig");
 const BlockFlower = @import("BlockFlower.zig");
 const Block = @import("Block.zig");
 const Items = @import("../item/Items.zig");
+const ColorizerGrass = @import("../world/ColorizerGrass.zig");
 
 const BlockTallGrass = @This();
 
@@ -36,16 +37,11 @@ pub fn colorMultiplier(_: *BlockTallGrass, access: IBlockAccess, x: i32, y: i32,
         var hash: i64 = @as(i64, x *% 3129871 +% z *% 6129781 +% y);
         hash = hash *% hash *% 42317861 +% hash *% 11;
         const nx: i32 = @truncate(@as(i64, x) + (hash >> 14 & 31));
-        const ny: i32 = @truncate(@as(i64, y) + (hash >> 19 & 31));
         const nz: i32 = @truncate(@as(i64, z) + (hash >> 24 & 31));
         _ = oop.virtual(IBlockAccess.WorldChunkManager, "getBiomes", access.getWorldChunkManager(), .{ nx, nz, 1, 1 });
         const temperature = access.getWorldChunkManager().temperature[0];
         const humidity = access.getWorldChunkManager().humidity[0];
-        // TODO(port: render-1) return ColorizerGrass.getGrassColor(temperature, humidity)
-        _ = temperature;
-        _ = humidity;
-        _ = ny;
-        return 16777215;
+        return ColorizerGrass.getGrassColor(temperature, humidity);
     }
 }
 

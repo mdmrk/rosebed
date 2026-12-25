@@ -281,13 +281,10 @@ const Tessellator = struct {
     fn draw() void {}
 };
 
-// TODO(port: render-1) ColorizerWater, ColorizerGrass, ColorizerFoliage palettes and GLAllocation
-const Colorizers = struct {
-    fn load(_: *RenderEngine, _: []const u8) void {}
-};
-const GLAllocation = struct {
-    fn deleteTexturesAndDisplayLists() void {}
-};
+const ColorizerFoliage = @import("../world/ColorizerFoliage.zig");
+const ColorizerGrass = @import("../world/ColorizerGrass.zig");
+const ColorizerWater = @import("../world/ColorizerWater.zig");
+const GLAllocation = @import("GLAllocation.zig");
 
 // TODO(port: WorldRenderer)
 pub const WorldRenderer = struct {
@@ -346,6 +343,14 @@ pub const RenderGlobal = struct {
 // TODO(port: RenderEngine) only the calls the ported classes make
 pub const RenderEngine = struct {
     refresh_textures_calls: i32 = 0,
+
+    // TODO(port: RenderEngine) read the palette image; until then the colours stay black.
+    pub fn func_28149_a(_: *RenderEngine, _: []const u8) []const i32 {
+        const black = struct {
+            const colors: [65536]i32 = @splat(0);
+        };
+        return &black.colors;
+    }
 
     pub const TextureFX = enum { lava, water, portal, compass, watch, water_flow, lava_flow, flames_0, flames_1 };
 
@@ -529,9 +534,9 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.texture_pack_list = try TexturePackList.init(self.gpa, self.io, self, self.mc_data_dir);
     self.render_engine = .{};
     self.font_renderer = .{};
-    Colorizers.load(&self.render_engine, "/misc/watercolor.png");
-    Colorizers.load(&self.render_engine, "/misc/grasscolor.png");
-    Colorizers.load(&self.render_engine, "/misc/foliagecolor.png");
+    ColorizerWater.func_28182_a(self.render_engine.func_28149_a("/misc/watercolor.png"));
+    ColorizerGrass.func_28181_a(self.render_engine.func_28149_a("/misc/grasscolor.png"));
+    ColorizerFoliage.func_28152_a(self.render_engine.func_28149_a("/misc/foliagecolor.png"));
     self.entity_renderer = .{};
     // TODO(port: render-5) RenderManager.instance.itemRenderer = new ItemRenderer(this)
     self.stat_file_writer = try StatFileWriter.init(self.gpa, self.io, self.session.?, self.mc_data_dir);
@@ -893,7 +898,7 @@ pub fn shutdownMinecraftApplet(self: *Minecraft) void {
     if (self.download_resources_thread) |*thread| thread.closeMinecraft();
     std.log.info("Stopping!", .{});
     self.changeWorld1(null) catch {};
-    GLAllocation.deleteTexturesAndDisplayLists();
+    GLAllocation.deleteTexturesAndDisplayLists(self.gpa) catch {};
     self.snd_manager.closeMinecraft();
     lwjgl.mouseDestroy();
     lwjgl.keyboardDestroy();

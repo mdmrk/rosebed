@@ -651,7 +651,21 @@ ChunkProviderServer	verified	parity:ChunkProviderServer
 ChunkProviderSky	verified	parity:ChunkProviderSky	
 ChunkProviderSky.prepareChunk(II)LChunk;	ported	-	
 ChunkProviderSky.provideChunk(II)LChunk;	ported	-	
+ClippingHelper	ported	-	
+ClippingHelper.isBoxInFrustum(DDDDDD)Z	verified	parity:RenderMath	
+ClippingHelperImpl	ported	-	
+ClippingHelperImpl.normalize([[FI)V	verified	parity:RenderMath	
 CodecMus	na	-	platform/JVM plumbing with no gameplay behaviour
+ColorizerFoliage	ported	-	
+ColorizerFoliage.func_28152_a([I)V	verified	parity:RenderMath	
+ColorizerFoliage.func_31073_c()I	verified	parity:RenderMath	
+ColorizerFoliage.getFoliageColor(DD)I	verified	parity:RenderMath	
+ColorizerFoliage.getFoliageColorBirch()I	verified	parity:RenderMath	
+ColorizerFoliage.getFoliageColorPine()I	verified	parity:RenderMath	
+ColorizerGrass	ported	-	
+ColorizerGrass.func_28181_a([I)V	verified	parity:RenderMath	
+ColorizerGrass.getGrassColor(DD)I	verified	parity:RenderMath	
+ColorizerWater	ported	-	
 CompressedStreamTools	verified	parity:CompressedStreamTools	
 CompressedStreamTools.<init>()V	na	-	empty constructor, static class
 ConsoleCommandHandler	verified	parity:ConsoleCommandHandler	
@@ -922,7 +936,15 @@ EnumToolMaterial.values()[LEnumToolMaterial;	verified	fixture:Enums
 Explosion.<init>(LWorld;LEntity;DDDF)V	verified	parity:Explosion	
 Explosion.doExplosionA()V	verified	parity:Explosion	
 Explosion.doExplosionB(Z)V	verified	parity:Explosion	
+Frustrum	ported	-	
+Frustrum.isBoundingBoxInFrustum(LAxisAlignedBB;)Z	verified	parity:RenderMath	
+Frustrum.isBoxInFrustum(DDDDDD)Z	verified	parity:RenderMath	
+Frustrum.setPosition(DDD)V	verified	parity:RenderMath	
 FurnaceRecipes	verified	parity:CraftingManager	
+GLAllocation	ported	-	
+GLAllocation.createDirectByteBuffer(I)Ljava/nio/ByteBuffer;	verified	parity:RenderMath	
+GLAllocation.createDirectFloatBuffer(I)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	
+GLAllocation.createDirectIntBuffer(I)Ljava/nio/IntBuffer;	verified	parity:RenderMath	
 GameSettings	verified	parity:GameSettings	
 GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Gui	ported	-	
@@ -1176,10 +1198,12 @@ GuiWorldSlot.isSelected(I)Z	verified	parity:GuiSlot
 GuiYesNo	verified	parity:GuiDownloadTerrain	
 GuiYesNo.drawScreen(IIF)V	ported	-	
 IBlockAccess	ported	-	
+ICamera	ported	-	
 IChunkLoader	verified	parity:ChunkProvider	
 IChunkProvider	verified	parity:ChunkProvider	
 ICommandListener	ported	-	
 ICrafting	ported	-	
+IInvBasic	ported	-	
 IInventory	ported	-	
 IPlayerFileData	ported	-	
 IProgressUpdate	ported	-	abstract; fat-pointer interface
@@ -1668,6 +1692,15 @@ RegionFileCache.getChunkOutputStream(Ljava/io/File;II)Ljava/io/DataOutputStream;
 RegionFileCache.getSizeDelta(Ljava/io/File;II)I	verified	parity:RegionFile	
 RegionFileChunkBuffer.<init>(LRegionFile;II)V	verified	parity:RegionFile	
 RegionFileChunkBuffer.close()V	verified	parity:RegionFile	
+RenderHelper	ported	-	
+RenderHelper.func_1156_a(FFFF)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	
+RenderHelper.func_1157_a(DDDD)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	
+RenderList	ported	-	
+RenderList.<init>()V	verified	parity:RenderMath	
+RenderList.func_858_a(I)V	verified	parity:RenderMath	
+RenderList.func_859_b()V	verified	parity:RenderMath	
+RenderList.func_861_a(IIIDDD)V	verified	parity:RenderMath	
+RenderList.func_862_a(III)Z	verified	parity:RenderMath	
 SaveConverterMcRegion	verified	parity:SaveFormatOld	
 SaveFormatComparator	verified	parity:SaveFormatOld	
 SaveFormatOld	verified	parity:SaveFormatOld	
