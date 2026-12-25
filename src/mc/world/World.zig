@@ -2184,6 +2184,7 @@ fn isCreature(kind: Entity.Kind, class: CreatureClass) bool {
         .chicken, .cow, .sheep, .wolf, .pig => class == .entity_animal,
         .squid => class == .entity_water_mob,
         .creature, .flying, .lightning_bolt, .plain, .item, .falling_sand, .tnt_primed, .player, .player_mp, .player_sp, .player_client_mp, .other_player_mp, .boat, .fish, .living, .fireball, .arrow, .snowball, .egg, .minecart, .painting => false,
+        .fx, .bubble_fx, .digging_fx, .explode_fx, .flame_fx, .footstep_fx, .heart_fx, .lava_fx, .note_fx, .pickup_fx, .portal_fx, .rain_fx, .reddust_fx, .slime_fx, .smoke_fx, .snow_shovel_fx, .splash_fx => false,
     };
 }
 

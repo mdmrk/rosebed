@@ -19,6 +19,7 @@ const MathHelper = @import("../util/MathHelper.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
 const EntityLiving = @import("EntityLiving.zig");
+const EntityPickupFX = @import("EntityPickupFX.zig");
 const EntityPlayer = @import("EntityPlayer.zig");
 const InventoryPlayer = @import("InventoryPlayer.zig");
 
@@ -217,8 +218,9 @@ pub fn displayGUIDispenser(self: *EntityPlayerSP, dispenser: *TileEntityDispense
     self.display(self.mc.newDispenser(&self.base.inventory, dispenser) catch @panic("OOM"));
 }
 
-pub fn onItemPickup(_: *EntityPlayerSP, _: *Entity, _: i32) void {
-    // TODO(port: particles) effectRenderer.addEffect(new EntityPickupFX(theWorld, entity, this, -0.5F))
+/// java: EntityPlayerSP.onItemPickup(LEntity;I)V
+pub fn onItemPickup(self: *EntityPlayerSP, entity: *Entity, _: i32) void {
+    self.mc.effect_renderer.addEffect(EntityPickupFX.init(self.mc.the_world.?, entity, oop.cast(Entity, self), -0.5).base.handle());
 }
 
 /// java: EntityPlayerSP.getPlayerArmorValue()I

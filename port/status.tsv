@@ -743,6 +743,7 @@ EntityArrow	verified	parity:EntityArrow
 EntityArrow.onCollideWithPlayer(LEntityPlayer;)V	ported	-	
 EntityBoat	verified	parity:EntityObjects	
 EntityBoat.interact(LEntityPlayer;)Z	ported	-	
+EntityBubbleFX	verified	parity:Particles	
 EntityChicken	verified	parity:EntityMob	
 EntityClientPlayerMP	ported	-	
 EntityClientPlayerMP.<init>(LMinecraft;LWorld;LSession;LNetClientHandler;)V	verified	parity:EntityClientPlayerMP	
@@ -759,6 +760,7 @@ EntityClientPlayerMP.swingItem()V	verified	parity:EntityClientPlayerMP
 EntityCow	verified	parity:EntityMob	
 EntityCreature	verified	parity:EntityCreature	
 EntityCreeper	verified	parity:EntityCreeper	
+EntityDiggingFX	verified	parity:Particles	
 EntityEgg	ported	-	
 EntityEgg.<init>(LWorld;)V	verified	parity:EntitySnowball	
 EntityEgg.<init>(LWorld;DDD)V	verified	parity:EntitySnowball	
@@ -771,16 +773,24 @@ EntityEgg.readEntityFromNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball
 EntityEgg.setEggHeading(DDDFF)V	verified	parity:EntitySnowball	
 EntityEgg.setVelocity(DDD)V	verified	parity:EntitySnowball	
 EntityEgg.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
+EntityExplodeFX	verified	parity:Particles	
+EntityFX	verified	parity:Particles	
+EntityFX.readEntityFromNBT(LNBTTagCompound;)V	ported	-	
+EntityFX.writeEntityToNBT(LNBTTagCompound;)V	ported	-	
 EntityFallingSand	verified	parity:EntityObjects	
 EntityFallingSand.getWorld()LWorld;	ported	-	
 EntityFireball	verified	parity:EntityArrow	
 EntityFish	verified	parity:EntityFish	
+EntityFlameFX	verified	parity:Particles	
 EntityFlying	verified	parity:EntityCreature	
+EntityFootStepFX	verified	parity:Particles	
 EntityGhast	verified	parity:EntityMob	
 EntityGiantZombie	verified	parity:EntityMob	
+EntityHeartFX	verified	parity:Particles	
 EntityItem	verified	parity:EntityObjects	
 EntityItem.<init>(LWorld;)V	ported	-	
 EntityItem.onCollideWithPlayer(LEntityPlayer;)V	ported	-	
+EntityLavaFX	verified	parity:Particles	
 EntityLightningBolt	verified	parity:EntityCreature	
 EntityLightningBolt.readEntityFromNBT(LNBTTagCompound;)V	ported	-	
 EntityList	ported	-	
@@ -798,8 +808,10 @@ EntityLiving.playLivingSound()V	ported	-
 EntityMinecart	verified	parity:EntityMinecart	
 EntityMinecart.onInventoryChanged()V	ported	-	
 EntityMob	verified	parity:EntityMob	
+EntityNoteFX	verified	parity:Particles	
 EntityOtherPlayerMP	verified	parity:EntityOtherPlayerMP	
 EntityPainting	verified	parity:EntityPainting	
+EntityPickupFX	verified	parity:Particles	
 EntityPig	verified	parity:EntityCreeper	
 EntityPig.fall(F)V	ported	-	
 EntityPigZombie	verified	parity:EntityCreeper	
@@ -863,16 +875,22 @@ EntityPlayerSP.<init>(LMinecraft;LWorld;LSession;I)V	verified	parity:EntityClien
 EntityPlayerSP.closeScreen()V	verified	parity:EntityClientPlayerMP	
 EntityPlayerSP.isBlockTranslucent(III)Z	verified	parity:EntityClientPlayerMP	
 EntityPlayerSP.isSneaking()Z	verified	parity:EntityClientPlayerMP	
-EntityPlayerSP.onItemPickup(LEntity;I)V	blocked	-	EntityPickupFX (particles) not ported: the pickup effect is not added
+EntityPlayerSP.onItemPickup(LEntity;I)V	ported	-	EntityPickupFX (particles) not ported: the pickup effect is not added
 EntityPlayerSP.pushOutOfBlocks(DDD)Z	verified	parity:EntityClientPlayerMP	
 EntityPlayerSP.readEntityFromNBT(LNBTTagCompound;)V	verified	parity:EntityClientPlayerMP	
 EntityPlayerSP.setHealth(I)V	verified	parity:EntityClientPlayerMP	
 EntityPlayerSP.updatePlayerActionState()V	verified	parity:EntityClientPlayerMP	
 EntityPlayerSP.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntityClientPlayerMP	
+EntityPortalFX	verified	parity:Particles	
+EntityRainFX	verified	parity:Particles	
+EntityReddustFX	verified	parity:Particles	
 EntityRenderer	verified	parity:EntityRenderer	
 EntitySheep	verified	parity:EntityMob	
 EntitySkeleton	verified	parity:EntityCreeper	
 EntitySlime	verified	parity:EntityCreature	
+EntitySlimeFX	verified	parity:Particles	
+EntitySmokeFX	verified	parity:Particles	
+EntitySnowShovelFX	verified	parity:Particles	
 EntitySnowball	ported	-	
 EntitySnowball.<init>(LWorld;)V	verified	parity:EntitySnowball	
 EntitySnowball.<init>(LWorld;DDD)V	verified	parity:EntitySnowball	
@@ -887,6 +905,7 @@ EntitySnowball.setVelocity(DDD)V	verified	parity:EntitySnowball
 EntitySnowball.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntitySnowball	
 EntitySorter	verified	parity:EntitySorter	
 EntitySpider	verified	parity:EntityCreeper	
+EntitySplashFX	verified	parity:Particles	
 EntitySquid	verified	parity:EntityCreeper	
 EntityTNTPrimed	verified	parity:EntityCreature	
 EntityTracker	verified	parity:EntityTracker	

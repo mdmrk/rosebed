@@ -5,7 +5,8 @@ const mc = @import("mc");
 const fixture = @import("fixture.zig");
 
 const EffectRenderer = mc.EffectRenderer;
-const EntityFX = EffectRenderer.EntityFX;
+const Fx = EffectRenderer.Fx;
+const EntityFX = mc.EntityFX;
 const Block = mc.Block;
 
 const gpa = std.testing.allocator;
@@ -36,14 +37,14 @@ const Particle = struct {
     dead: bool = false,
     digging: bool = false,
 
-    fn create(layer: i32, life: i32, spawn_layer: i32) EntityFX {
+    fn create(layer: i32, life: i32, spawn_layer: i32) Fx {
         const p = gpa.create(Particle) catch @panic("OOM");
         p.* = .{ .id = ids, .layer = layer, .life = life, .spawn_layer = spawn_layer };
         ids += 1;
         return .{ .ptr = p, .vtable = &vtable };
     }
 
-    const vtable: EntityFX.VTable = .{
+    const vtable: Fx.VTable = .{
         .getFXLayer = getFXLayer,
         .onUpdate = onUpdate,
         .isDead = isDead,
@@ -81,7 +82,7 @@ const Particle = struct {
     }
 };
 
-fn newDiggingFX(a: EffectRenderer.DiggingFX) EntityFX {
+fn newDiggingFX(a: EffectRenderer.DiggingFX) Fx {
     const fx = Particle.create(1, 0, -1);
     Particle.of(fx.ptr).digging = true;
     print("d{x} {x} {x} {x} {x} {x} {d} {d} {d};", .{ d(a.x), d(a.y), d(a.z), d(a.motion_x), d(a.motion_y), d(a.motion_z), a.block.block_id, a.side, a.meta });

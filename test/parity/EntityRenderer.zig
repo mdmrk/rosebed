@@ -168,7 +168,7 @@ const effect_hooks: mc.EffectRenderer.Hooks = .{ .renderParticles = fxRender, .f
 
 var fx_byte: u8 = 0;
 
-const fx_vtable: mc.EffectRenderer.EntityFX.VTable = .{
+const fx_vtable: mc.EffectRenderer.Fx.VTable = .{
     .getFXLayer = fxLayer,
     .onUpdate = fxNothing,
     .isDead = fxDead,
@@ -185,12 +185,12 @@ fn fxDead(_: *anyopaque) bool {
 }
 fn fxDraw(_: *anyopaque, _: *mc.Tessellator, _: f32, _: f32, _: f32, _: f32, _: f32, _: f32) void {}
 
-fn smokeFx(a: Renderer.FxArgs) mc.EffectRenderer.EntityFX {
+fn smokeFx(a: Renderer.FxArgs) mc.EffectRenderer.Fx {
     note(.{ "smoke", a.x, a.y, a.z });
     return .{ .ptr = &fx_byte, .vtable = &fx_vtable };
 }
 
-fn rainFx(a: Renderer.FxArgs) mc.EffectRenderer.EntityFX {
+fn rainFx(a: Renderer.FxArgs) mc.EffectRenderer.Fx {
     note(.{ "rain", a.x, a.y, a.z });
     return .{ .ptr = &fx_byte, .vtable = &fx_vtable };
 }

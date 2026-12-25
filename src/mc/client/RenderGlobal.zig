@@ -14,6 +14,20 @@ const TileEntity = @import("../block/TileEntity.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EntityBubbleFX = @import("../entity/EntityBubbleFX.zig");
+const EntityExplodeFX = @import("../entity/EntityExplodeFX.zig");
+const EntityFX = @import("../entity/EntityFX.zig");
+const EntityFlameFX = @import("../entity/EntityFlameFX.zig");
+const EntityFootStepFX = @import("../entity/EntityFootStepFX.zig");
+const EntityHeartFX = @import("../entity/EntityHeartFX.zig");
+const EntityLavaFX = @import("../entity/EntityLavaFX.zig");
+const EntityNoteFX = @import("../entity/EntityNoteFX.zig");
+const EntityPortalFX = @import("../entity/EntityPortalFX.zig");
+const EntityReddustFX = @import("../entity/EntityReddustFX.zig");
+const EntitySlimeFX = @import("../entity/EntitySlimeFX.zig");
+const EntitySmokeFX = @import("../entity/EntitySmokeFX.zig");
+const EntitySnowShovelFX = @import("../entity/EntitySnowShovelFX.zig");
+const EntitySplashFX = @import("../entity/EntitySplashFX.zig");
 const Item = @import("../item/Item.zig");
 const ItemRecord = @import("../item/ItemRecord.zig");
 const ItemStack = @import("../item/ItemStack.zig");
@@ -189,7 +203,7 @@ fn renderManager(call: RenderManager.ManagerCall) void {
     }
 }
 
-// TODO(port: particles) the `new Entity...FX(...)` of spawnParticle; none is made until this is set.
+// What the `new Entity...FX(...)` of spawnParticle takes.
 pub const Particle = struct {
     class: Class,
     engine: ?*RenderEngine = null,
@@ -205,7 +219,29 @@ pub const Particle = struct {
 
     pub const Class = enum { bubble, smoke, note, portal, explode, flame, lava, footstep, splash, reddust, slime, snow_shovel, heart };
 };
-pub var new_particle: ?*const fn (Particle) EffectRenderer.EntityFX = null;
+// Lets a test stand in for the particle classes.
+pub var new_particle: ?*const fn (Particle) EffectRenderer.Fx = null;
+
+fn newParticle(p: Particle) EffectRenderer.Fx {
+    if (new_particle) |make| return make(p);
+    const w = p.world.?;
+    const fx: *EntityFX = switch (p.class) {
+        .bubble => &EntityBubbleFX.init(w, p.x, p.y, p.z, p.vx, p.vy, p.vz).base,
+        .smoke => &EntitySmokeFX.initScaled(w, p.x, p.y, p.z, p.vx, p.vy, p.vz, p.scale orelse 1.0).base,
+        .note => &EntityNoteFX.init(w, p.x, p.y, p.z, p.vx, p.vy, p.vz).base,
+        .portal => &EntityPortalFX.init(w, p.x, p.y, p.z, p.vx, p.vy, p.vz).base,
+        .explode => &EntityExplodeFX.init(w, p.x, p.y, p.z, p.vx, p.vy, p.vz).base,
+        .flame => &EntityFlameFX.init(w, p.x, p.y, p.z, p.vx, p.vy, p.vz).base,
+        .lava => &EntityLavaFX.init(w, p.x, p.y, p.z).base,
+        .footstep => &EntityFootStepFX.init(p.engine.?, w, p.x, p.y, p.z).base,
+        .splash => &EntitySplashFX.init(w, p.x, p.y, p.z, p.vx, p.vy, p.vz).base.base,
+        .reddust => &EntityReddustFX.init(w, p.x, p.y, p.z, @floatCast(p.vx), @floatCast(p.vy), @floatCast(p.vz)).base,
+        .slime => &EntitySlimeFX.init(w, p.x, p.y, p.z, p.item.?).base,
+        .snow_shovel => &EntitySnowShovelFX.init(w, p.x, p.y, p.z, p.vx, p.vy, p.vz).base,
+        .heart => &EntityHeartFX.init(w, p.x, p.y, p.z, p.vx, p.vy, p.vz).base,
+    };
+    return fx.handle();
+}
 
 // Lets a test stand in for the class, as a Java subclass would.
 pub const Call = union(enum) {
@@ -1659,10 +1695,9 @@ pub fn spawnParticle(self: *RenderGlobal, var1: []const u8, var2: f64, var4: f64
 }
 
 fn addParticle(self: *RenderGlobal, particle: Particle, class: Particle.Class) void {
-    const make = new_particle orelse return;
     var p = particle;
     p.class = class;
-    self.mc.effect_renderer.addEffect(make(p));
+    self.mc.effect_renderer.addEffect(newParticle(p));
 }
 
 /// java: RenderGlobal.obtainEntitySkin(LEntity;)V

@@ -194,10 +194,10 @@ fn fxDead(_: *anyopaque) bool {
 fn fxRender(_: *anyopaque, _: *Tessellator, _: f32, _: f32, _: f32, _: f32, _: f32, _: f32) void {}
 fn fxDestroy(_: *anyopaque) void {}
 
-const fx_vtable: mc.EffectRenderer.EntityFX.VTable = .{ .getFXLayer = fxLayer, .onUpdate = fxUpdate, .isDead = fxDead, .renderParticle = fxRender, .destroy = fxDestroy };
+const fx_vtable: mc.EffectRenderer.Fx.VTable = .{ .getFXLayer = fxLayer, .onUpdate = fxUpdate, .isDead = fxDead, .renderParticle = fxRender, .destroy = fxDestroy };
 var fx_object: u8 = 0;
 
-fn newParticle(p: RenderGlobal.Particle) mc.EffectRenderer.EntityFX {
+fn newParticle(p: RenderGlobal.Particle) mc.EffectRenderer.Fx {
     print("fx {t}", .{p.class});
     doubles(&.{ p.x, p.y, p.z });
     switch (p.class) {

@@ -25,6 +25,7 @@ const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityMinecart = @import("../entity/EntityMinecart.zig");
 const EntityPainting = @import("../entity/EntityPainting.zig");
 const EntityOtherPlayerMP = @import("../entity/EntityOtherPlayerMP.zig");
+const EntityPickupFX = @import("../entity/EntityPickupFX.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const EntityPlayerSP = @import("../entity/EntityPlayerSP.zig");
 const EntityClientPlayerMP = @import("../entity/EntityClientPlayerMP.zig");
@@ -615,7 +616,7 @@ pub fn handleCollect(self: *NetClientHandler, packet: *Packet22Collect) !void {
         const first = self.rand.nextFloat();
         const second = self.rand.nextFloat();
         self.client().base.playSoundAtEntity(entity, "random.pop", 0.2, ((first - second) * 0.7 + 1.0) * 2.0);
-        // TODO(port: particles) effectRenderer.addEffect(new EntityPickupFX(theWorld, entity, collector, -0.5F))
+        self.mc.effect_renderer.addEffect(EntityPickupFX.init(self.mc.the_world.?, entity, collector, -0.5).base.handle());
         _ = self.client().removeEntityFromWorld(packet.collected_entity_id);
     }
 }

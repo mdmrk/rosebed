@@ -4,6 +4,8 @@ const java = @import("java");
 
 const Block = @import("../block/Block.zig");
 const Entity = @import("../entity/Entity.zig");
+const EntityDiggingFX = @import("../entity/EntityDiggingFX.zig");
+const EntityFX = @import("../entity/EntityFX.zig");
 const MathHelper = @import("../util/MathHelper.zig");
 const World = @import("../world/World.zig");
 const RenderEngine = @import("RenderEngine.zig");
@@ -11,12 +13,8 @@ const Tessellator = @import("Tessellator.zig");
 
 const EffectRenderer = @This();
 
-// TODO(port: particles) EntityFX is an Entity subclass; this stands in for it.
-pub const EntityFX = struct {
-    pub var interp_pos_x: f64 = 0;
-    pub var interp_pos_y: f64 = 0;
-    pub var interp_pos_z: f64 = 0;
-
+// A particle of a layer: an EntityFX, or what a test stands in for one.
+pub const Fx = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
 
@@ -30,7 +28,7 @@ pub const EntityFX = struct {
     };
 };
 
-// TODO(port: particles) `new EntityDiggingFX(...)` with func_4041_a, func_407_b and func_405_d.
+// What `new EntityDiggingFX(...)` and the calls chained on it take.
 pub const DiggingFX = struct {
     world: ?*World,
     x: f64,
@@ -49,8 +47,16 @@ pub const DiggingFX = struct {
     size_scale: ?f32 = null,
 };
 
-// TODO(port: particles) no digging particle is made until this is set.
-pub var new_digging_fx: ?*const fn (DiggingFX) EntityFX = null;
+// Lets a test stand in for EntityDiggingFX.
+pub var new_digging_fx: ?*const fn (DiggingFX) Fx = null;
+
+fn newDiggingFX(a: DiggingFX) Fx {
+    if (new_digging_fx) |make| return make(a);
+    const fx = EntityDiggingFX.init(a.world.?, a.x, a.y, a.z, a.motion_x, a.motion_y, a.motion_z, a.block, a.side, a.meta).func_4041_a(a.block_x, a.block_y, a.block_z);
+    if (a.motion_scale) |v| _ = fx.base.func_407_b(v);
+    if (a.size_scale) |v| _ = fx.base.func_405_d(v);
+    return fx.base.handle();
+}
 
 // Lets a test stand in for the renderer, as a Java subclass would.
 pub const Hooks = struct {
@@ -62,13 +68,13 @@ pub const Hooks = struct {
 
 gpa: std.mem.Allocator = std.heap.smp_allocator,
 world_obj: ?*World = null,
-fx_layers: [4]std.ArrayList(EntityFX) = @splat(.empty),
+fx_layers: [4]std.ArrayList(Fx) = @splat(.empty),
 renderer: ?*RenderEngine = null,
 rand: java.Random = .init(0),
 hooks: ?*const Hooks = null,
 // Particles dropped while updateEffects may still be looking at them.
 updating: bool = false,
-retired: std.ArrayList(EntityFX) = .empty,
+retired: std.ArrayList(Fx) = .empty,
 statistics_buf: [16]u8 = undefined,
 
 /// java: EffectRenderer.<init>(LWorld;LRenderEngine;)V
@@ -90,7 +96,7 @@ pub fn deinit(self: *EffectRenderer) void {
     self.retired.deinit(self.gpa);
 }
 
-fn release(self: *EffectRenderer, fx: EntityFX) void {
+fn release(self: *EffectRenderer, fx: Fx) void {
     if (self.updating) {
         self.retired.append(self.gpa, fx) catch @panic("OOM");
     } else {
@@ -99,7 +105,7 @@ fn release(self: *EffectRenderer, fx: EntityFX) void {
 }
 
 /// java: EffectRenderer.addEffect(LEntityFX;)V
-pub fn addEffect(self: *EffectRenderer, fx: EntityFX) void {
+pub fn addEffect(self: *EffectRenderer, fx: Fx) void {
     const var2: usize = @intCast(fx.vtable.getFXLayer(fx.ptr));
     if (self.fx_layers[var2].items.len >= 4000) {
         self.release(self.fx_layers[var2].orderedRemove(0));
@@ -214,23 +220,21 @@ pub fn addBlockDestroyEffects(self: *EffectRenderer, var1: i32, var2: i32, var3:
                     const var13 = @as(f64, @floatFromInt(var2)) + (@as(f64, @floatFromInt(var9)) + 0.5) / @as(f64, var7);
                     const var15 = @as(f64, @floatFromInt(var3)) + (@as(f64, @floatFromInt(var10)) + 0.5) / @as(f64, var7);
                     const var17 = self.rand.nextIntBound(6);
-                    if (new_digging_fx) |make| {
-                        self.addEffect(make(.{
-                            .world = self.world_obj,
-                            .x = var11,
-                            .y = var13,
-                            .z = var15,
-                            .motion_x = var11 - @as(f64, @floatFromInt(var1)) - 0.5,
-                            .motion_y = var13 - @as(f64, @floatFromInt(var2)) - 0.5,
-                            .motion_z = var15 - @as(f64, @floatFromInt(var3)) - 0.5,
-                            .block = var6,
-                            .side = var17,
-                            .meta = var5,
-                            .block_x = var1,
-                            .block_y = var2,
-                            .block_z = var3,
-                        }));
-                    }
+                    self.addEffect(newDiggingFX(.{
+                        .world = self.world_obj,
+                        .x = var11,
+                        .y = var13,
+                        .z = var15,
+                        .motion_x = var11 - @as(f64, @floatFromInt(var1)) - 0.5,
+                        .motion_y = var13 - @as(f64, @floatFromInt(var2)) - 0.5,
+                        .motion_z = var15 - @as(f64, @floatFromInt(var3)) - 0.5,
+                        .block = var6,
+                        .side = var17,
+                        .meta = var5,
+                        .block_x = var1,
+                        .block_y = var2,
+                        .block_z = var3,
+                    }));
                 }
             }
         }
@@ -272,25 +276,23 @@ pub fn addBlockHitEffects(self: *EffectRenderer, var1: i32, var2: i32, var3: i32
         }
 
         const meta = self.world_obj.?.getBlockMetadata(var1, var2, var3);
-        if (new_digging_fx) |make| {
-            self.addEffect(make(.{
-                .world = self.world_obj,
-                .x = var8,
-                .y = var10,
-                .z = var12,
-                .motion_x = 0.0,
-                .motion_y = 0.0,
-                .motion_z = 0.0,
-                .block = var6,
-                .side = var4,
-                .meta = meta,
-                .block_x = var1,
-                .block_y = var2,
-                .block_z = var3,
-                .motion_scale = 0.2,
-                .size_scale = 0.6,
-            }));
-        }
+        self.addEffect(newDiggingFX(.{
+            .world = self.world_obj,
+            .x = var8,
+            .y = var10,
+            .z = var12,
+            .motion_x = 0.0,
+            .motion_y = 0.0,
+            .motion_z = 0.0,
+            .block = var6,
+            .side = var4,
+            .meta = meta,
+            .block_x = var1,
+            .block_y = var2,
+            .block_z = var3,
+            .motion_scale = 0.2,
+            .size_scale = 0.6,
+        }));
     }
 }
 

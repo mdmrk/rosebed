@@ -11,6 +11,8 @@ const Material = @import("../block/Material.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
+const EntityRainFX = @import("../entity/EntityRainFX.zig");
+const EntitySmokeFX = @import("../entity/EntitySmokeFX.zig");
 const Blocks = @import("../block/Blocks.zig");
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const MathHelper = @import("../util/MathHelper.zig");
@@ -192,10 +194,20 @@ pub const GL11 = struct {
 
 pub const ItemRenderer = @import("ItemRenderer.zig");
 
-// TODO(port: particles) `new EntitySmokeFX(...)` and `new EntityRainFX(...)`; none is made until these are set.
+// Let a test stand in for EntitySmokeFX and EntityRainFX.
 pub const FxArgs = struct { world: *World, x: f64, y: f64, z: f64 };
-pub var new_smoke_fx: ?*const fn (FxArgs) EffectRenderer.EntityFX = null;
-pub var new_rain_fx: ?*const fn (FxArgs) EffectRenderer.EntityFX = null;
+pub var new_smoke_fx: ?*const fn (FxArgs) EffectRenderer.Fx = null;
+pub var new_rain_fx: ?*const fn (FxArgs) EffectRenderer.Fx = null;
+
+fn newSmokeFx(a: FxArgs) EffectRenderer.Fx {
+    if (new_smoke_fx) |make| return make(a);
+    return EntitySmokeFX.init(a.world, a.x, a.y, a.z, 0.0, 0.0, 0.0).base.handle();
+}
+
+fn newRainFx(a: FxArgs) EffectRenderer.Fx {
+    if (new_rain_fx) |make| return make(a);
+    return EntityRainFX.init(a.world, a.x, a.y, a.z).base.handle();
+}
 
 // System.currentTimeMillis, System.nanoTime and Thread.sleep; a test scripts them.
 pub const Clock = struct {
@@ -869,7 +881,7 @@ pub fn addRainParticles(self: *EntityRenderer) void {
                     const z: f64 = @as(f32, @floatFromInt(var17)) + var21;
                     const top: f64 = @as(f32, @floatFromInt(var18)) + @as(f32, 0.1);
                     if (block.block_material == Material.lava) {
-                        if (new_smoke_fx) |make| self.mc.effect_renderer.addEffect(make(.{ .world = var3, .x = x, .y = top - block.min_y, .z = z }));
+                        self.mc.effect_renderer.addEffect(newSmokeFx(.{ .world = var3, .x = x, .y = top - block.min_y, .z = z }));
                     } else {
                         var14 +%= 1;
                         if (self.random.nextIntBound(var14) == 0) {
@@ -878,7 +890,7 @@ pub fn addRainParticles(self: *EntityRenderer) void {
                             var12 = z;
                         }
 
-                        if (new_rain_fx) |make| self.mc.effect_renderer.addEffect(make(.{ .world = var3, .x = x, .y = top - block.min_y, .z = z }));
+                        self.mc.effect_renderer.addEffect(newRainFx(.{ .world = var3, .x = x, .y = top - block.min_y, .z = z }));
                     }
                 }
             }
