@@ -159,11 +159,10 @@ pub fn setBlockBoundsBasedOnState(self: *BlockPistonExtension, access: IBlockAcc
 /// java: BlockPistonExtension.onNeighborBlockChange(LWorld;IIII)V
 pub fn onNeighborBlockChange(_: *BlockPistonExtension, world: *World, x: i32, y: i32, z: i32, neighbor_id: i32) void {
     const meta = world.getBlockMetadata(x, y, z);
-    const dir = func_31050_c(meta);
-    const tex_idx: usize = @intCast(PistonBlockTextures.field_31057_a[@intCast(dir)]);
-    const px = x - PistonBlockTextures.field_31056_b[tex_idx];
-    const py = y - PistonBlockTextures.field_31059_c[tex_idx];
-    const pz = z - PistonBlockTextures.field_31058_d[tex_idx];
+    const dir: usize = @intCast(func_31050_c(meta));
+    const px = x - PistonBlockTextures.field_31056_b[dir];
+    const py = y - PistonBlockTextures.field_31059_c[dir];
+    const pz = z - PistonBlockTextures.field_31058_d[dir];
     const block_id = world.getBlockId(px, py, pz);
     if (block_id != Blocks.id.pistonBase and block_id != Blocks.id.pistonStickyBase) {
         _ = world.setBlockWithNotify(x, y, z, 0);
