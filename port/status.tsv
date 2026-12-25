@@ -903,6 +903,14 @@ GameSettings	verified	parity:GameSettings
 GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Gui	ported	-	
 GuiAchievement	ported	-	
+GuiAchievements	ported	-	
+GuiAchievements.<clinit>()V	verified	parity:GuiAchievements	
+GuiAchievements.<init>(LStatFileWriter;)V	verified	parity:GuiAchievements	
+GuiAchievements.actionPerformed(LGuiButton;)V	verified	parity:GuiAchievements	
+GuiAchievements.doesGuiPauseGame()Z	verified	parity:GuiAchievements	
+GuiAchievements.initGui()V	verified	parity:GuiAchievements	
+GuiAchievements.keyTyped(CI)V	verified	parity:GuiAchievements	
+GuiAchievements.updateScreen()V	verified	parity:GuiAchievements	
 GuiButton	ported	-	
 GuiButton.<init>(IIIIILjava/lang/String;)V	verified	parity:GuiButton	
 GuiButton.<init>(IIILjava/lang/String;)V	verified	parity:GuiButton	

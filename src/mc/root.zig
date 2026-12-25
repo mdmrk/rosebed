@@ -172,6 +172,7 @@ pub const Explosion = @import("world/Explosion.zig");
 pub const GameSettings = @import("client/GameSettings.zig");
 pub const Gui = @import("client/Gui.zig");
 pub const GuiAchievement = @import("client/GuiAchievement.zig");
+pub const GuiAchievements = @import("client/GuiAchievements.zig");
 pub const GuiButton = @import("client/GuiButton.zig");
 pub const GuiDownloadTerrain = @import("client/GuiDownloadTerrain.zig");
 pub const GuiErrorScreen = @import("client/GuiErrorScreen.zig");

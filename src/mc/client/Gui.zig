@@ -62,6 +62,10 @@ pub const FontRenderer = struct {
     pub fn func_27278_a(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32, _: i32) void {
         @panic("TODO(port: render-3)");
     }
+    // The height of the text wrapped to a width.
+    pub fn func_27277_a(_: *FontRenderer, _: []const u8, _: i32) i32 {
+        @panic("TODO(port: render-3)");
+    }
     pub fn getStringWidth(self: *FontRenderer, text: []const u8) i32 {
         if (self.measure) |measure| return measure(text);
         @panic("TODO(port: render-3)");
@@ -84,6 +88,7 @@ pub const Kind = enum {
     rename_world,
     small_button,
     yes_no,
+    achievements,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -99,6 +104,7 @@ pub const Kind = enum {
             .rename_world => @import("GuiRenameWorld.zig"),
             .small_button => @import("GuiSmallButton.zig"),
             .yes_no => @import("GuiYesNo.zig"),
+            .achievements => @import("GuiAchievements.zig"),
         };
     }
 };

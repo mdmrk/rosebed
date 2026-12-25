@@ -44,6 +44,7 @@ test {
     _ = @import("Enums.zig");
     _ = @import("Explosion.zig");
     _ = @import("GameSettings.zig");
+    _ = @import("GuiAchievements.zig");
     _ = @import("GuiButton.zig");
     _ = @import("GuiDownloadTerrain.zig");
     _ = @import("GuiIngame.zig");
