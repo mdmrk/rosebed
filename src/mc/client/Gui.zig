@@ -79,6 +79,11 @@ pub const Kind = enum {
     achievement,
     screen,
     ingame,
+    download_terrain,
+    error_screen,
+    rename_world,
+    small_button,
+    yes_no,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -89,6 +94,11 @@ pub const Kind = enum {
             .achievement => @import("GuiAchievement.zig"),
             .screen => @import("GuiScreen.zig"),
             .ingame => @import("GuiIngame.zig"),
+            .download_terrain => @import("GuiDownloadTerrain.zig"),
+            .error_screen => @import("GuiErrorScreen.zig"),
+            .rename_world => @import("GuiRenameWorld.zig"),
+            .small_button => @import("GuiSmallButton.zig"),
+            .yes_no => @import("GuiYesNo.zig"),
         };
     }
 };

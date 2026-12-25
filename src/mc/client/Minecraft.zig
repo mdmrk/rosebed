@@ -120,10 +120,15 @@ join_player_counter: i32 = 0,
 // The abstract displayUnexpectedThrowable, which MinecraftImpl provides.
 /// java: MinecraftImpl.displayUnexpectedThrowable(LUnexpectedThrowable;)V
 display_unexpected_throwable: ?*const fn (*Minecraft, UnexpectedThrowable) void = null,
+/// What a Java subclass's displayGuiScreen does instead (a test's).
+display_gui_screen_override: ?*const fn (*Minecraft, ?*GuiScreen) anyerror!void = null,
+download_terrain: ?GuiDownloadTerrain = null,
+error_screen: ?GuiErrorScreen = null,
 
 /// The LWJGL calls this class and MouseHelper make, which the window backend provides.
 pub const Lwjgl = struct {
     keyboardCreate: *const fn () void = Silent.nothing,
+    enableRepeatEvents: *const fn (bool) void = Silent.flag,
     keyboardDestroy: *const fn () void = Silent.nothing,
     keyboardNext: *const fn () bool = Silent.no,
     getEventKey: *const fn () i32 = Silent.zero,
@@ -264,6 +269,8 @@ pub const RenderBlocks = struct {
 pub const GuiIngame = @import("GuiIngame.zig");
 
 pub const GuiAchievement = @import("GuiAchievement.zig");
+const GuiDownloadTerrain = @import("GuiDownloadTerrain.zig");
+const GuiErrorScreen = @import("GuiErrorScreen.zig");
 pub const GuiScreen = @import("GuiScreen.zig");
 
 // TODO(port: RenderGlobal) only what the ported classes use
@@ -624,6 +631,7 @@ pub fn newScreen(self: *Minecraft, which: GuiScreen.Screen) *GuiScreen {
 
 /// java: Minecraft.displayGuiScreen(LGuiScreen;)V
 pub fn displayGuiScreen(self: *Minecraft, screen_in: ?*GuiScreen) anyerror!void {
+    if (self.display_gui_screen_override) |display| return display(self, screen_in);
     var screen = screen_in;
     if (self.current_screen != null and self.current_screen.?.screen == .unused) return;
     if (self.current_screen) |current| try oop.virtual(GuiScreen, "onGuiClosed", current, .{});
@@ -706,7 +714,9 @@ fn runLoop(self: *Minecraft) anyerror!void {
             },
             error.OutOfMemory => blk: {
                 self.func_28002_e();
-                try self.displayGuiScreen(self.newScreen(.error_screen));
+                if (self.error_screen) |*old| old.deinit(self.gpa);
+                self.error_screen = .init();
+                try self.displayGuiScreen(&self.error_screen.?.base);
                 break :blk true;
             },
             else => return err,

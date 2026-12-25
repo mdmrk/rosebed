@@ -9,7 +9,7 @@ const TileEntityDispenser = @import("../block/TileEntityDispenser.zig");
 const TileEntityFurnace = @import("../block/TileEntityFurnace.zig");
 const TileEntitySign = @import("../block/TileEntitySign.zig");
 const Minecraft = @import("../client/Minecraft.zig");
-const PlayerController = @import("../client/PlayerController.zig");
+const PlayerControllerMP = @import("../client/PlayerControllerMP.zig");
 const Entity = @import("../entity/Entity.zig");
 const EntityArrow = @import("../entity/EntityArrow.zig");
 const EntityBoat = @import("../entity/EntityBoat.zig");
@@ -95,6 +95,8 @@ pub const Overrides = struct {
     processReadPackets: *const fn (*NetClientHandler) anyerror!void,
     // Takes the reference to the packet.
     func_28117_a: *const fn (*NetClientHandler, *Packet) void,
+    // Takes the reference to the packet.
+    addToSendQueue: ?*const fn (*NetClientHandler, *Packet) void = null,
 };
 
 // TODO(port: client-6) GuiConnectFailed: what it was built with, until the screen is ported.
@@ -299,19 +301,24 @@ pub fn processReadPackets(self: *NetClientHandler) anyerror!void {
     }
 }
 
+// Java's `new GuiDownloadTerrain(this)`, which the game keeps.
+fn showDownloadTerrain(self: *NetClientHandler) !void {
+    if (self.mc.download_terrain) |*old| old.deinit(self.mc.gpa);
+    self.mc.download_terrain = .init(self);
+    try self.mc.displayGuiScreen(&self.mc.download_terrain.?.base);
+}
+
 /// java: NetClientHandler.handleLogin(LPacket1Login;)V
 pub fn handleLogin(self: *NetClientHandler, packet: *Packet1Login) !void {
-    // TODO(port: client-5) PlayerControllerMP
-    const controller = try self.gpa.create(PlayerController);
-    controller.* = .init(self.mc);
-    self.mc.player_controller = controller;
+    const controller = try self.gpa.create(PlayerControllerMP);
+    controller.* = .init(self.mc, self);
+    self.mc.player_controller = &controller.base;
     try self.mc.stat_file_writer.readStat(StatList.joinMultiplayerStat.?, 1);
     self.world_client = try WorldClient.init(self.gpa, self.io, self, packet.map_seed, packet.dimension);
     self.client().base.multiplayer_world = true;
     try self.mc.changeWorld1(&self.client().base);
     self.player().dimension = packet.dimension;
-    // TODO(port: client-5) GuiDownloadTerrain(this)
-    try self.mc.displayGuiScreen(self.mc.newScreen(.download_terrain));
+    try self.showDownloadTerrain();
     asEntity(self.player()).entity_id = packet.protocol_version;
 }
 
@@ -604,6 +611,7 @@ pub fn func_28117_a(self: *NetClientHandler, packet: *Packet) void {
 /// java: NetClientHandler.addToSendQueue(LPacket;)V
 /// Takes the reference to the packet.
 pub fn addToSendQueue(self: *NetClientHandler, packet: *Packet) void {
+    if (self.overrides) |o| if (o.addToSendQueue) |add| return add(self, packet);
     defer packet.release();
     if (!self.disconnected) {
         self.net_manager.addToSendQueue(packet) catch @panic("OOM");
@@ -786,8 +794,7 @@ pub fn func_9448_a(self: *NetClientHandler, packet: *Packet9Respawn) !void {
         self.client().base.multiplayer_world = true;
         try self.mc.changeWorld1(&self.client().base);
         self.player().dimension = packet.dimension;
-        // TODO(port: client-5) GuiDownloadTerrain(this)
-        try self.mc.displayGuiScreen(self.mc.newScreen(.download_terrain));
+        try self.showDownloadTerrain();
     }
 
     try self.mc.respawn(true, packet.dimension);

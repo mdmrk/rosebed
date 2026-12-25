@@ -48,7 +48,7 @@ const Tessellator = struct {
 };
 
 // TODO(port: client-7) the screens that are not ported yet: which one it is, and nothing they do
-pub const Screen = enum { unused, main_menu, game_over, sleep_mp, conflict_warning, error_screen, connecting, ingame_menu, inventory, chat, download_terrain, connect_failed };
+pub const Screen = enum { unused, main_menu, game_over, sleep_mp, conflict_warning, connecting, ingame_menu, inventory, chat, connect_failed };
 
 base: Gui = .{ .kind = .screen },
 screen: ?Screen = null,
@@ -61,6 +61,8 @@ field_948_f: bool = false,
 font_renderer: *Gui.FontRenderer = undefined,
 field_25091_h: ?GuiParticle = null,
 selected_button: ?*GuiButton = null,
+/// What a Java subclass's deleteWorld does (a test's).
+delete_world_override: ?*const fn (*GuiScreen, bool, i32) anyerror!void = null,
 
 /// java: GuiScreen.<init>()V
 pub fn init() GuiScreen {
@@ -219,7 +221,9 @@ pub fn doesGuiPauseGame(_: *GuiScreen) bool {
 }
 
 /// java: GuiScreen.deleteWorld(ZI)V
-pub fn deleteWorld(_: *GuiScreen, _: bool, _: i32) anyerror!void {}
+pub fn deleteWorld(self: *GuiScreen, yes: bool, world: i32) anyerror!void {
+    if (self.delete_world_override) |delete| try delete(self, yes, world);
+}
 
 /// java: GuiScreen.selectNextField()V
 pub fn selectNextField(_: *GuiScreen) void {}

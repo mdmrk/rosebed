@@ -45,6 +45,7 @@ test {
     _ = @import("Explosion.zig");
     _ = @import("GameSettings.zig");
     _ = @import("GuiButton.zig");
+    _ = @import("GuiDownloadTerrain.zig");
     _ = @import("GuiIngame.zig");
     _ = @import("GuiScreen.zig");
     _ = @import("GuiSlot.zig");
@@ -97,6 +98,7 @@ test {
     _ = @import("Pathfinder.zig");
     _ = @import("PistonBlockTextures.zig");
     _ = @import("PlayerController.zig");
+    _ = @import("PlayerControllerMP.zig");
     _ = @import("PlayerControllerTest.zig");
     _ = @import("PlayerManager.zig");
     _ = @import("PlayerNBTManager.zig");

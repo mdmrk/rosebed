@@ -908,6 +908,10 @@ GuiButton.<init>(IIIIILjava/lang/String;)V	verified	parity:GuiButton
 GuiButton.<init>(IIILjava/lang/String;)V	verified	parity:GuiButton	
 GuiButton.getHoverState(Z)I	verified	parity:GuiButton	
 GuiButton.mousePressed(LMinecraft;II)Z	verified	parity:GuiButton	
+GuiDownloadTerrain	verified	parity:GuiDownloadTerrain	
+GuiDownloadTerrain.drawScreen(IIF)V	ported	-	
+GuiErrorScreen	verified	parity:GuiDownloadTerrain	
+GuiErrorScreen.drawScreen(IIF)V	ported	-	
 GuiIngame	ported	-	
 GuiIngame.<init>(LMinecraft;)V	verified	parity:GuiIngame	
 GuiIngame.addChatMessage(Ljava/lang/String;)V	verified	parity:GuiIngame	
@@ -918,6 +922,8 @@ GuiIngame.updateTick()V	verified	parity:GuiIngame
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
 GuiParticle	ported	-	
+GuiRenameWorld	verified	parity:GuiDownloadTerrain	
+GuiRenameWorld.drawScreen(IIF)V	ported	-	
 GuiScreen	ported	-	
 GuiScreen.<init>()V	verified	parity:GuiScreen	
 GuiScreen.mouseClicked(III)V	verified	parity:GuiScreen	
@@ -947,6 +953,7 @@ GuiSlotStatsGeneral.isSelected(I)Z	verified	parity:GuiSlot
 GuiSlotStatsItem	ported	-	
 GuiSlotStatsItem.<init>(LGuiStats;)V	verified	parity:GuiSlot	
 GuiSlotStatsItem.func_27263_a(I)Ljava/lang/String;	verified	parity:GuiSlot	
+GuiSmallButton	verified	parity:GuiDownloadTerrain	
 GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
 GuiTextField	ported	-	
@@ -966,6 +973,8 @@ GuiWorldSlot.elementClicked(IZ)V	verified	parity:GuiSlot
 GuiWorldSlot.getContentHeight()I	verified	parity:GuiSlot	
 GuiWorldSlot.getSize()I	verified	parity:GuiSlot	
 GuiWorldSlot.isSelected(I)Z	verified	parity:GuiSlot	
+GuiYesNo	verified	parity:GuiDownloadTerrain	
+GuiYesNo.drawScreen(IIF)V	ported	-	
 IBlockAccess	ported	-	
 IChunkLoader	verified	parity:ChunkProvider	
 IChunkProvider	verified	parity:ChunkProvider	
@@ -1395,6 +1404,8 @@ PlayerController.sendUseItem(LEntityPlayer;LWorld;LItemStack;)Z	verified	parity:
 PlayerController.setPartialTime(F)V	verified	parity:PlayerController	
 PlayerController.shouldDrawHUD()Z	verified	parity:PlayerController	
 PlayerController.updateController()V	verified	parity:PlayerController	
+PlayerControllerMP	verified	parity:PlayerControllerMP	
+PlayerControllerMP.createPlayer(LWorld;)LEntityPlayer;	blocked	-	EntityClientPlayerMP is client-10
 PlayerControllerSP	verified	parity:PlayerController	
 PlayerControllerTest	ported	-	
 PlayerControllerTest.<init>(LMinecraft;)V	verified	parity:PlayerControllerTest	
