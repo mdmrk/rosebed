@@ -154,7 +154,7 @@ pub fn getRenderBlockPass(_: *BlockPortal) i32 {
 /// java: BlockPortal.onEntityCollidedWithBlock(LWorld;IIILEntity;)V
 pub fn onEntityCollidedWithBlock(_: *BlockPortal, _: *World, _: i32, _: i32, _: i32, entity: *Entity) void {
     if (entity.ridingEntity() == null and entity.riddenByEntity() == null) {
-        entity.setInPortal();
+        oop.virtual(Entity, "setInPortal", entity, .{});
     }
 }
 
