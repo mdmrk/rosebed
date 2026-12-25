@@ -120,6 +120,16 @@ fn plain(block_id: i32, texture: i32, material: *Material) *Block {
 
 var plain_storage: [256]Block = undefined;
 
+// The field initializers of the class and its ancestors; Block.init sets its own.
+fn defaults(comptime T: type, block: *T) void {
+    if (T == Block) return;
+    defaults(T.Base, &block.base);
+    const info = @typeInfo(T).@"struct";
+    inline for (info.field_names, info.field_types, info.field_attrs) |name, Field, attrs| {
+        if (comptime attrs.defaultValue(Field)) |value| @field(block, name) = value;
+    }
+}
+
 fn new(comptime class: []const u8, args: anytype) *Block {
     const kind = @field(Block.Kind, class);
     const T = kind.Type();
@@ -129,6 +139,7 @@ fn new(comptime class: []const u8, args: anytype) *Block {
         var blocks: [256]T = undefined;
     };
     const block = &storage.blocks[@intCast(block_id)];
+    defaults(T, block);
     @call(.auto, T.init, .{ block, kind } ++ args);
     return oop.cast(Block, block);
 }
