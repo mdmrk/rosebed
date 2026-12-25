@@ -53,6 +53,12 @@ pub const FontRenderer = struct {
     pub fn drawStringWithShadow(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32) void {
         @panic("TODO(port: render-3)");
     }
+    pub fn drawString(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32) void {
+        @panic("TODO(port: render-3)");
+    }
+    pub fn func_27278_a(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32, _: i32) void {
+        @panic("TODO(port: render-3)");
+    }
     pub fn getStringWidth(_: *FontRenderer, _: []const u8) i32 {
         @panic("TODO(port: render-3)");
     }
@@ -63,10 +69,20 @@ z_level: f32 = 0.0,
 
 pub const Kind = enum {
     plain,
+    button,
+    particle,
+    text_field,
+    achievement,
+    screen,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => Gui,
+            .button => @import("GuiButton.zig"),
+            .particle => @import("GuiParticle.zig"),
+            .text_field => @import("GuiTextField.zig"),
+            .achievement => @import("GuiAchievement.zig"),
+            .screen => @import("GuiScreen.zig"),
         };
     }
 };

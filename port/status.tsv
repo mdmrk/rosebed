@@ -902,8 +902,20 @@ FurnaceRecipes	verified	parity:CraftingManager
 GameSettings	verified	parity:GameSettings	
 GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Gui	ported	-	
+GuiAchievement	ported	-	
+GuiButton	ported	-	
+GuiButton.<init>(IIIIILjava/lang/String;)V	verified	parity:GuiButton	
+GuiButton.<init>(IIILjava/lang/String;)V	verified	parity:GuiButton	
+GuiButton.getHoverState(Z)I	verified	parity:GuiButton	
+GuiButton.mousePressed(LMinecraft;II)Z	verified	parity:GuiButton	
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
+GuiParticle	ported	-	
+GuiScreen	ported	-	
+GuiScreen.<init>()V	verified	parity:GuiScreen	
+GuiScreen.mouseClicked(III)V	verified	parity:GuiScreen	
+GuiScreen.mouseMovedOrUp(III)V	verified	parity:GuiScreen	
+GuiScreen.setWorldAndResolution(LMinecraft;II)V	verified	parity:GuiScreen	
 GuiSlot	ported	-	
 GuiSlot.<init>(LMinecraft;IIIII)V	verified	parity:GuiSlot	
 GuiSlot.actionPerformed(LGuiButton;)V	verified	parity:GuiSlot	
@@ -930,6 +942,15 @@ GuiSlotStatsItem.<init>(LGuiStats;)V	verified	parity:GuiSlot
 GuiSlotStatsItem.func_27263_a(I)Ljava/lang/String;	verified	parity:GuiSlot	
 GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
+GuiTextField	ported	-	
+GuiTextField.<init>(LGuiScreen;LFontRenderer;IIIILjava/lang/String;)V	verified	parity:GuiTextField	
+GuiTextField.getText()Ljava/lang/String;	verified	parity:GuiTextField	
+GuiTextField.mouseClicked(III)V	verified	parity:GuiTextField	
+GuiTextField.setFocused(Z)V	verified	parity:GuiTextField	
+GuiTextField.setMaxStringLength(I)V	verified	parity:GuiTextField	
+GuiTextField.setText(Ljava/lang/String;)V	verified	parity:GuiTextField	
+GuiTextField.textboxKeyTyped(CI)V	verified	parity:GuiTextField	
+GuiTextField.updateCursorCounter()V	verified	parity:GuiTextField	
 GuiTexturePackSlot	ported	-	
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
 GuiWorldSlot	ported	-	
@@ -1150,6 +1171,7 @@ MinecraftApplet	na	-	AWT applet/isometric preview/crash window; no gameplay beha
 MinecraftAppletImpl	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 MinecraftError	na	-	empty marker or exception type
 MinecraftException	na	-	empty marker or exception type
+MinecraftImpl	replaced	-	AWT desktop frame and crash panel: Minecraft.startMainThread calls Minecraft.init, the entry point owns the window and sets Minecraft.display_unexpected_throwable
 MinecraftServer	ported	-	
 MinecraftServer.<init>()V	verified	parity:MinecraftServer	
 MinecraftServer.addCommand(Ljava/lang/String;LICommandListener;)V	verified	parity:MinecraftServer	
@@ -1335,6 +1357,10 @@ PlayerController.setPartialTime(F)V	verified	parity:PlayerController
 PlayerController.shouldDrawHUD()Z	verified	parity:PlayerController	
 PlayerController.updateController()V	verified	parity:PlayerController	
 PlayerControllerSP	verified	parity:PlayerController	
+PlayerControllerTest	ported	-	
+PlayerControllerTest.<init>(LMinecraft;)V	verified	parity:PlayerControllerTest	
+PlayerControllerTest.func_6473_b(LEntityPlayer;)V	verified	parity:PlayerControllerTest	
+PlayerControllerTest.shouldDrawHUD()Z	verified	parity:PlayerControllerTest	
 PlayerHash	verified	parity:PlayerHash	
 PlayerHashEntry	ported	-	
 PlayerHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type

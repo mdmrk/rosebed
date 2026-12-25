@@ -17,11 +17,13 @@ const PlayerController = @This();
 pub const Kind = enum {
     plain,
     sp,
+    controller_test,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => PlayerController,
             .sp => @import("PlayerControllerSP.zig"),
+            .controller_test => @import("PlayerControllerTest.zig"),
         };
     }
 };

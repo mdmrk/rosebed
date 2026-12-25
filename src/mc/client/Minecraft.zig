@@ -81,7 +81,9 @@ hide_quit_button: bool = true,
 is_game_paused: bool = false,
 render_engine: RenderEngine = .{},
 font_renderer: FontRenderer = .{},
-current_screen: ?GuiScreen = null,
+current_screen: ?*GuiScreen = null,
+// One instance of each screen that is not ported, so that no one has to free them.
+stub_screens: std.EnumArray(GuiScreen.Screen, GuiScreen) = .initFill(.{}),
 loading_screen: *LoadingScreenRenderer = undefined,
 entity_renderer: EntityRenderer = .{},
 download_resources_thread: ?ThreadDownloadResources = null,
@@ -116,6 +118,7 @@ is_raining: bool = false,
 system_time: i64 = 0,
 join_player_counter: i32 = 0,
 // The abstract displayUnexpectedThrowable, which MinecraftImpl provides.
+/// java: MinecraftImpl.displayUnexpectedThrowable(LUnexpectedThrowable;)V
 display_unexpected_throwable: ?*const fn (*Minecraft, UnexpectedThrowable) void = null,
 
 /// The LWJGL calls this class and MouseHelper make, which the window backend provides.
@@ -130,6 +133,11 @@ pub const Lwjgl = struct {
     mouseDestroy: *const fn () void = Silent.nothing,
     mouseNext: *const fn () bool = Silent.no,
     getEventDWheel: *const fn () i32 = Silent.zero,
+    getEventX: *const fn () i32 = Silent.zero,
+    getEventY: *const fn () i32 = Silent.zero,
+    getEventCharacter: *const fn () u16 = Silent.character,
+    // AWT's clipboard, as UTF-8.
+    getClipboardString: *const fn () ?[]const u8 = Silent.clipboard,
     getEventButton: *const fn () i32 = Silent.zero,
     getEventButtonState: *const fn () bool = Silent.no,
     isButtonDown: *const fn (i32) bool = Silent.noKey,
@@ -164,6 +172,12 @@ pub const Lwjgl = struct {
         }
         fn zero() i32 {
             return 0;
+        }
+        fn character() u16 {
+            return 0;
+        }
+        fn clipboard() ?[]const u8 {
+            return null;
         }
         fn noKey(_: i32) bool {
             return false;
@@ -256,29 +270,8 @@ pub const GuiIngame = struct {
     pub fn addChatMessage(_: *GuiIngame, _: []const u8) void {}
 };
 
-// TODO(port: client-3) GuiAchievement
-pub const GuiAchievement = struct {
-    pub fn updateAchievementWindow(_: *GuiAchievement) void {}
-};
-
-// TODO(port: client-3) GuiScreen and its subclasses: which screen it is, and nothing they do
-pub const GuiScreen = struct {
-    kind: Screen,
-    field_948_f: bool = false,
-
-    pub const Screen = enum { unused, main_menu, game_over, sleep_mp, conflict_warning, error_screen, connecting, ingame_menu, inventory, chat };
-
-    pub fn onGuiClosed(_: *GuiScreen) void {}
-    pub fn setWorldAndResolution(_: *GuiScreen, _: *Minecraft, _: i32, _: i32) void {}
-    pub fn handleInput(_: *GuiScreen) void {}
-    pub fn updateParticles(_: *GuiScreen) void {}
-    pub fn updateScreen(_: *GuiScreen) void {}
-    pub fn handleKeyboardInput(_: *GuiScreen) void {}
-    pub fn handleMouseInput(_: *GuiScreen) void {}
-    pub fn doesGuiPauseGame(_: *const GuiScreen) bool {
-        return true;
-    }
-};
+pub const GuiAchievement = @import("GuiAchievement.zig");
+pub const GuiScreen = @import("GuiScreen.zig");
 
 // TODO(port: RenderGlobal) only what the ported classes use
 pub const RenderGlobal = struct {
@@ -349,13 +342,12 @@ pub const EntityRenderer = struct {
     pub fn updateRenderer(_: *EntityRenderer) void {}
 };
 
-// TODO(port: render-3) FontRenderer
-pub const FontRenderer = struct {};
+pub const FontRenderer = @import("Gui.zig").FontRenderer;
 
 // OpenGL extension probing, the renderer's own business.
 pub const OpenGlCapsChecker = struct {};
 
-// TODO(port: client-3) MinecraftApplet, as far as this class asks it
+// MinecraftApplet is na: only what this class asks of it.
 pub const MinecraftApplet = struct {
     stand_alone: ?[]const u8 = null,
     active: bool = true,
@@ -384,9 +376,8 @@ const EntityPlayerSP = struct {
 // TODO(port: NetClientHandler)
 pub const NetClientHandler = struct {};
 
-// TODO(port: client-3) no PlayerController kind is a PlayerControllerTest yet
-fn isControllerTest(_: ?*PlayerController) bool {
-    return false;
+fn isControllerTest(controller: ?*PlayerController) bool {
+    return if (controller) |c| c.kind == .controller_test else false;
 }
 
 fn asEntity(player: *EntityPlayer) *Entity {
@@ -427,6 +418,7 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, canvas: ?*MouseHelper.Component,
     if (applet == null or (applet.?.stand_alone != null and std.mem.eql(u8, applet.?.stand_alone.?, "true"))) {
         self.hide_quit_button = false;
     }
+    self.gui_achievement = .init(self);
     the_minecraft = self;
     return self;
 }
@@ -523,9 +515,9 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.checkGLError("Post startup");
     self.ingame_gui = .{};
     if (self.server_name != null) {
-        try self.displayGuiScreen(.{ .kind = .connecting });
+        try self.displayGuiScreen(self.newScreen(.connecting));
     } else {
-        try self.displayGuiScreen(.{ .kind = .main_menu });
+        try self.displayGuiScreen(self.newScreen(.main_menu));
     }
 }
 
@@ -628,26 +620,35 @@ pub fn getSaveLoader(self: *Minecraft) ?ISaveFormat {
     return self.save_loader;
 }
 
+// Java's new of a screen that is not ported.
+fn newScreen(self: *Minecraft, which: GuiScreen.Screen) *GuiScreen {
+    const screen = self.stub_screens.getPtr(which);
+    screen.deinit(self.gpa);
+    screen.* = .init();
+    screen.screen = which;
+    return screen;
+}
+
 /// java: Minecraft.displayGuiScreen(LGuiScreen;)V
-pub fn displayGuiScreen(self: *Minecraft, screen_in: ?GuiScreen) anyerror!void {
+pub fn displayGuiScreen(self: *Minecraft, screen_in: ?*GuiScreen) anyerror!void {
     var screen = screen_in;
-    if (self.current_screen != null and self.current_screen.?.kind == .unused) return;
-    if (self.current_screen) |*current| current.onGuiClosed();
-    if (screen != null and screen.?.kind == .main_menu) self.stat_file_writer.func_27175_b();
+    if (self.current_screen != null and self.current_screen.?.screen == .unused) return;
+    if (self.current_screen) |current| try oop.virtual(GuiScreen, "onGuiClosed", current, .{});
+    if (screen != null and screen.?.screen == .main_menu) self.stat_file_writer.func_27175_b();
     try self.stat_file_writer.syncStats();
     if (screen == null and self.the_world == null) {
-        screen = .{ .kind = .main_menu };
+        screen = self.newScreen(.main_menu);
     } else if (screen == null and self.the_player.?.base.health <= 0) {
-        screen = .{ .kind = .game_over };
+        screen = self.newScreen(.game_over);
     }
-    if (screen != null and screen.?.kind == .main_menu) self.ingame_gui.clearChatMessages();
+    if (screen != null and screen.?.screen == .main_menu) self.ingame_gui.clearChatMessages();
     self.current_screen = screen;
     if (screen != null) {
         try self.setIngameNotInFocus();
         const res: ScaledResolution = .init(self.game_settings, self.display_width, self.display_height);
         const width = res.getScaledWidth();
         const height = res.getScaledHeight();
-        self.current_screen.?.setWorldAndResolution(self, width, height);
+        try self.current_screen.?.setWorldAndResolution(self, width, height);
         self.skip_render_world = false;
     } else {
         try self.setIngameFocus();
@@ -712,7 +713,7 @@ fn runLoop(self: *Minecraft) anyerror!void {
             },
             error.OutOfMemory => blk: {
                 self.func_28002_e();
-                try self.displayGuiScreen(.{ .kind = .error_screen });
+                try self.displayGuiScreen(self.newScreen(.error_screen));
                 break :blk true;
             },
             else => return err,
@@ -725,7 +726,7 @@ fn runLoop(self: *Minecraft) anyerror!void {
 fn onSaveConflict(self: *Minecraft) anyerror!void {
     self.the_world = null;
     try self.changeWorld1(null);
-    try self.displayGuiScreen(.{ .kind = .conflict_warning });
+    try self.displayGuiScreen(self.newScreen(.conflict_warning));
 }
 
 // One iteration of run's loop; false is its break.
@@ -783,12 +784,12 @@ fn runFrame(self: *Minecraft, loop: *Loop) anyerror!bool {
             self.display_height = canvas.height;
             if (self.display_width <= 0) self.display_width = 1;
             if (self.display_height <= 0) self.display_height = 1;
-            self.resize(self.display_width, self.display_height);
+            try self.resize(self.display_width, self.display_height);
         }
     }
     self.checkGLError("Post render");
     loop.frames +%= 1;
-    self.is_game_paused = !self.isMultiplayerWorld() and self.current_screen != null and self.current_screen.?.doesGuiPauseGame();
+    self.is_game_paused = !self.isMultiplayerWorld() and self.current_screen != null and oop.virtual(GuiScreen, "doesGuiPauseGame", self.current_screen.?, .{});
     while (currentTimeMillis(self.io) >= loop.last_second +% 1000) {
         self.debug = std.fmt.bufPrint(&self.debug_buffer, "{d} fps, {d} chunk updates", .{ loop.frames, WorldRenderer.chunks_updated }) catch unreachable;
         WorldRenderer.chunks_updated = 0;
@@ -926,7 +927,7 @@ pub fn setIngameNotInFocus(self: *Minecraft) anyerror!void {
 
 /// java: Minecraft.displayInGameMenu()V
 pub fn displayInGameMenu(self: *Minecraft) anyerror!void {
-    if (self.current_screen == null) try self.displayGuiScreen(.{ .kind = .ingame_menu });
+    if (self.current_screen == null) try self.displayGuiScreen(self.newScreen(.ingame_menu));
 }
 
 /// java: Minecraft.func_6254_a(IZ)V
@@ -1007,13 +1008,17 @@ pub fn toggleFullscreen(self: *Minecraft) void {
         if (self.display_width <= 0) self.display_width = 1;
         if (self.display_height <= 0) self.display_height = 1;
     }
-    if (self.current_screen != null) self.resize(self.display_width, self.display_height);
+    // Java prints what fails in here and gives up on the rest.
+    if (self.current_screen != null) self.resize(self.display_width, self.display_height) catch |err| {
+        std.log.err("{s}", .{@errorName(err)});
+        return;
+    };
     lwjgl.setFullscreen(self.fullscreen);
     lwjgl.displayUpdate();
 }
 
 /// java: Minecraft.resize(II)V
-fn resize(self: *Minecraft, width_in: i32, height_in: i32) void {
+fn resize(self: *Minecraft, width_in: i32, height_in: i32) anyerror!void {
     var width = width_in;
     var height = height_in;
     if (width <= 0) width = 1;
@@ -1024,7 +1029,7 @@ fn resize(self: *Minecraft, width_in: i32, height_in: i32) void {
         const res: ScaledResolution = .init(self.game_settings, width, height);
         const scaled_width = res.getScaledWidth();
         const scaled_height = res.getScaledHeight();
-        self.current_screen.?.setWorldAndResolution(self, scaled_width, scaled_height);
+        try self.current_screen.?.setWorldAndResolution(self, scaled_width, scaled_height);
     }
 }
 
@@ -1073,9 +1078,9 @@ pub fn runTick(self: *Minecraft) anyerror!void {
         if (self.the_player.?.base.health <= 0) {
             try self.displayGuiScreen(null);
         } else if (oop.virtual(EntityPlayer, "isPlayerSleeping", self.the_player.?, .{}) and self.the_world != null and self.the_world.?.multiplayer_world) {
-            try self.displayGuiScreen(.{ .kind = .sleep_mp });
+            try self.displayGuiScreen(self.newScreen(.sleep_mp));
         }
-    } else if (self.current_screen != null and self.current_screen.?.kind == .sleep_mp and !oop.virtual(EntityPlayer, "isPlayerSleeping", self.the_player.?, .{})) {
+    } else if (self.current_screen != null and self.current_screen.?.screen == .sleep_mp and !oop.virtual(EntityPlayer, "isPlayerSleeping", self.the_player.?, .{})) {
         try self.displayGuiScreen(null);
     }
     if (self.current_screen != null) {
@@ -1083,10 +1088,10 @@ pub fn runTick(self: *Minecraft) anyerror!void {
         self.mouse_ticks_ran = self.ticks_ran +% 10000;
     }
     if (self.current_screen != null) {
-        self.current_screen.?.handleInput();
+        try self.current_screen.?.handleInput();
         if (self.current_screen != null) {
-            self.current_screen.?.updateParticles();
-            self.current_screen.?.updateScreen();
+            self.current_screen.?.field_25091_h.?.func_25088_a();
+            try oop.virtual(GuiScreen, "updateScreen", self.current_screen.?, .{});
         }
     }
     if (self.current_screen == null or self.current_screen.?.field_948_f) try self.handleInputEvents();
@@ -1148,7 +1153,7 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
                 if (lwjgl.getEventButton() == 2 and lwjgl.getEventButtonState()) self.clickMiddleMouseButton();
             }
         } else if (self.current_screen != null) {
-            self.current_screen.?.handleMouseInput();
+            try oop.virtual(GuiScreen, "handleMouseInput", self.current_screen.?, .{});
         }
     }
     if (self.left_click_counter > 0) self.left_click_counter -= 1;
@@ -1160,7 +1165,7 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
             continue;
         }
         if (self.current_screen != null) {
-            self.current_screen.?.handleKeyboardInput();
+            try oop.virtual(GuiScreen, "handleKeyboardInput", self.current_screen.?, .{});
         } else {
             if (lwjgl.getEventKey() == Keys.escape) try self.displayInGameMenu();
             if (lwjgl.getEventKey() == Keys.s and lwjgl.isKeyDown(Keys.f3)) try self.forceReload();
@@ -1168,9 +1173,9 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
             if (lwjgl.getEventKey() == Keys.f3) self.game_settings.show_debug_info = !self.game_settings.show_debug_info;
             if (lwjgl.getEventKey() == Keys.f5) self.game_settings.third_person_view = !self.game_settings.third_person_view;
             if (lwjgl.getEventKey() == Keys.f8) self.game_settings.smooth_camera = !self.game_settings.smooth_camera;
-            if (lwjgl.getEventKey() == self.game_settings.key_bind_inventory.key_code) try self.displayGuiScreen(.{ .kind = .inventory });
+            if (lwjgl.getEventKey() == self.game_settings.key_bind_inventory.key_code) try self.displayGuiScreen(self.newScreen(.inventory));
             if (lwjgl.getEventKey() == self.game_settings.key_bind_drop.key_code) oop.virtual(EntityPlayer, "dropCurrentItem", self.the_player.?, .{});
-            if (self.isMultiplayerWorld() and lwjgl.getEventKey() == self.game_settings.key_bind_chat.key_code) try self.displayGuiScreen(.{ .kind = .chat });
+            if (self.isMultiplayerWorld() and lwjgl.getEventKey() == self.game_settings.key_bind_chat.key_code) try self.displayGuiScreen(self.newScreen(.chat));
         }
         var slot: i32 = 0;
         while (slot < 9) : (slot += 1) {
@@ -1449,7 +1454,7 @@ pub fn respawn(self: *Minecraft, ignore_bed: bool, dimension: i32) anyerror!void
     EntityPlayerSP.func_6420_o(self.the_player.?);
     oop.virtual(PlayerController, "func_6473_b", self.player_controller.?, .{self.the_player.?});
     try self.func_6255_d("Respawning");
-    if (self.current_screen != null and self.current_screen.?.kind == .game_over) try self.displayGuiScreen(null);
+    if (self.current_screen != null and self.current_screen.?.screen == .game_over) try self.displayGuiScreen(null);
 }
 
 /// java: Minecraft.func_6269_a(Ljava/lang/String;Ljava/lang/String;)V
@@ -1460,6 +1465,7 @@ pub fn func_6269_a(gpa: std.mem.Allocator, io: std.Io, username: ?[]const u8, se
 // The AWT frame, the game thread and the window listener belong to the entry point, which calls
 // `run` on the result. The strings must outlive it.
 /// java: Minecraft.startMainThread(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+/// java: MinecraftImpl.<init>(Ljava/awt/Component;Ljava/awt/Canvas;LMinecraftApplet;IIZLjava/awt/Frame;)V
 pub fn startMainThread(gpa: std.mem.Allocator, io: std.Io, username: ?[]const u8, session_id: ?[]const u8, server: ?[]const u8) anyerror!*Minecraft {
     const canvas = try gpa.create(MouseHelper.Component);
     canvas.* = .{ .width = 854, .height = 480 };

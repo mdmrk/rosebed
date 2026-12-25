@@ -44,7 +44,10 @@ test {
     _ = @import("Enums.zig");
     _ = @import("Explosion.zig");
     _ = @import("GameSettings.zig");
+    _ = @import("GuiButton.zig");
+    _ = @import("GuiScreen.zig");
     _ = @import("GuiSlot.zig");
+    _ = @import("GuiTextField.zig");
     _ = @import("Hash.zig");
     _ = @import("InventoryPlayer.zig");
     _ = @import("Item.zig");
@@ -92,6 +95,7 @@ test {
     _ = @import("Pathfinder.zig");
     _ = @import("PistonBlockTextures.zig");
     _ = @import("PlayerController.zig");
+    _ = @import("PlayerControllerTest.zig");
     _ = @import("PlayerManager.zig");
     _ = @import("PlayerNBTManager.zig");
     _ = @import("PropertyManager.zig");

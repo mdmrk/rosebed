@@ -2,6 +2,7 @@ const std = @import("std");
 
 const java = @import("java");
 
+pub const GuiButton = @import("GuiButton.zig");
 const Minecraft = @import("Minecraft.zig");
 
 const int = java.int;
@@ -68,12 +69,6 @@ pub const Mouse = struct {
     pub fn isButtonDown(_: i32) bool {
         @panic("TODO(port: input)");
     }
-};
-
-// TODO(port: client-3)
-pub const GuiButton = struct {
-    id: i32 = 0,
-    enabled: bool = true,
 };
 
 pub const Kind = enum {

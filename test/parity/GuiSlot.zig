@@ -82,7 +82,8 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
             plain.base.base.amount_scrolled = r.arg(f32, 0);
             plain.base.base.registerScrollButtons(null, 4, 5);
         } else if (r.is("press")) {
-            const button: Slot.GuiButton = .{ .id = r.arg(i32, 0), .enabled = r.arg(bool, 1) };
+            var button: Slot.GuiButton = .init(r.arg(i32, 0), 0, 0, "");
+            button.enabled = r.arg(bool, 1);
             plain.base.base.actionPerformed(&button);
             try r.expect(f32, 0, plain.base.base.amount_scrolled);
         } else if (r.is("reset")) {
