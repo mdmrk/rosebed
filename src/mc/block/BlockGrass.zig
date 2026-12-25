@@ -43,9 +43,7 @@ pub fn getBlockTexture(_: *BlockGrass, access: IBlockAccess, x: i32, y: i32, z: 
 
 /// java: BlockGrass.idDropped(ILjava/util/Random;)I
 pub fn idDropped(_: *BlockGrass, _: i32, rand: *java.Random) i32 {
-    // TODO(port: block) Block.dirt.idDropped(0, rand) is not reachable yet; Block.dirt does not override idDropped, so the block id is what it returns
-    _ = rand;
-    return Blocks.id.dirt;
+    return oop.virtual(Block, "idDropped", Block.blocksList[Blocks.id.dirt].?, .{ 0, rand });
 }
 
 /// java: BlockGrass.updateTick(LWorld;IIILjava/util/Random;)V

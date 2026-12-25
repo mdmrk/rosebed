@@ -22,7 +22,8 @@ const TileEntityRenderer = @import("TileEntityRenderer.zig");
 
 const WorldRenderer = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_COMPILE: i32 = 4864;
 
@@ -36,11 +37,14 @@ pub const GL11 = struct {
         scalef: [3]f32,
     };
 
-    // Receives the calls until there is a GL context to send them to.
+    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
-        const f = sink orelse @panic("TODO(port: GL11)");
+        const f = sink orelse {
+            _ = gl11.dispatch(call);
+            return;
+        };
         f(call);
     }
 };

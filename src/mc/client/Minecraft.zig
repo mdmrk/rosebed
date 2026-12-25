@@ -53,7 +53,7 @@ pub var frame_times: [512]i64 = @splat(0);
 pub var tick_times: [512]i64 = @splat(0);
 pub var num_recorded_frame_times: i32 = 0;
 pub var has_paid_check_time: i64 = 0;
-var minecraft_dir: ?[]const u8 = null;
+pub var minecraft_dir: ?[]const u8 = null;
 
 // What Java reads from System.getProperty and System.getenv. The entry point sets them.
 pub var os_name: []const u8 = switch (builtin.os.tag) {
@@ -253,28 +253,27 @@ const Keys = struct {
     const f11 = 87;
 };
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
-    fn glGetError() i32 {
-        return 0;
-    }
-    fn glEnable(_: i32) void {}
-    fn glDisable(_: i32) void {}
-    fn glShadeModel(_: i32) void {}
-    fn glClearDepth(_: f64) void {}
-    fn glClearColor(_: f32, _: f32, _: f32, _: f32) void {}
-    fn glClear(_: i32) void {}
-    fn glDepthFunc(_: i32) void {}
-    fn glAlphaFunc(_: i32, _: f32) void {}
-    fn glCullFace(_: i32) void {}
-    fn glMatrixMode(_: i32) void {}
-    fn glLoadIdentity() void {}
-    fn glOrtho(_: f64, _: f64, _: f64, _: f64, _: f64, _: f64) void {}
-    fn glTranslatef(_: f32, _: f32, _: f32) void {}
-    fn glViewport(_: i32, _: i32, _: i32, _: i32) void {}
-    fn glBindTexture(_: i32, _: i32) void {}
-    fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {}
-    fn glLineWidth(_: f32) void {}
+    const glGetError = gl11.glGetError;
+    const glEnable = gl11.glEnable;
+    const glDisable = gl11.glDisable;
+    const glShadeModel = gl11.glShadeModel;
+    const glClearDepth = gl11.glClearDepth;
+    const glClearColor = gl11.glClearColor;
+    const glClear = gl11.glClear;
+    const glDepthFunc = gl11.glDepthFunc;
+    const glAlphaFunc = gl11.glAlphaFunc;
+    const glCullFace = gl11.glCullFace;
+    const glMatrixMode = gl11.glMatrixMode;
+    const glLoadIdentity = gl11.glLoadIdentity;
+    const glOrtho = gl11.glOrtho;
+    const glTranslatef = gl11.glTranslatef;
+    const glViewport = gl11.glViewport;
+    const glBindTexture = gl11.glBindTexture;
+    const glColor4f = gl11.glColor4f;
+    const glLineWidth = gl11.glLineWidth;
 };
 
 const Tessellator = @import("Tessellator.zig");
@@ -345,9 +344,13 @@ pub const MinecraftApplet = struct {
     fn clearApplet(_: *MinecraftApplet) void {}
 };
 
-// The resource download of minecraft.net, which no longer serves.
+// minecraft.net no longer serves the resources: the application hands them over with installResource.
 pub const ThreadDownloadResources = struct {
-    pub fn reloadResources(_: *ThreadDownloadResources) void {}
+    pub var install: ?*const fn (*Minecraft) void = null;
+
+    pub fn reloadResources(_: *ThreadDownloadResources) void {
+        if (install) |f| f(the_minecraft.?);
+    }
     pub fn closeMinecraft(_: *ThreadDownloadResources) void {}
 };
 
@@ -522,6 +525,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     GL11.glViewport(0, 0, self.display_width, self.display_height);
     self.effect_renderer = .init(self.gpa, self.the_world, &self.render_engine);
     self.download_resources_thread = .{};
+    self.download_resources_thread.?.reloadResources();
     self.checkGLError("Post startup");
     self.ingame_gui = .init(self);
     if (self.server_name != null) {

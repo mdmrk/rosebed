@@ -78,7 +78,8 @@ pub const Kind = enum {
     }
 };
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_SRC_ALPHA: i32 = 770;
     pub const GL_NORMALIZE: i32 = 2977;
@@ -119,11 +120,14 @@ pub const GL11 = struct {
         load_identity,
     };
 
-    // Receives the calls until there is a GL context to send them to.
+    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
-        const f = sink orelse @panic("TODO(port: GL11)");
+        const f = sink orelse {
+            _ = gl11.dispatch(call);
+            return;
+        };
         f(call);
     }
 

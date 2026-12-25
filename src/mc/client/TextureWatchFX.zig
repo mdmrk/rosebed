@@ -23,7 +23,6 @@ field_4221_k: f64 = 0,
 
 /// java: TextureWatchFX.<init>(LMinecraft;)V
 pub fn init(gpa: std.mem.Allocator, mc: *Minecraft) std.mem.Allocator.Error!TextureWatchFX {
-    // TODO(port: Item) Item.<clinit> makes the clock with setIconCoord(6, 4)
     const icon = if (Item.itemsList[Items.id.pocketSundial]) |item| item.getIconFromDamage(0) else 4 * 16 + 6;
     var base: TextureFX = .init(icon);
     base.kind = .TextureWatchFX;

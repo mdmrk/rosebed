@@ -10,16 +10,13 @@ const GuiButton = @This();
 
 pub const Base = Gui;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
     const GL_TEXTURE_2D: i32 = 3553;
 
-    fn glBindTexture(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glBindTexture = gl11.glBindTexture;
+    const glColor4f = gl11.glColor4f;
 };
 
 base: Gui = .{ .kind = .button },

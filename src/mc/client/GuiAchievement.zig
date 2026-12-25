@@ -15,7 +15,8 @@ const GuiAchievement = @This();
 
 pub const Base = Gui;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
     const GL_DEPTH_BUFFER_BIT: i32 = 256;
     const GL_LIGHTING: i32 = 2896;
@@ -26,48 +27,20 @@ const GL11 = struct {
     const GL_PROJECTION: i32 = 5889;
     const GL_RESCALE_NORMAL: i32 = 32826;
 
-    fn glViewport(_: i32, _: i32, _: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glMatrixMode(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glLoadIdentity() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glClear(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glOrtho(_: f64, _: f64, _: f64, _: f64, _: f64, _: f64) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glTranslatef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glEnable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDisable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDepthMask(_: bool) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glBindTexture(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPushMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glRotatef(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPopMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
+    const glViewport = gl11.glViewport;
+    const glMatrixMode = gl11.glMatrixMode;
+    const glLoadIdentity = gl11.glLoadIdentity;
+    const glClear = gl11.glClear;
+    const glOrtho = gl11.glOrtho;
+    const glTranslatef = gl11.glTranslatef;
+    const glEnable = gl11.glEnable;
+    const glDisable = gl11.glDisable;
+    const glDepthMask = gl11.glDepthMask;
+    const glColor4f = gl11.glColor4f;
+    const glBindTexture = gl11.glBindTexture;
+    const glPushMatrix = gl11.glPushMatrix;
+    const glRotatef = gl11.glRotatef;
+    const glPopMatrix = gl11.glPopMatrix;
 };
 
 const RenderHelper = @import("RenderHelper.zig");

@@ -59,7 +59,8 @@ const RenderGlobal = @This();
 const pi_f: f32 = @floatCast(std.math.pi);
 const tessellator = &Tessellator.instance;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     const GL_ONE: i32 = 1;
     const GL_SRC_COLOR: i32 = 768;
@@ -107,13 +108,13 @@ pub const GL11 = struct {
         end_query: i32,
     };
 
-    // Receives the calls until there is a GL context; get_query_object is answered by it.
+    // Receives the calls in place of the GL context; get_query_object is answered by it.
     pub var sink: ?*const fn (GlCall) i32 = null;
     // OpenGlCapsChecker.checkARBOcclusion
     pub var arb_occlusion: bool = false;
 
     fn emit(call: GlCall) i32 {
-        const target = GL11.sink orelse @panic("TODO(port: GL11)");
+        const target = GL11.sink orelse return gl11.dispatch(call);
         return target(call);
     }
     fn send(call: GlCall) void {

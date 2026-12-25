@@ -2,7 +2,8 @@ const int = @import("java").int;
 
 const Gui = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
     const GL_BLEND: i32 = 3042;
     const GL_TEXTURE_2D: i32 = 3553;
@@ -12,21 +13,11 @@ const GL11 = struct {
     const GL_FLAT: i32 = 7424;
     const GL_SMOOTH: i32 = 7425;
 
-    fn glEnable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDisable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glBlendFunc(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glShadeModel(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glEnable = gl11.glEnable;
+    const glDisable = gl11.glDisable;
+    const glBlendFunc = gl11.glBlendFunc;
+    const glShadeModel = gl11.glShadeModel;
+    const glColor4f = gl11.glColor4f;
 };
 
 const Tessellator = @import("Tessellator.zig");

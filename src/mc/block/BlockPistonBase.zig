@@ -15,6 +15,7 @@ const BlockPistonMoving = @import("BlockPistonMoving.zig");
 const Blocks = @import("Blocks.zig");
 const Material = @import("Material.zig");
 const TileEntity = IBlockAccess.TileEntity;
+const TileEntityPiston = @import("TileEntityPiston.zig");
 
 const BlockPistonBase = @This();
 
@@ -234,8 +235,7 @@ pub fn isPowered(meta: i32) bool {
 /// java: BlockPistonBase.func_31039_c(LWorld;IIILEntityPlayer;)I
 fn func_31039_c(_: *World, x: i32, y: i32, z: i32, player: *EntityPlayer) i32 {
     if (MathHelper.abs(@as(f32, @floatCast(player.base.base.pos_x)) - @as(f32, @floatFromInt(x))) < 2.0 and MathHelper.abs(@as(f32, @floatCast(player.base.base.pos_z)) - @as(f32, @floatFromInt(z))) < 2.0) {
-        // TODO(port: Entity.yOffset) Entity has no yOffset field yet; Java's default is 1.8F
-        const eye_y = player.base.base.pos_y + 1.82 - 1.8;
+        const eye_y = player.base.base.pos_y + 1.82 - @as(f64, player.base.base.y_offset);
         if (eye_y - @as(f64, @floatFromInt(y)) > 2.0) {
             return 1;
         }
@@ -365,38 +365,30 @@ fn func_31047_i(self: *BlockPistonBase, world: *World, x: i32, y: i32, z: i32, o
     }
 }
 
-// TODO(port: TileEntityPiston)
 fn isTileEntityPiston(te: *TileEntity) bool {
-    _ = te;
-    @panic("TODO(port: TileEntityPiston)");
+    return te.kind == .piston;
 }
 
-// TODO(port: TileEntityPiston)
+fn pistonTile(te: *TileEntity) *TileEntityPiston {
+    return @alignCast(@fieldParentPtr("base", te));
+}
+
 fn pistonTileOrientation(te: *TileEntity) i32 {
-    _ = te;
-    @panic("TODO(port: TileEntityPiston)");
+    return pistonTile(te).func_31009_d();
 }
 
-// TODO(port: TileEntityPiston)
 fn pistonTileIsMoving(te: *TileEntity) bool {
-    _ = te;
-    @panic("TODO(port: TileEntityPiston)");
+    return pistonTile(te).func_31015_b();
 }
 
-// TODO(port: TileEntityPiston)
 fn pistonTileRetract(te: *TileEntity) void {
-    _ = te;
-    @panic("TODO(port: TileEntityPiston)");
+    pistonTile(te).func_31011_l();
 }
 
-// TODO(port: TileEntityPiston)
 fn pistonTileStoredBlockId(te: *TileEntity) i32 {
-    _ = te;
-    @panic("TODO(port: TileEntityPiston)");
+    return pistonTile(te).getStoredBlockID();
 }
 
-// TODO(port: TileEntityPiston)
 fn pistonTileStoredBlockMeta(te: *TileEntity) i32 {
-    _ = te;
-    @panic("TODO(port: TileEntityPiston)");
+    return pistonTile(te).getBlockMetadata();
 }

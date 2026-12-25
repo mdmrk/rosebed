@@ -10,7 +10,8 @@ const oop = java.oop;
 
 const GuiSlot = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_BLEND: i32 = 3042;
     pub const GL_TEXTURE_2D: i32 = 3553;
@@ -23,32 +24,20 @@ pub const GL11 = struct {
     pub const GL_FLAT: i32 = 7424;
     pub const GL_SMOOTH: i32 = 7425;
 
-    pub fn glEnable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    pub fn glDisable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    pub fn glBindTexture(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    pub fn glBlendFunc(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    pub fn glShadeModel(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    pub fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
+    pub const glEnable = gl11.glEnable;
+    pub const glDisable = gl11.glDisable;
+    pub const glBindTexture = gl11.glBindTexture;
+    pub const glBlendFunc = gl11.glBlendFunc;
+    pub const glShadeModel = gl11.glShadeModel;
+    pub const glColor4f = gl11.glColor4f;
 };
 
 pub const Tessellator = @import("Tessellator.zig");
 
-// TODO(port: input) org.lwjgl.input.Mouse
+// org.lwjgl.input.Mouse
 pub const Mouse = struct {
-    pub fn isButtonDown(_: i32) bool {
-        @panic("TODO(port: input)");
+    pub fn isButtonDown(button: i32) bool {
+        return Minecraft.lwjgl.isButtonDown(button);
     }
 };
 

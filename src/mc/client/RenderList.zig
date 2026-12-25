@@ -7,7 +7,8 @@ const GLAllocation = @import("GLAllocation.zig");
 const nio = java.nio;
 const RenderList = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const Call = union(enum) {
         push_matrix,
@@ -16,11 +17,14 @@ pub const GL11 = struct {
         pop_matrix,
     };
 
-    // Receives the calls until there is a GL context to send them to.
+    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
-        const f = sink orelse @panic("TODO(port: GL11)");
+        const f = sink orelse {
+            _ = gl11.dispatch(call);
+            return;
+        };
         f(call);
     }
     fn glPushMatrix() void {

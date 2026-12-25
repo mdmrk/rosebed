@@ -13,7 +13,8 @@ const TexturePackList = @import("TexturePackList.zig");
 
 const RenderEngine = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_TEXTURE_2D: i32 = 3553;
     pub const GL_UNSIGNED_BYTE: i32 = 5121;
@@ -37,11 +38,14 @@ pub const GL11 = struct {
         delete_textures: []const i32,
     };
 
-    // Receives the calls until there is a GL context to send them to.
+    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
-        const f = sink orelse @panic("TODO(port: GL11)");
+        const f = sink orelse {
+            _ = gl11.dispatch(call);
+            return;
+        };
         f(call);
     }
 

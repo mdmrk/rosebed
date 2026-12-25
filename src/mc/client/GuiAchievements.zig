@@ -23,7 +23,8 @@ const GuiAchievements = @This();
 
 pub const Base = GuiScreen;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
     const GL_LEQUAL: i32 = 515;
     const GL_GEQUAL: i32 = 518;
@@ -35,30 +36,14 @@ const GL11 = struct {
     const GL_TEXTURE_2D: i32 = 3553;
     const GL_RESCALE_NORMAL: i32 = 32826;
 
-    fn glEnable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDisable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDepthFunc(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPushMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPopMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glTranslatef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glRotatef(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glEnable = gl11.glEnable;
+    const glDisable = gl11.glDisable;
+    const glDepthFunc = gl11.glDepthFunc;
+    const glPushMatrix = gl11.glPushMatrix;
+    const glPopMatrix = gl11.glPopMatrix;
+    const glTranslatef = gl11.glTranslatef;
+    const glRotatef = gl11.glRotatef;
+    const glColor4f = gl11.glColor4f;
 };
 
 const RenderHelper = @import("RenderHelper.zig");

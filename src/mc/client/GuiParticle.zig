@@ -11,11 +11,10 @@ const GuiParticle = @This();
 
 pub const Base = Gui;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
-    fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glColor4f = gl11.glColor4f;
 };
 
 // Particle is na: b1.7.3 never adds one to the list.

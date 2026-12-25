@@ -8,7 +8,8 @@ const Tessellator = @import("Tessellator.zig");
 
 const LoadingScreenRenderer = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
     const GL_DEPTH_BUFFER_BIT: i32 = 256;
     const GL_COLOR_BUFFER_BIT: i32 = 16384;
@@ -16,30 +17,14 @@ const GL11 = struct {
     const GL_PROJECTION: i32 = 5889;
     const GL_TEXTURE_2D: i32 = 3553;
 
-    fn glClear(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glMatrixMode(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glLoadIdentity() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glOrtho(_: f64, _: f64, _: f64, _: f64, _: f64, _: f64) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glTranslatef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glBindTexture(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glEnable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDisable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glClear = gl11.glClear;
+    const glMatrixMode = gl11.glMatrixMode;
+    const glLoadIdentity = gl11.glLoadIdentity;
+    const glOrtho = gl11.glOrtho;
+    const glTranslatef = gl11.glTranslatef;
+    const glBindTexture = gl11.glBindTexture;
+    const glEnable = gl11.glEnable;
+    const glDisable = gl11.glDisable;
 };
 
 field_1004_a: []const u8 = "",

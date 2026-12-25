@@ -29,7 +29,8 @@ const ItemRenderer = @This();
 
 const pi_f: f32 = @floatCast(std.math.pi);
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_ALPHA_TEST: i32 = 3008;
     pub const GL_BLEND: i32 = 3042;
@@ -53,11 +54,14 @@ pub const GL11 = struct {
         color4f: [4]f32,
     };
 
-    // Receives the calls until there is a GL context to send them to.
+    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (GlCall) void = null;
 
     fn emit(call: GlCall) void {
-        const f = GL11.sink orelse @panic("TODO(port: GL11)");
+        const f = GL11.sink orelse {
+            _ = gl11.dispatch(call);
+            return;
+        };
         f(call);
     }
 

@@ -13,17 +13,12 @@ const GuiGameOver = @This();
 
 pub const Base = GuiScreen;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
-    fn glPushMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPopMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glScalef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glPushMatrix = gl11.glPushMatrix;
+    const glPopMatrix = gl11.glPopMatrix;
+    const glScalef = gl11.glScalef;
 };
 
 base: GuiScreen,

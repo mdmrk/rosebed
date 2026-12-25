@@ -98,6 +98,72 @@ pub fn read(gpa: std.mem.Allocator, bytes: []const u8) Error!Image {
     return .{ .width = @intCast(width), .height = @intCast(height), .rgb = rgb };
 }
 
+/// `ImageIO.write(image, "png", file)` for a TYPE_INT_RGB image of `rgb` pixels.
+pub fn writePng(gpa: std.mem.Allocator, io: std.Io, path: []const u8, width: i32, height: i32, rgb: []const i32) !void {
+    const w: usize = @intCast(width);
+    const h: usize = @intCast(height);
+    const rows = try gpa.alloc(u8, h * (1 + w * 3));
+    defer gpa.free(rows);
+    var at: usize = 0;
+    for (0..h) |y| {
+        rows[at] = 0;
+        at += 1;
+        for (rgb[y * w ..][0..w]) |pixel| {
+            const bits: u32 = @bitCast(pixel);
+            rows[at..][0..3].* = .{ @truncate(bits >> 16), @truncate(bits >> 8), @truncate(bits) };
+            at += 3;
+        }
+    }
+
+    var packed_rows: std.Io.Writer.Allocating = try .initCapacity(gpa, 1024);
+    defer packed_rows.deinit();
+    const window = try gpa.alloc(u8, std.compress.flate.max_window_len);
+    defer gpa.free(window);
+    const compress = try gpa.create(std.compress.flate.Compress);
+    defer gpa.destroy(compress);
+    compress.* = try .init(&packed_rows.writer, window, .zlib, .default);
+    try compress.writer.writeAll(rows);
+    try compress.finish();
+
+    var out: std.Io.Writer.Allocating = .init(gpa);
+    defer out.deinit();
+    try out.writer.writeAll("\x89PNG\r\n\x1a\n");
+    var header: [13]u8 = undefined;
+    std.mem.writeInt(u32, header[0..4], @intCast(width), .big);
+    std.mem.writeInt(u32, header[4..8], @intCast(height), .big);
+    header[8..].* = .{ 8, 2, 0, 0, 0 };
+    try writeChunk(&out.writer, "IHDR", &header);
+    try writeChunk(&out.writer, "IDAT", packed_rows.written());
+    try writeChunk(&out.writer, "IEND", "");
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = out.written() });
+}
+
+fn writeChunk(w: *std.Io.Writer, name: *const [4]u8, data: []const u8) !void {
+    try w.writeInt(u32, @intCast(data.len), .big);
+    try w.writeAll(name);
+    try w.writeAll(data);
+    var crc: std.hash.Crc32 = .init();
+    crc.update(name);
+    crc.update(data);
+    try w.writeInt(u32, crc.final(), .big);
+}
+
+test "a written PNG reads back" {
+    const gpa = std.testing.allocator;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const path = try std.fmt.allocPrint(gpa, ".zig-cache/tmp/{s}/a.png", .{tmp.sub_path});
+    defer gpa.free(path);
+    const pixels = [_]i32{ -1, -16777216, -65536, -16711936, -16776961, -8355712 };
+    try writePng(gpa, std.testing.io, path, 3, 2, &pixels);
+    const bytes = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, gpa, .unlimited);
+    defer gpa.free(bytes);
+    const image = try read(gpa, bytes);
+    defer image.deinit(gpa);
+    try std.testing.expectEqual(3, image.width);
+    try std.testing.expectEqualSlices(i32, &pixels, image.rgb);
+}
+
 fn paeth(a: u8, b: u8, c: u8) u8 {
     const p = @as(i16, a) + b - c;
     const pa = @abs(p - a);

@@ -23,7 +23,6 @@ field_4228_j: f64 = 0,
 
 /// java: TextureCompassFX.<init>(LMinecraft;)V
 pub fn init(gpa: std.mem.Allocator, mc: *Minecraft) std.mem.Allocator.Error!TextureCompassFX {
-    // TODO(port: Item) Item.<clinit> makes the compass with setIconCoord(6, 3)
     const icon = if (Item.itemsList[Items.id.compass]) |item| item.getIconFromDamage(0) else 3 * 16 + 6;
     var base: TextureFX = .init(icon);
     base.kind = .TextureCompassFX;

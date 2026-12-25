@@ -7,6 +7,7 @@ const IBlockAccess = @import("../world/IBlockAccess.zig");
 const PistonBlockTextures = @import("../util/PistonBlockTextures.zig");
 const World = @import("../world/World.zig");
 const Block = @import("Block.zig");
+const BlockPistonBase = @import("BlockPistonBase.zig");
 const Blocks = @import("Blocks.zig");
 const Material = @import("Material.zig");
 
@@ -175,10 +176,3 @@ pub fn onNeighborBlockChange(_: *BlockPistonExtension, world: *World, x: i32, y:
 pub fn func_31050_c(meta: i32) i32 {
     return meta & 7;
 }
-
-// TODO(port: BlockPistonBase)
-const BlockPistonBase = struct {
-    pub fn isPowered(_: i32) bool {
-        @panic("TODO(port: BlockPistonBase)");
-    }
-};

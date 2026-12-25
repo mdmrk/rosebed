@@ -1,24 +1,16 @@
 const std = @import("std");
 
-const int = @import("java").int;
+const java = @import("java");
+
+const int = java.int;
 
 const ScreenShotHelper = @This();
 
-// TODO(port: GL11)
-const GL11 = struct {
-    fn glPixelStorei(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glReadPixels(_: i32, _: i32, _: i32, _: i32, _: i32, _: i32, _: []u8) void {
-        @panic("TODO(port: GL11)");
-    }
-};
+const gl11 = @import("GL11.zig");
 
-// TODO(port: textures): BufferedImage and ImageIO.
-const ImageIO = struct {
-    fn writePng(_: std.Io, _: []const u8, _: i32, _: i32, _: []const i32) !void {
-        @panic("TODO(port: textures)");
-    }
+const GL11 = struct {
+    const glPixelStorei = gl11.glPixelStorei;
+    const glReadPixels = gl11.glReadPixels;
 };
 
 // The local time zone's offset from UTC in seconds, which the platform provides.
@@ -115,7 +107,7 @@ fn save(gpa: std.mem.Allocator, io: std.Io, dir: []const u8, width: i32, height:
             @memcpy(data, buffer.?[0..data.len]);
             const image = image_data.?;
             flip(data, image, width, height);
-            try ImageIO.writePng(io, var5, width, height, image);
+            try java.ImageIO.writePng(gpa, io, var5, width, height, image);
             return std.fmt.allocPrint(gpa, "Saved screenshot as {s}", .{name});
         }
 

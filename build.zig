@@ -31,6 +31,8 @@ fn mcModule(
     assets_mod: *std.Build.Module,
     side: McSide,
 ) *std.Build.Module {
+    // The game draws with the fixed-function pipeline.
+    const gl_mod = zigglgen.generateModule(b, .{ .api = .gl, .version = .@"2.1" });
     const options = b.addOptions();
     options.addOption(McSide, "side", side);
     return b.createModule(.{
@@ -41,6 +43,7 @@ fn mcModule(
             .{ .name = "java", .module = java_mod },
             .{ .name = "assets", .module = assets_mod },
             .{ .name = "mc_options", .module = options.createModule() },
+            .{ .name = "gl", .module = gl_mod },
         },
     });
 }
@@ -225,30 +228,17 @@ pub fn build(b: *std.Build) void {
     const client = b.addExecutable(.{
         .name = "rosebed",
         .root_module = b.createModule(.{
-            .root_source_file = b.path("src/client/main.zig"),
+            .root_source_file = b.path("src/app/client.zig"),
             .target = target,
             .optimize = optimize,
             .strip = !debug,
             .imports = &.{
-                .{ .name = "gl", .module = modules.gl_bindings },
+                .{ .name = "gl", .module = modules.mc_client_mod.import_table.get("gl").? },
                 .{ .name = "sdl3", .module = modules.sdl3_mod },
-                .{ .name = "math", .module = modules.math_mod },
-                .{ .name = "core", .module = modules.core_mod },
-                .{ .name = "world", .module = modules.world_mod },
-                .{ .name = "render", .module = modules.render_mod },
-                .{ .name = "game", .module = modules.game_mod },
                 .{ .name = "assets", .module = modules.assets_mod },
-                .{ .name = "audio", .module = modules.audio_mod },
-                .{ .name = "net", .module = modules.net_mod },
-                .{ .name = "remote", .module = modules.remote_mod },
+                .{ .name = "mc", .module = modules.mc_client_mod },
             },
         }),
-    });
-    client.root_module.addAnonymousImport("icon_png", .{
-        .root_source_file = b.path("web/favicon-96x96.png"),
-    });
-    client.root_module.addAnonymousImport("github_png", .{
-        .root_source_file = b.path("web/github.png"),
     });
     client.lto = lto;
 

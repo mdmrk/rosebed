@@ -66,10 +66,11 @@ pub fn readThumbnail(bytes: []const u8) ?Thumbnail {
     return .{ .width = @intCast(width), .height = @intCast(height), .png = bytes };
 }
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_TEXTURE_2D: i32 = 3553;
-    pub fn glBindTexture(_: i32, _: i32) void {}
+    pub const glBindTexture = gl11.glBindTexture;
 };
 
 // The jar's resources: Class.getResourceAsStream, where a relative name is never found.

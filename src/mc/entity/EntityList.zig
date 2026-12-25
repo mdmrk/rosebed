@@ -92,7 +92,7 @@ fn construct(comptime mapping: Mapping, world: *World) ?*Entity {
             if (@TypeOf(T.init) == fn (*World) *T) return oop.cast(Entity, T.init(world));
         }
     }
-    @panic("TODO(port): no (World) constructor yet for " ++ mapping.java_name);
+    @compileError("no (World) constructor for " ++ mapping.java_name);
 }
 
 fn createByName(name: []const u8, world: *World) ?*Entity {

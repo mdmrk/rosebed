@@ -4,6 +4,10 @@ const oop = java.oop;
 const World = @import("../world/World.zig");
 const Block = @import("Block.zig");
 const BlockFlower = @import("BlockFlower.zig");
+const WorldGenBigTree = @import("../worldgen/WorldGenBigTree.zig");
+const WorldGenForest = @import("../worldgen/WorldGenForest.zig");
+const WorldGenTaiga2 = @import("../worldgen/WorldGenTaiga2.zig");
+const WorldGenTrees = @import("../worldgen/WorldGenTrees.zig");
 
 const BlockSapling = @This();
 
@@ -43,13 +47,16 @@ pub fn getBlockTextureFromSideAndMetadata(self: *BlockSapling, side: i32, meta: 
 pub fn growTree(self: *BlockSapling, world: *World, x: i32, y: i32, z: i32, random: *java.Random) void {
     const var6 = world.getBlockMetadata(x, y, z) & 3;
     _ = world.setBlock(x, y, z, 0);
-    // TODO(port: WorldGenerator) - the generator selection below is a stub until the tree units are ported
-    var generator: WorldGenerator = .{ .kind = if (var6 == 1) .taiga2 else if (var6 == 2) .forest else .trees };
-    if (generator.kind == .trees and random.nextIntBound(10) == 0) {
-        generator.kind = .big_tree;
-    }
+    const grown = if (var6 == 1)
+        grow(WorldGenTaiga2, world, random, x, y, z)
+    else if (var6 == 2)
+        grow(WorldGenForest, world, random, x, y, z)
+    else if (random.nextIntBound(10) == 0)
+        grow(WorldGenBigTree, world, random, x, y, z)
+    else
+        grow(WorldGenTrees, world, random, x, y, z);
 
-    if (!generator.generate(world, random, x, y, z)) {
+    if (!grown) {
         _ = world.setBlockAndMetadata(x, y, z, self.base.base.block_id, var6);
     }
 }
@@ -59,13 +66,8 @@ pub fn damageDropped(_: *BlockSapling, meta: i32) i32 {
     return meta & 3;
 }
 
-// TODO(port: WorldGenerator)
-const WorldGenerator = struct {
-    const Kind = enum { taiga2, forest, trees, big_tree };
-
-    kind: Kind,
-
-    fn generate(_: *WorldGenerator, _: *World, _: *java.Random, _: i32, _: i32, _: i32) bool {
-        return false;
-    }
-};
+fn grow(comptime Generator: type, world: *World, random: *java.Random, x: i32, y: i32, z: i32) bool {
+    var generator: Generator = undefined;
+    generator.init();
+    return generator.generate(world, random, x, y, z);
+}

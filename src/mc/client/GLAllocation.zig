@@ -5,28 +5,30 @@ const java = @import("java");
 const nio = java.nio;
 const GLAllocation = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
-    // Names the lists until there is a GL context to ask.
+    // Names the lists in place of the GL context.
     pub var gen_lists: ?*const fn (i32) i32 = null;
 
     fn glGenLists(count: i32) i32 {
-        const f = gen_lists orelse @panic("TODO(port: GL11)");
+        const f = gen_lists orelse return gl11.glGenLists(count);
         return f(count);
     }
     pub var gen_textures: ?*const fn (*nio.IntBuffer) void = null;
 
     fn glGenTextures(names: *nio.IntBuffer) void {
-        const f = gen_textures orelse @panic("TODO(port: GL11)");
+        const f = gen_textures orelse return gl11.glGenTextures(names);
         f(names);
     }
-    // Nothing can be generated yet, so there is nothing to delete at shutdown.
     pub var delete_lists: ?*const fn (i32, i32) void = null;
 
     fn glDeleteLists(list: i32, count: i32) void {
-        if (delete_lists) |f| f(list, count);
+        if (delete_lists) |f| f(list, count) else gl11.glDeleteLists(list, count);
     }
-    fn glDeleteTextures(_: *const nio.IntBuffer) void {}
+    fn glDeleteTextures(names: *const nio.IntBuffer) void {
+        gl11.glDeleteTextures(names.data[@intCast(names.position)..@intCast(names.limit)]);
+    }
 };
 
 pub var display_lists: std.ArrayList(i32) = .empty;

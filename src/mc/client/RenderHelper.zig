@@ -5,7 +5,8 @@ const Vec3D = @import("../util/Vec3D.zig");
 const nio = java.nio;
 const RenderHelper = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
     const GL_FRONT_AND_BACK: i32 = 1032;
     const GL_LIGHTING: i32 = 2896;
@@ -20,24 +21,12 @@ const GL11 = struct {
     const GL_LIGHT0: i32 = 16384;
     const GL_LIGHT1: i32 = 16385;
 
-    fn glEnable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDisable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glColorMaterial(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glLight(_: i32, _: i32, _: *const nio.FloatBuffer) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glShadeModel(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glLightModel(_: i32, _: *const nio.FloatBuffer) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glEnable = gl11.glEnable;
+    const glDisable = gl11.glDisable;
+    const glColorMaterial = gl11.glColorMaterial;
+    const glLight = gl11.glLight;
+    const glShadeModel = gl11.glShadeModel;
+    const glLightModel = gl11.glLightModel;
 };
 
 // Stands in for both lighting calls until there is a GL context; the argument is "enable".

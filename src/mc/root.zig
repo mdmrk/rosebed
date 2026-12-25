@@ -199,6 +199,7 @@ pub const Explosion = @import("world/Explosion.zig");
 pub const FontRenderer = @import("client/FontRenderer.zig");
 pub const Frustrum = @import("client/Frustrum.zig");
 pub const GameSettings = @import("client/GameSettings.zig");
+pub const GL11 = @import("client/GL11.zig");
 pub const GLAllocation = @import("client/GLAllocation.zig");
 pub const Gui = @import("client/Gui.zig");
 pub const GuiAchievement = @import("client/GuiAchievement.zig");

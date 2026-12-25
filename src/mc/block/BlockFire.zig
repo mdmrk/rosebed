@@ -1,9 +1,11 @@
 const java = @import("java");
+const oop = java.oop;
 
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const World = @import("../world/World.zig");
 const Block = @import("Block.zig");
+const BlockPortal = @import("BlockPortal.zig");
 const Blocks = @import("Blocks.zig");
 const Material = @import("Material.zig");
 
@@ -212,8 +214,7 @@ pub fn onNeighborBlockChange(self: *BlockFire, world: *World, x: i32, y: i32, z:
 
 /// java: BlockFire.onBlockAdded(LWorld;III)V
 pub fn onBlockAdded(self: *BlockFire, world: *World, x: i32, y: i32, z: i32) void {
-    // TODO(port: BlockPortal) Block.portal.tryToCreatePortal is not ported yet, so no portal is ever made here
-    if (world.getBlockId(x, y - 1, z) != Blocks.id.obsidian or false) {
+    if (world.getBlockId(x, y - 1, z) != Blocks.id.obsidian or !oop.cast(BlockPortal, Block.blocksList[Blocks.id.portal].?).tryToCreatePortal(world, x, y, z)) {
         if (!world.isBlockNormalCube(x, y - 1, z) and !self.anyNeighborCanCatchFire(world, x, y, z)) {
             _ = world.setBlockWithNotify(x, y, z, 0);
         } else {

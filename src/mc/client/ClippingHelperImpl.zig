@@ -8,16 +8,17 @@ const ClippingHelperImpl = @This();
 
 pub const Base = ClippingHelper;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_MODELVIEW_MATRIX: i32 = 2982;
     pub const GL_PROJECTION_MATRIX: i32 = 2983;
 
-    // Answers the queries until there is a GL context.
+    // Answers the queries in place of the GL context.
     pub var sink: ?*const fn (i32, *nio.FloatBuffer) void = null;
 
     fn glGetFloat(name: i32, buffer: *nio.FloatBuffer) void {
-        const f = sink orelse @panic("TODO(port: GL11)");
+        const f = sink orelse return gl11.glGetFloat(name, buffer);
         f(name, buffer);
     }
 };

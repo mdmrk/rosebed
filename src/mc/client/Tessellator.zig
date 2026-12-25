@@ -8,7 +8,8 @@ const nio = java.nio;
 
 const Tessellator = @This();
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_TRIANGLES: i32 = 4;
     pub const GL_UNSIGNED_BYTE: i32 = 5121;
@@ -33,7 +34,7 @@ pub const GL11 = struct {
         translatef: [3]f32,
     };
 
-    // Receives the calls until there is a GL context to send them to.
+    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     pub fn glColor4f(r: f32, g: f32, b: f32, a: f32) void {
@@ -45,7 +46,10 @@ pub const GL11 = struct {
     }
 
     fn emit(call: Call) void {
-        const f = sink orelse @panic("TODO(port: GL11)");
+        const f = sink orelse {
+            _ = gl11.dispatch(call);
+            return;
+        };
         f(call);
     }
 };

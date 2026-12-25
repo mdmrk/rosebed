@@ -38,7 +38,8 @@ const EntityRenderer = @This();
 
 const pi_f: f32 = @floatCast(std.math.pi);
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 pub const GL11 = struct {
     pub const GL_EXP: i32 = 2048;
     pub const GL_CULL_FACE: i32 = 2884;
@@ -99,13 +100,16 @@ pub const GL11 = struct {
         perspective: [4]f32,
     };
 
-    // Receives the calls until there is a GL context to send them to.
+    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
     // GLContext.getCapabilities().GL_NV_fog_distance
     pub var nv_fog_distance: bool = false;
 
     fn emit(call: Call) void {
-        const f = sink orelse @panic("TODO(port: GL11)");
+        const f = sink orelse {
+            _ = gl11.dispatch(call);
+            return;
+        };
         f(call);
     }
 

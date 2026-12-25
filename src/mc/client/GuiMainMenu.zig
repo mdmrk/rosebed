@@ -16,31 +16,18 @@ const GuiMainMenu = @This();
 
 pub const Base = GuiScreen;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
     const GL_TEXTURE_2D: i32 = 3553;
 
-    fn glBindTexture(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPushMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPopMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glTranslatef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glRotatef(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glScalef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glBindTexture = gl11.glBindTexture;
+    const glColor4f = gl11.glColor4f;
+    const glPushMatrix = gl11.glPushMatrix;
+    const glPopMatrix = gl11.glPopMatrix;
+    const glTranslatef = gl11.glTranslatef;
+    const glRotatef = gl11.glRotatef;
+    const glScalef = gl11.glScalef;
 };
 
 const Tessellator = @import("Tessellator.zig");

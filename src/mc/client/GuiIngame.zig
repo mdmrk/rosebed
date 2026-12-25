@@ -24,7 +24,8 @@ const GuiIngame = @This();
 
 pub const Base = Gui;
 
-// TODO(port: GL11)
+const gl11 = @import("GL11.zig");
+
 const GL11 = struct {
     const GL_ZERO: i32 = 0;
     const GL_SRC_ALPHA: i32 = 770;
@@ -37,39 +38,17 @@ const GL11 = struct {
     const GL_TEXTURE_2D: i32 = 3553;
     const GL_RESCALE_NORMAL: i32 = 32826;
 
-    fn glEnable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDisable(_: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glBlendFunc(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glColor4f(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glBindTexture(_: i32, _: i32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glDepthMask(_: bool) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPushMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glPopMatrix() void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glRotatef(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glTranslatef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
-    fn glScalef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
-    }
+    const glEnable = gl11.glEnable;
+    const glDisable = gl11.glDisable;
+    const glBlendFunc = gl11.glBlendFunc;
+    const glColor4f = gl11.glColor4f;
+    const glBindTexture = gl11.glBindTexture;
+    const glDepthMask = gl11.glDepthMask;
+    const glPushMatrix = gl11.glPushMatrix;
+    const glPopMatrix = gl11.glPopMatrix;
+    const glRotatef = gl11.glRotatef;
+    const glTranslatef = gl11.glTranslatef;
+    const glScalef = gl11.glScalef;
 };
 
 const Tessellator = @import("Tessellator.zig");
