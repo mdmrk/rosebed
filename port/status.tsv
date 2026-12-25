@@ -1872,6 +1872,13 @@ Tessellator.setTranslationD(DDD)V	verified	parity:Tessellator
 Tessellator.setTranslationF(FFF)V	verified	parity:Tessellator	
 Tessellator.startDrawing(I)V	verified	parity:Tessellator	
 Tessellator.startDrawingQuads()V	verified	parity:Tessellator	
+TextureCompassFX	verified	parity:TextureFX	
+TextureFX.<init>(I)V	verified	parity:TextureFX	
+TextureFX.bindImage(LRenderEngine;)V	verified	parity:RenderEngine	
+TextureFX.onTick()V	verified	parity:TextureFX	
+TextureFlamesFX	verified	parity:TextureFX	
+TextureLavaFX	verified	parity:TextureFX	
+TextureLavaFlowFX	verified	parity:TextureFX	
 TexturePackBase.<init>()V	na	-	compiler-synthesized default constructor; Zig struct field defaults cover initialization
 TexturePackBase.bindThumbnailTexture(LMinecraft;)V	verified	parity:TexturePackBase	
 TexturePackBase.closeTexturePackFile()V	verified	parity:TexturePackBase	
@@ -1894,6 +1901,10 @@ TexturePackList.<init>(LMinecraft;Ljava/io/File;)V	verified	parity:TexturePackLi
 TexturePackList.availableTexturePacks()Ljava/util/List;	verified	parity:TexturePackList	
 TexturePackList.setTexturePack(LTexturePackBase;)Z	verified	parity:TexturePackList	
 TexturePackList.updateAvaliableTexturePacks()V	verified	parity:TexturePackList	
+TexturePortalFX	verified	parity:TextureFX	
+TextureWatchFX	verified	parity:TextureFX	
+TextureWaterFX	verified	parity:TextureFX	
+TextureWaterFlowFX	verified	parity:TextureFX	
 TexturedQuad	verified	parity:Models	
 ThreadCheckHasPaid	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)
 ThreadCloseConnection	na	-	Java thread wrapper; rosebed owns its threading/IO loop (behaviour ported in the class the thread drives)

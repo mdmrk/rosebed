@@ -45,7 +45,7 @@ pub const GL11 = struct {
         f(call);
     }
 
-    fn glBindTexture(target: i32, texture: i32) void {
+    pub fn glBindTexture(target: i32, texture: i32) void {
         emit(.{ .bind_texture = .{ .target = target, .texture = texture } });
     }
     fn glTexParameteri(target: i32, pname: i32, param: i32) void {
@@ -62,28 +62,7 @@ pub const GL11 = struct {
     }
 };
 
-// TODO(port: texturefx) only the fields and methods RenderEngine uses
-pub const TextureFX = struct {
-    image_data: [1024]u8 = @splat(0),
-    icon_index: i32,
-    anaglyph_enabled: bool = false,
-    texture_id: i32 = 0,
-    tile_size: i32 = 1,
-    tile_image: i32 = 0,
-    on_tick: ?*const fn (*TextureFX) void = null,
-
-    pub fn onTick(self: *TextureFX) void {
-        if (self.on_tick) |f| f(self);
-    }
-
-    pub fn bindImage(self: *TextureFX, engine: *RenderEngine) void {
-        if (self.tile_image == 0) {
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, engine.getTexture("/terrain.png"));
-        } else if (self.tile_image == 1) {
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, engine.getTexture("/gui/items.png"));
-        }
-    }
-};
+pub const TextureFX = @import("TextureFX.zig");
 
 // ThreadDownloadImageData is na: nothing downloads, so `image` stays null.
 pub const ThreadDownloadImageData = struct {
@@ -564,7 +543,7 @@ pub fn releaseImageData(self: *RenderEngine, var1: []const u8) void {
 /// java: RenderEngine.registerTextureFX(LTextureFX;)V
 pub fn registerTextureFX(self: *RenderEngine, var1: *TextureFX) void {
     self.texture_list.append(self.gpa, var1) catch |e| crash(e);
-    var1.onTick();
+    java.oop.virtual(TextureFX, "onTick", var1, .{});
 }
 
 /// java: RenderEngine.updateDynamicTextures()V
@@ -573,7 +552,7 @@ pub fn updateDynamicTextures(self: *RenderEngine) void {
     while (var1 < self.texture_list.items.len) : (var1 += 1) {
         const var2 = self.texture_list.items[var1];
         var2.anaglyph_enabled = self.options.?.anaglyph;
-        var2.onTick();
+        java.oop.virtual(TextureFX, "onTick", var2, .{});
         self.load(&var2.image_data) catch |e| crash(e);
         var2.bindImage(self);
 

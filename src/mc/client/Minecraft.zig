@@ -86,6 +86,7 @@ mc_canvas: ?*MouseHelper.Component = null,
 hide_quit_button: bool = true,
 is_game_paused: bool = false,
 render_engine: RenderEngine = .{},
+texture_effects: ?*TextureEffects = null,
 font_renderer: FontRenderer = .{},
 current_screen: ?*GuiScreen = null,
 // One instance of each screen that is not ported, so that no one has to free them.
@@ -335,6 +336,18 @@ pub const RenderGlobal = struct {
 
 pub const RenderEngine = @import("RenderEngine.zig");
 
+// The nine TextureFX instances of startGame, which Java leaves to its collector.
+pub const TextureEffects = struct {
+    lava: @import("TextureLavaFX.zig"),
+    water: @import("TextureWaterFX.zig"),
+    portal: @import("TexturePortalFX.zig"),
+    compass: @import("TextureCompassFX.zig"),
+    watch: @import("TextureWatchFX.zig"),
+    water_flow: @import("TextureWaterFlowFX.zig"),
+    lava_flow: @import("TextureLavaFlowFX.zig"),
+    flames: [2]@import("TextureFlamesFX.zig"),
+};
+
 // TODO(port: EffectRenderer) the calls are only counted
 pub const EffectRenderer = struct {
     block_hit_effects: i32 = 0,
@@ -529,7 +542,26 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.checkGLError("Startup");
     self.gl_capabilities = .{};
     self.snd_manager.loadSoundSettings(self.game_settings);
-    // TODO(port: texturefx) register the nine animated textures
+    const fx = try self.gpa.create(TextureEffects);
+    self.texture_effects = fx;
+    fx.lava = .init();
+    self.render_engine.registerTextureFX(&fx.lava.base);
+    fx.water = .init();
+    self.render_engine.registerTextureFX(&fx.water.base);
+    fx.portal = .init();
+    self.render_engine.registerTextureFX(&fx.portal.base);
+    fx.compass = try .init(self.gpa, self);
+    self.render_engine.registerTextureFX(&fx.compass.base);
+    fx.watch = try .init(self.gpa, self);
+    self.render_engine.registerTextureFX(&fx.watch.base);
+    fx.water_flow = .init();
+    self.render_engine.registerTextureFX(&fx.water_flow.base);
+    fx.lava_flow = .init();
+    self.render_engine.registerTextureFX(&fx.lava_flow.base);
+    for (&fx.flames, 0..) |*flame, i| {
+        flame.* = .init(@intCast(i));
+        self.render_engine.registerTextureFX(&flame.base);
+    }
     self.render_global = .{};
     GL11.glViewport(0, 0, self.display_width, self.display_height);
     self.effect_renderer = .{};
