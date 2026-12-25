@@ -11,19 +11,35 @@ const World = @import("../world/World.zig");
 const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const MathHelper = @import("../util/MathHelper.zig");
 const FontRenderer = @import("FontRenderer.zig");
-const GameSettings = @import("GameSettings.zig");
 const RenderBlocks = @import("RenderBlocks.zig");
-const RenderEngine = @import("RenderEngine.zig");
 const Tessellator = @import("Tessellator.zig");
 
 const Render = @This();
 
 pub const Kind = enum {
     plain,
+    render_arrow,
+    render_boat,
+    render_entity,
+    render_falling_sand,
+    render_fireball,
+    render_fish,
+    render_lightning_bolt,
+    render_minecart,
+    render_tnt_primed,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => Render,
+            .render_arrow => @import("RenderArrow.zig"),
+            .render_boat => @import("RenderBoat.zig"),
+            .render_entity => @import("RenderEntity.zig"),
+            .render_falling_sand => @import("RenderFallingSand.zig"),
+            .render_fireball => @import("RenderFireball.zig"),
+            .render_fish => @import("RenderFish.zig"),
+            .render_lightning_bolt => @import("RenderLightningBolt.zig"),
+            .render_minecart => @import("RenderMinecart.zig"),
+            .render_tnt_primed => @import("RenderTNTPrimed.zig"),
         };
     }
 };
@@ -35,6 +51,10 @@ pub const GL11 = struct {
     pub const GL_LIGHTING: i32 = 2896;
     pub const GL_BLEND: i32 = 3042;
     pub const GL_TEXTURE_2D: i32 = 3553;
+    pub const GL_ONE: i32 = 1;
+    pub const GL_DST_ALPHA: i32 = 772;
+    // GL12
+    pub const GL_RESCALE_NORMAL: i32 = 32826;
 
     pub const Call = union(enum) {
         enable: i32,
@@ -48,6 +68,7 @@ pub const GL11 = struct {
         color4f: [4]f32,
         blend_func: [2]i32,
         depth_mask: bool,
+        normal3f: [3]f32,
     };
 
     // Receives the calls until there is a GL context to send them to.
@@ -58,63 +79,45 @@ pub const GL11 = struct {
         f(call);
     }
 
-    fn glEnable(cap: i32) void {
+    pub fn glEnable(cap: i32) void {
         emit(.{ .enable = cap });
     }
-    fn glDisable(cap: i32) void {
+    pub fn glDisable(cap: i32) void {
         emit(.{ .disable = cap });
     }
-    fn glPushMatrix() void {
+    pub fn glPushMatrix() void {
         emit(.push_matrix);
     }
-    fn glPopMatrix() void {
+    pub fn glPopMatrix() void {
         emit(.pop_matrix);
     }
-    fn glTranslatef(x: f32, y: f32, z: f32) void {
+    pub fn glTranslatef(x: f32, y: f32, z: f32) void {
         emit(.{ .translatef = .{ x, y, z } });
     }
-    fn glScalef(x: f32, y: f32, z: f32) void {
+    pub fn glScalef(x: f32, y: f32, z: f32) void {
         emit(.{ .scalef = .{ x, y, z } });
     }
-    fn glRotatef(angle: f32, x: f32, y: f32, z: f32) void {
+    pub fn glRotatef(angle: f32, x: f32, y: f32, z: f32) void {
         emit(.{ .rotatef = .{ angle, x, y, z } });
     }
     pub fn glColor3f(r: f32, g: f32, b: f32) void {
         emit(.{ .color3f = .{ r, g, b } });
     }
-    fn glColor4f(r: f32, g: f32, b: f32, a: f32) void {
+    pub fn glColor4f(r: f32, g: f32, b: f32, a: f32) void {
         emit(.{ .color4f = .{ r, g, b, a } });
     }
-    fn glBlendFunc(src: i32, dst: i32) void {
+    pub fn glBlendFunc(src: i32, dst: i32) void {
         emit(.{ .blend_func = .{ src, dst } });
+    }
+    pub fn glNormal3f(x: f32, y: f32, z: f32) void {
+        emit(.{ .normal3f = .{ x, y, z } });
     }
     fn glDepthMask(flag: bool) void {
         emit(.{ .depth_mask = flag });
     }
 };
 
-// TODO(port: render-5)
-pub const RenderManager = struct {
-    render_engine: *RenderEngine,
-    options: *const GameSettings,
-    world_obj: ?*World = null,
-    font_renderer: ?*FontRenderer = null,
-    player_view_y: f32 = 0,
-    field_1222_l: f64 = 0,
-    field_1221_m: f64 = 0,
-    field_1220_n: f64 = 0,
-
-    pub fn func_851_a(self: *const RenderManager, x: f64, y: f64, z: f64) f64 {
-        const dx = x - self.field_1222_l;
-        const dy = y - self.field_1221_m;
-        const dz = z - self.field_1220_n;
-        return dx * dx + dy * dy + dz * dz;
-    }
-
-    pub fn getFontRenderer(self: *const RenderManager) ?*FontRenderer {
-        return self.font_renderer;
-    }
-};
+pub const RenderManager = @import("RenderManager.zig");
 
 kind: Kind = .plain,
 render_manager: *RenderManager = undefined,

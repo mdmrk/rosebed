@@ -46,15 +46,7 @@ const GL11 = struct {
 };
 
 const RenderHelper = @import("RenderHelper.zig");
-
-// TODO(port: render-5)
-const RenderManager = struct {
-    var player_view_y: f32 = 0;
-
-    fn renderEntityWithPosYaw(_: *EntityPlayer, _: f64, _: f64, _: f64, _: f32, _: f32) void {
-        @panic("TODO(port: render-5)");
-    }
-};
+const RenderManager = @import("RenderManager.zig");
 
 base: GuiContainer,
 x_size_lo: f32 = 0,
@@ -128,8 +120,8 @@ pub fn drawGuiContainerBackgroundLayer(self: *GuiInventory, _: f32) void {
     entity.rotation_pitch = -atan(look_y / 40.0) * 20.0;
     entity.entity_brightness = 1.0;
     GL11.glTranslatef(0.0, entity.y_offset, 0.0);
-    RenderManager.player_view_y = 180.0;
-    RenderManager.renderEntityWithPosYaw(player, 0.0, 0.0, 0.0, 0.0, 1.0);
+    RenderManager.instance.player_view_y = 180.0;
+    RenderManager.instance.renderEntityWithPosYaw(entity, 0.0, 0.0, 0.0, 0.0, 1.0);
     entity.entity_brightness = 0.0;
     player.base.render_yaw_offset = yaw_offset;
     entity.rotation_yaw = yaw;

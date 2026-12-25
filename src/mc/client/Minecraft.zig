@@ -28,6 +28,8 @@ const Teleporter = @import("../world/Teleporter.zig");
 const World = @import("../world/World.zig");
 const WorldProvider = @import("../world/WorldProvider.zig");
 const GameSettings = @import("GameSettings.zig");
+const ItemRenderer = @import("ItemRenderer.zig");
+const RenderManager = @import("RenderManager.zig");
 const LoadingScreenRenderer = @import("LoadingScreenRenderer.zig");
 const MouseHelper = @import("MouseHelper.zig");
 const MovementInputFromOptions = @import("MovementInputFromOptions.zig");
@@ -469,7 +471,10 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     ColorizerGrass.func_28181_a(self.render_engine.func_28149_a("/misc/grasscolor.png"));
     ColorizerFoliage.func_28152_a(self.render_engine.func_28149_a("/misc/foliagecolor.png"));
     self.entity_renderer = .init(self);
-    // TODO(port: render-5) RenderManager.instance.itemRenderer = new ItemRenderer(this)
+    RenderManager.clinit(self.gpa);
+    const item_renderer = try self.gpa.create(ItemRenderer);
+    item_renderer.* = .init(self);
+    RenderManager.instance.item_renderer = item_renderer;
     self.stat_file_writer = try StatFileWriter.init(self.gpa, self.io, self.session.?, self.mc_data_dir);
     self.key_inv_format = .init(self);
     _ = AchievementList.openInventory.?.setStatStringFormatter(self.key_inv_format.statStringFormat());

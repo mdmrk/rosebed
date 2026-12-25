@@ -1,0 +1,197 @@
+const std = @import("std");
+
+const java = @import("java");
+
+const oop = java.oop;
+
+const Blocks = @import("../block/Blocks.zig");
+const Entity = @import("../entity/Entity.zig");
+const EntityLiving = @import("../entity/EntityLiving.zig");
+const MathHelper = @import("../util/MathHelper.zig");
+const World = @import("../world/World.zig");
+const FontRenderer = @import("FontRenderer.zig");
+const GameSettings = @import("GameSettings.zig");
+const ItemRenderer = @import("ItemRenderer.zig");
+const Render = @import("Render.zig");
+const RenderArrow = @import("RenderArrow.zig");
+const RenderBoat = @import("RenderBoat.zig");
+const RenderEngine = @import("RenderEngine.zig");
+const RenderEntity = @import("RenderEntity.zig");
+const RenderFallingSand = @import("RenderFallingSand.zig");
+const RenderFireball = @import("RenderFireball.zig");
+const RenderFish = @import("RenderFish.zig");
+const RenderLightningBolt = @import("RenderLightningBolt.zig");
+const RenderMinecart = @import("RenderMinecart.zig");
+const RenderTNTPrimed = @import("RenderTNTPrimed.zig");
+
+const RenderManager = @This();
+
+// Lets the RenderGlobal test record its calls instead of drawing.
+pub const ManagerCall = union(enum) {
+    func_852_a: ?*World,
+    cache_active_render_info: struct { world: ?*World, engine: *RenderEngine, font: *FontRenderer, viewer: *EntityLiving, settings: *const GameSettings, partial: f32 },
+    render_entity: struct { entity: *Entity, partial: f32 },
+};
+pub var sink: ?*const fn (ManagerCall) void = null;
+
+pub var instance: RenderManager = .{};
+pub var render_pos_x: f64 = 0;
+pub var render_pos_y: f64 = 0;
+pub var render_pos_z: f64 = 0;
+
+// Owns the renderers and their models.
+arena: ?std.heap.ArenaAllocator = null,
+entity_render_map: std.EnumArray(Entity.Kind, ?*Render) = .initFill(null),
+font_renderer: ?*FontRenderer = null,
+render_engine: *RenderEngine = undefined,
+item_renderer: ?*ItemRenderer = null,
+world_obj: ?*World = null,
+living_player: ?*EntityLiving = null,
+player_view_y: f32 = 0,
+player_view_x: f32 = 0,
+options: *const GameSettings = undefined,
+field_1222_l: f64 = 0,
+field_1221_m: f64 = 0,
+field_1220_n: f64 = 0,
+
+/// java: RenderManager.<clinit>()V
+pub fn clinit(gpa: std.mem.Allocator) void {
+    if (instance.arena == null) instance.init(gpa);
+}
+
+fn create(self: *RenderManager, renderer: anytype) *Render {
+    const stored = self.arena.?.allocator().create(@TypeOf(renderer)) catch @panic("OOM");
+    stored.* = renderer;
+    return oop.cast(Render, stored);
+}
+
+/// java: RenderManager.<init>()V
+pub fn init(self: *RenderManager, gpa: std.mem.Allocator) void {
+    self.arena = .init(gpa);
+    const a = self.arena.?.allocator();
+    const map = &self.entity_render_map;
+    // TODO(port: render-8) RenderSpider, RenderPig, RenderSheep, RenderCow, RenderWolf, RenderChicken,
+    // RenderCreeper, RenderBiped (twice), RenderSlime, RenderPlayer, RenderGiantZombie, RenderGhast, RenderSquid
+    for ([_]Entity.Kind{ .spider, .pig, .sheep, .cow, .wolf, .chicken, .creeper, .skeleton, .zombie, .slime, .player, .giant_zombie, .ghast, .squid }) |k| map.set(k, self.create(Render.init()));
+    // TODO(port: render-items) RenderLiving
+    map.set(.living, self.create(Render.init()));
+    map.set(.plain, self.create(RenderEntity.init()));
+    // TODO(port: render-7) RenderPainting
+    map.set(.painting, self.create(Render.init()));
+    map.set(.arrow, self.create(RenderArrow.init()));
+    // TODO(port: render-7) RenderSnowball, for the snowball and the egg
+    for ([_]Entity.Kind{ .snowball, .egg }) |k| map.set(k, self.create(Render.init()));
+    map.set(.fireball, self.create(RenderFireball.init()));
+    // TODO(port: render-items) RenderItem
+    map.set(.item, self.create(Render.init()));
+    map.set(.tnt_primed, self.create(RenderTNTPrimed.init()));
+    map.set(.falling_sand, self.create(RenderFallingSand.init()));
+    map.set(.minecart, self.create(RenderMinecart.init(a)));
+    map.set(.boat, self.create(RenderBoat.init(a)));
+    map.set(.fish, self.create(RenderFish.init()));
+    map.set(.lightning_bolt, self.create(RenderLightningBolt.init()));
+
+    var var1 = map.iterator();
+    while (var1.next()) |entry| {
+        if (entry.value.*) |var2| var2.setRenderManager(self);
+    }
+}
+
+pub fn deinit(self: *RenderManager) void {
+    if (self.arena) |*arena| arena.deinit();
+    self.* = .{};
+}
+
+// The nearest superclass that has a kind; the ones without have no renderer of their own.
+fn superKind(comptime T: type) Entity.Kind {
+    @setEvalBranchQuota(10_000);
+    const B = T.Base;
+    if (B == Entity) return .plain;
+    for (std.enums.values(Entity.Kind)) |k| {
+        if (k.Type() == B) return k;
+    }
+    return superKind(B);
+}
+
+/// java: RenderManager.getEntityClassRenderObject(Ljava/lang/Class;)LRender;
+pub fn getEntityClassRenderObject(self: *RenderManager, var1: Entity.Kind) ?*Render {
+    var var2 = self.entity_render_map.get(var1);
+    if (var2 == null and var1 != .plain) {
+        const above: Entity.Kind = switch (var1) {
+            .plain => unreachable,
+            inline else => |k| comptime superKind(k.Type()),
+        };
+        var2 = self.getEntityClassRenderObject(above);
+        self.entity_render_map.set(var1, var2);
+    }
+
+    return var2;
+}
+
+/// java: RenderManager.getEntityRenderObject(LEntity;)LRender;
+pub fn getEntityRenderObject(self: *RenderManager, var1: *Entity) ?*Render {
+    return self.getEntityClassRenderObject(var1.kind);
+}
+
+/// java: RenderManager.cacheActiveRenderInfo(LWorld;LRenderEngine;LFontRenderer;LEntityLiving;LGameSettings;F)V
+pub fn cacheActiveRenderInfo(self: *RenderManager, var1: ?*World, var2: *RenderEngine, var3: ?*FontRenderer, var4: *EntityLiving, var5: *const GameSettings, var6: f32) void {
+    self.world_obj = var1;
+    self.render_engine = var2;
+    self.options = var5;
+    self.living_player = var4;
+    self.font_renderer = var3;
+    const e = &var4.base;
+    if (oop.virtual(EntityLiving, "isPlayerSleeping", var4, .{})) {
+        const var7 = var1.?.getBlockId(MathHelper.floorDouble(e.pos_x), MathHelper.floorDouble(e.pos_y), MathHelper.floorDouble(e.pos_z));
+        if (var7 == Blocks.id.blockBed) {
+            const var8 = var1.?.getBlockMetadata(MathHelper.floorDouble(e.pos_x), MathHelper.floorDouble(e.pos_y), MathHelper.floorDouble(e.pos_z));
+            const var9 = var8 & 3;
+            self.player_view_y = @floatFromInt(var9 *% 90 +% 180);
+            self.player_view_x = 0.0;
+        }
+    } else {
+        self.player_view_y = e.prev_rotation_yaw + (e.rotation_yaw - e.prev_rotation_yaw) * var6;
+        self.player_view_x = e.prev_rotation_pitch + (e.rotation_pitch - e.prev_rotation_pitch) * var6;
+    }
+
+    self.field_1222_l = e.last_tick_pos_x + (e.pos_x - e.last_tick_pos_x) * @as(f64, var6);
+    self.field_1221_m = e.last_tick_pos_y + (e.pos_y - e.last_tick_pos_y) * @as(f64, var6);
+    self.field_1220_n = e.last_tick_pos_z + (e.pos_z - e.last_tick_pos_z) * @as(f64, var6);
+}
+
+/// java: RenderManager.renderEntity(LEntity;F)V
+pub fn renderEntity(self: *RenderManager, var1: *Entity, var2: f32) void {
+    const var3 = var1.last_tick_pos_x + (var1.pos_x - var1.last_tick_pos_x) * @as(f64, var2);
+    const var5 = var1.last_tick_pos_y + (var1.pos_y - var1.last_tick_pos_y) * @as(f64, var2);
+    const var7 = var1.last_tick_pos_z + (var1.pos_z - var1.last_tick_pos_z) * @as(f64, var2);
+    const var9 = var1.prev_rotation_yaw + (var1.rotation_yaw - var1.prev_rotation_yaw) * var2;
+    const var10 = oop.virtual(Entity, "getEntityBrightness", var1, .{var2});
+    Render.GL11.glColor3f(var10, var10, var10);
+    self.renderEntityWithPosYaw(var1, var3 - render_pos_x, var5 - render_pos_y, var7 - render_pos_z, var9, var2);
+}
+
+/// java: RenderManager.renderEntityWithPosYaw(LEntity;DDDFF)V
+pub fn renderEntityWithPosYaw(self: *RenderManager, var1: *Entity, var2: f64, var4: f64, var6: f64, var8: f32, var9: f32) void {
+    if (self.getEntityRenderObject(var1)) |var10| {
+        oop.virtual(Render, "doRender", var10, .{ var1, var2, var4, var6, var8, var9 });
+        var10.doRenderShadowAndFire(var1, var2, var4, var6, var8, var9);
+    }
+}
+
+/// java: RenderManager.func_852_a(LWorld;)V
+pub fn func_852_a(self: *RenderManager, var1: ?*World) void {
+    self.world_obj = var1;
+}
+
+/// java: RenderManager.func_851_a(DDD)D
+pub fn func_851_a(self: *const RenderManager, x: f64, y: f64, z: f64) f64 {
+    const dx = x - self.field_1222_l;
+    const dy = y - self.field_1221_m;
+    const dz = z - self.field_1220_n;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+/// java: RenderManager.getFontRenderer()LFontRenderer;
+pub fn getFontRenderer(self: *const RenderManager) ?*FontRenderer {
+    return self.font_renderer;
+}

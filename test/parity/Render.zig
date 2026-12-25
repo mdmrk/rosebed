@@ -41,6 +41,7 @@ fn glSink(call: Render.GL11.Call) void {
         .color4f => |v| print("C{x} {x} {x} {x};", .{ f(v[0]), f(v[1]), f(v[2]), f(v[3]) }),
         .blend_func => |v| print("B{d} {d};", .{ v[0], v[1] }),
         .depth_mask => |v| print("M{d};", .{@intFromBool(v)}),
+        .normal3f => unreachable,
     }
 }
 

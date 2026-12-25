@@ -176,24 +176,17 @@ pub const GL11 = struct {
     }
 };
 
-// TODO(port: render-5) the parts of RenderManager.instance and its statics used here.
-pub const RenderManager = struct {
-    pub var render_pos_x: f64 = 0;
-    pub var render_pos_y: f64 = 0;
-    pub var render_pos_z: f64 = 0;
+pub const RenderManager = @import("RenderManager.zig");
 
-    pub const ManagerCall = union(enum) {
-        func_852_a: ?*World,
-        cache_active_render_info: struct { world: ?*World, engine: *RenderEngine, font: *FontRenderer, viewer: *EntityLiving, settings: *const GameSettings, partial: f32 },
-        render_entity: struct { entity: *Entity, partial: f32 },
-    };
-
-    pub var sink: ?*const fn (ManagerCall) void = null;
-
-    fn emit(call: ManagerCall) void {
-        if (RenderManager.sink) |target| target(call);
+fn renderManager(call: RenderManager.ManagerCall) void {
+    if (RenderManager.sink) |target| return target(call);
+    const manager = &RenderManager.instance;
+    switch (call) {
+        .func_852_a => |world| manager.func_852_a(world),
+        .cache_active_render_info => |c| manager.cacheActiveRenderInfo(c.world, c.engine, c.font, c.viewer, c.settings, c.partial),
+        .render_entity => |c| manager.renderEntity(c.entity, c.partial),
     }
-};
+}
 
 // TODO(port: particles) the `new Entity...FX(...)` of spawnParticle; none is made until this is set.
 pub const Particle = struct {
@@ -442,7 +435,7 @@ pub fn changeWorld(self: *RenderGlobal, var1: ?*World) void {
     self.prev_sort_x = -9999.0;
     self.prev_sort_y = -9999.0;
     self.prev_sort_z = -9999.0;
-    RenderManager.emit(.{ .func_852_a = var1 });
+    renderManager(.{ .func_852_a = var1 });
     self.world_obj = var1;
     self.global_render_blocks = if (var1) |world| .init(world.blockAccess()) else .initEmpty();
     if (var1) |world| {
@@ -556,7 +549,7 @@ pub fn renderEntities(self: *RenderGlobal, var1: Vec3D, var2: ICamera, var3: f32
         const mc = self.mc;
         const viewer = &mc.render_view_entity.?.base;
         TileEntityRenderer.instance.cacheActiveRenderInfo(self.world_obj, self.render_engine, &mc.font_renderer, viewer, var3);
-        RenderManager.emit(.{ .cache_active_render_info = .{ .world = self.world_obj, .engine = self.render_engine, .font = &mc.font_renderer, .viewer = viewer, .settings = mc.game_settings, .partial = var3 } });
+        renderManager(.{ .cache_active_render_info = .{ .world = self.world_obj, .engine = self.render_engine, .font = &mc.font_renderer, .viewer = viewer, .settings = mc.game_settings, .partial = var3 } });
         self.count_entities_total = 0;
         self.count_entities_rendered = 0;
         self.count_entities_hidden = 0;
@@ -577,7 +570,7 @@ pub fn renderEntities(self: *RenderGlobal, var1: Vec3D, var2: ICamera, var3: f32
             const var7 = world.weather_effects.items[var6];
             self.count_entities_rendered +%= 1;
             if (oop.virtual(Entity, "isInRangeToRenderVec3D", var7, .{var1})) {
-                RenderManager.emit(.{ .render_entity = .{ .entity = var7, .partial = var3 } });
+                renderManager(.{ .render_entity = .{ .entity = var7, .partial = var3 } });
             }
         }
 
@@ -596,7 +589,7 @@ pub fn renderEntities(self: *RenderGlobal, var1: Vec3D, var2: ICamera, var3: f32
 
                 if (world.blockExists(MathHelper.floorDouble(var7.pos_x), var8, MathHelper.floorDouble(var7.pos_z))) {
                     self.count_entities_rendered +%= 1;
-                    RenderManager.emit(.{ .render_entity = .{ .entity = var7, .partial = var3 } });
+                    renderManager(.{ .render_entity = .{ .entity = var7, .partial = var3 } });
                 }
             }
         }
