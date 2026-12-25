@@ -29,6 +29,8 @@ tools/port-local.sh              # loop on a local model (--llama: llama.cpp; --
 tools/port-loop.sh               # Claude loop, one session per unit (sonnet; see the script header)
 tools/port-brief.sh <unit>       # the dossier a porting session works from
 ../oracle/fixture.sh <Name>      # record fixtures from the real game (Java 8)
+../oracle/play.sh piston mobs-1  # play whole scenes in the real game and record them
+zig build play && ../oracle/compare.sh   # play them here too; prints the first difference
 ../oracle/manifest.sh            # regenerate port/manifest.tsv + classes.tsv
 ```
 

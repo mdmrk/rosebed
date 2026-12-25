@@ -165,6 +165,21 @@ pub fn build(b: *std.Build) void {
         test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = module })).step);
     }
 
+    // Plays a scene recorded from the real game by ../oracle/play.sh, and compares.
+    const play = b.addExecutable(.{
+        .name = "play",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("test/play/main.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "java", .module = modules.java_mod },
+                .{ .name = "mc", .module = modules.mc_client_mod },
+            },
+        }),
+    });
+    b.step("play", "Build the scene player that compares a whole world with the real game's").dependOn(&b.addInstallArtifact(play, .{}).step);
+
     // Parity: fixtures recorded from the real b1.7.3 code (see port/PORTING.md).
     const parity_mod = b.createModule(.{
         .root_source_file = b.path("test/parity/root.zig"),
