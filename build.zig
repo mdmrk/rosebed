@@ -266,16 +266,12 @@ pub fn build(b: *std.Build) void {
     const server = b.addExecutable(.{
         .name = "rosebed-server",
         .root_module = b.createModule(.{
-            .root_source_file = b.path("src/server/main.zig"),
+            .root_source_file = b.path("src/app/server.zig"),
             .target = target,
             .optimize = optimize,
             .strip = !debug,
             .imports = &.{
-                .{ .name = "math", .module = modules.math_mod },
-                .{ .name = "core", .module = modules.core_mod },
-                .{ .name = "world", .module = modules.world_mod },
-                .{ .name = "game", .module = modules.game_mod },
-                .{ .name = "net", .module = modules.net_mod },
+                .{ .name = "mc", .module = modules.mc_server_mod },
             },
         }),
     });

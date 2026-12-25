@@ -128,6 +128,7 @@ test {
     _ = @import("RailLogic.zig");
     _ = @import("RedstoneUpdateInfo.zig");
     _ = @import("RegionFile.zig");
+    _ = @import("Registry.zig");
     _ = @import("Registry1.zig");
     _ = @import("Render.zig");
     _ = @import("RenderBlocks.zig");

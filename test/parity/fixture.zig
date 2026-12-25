@@ -1,6 +1,6 @@
 const std = @import("std");
 
-pub const max_tokens = 24;
+pub const max_tokens = 32;
 
 pub const Record = struct {
     line: u32,

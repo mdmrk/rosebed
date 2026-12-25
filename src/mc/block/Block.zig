@@ -25,7 +25,6 @@ const Block = @This();
 
 const client = side == .client;
 
-// TODO(port: blocks-*): one tag per class Block.<clinit> instantiates (Blocks.zig), named after it.
 pub const Kind = enum {
     plain,
     BlockNote,

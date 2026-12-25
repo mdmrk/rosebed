@@ -13,7 +13,6 @@ const ItemStack = @import("ItemStack.zig");
 
 const Item = @This();
 
-// TODO(port: items-*): one tag per concrete Item subclass as each one is ported.
 pub const Kind = enum {
     plain,
     armor,
@@ -105,7 +104,6 @@ pub const name_buf_len = 96;
 // Java seeds this from the clock; nothing observable depends on the seed.
 pub var itemRand: java.Random = .init(0);
 pub var itemsList: [32000]?*Item = @splat(null);
-// Item.<clinit> builds every item instance, which needs all Item subclasses (blocked).
 
 kind: Kind,
 shifted_index: i32 = 0,

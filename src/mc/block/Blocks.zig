@@ -133,6 +133,7 @@ fn new(comptime class: []const u8, args: anytype) *Block {
     return oop.cast(Block, block);
 }
 
+/// java: Block.<clinit>()V (its items: Items.zig)
 pub fn clinit() void {
     if (comptime has("BlockStone")) _ = new("BlockStone", .{ id.stone, 1 }).setHardness(1.5).setResistance(10.0).setStepSound(Block.soundStoneFootstep).setBlockName("stone");
     if (comptime has("BlockGrass")) _ = new("BlockGrass", .{id.grass}).setHardness(0.6).setStepSound(Block.soundGrassFootstep).setBlockName("grass");

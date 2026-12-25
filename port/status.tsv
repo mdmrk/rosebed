@@ -23,7 +23,7 @@ BiomeGenSky	verified	parity:BiomeGenBase
 BiomeGenSwamp	verified	parity:BiomeGenBase	
 BiomeGenTaiga	verified	parity:BiomeGenBase	
 Block	ported	-	
-Block.<clinit>()V	blocked	-	needs every Block subclass (blocks-*), Item/ItemBlock and StatList, none ported yet; only the StepSound statics are in Block.zig
+Block.<clinit>()V	verified	parity:Registry	needs every Block subclass (blocks-*), Item/ItemBlock and StatList, none ported yet; only the StepSound statics are in Block.zig
 Block.<init>(IILMaterial;)V	verified	parity:Block	
 Block.<init>(ILMaterial;)V	verified	parity:Block	
 Block.blockActivated(LWorld;IIILEntityPlayer;)Z	verified	parity:Block	
@@ -1248,7 +1248,7 @@ InventoryPlayer.func_25054_e()I	ported	-
 IsoImageBuffer	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 IsomPreviewApplet	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
 Item	verified	parity:Item	
-Item.<clinit>()V	blocked	-	builds every Item subclass instance (items-1..4, ItemMap, ItemBlock...) and calls StatList.func_25151_b; none ported yet; only itemRand/itemsList are in Item.zig
+Item.<clinit>()V	verified	parity:Registry	builds every Item subclass instance (items-1..4, ItemMap, ItemBlock...) and calls StatList.func_25151_b; none ported yet; only itemRand/itemsList are in Item.zig
 ItemArmor	verified	parity:ItemArmor	
 ItemAxe	verified	parity:Items3	
 ItemBed	verified	parity:ItemBed	
