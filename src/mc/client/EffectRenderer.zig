@@ -57,6 +57,7 @@ pub const Hooks = struct {
     addBlockHitEffects: ?*const fn (*EffectRenderer, i32, i32, i32, i32) void = null,
     renderParticles: ?*const fn (*EffectRenderer, *Entity, f32) void = null,
     func_1187_b: ?*const fn (*EffectRenderer, *Entity, f32) void = null,
+    addBlockDestroyEffects: ?*const fn (*EffectRenderer, i32, i32, i32, i32, i32) void = null,
 };
 
 gpa: std.mem.Allocator = std.heap.smp_allocator,
@@ -198,6 +199,7 @@ pub fn clearEffects(self: *EffectRenderer, var1: ?*World) void {
 
 /// java: EffectRenderer.addBlockDestroyEffects(IIIII)V
 pub fn addBlockDestroyEffects(self: *EffectRenderer, var1: i32, var2: i32, var3: i32, var4: i32, var5: i32) void {
+    if (self.hooks) |h| if (h.addBlockDestroyEffects) |f| return f(self, var1, var2, var3, var4, var5);
     if (var4 != 0) {
         const var6 = Block.blocksList[@intCast(var4)].?;
         const var7 = 4;

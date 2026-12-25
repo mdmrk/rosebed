@@ -310,81 +310,7 @@ const GuiRenameWorld = @import("GuiRenameWorld.zig");
 const GuiSelectWorld = @import("GuiSelectWorld.zig");
 const GuiYesNo = @import("GuiYesNo.zig");
 const GuiGameOver = @import("GuiGameOver.zig");
-const ICamera = @import("ICamera.zig");
-const EntityLiving = @import("../entity/EntityLiving.zig");
-const ItemStack = @import("../item/ItemStack.zig");
-const MovingObjectPosition = @import("../util/MovingObjectPosition.zig");
-
-// TODO(port: RenderGlobal) only what the ported classes use
-pub const RenderGlobal = struct {
-    load_renderers_calls: i32 = 0,
-    damage_partial_time: f32 = 0,
-
-    pub const Call = union(enum) {
-        func_27307_a: struct { x: f64, y: f64, z: f64, partial: f32 },
-        render_sky: f32,
-        clip_renderers_by_frustrum: struct { camera: ICamera, partial: f32 },
-        update_renderers: struct { viewer: *EntityLiving, all: bool },
-        sort_and_render: struct { viewer: *EntityLiving, pass: i32, partial: f64 },
-        render_entities: struct { from: Vec3D, camera: ICamera, partial: f32 },
-        render_all_render_lists: struct { pass: i32, partial: f64 },
-        draw_block_breaking: Highlight,
-        draw_selection_box: Highlight,
-        render_clouds: f32,
-    };
-    pub const Highlight = struct { player: *EntityPlayer, hit: MovingObjectPosition, pass: i32, stack: ?*ItemStack, partial: f32 };
-
-    // Stands in for the class; what it returns answers the three calls that return something.
-    pub var sink: ?*const fn (Call) i32 = null;
-
-    fn emit(call: Call) i32 {
-        return if (sink) |f| f(call) else 0;
-    }
-
-    pub fn func_27307_a(_: *RenderGlobal, x: f64, y: f64, z: f64, partial: f32) bool {
-        return emit(.{ .func_27307_a = .{ .x = x, .y = y, .z = z, .partial = partial } }) != 0;
-    }
-    pub fn renderSky(_: *RenderGlobal, partial: f32) void {
-        _ = emit(.{ .render_sky = partial });
-    }
-    pub fn clipRenderersByFrustrum(_: *RenderGlobal, camera: ICamera, partial: f32) void {
-        _ = emit(.{ .clip_renderers_by_frustrum = .{ .camera = camera, .partial = partial } });
-    }
-    pub fn updateRenderers(_: *RenderGlobal, viewer: *EntityLiving, all: bool) bool {
-        const f = sink orelse return true;
-        return f(.{ .update_renderers = .{ .viewer = viewer, .all = all } }) != 0;
-    }
-    pub fn sortAndRender(_: *RenderGlobal, viewer: *EntityLiving, pass: i32, partial: f64) i32 {
-        return emit(.{ .sort_and_render = .{ .viewer = viewer, .pass = pass, .partial = partial } });
-    }
-    pub fn renderEntities(_: *RenderGlobal, from: Vec3D, camera: ICamera, partial: f32) void {
-        _ = emit(.{ .render_entities = .{ .from = from, .camera = camera, .partial = partial } });
-    }
-    pub fn renderAllRenderLists(_: *RenderGlobal, pass: i32, partial: f64) void {
-        _ = emit(.{ .render_all_render_lists = .{ .pass = pass, .partial = partial } });
-    }
-    pub fn drawBlockBreaking(_: *RenderGlobal, player: *EntityPlayer, hit: MovingObjectPosition, pass: i32, stack: ?*ItemStack, partial: f32) void {
-        _ = emit(.{ .draw_block_breaking = .{ .player = player, .hit = hit, .pass = pass, .stack = stack, .partial = partial } });
-    }
-    pub fn drawSelectionBox(_: *RenderGlobal, player: *EntityPlayer, hit: MovingObjectPosition, pass: i32, stack: ?*ItemStack, partial: f32) void {
-        _ = emit(.{ .draw_selection_box = .{ .player = player, .hit = hit, .pass = pass, .stack = stack, .partial = partial } });
-    }
-    pub fn renderClouds(_: *RenderGlobal, partial: f32) void {
-        _ = emit(.{ .render_clouds = partial });
-    }
-    pub fn loadRenderers(self: *RenderGlobal) void {
-        self.load_renderers_calls += 1;
-    }
-    pub fn changeWorld(_: *RenderGlobal, _: ?*World) void {}
-    pub fn updateClouds(_: *RenderGlobal) void {}
-    pub fn func_28137_f(_: *RenderGlobal) void {}
-    pub fn getDebugInfoRenders(_: *RenderGlobal) []const u8 {
-        return "";
-    }
-    pub fn getDebugInfoEntities(_: *RenderGlobal) []const u8 {
-        return "";
-    }
-};
+pub const RenderGlobal = @import("RenderGlobal.zig");
 
 pub const RenderEngine = @import("RenderEngine.zig");
 
@@ -587,7 +513,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
         flame.* = .init(@intCast(i));
         self.render_engine.registerTextureFX(&flame.base);
     }
-    self.render_global = .{};
+    self.render_global = try .init(self, &self.render_engine);
     GL11.glViewport(0, 0, self.display_width, self.display_height);
     self.effect_renderer = .init(self.gpa, self.the_world, &self.render_engine);
     self.download_resources_thread = .{};

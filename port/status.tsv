@@ -1724,6 +1724,10 @@ Render	verified	parity:Render
 Render.doRender(LEntity;DDDFF)V	ported	-	abstract
 RenderBlocks	verified	parity:RenderBlocks	
 RenderEngine	verified	parity:RenderEngine	
+RenderGlobal	verified	parity:RenderGlobal	
+RenderGlobal.doNothingWithTileEntity(IIILTileEntity;)V	ported	-	
+RenderGlobal.obtainEntitySkin(LEntity;)V	ported	-	
+RenderGlobal.releaseEntitySkin(LEntity;)V	ported	-	
 RenderHelper	ported	-	
 RenderHelper.func_1156_a(FFFF)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	
 RenderHelper.func_1157_a(DDDD)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	

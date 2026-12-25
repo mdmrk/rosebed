@@ -130,6 +130,7 @@ test {
     _ = @import("Render.zig");
     _ = @import("RenderBlocks.zig");
     _ = @import("RenderEngine.zig");
+    _ = @import("RenderGlobal.zig");
     _ = @import("RenderMath.zig");
     _ = @import("SaveFormatOld.zig");
     _ = @import("SaveHandler.zig");

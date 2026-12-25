@@ -8,18 +8,32 @@ const nio = java.nio;
 const RenderList = @This();
 
 // TODO(port: GL11)
-const GL11 = struct {
+pub const GL11 = struct {
+    pub const Call = union(enum) {
+        push_matrix,
+        translatef: [3]f32,
+        call_lists: *const nio.IntBuffer,
+        pop_matrix,
+    };
+
+    // Receives the calls until there is a GL context to send them to.
+    pub var sink: ?*const fn (Call) void = null;
+
+    fn emit(call: Call) void {
+        const f = sink orelse @panic("TODO(port: GL11)");
+        f(call);
+    }
     fn glPushMatrix() void {
-        @panic("TODO(port: GL11)");
+        emit(.push_matrix);
     }
-    fn glTranslatef(_: f32, _: f32, _: f32) void {
-        @panic("TODO(port: GL11)");
+    fn glTranslatef(x: f32, y: f32, z: f32) void {
+        emit(.{ .translatef = .{ x, y, z } });
     }
-    fn glCallLists(_: *const nio.IntBuffer) void {
-        @panic("TODO(port: GL11)");
+    fn glCallLists(lists: *const nio.IntBuffer) void {
+        emit(.{ .call_lists = lists });
     }
     fn glPopMatrix() void {
-        @panic("TODO(port: GL11)");
+        emit(.pop_matrix);
     }
 };
 

@@ -147,6 +147,7 @@ fn globeSink(call: Minecraft.RenderGlobal.Call) i32 {
         .draw_block_breaking => |h| highlight("rgbreak", h),
         .draw_selection_box => |h| highlight("rgbox", h),
         .render_clouds => |p| note(.{ "rgclouds", p }),
+        .load_renderers => unreachable,
     }
     return 0;
 }

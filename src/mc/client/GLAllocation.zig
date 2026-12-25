@@ -21,7 +21,11 @@ pub const GL11 = struct {
         f(names);
     }
     // Nothing can be generated yet, so there is nothing to delete at shutdown.
-    fn glDeleteLists(_: i32, _: i32) void {}
+    pub var delete_lists: ?*const fn (i32, i32) void = null;
+
+    fn glDeleteLists(list: i32, count: i32) void {
+        if (delete_lists) |f| f(list, count);
+    }
     fn glDeleteTextures(_: *const nio.IntBuffer) void {}
 };
 

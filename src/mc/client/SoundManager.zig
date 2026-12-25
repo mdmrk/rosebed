@@ -80,6 +80,10 @@ pub var createSoundSystem: *const fn () anyerror!SoundSystem = SoundSystem.creat
 pub var snd_system: ?SoundSystem = null;
 pub var loaded: bool = false;
 
+// Lets a test stand in for the two positional sounds, as a Java subclass would.
+pub const Positional = struct { name: ?[]const u8, x: f32, y: f32, z: f32, volume: f32, pitch: f32, streaming: bool };
+pub var stand_in: ?*const fn (Positional) void = null;
+
 sound_pool_sounds: SoundPool,
 sound_pool_streaming: SoundPool,
 sound_pool_music: SoundPool,
@@ -228,7 +232,8 @@ pub fn setListener(self: *SoundManager, living: ?*EntityLiving, partial: f32) vo
 }
 
 /// java: SoundManager.playStreaming(Ljava/lang/String;FFFFF)V
-pub fn playStreaming(self: *SoundManager, name: ?[]const u8, x: f32, y: f32, z: f32, volume: f32, _: f32) void {
+pub fn playStreaming(self: *SoundManager, name: ?[]const u8, x: f32, y: f32, z: f32, volume: f32, pitch: f32) void {
+    if (stand_in) |f| return f(.{ .name = name, .x = x, .y = y, .z = z, .volume = volume, .pitch = pitch, .streaming = true });
     if (loaded and self.options.?.sound_volume != 0.0) {
         const source_name = "streaming";
         const snd = snd_system.?;
@@ -256,6 +261,7 @@ pub fn playStreaming(self: *SoundManager, name: ?[]const u8, x: f32, y: f32, z: 
 
 /// java: SoundManager.playSound(Ljava/lang/String;FFFFF)V
 pub fn playSound(self: *SoundManager, name: []const u8, x: f32, y: f32, z: f32, volume_in: f32, pitch: f32) void {
+    if (stand_in) |f| return f(.{ .name = name, .x = x, .y = y, .z = z, .volume = volume_in, .pitch = pitch, .streaming = false });
     var volume = volume_in;
     if (loaded and self.options.?.sound_volume != 0.0) {
         const found = self.sound_pool_sounds.getRandomSoundFromSoundPool(name);
