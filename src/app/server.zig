@@ -22,6 +22,7 @@ fn log(level: MinecraftServer.Level, message: []const u8) void {
 }
 
 pub fn main(init: std.process.Init) !void {
+    @import("java").Random.seedFromClock(init.io);
     mc.Items.clinit();
     mc.BiomeGenBase.clinit();
     mc.ChunkBlockMap.clinit();

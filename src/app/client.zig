@@ -30,6 +30,7 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
 
+    @import("java").Random.seedFromClock(init.io);
     mc.Items.clinit();
     mc.BiomeGenBase.clinit();
     mc.ChunkBlockMap.clinit();

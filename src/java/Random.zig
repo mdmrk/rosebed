@@ -16,9 +16,15 @@ pub fn init(seed: i64) Random {
     return .{ .seed = (seed ^ multiplier) & mask };
 }
 
-// `new Random()`: a different sequence per instance. Java also mixes in the nanosecond clock.
+// `new Random()`: a different sequence per instance. Java mixes in the nanosecond clock at each
+// call; here the programs do it once, with `seedFromClock`, so that the tests stay repeatable.
 pub fn initUnseeded() Random {
     return .init(@bitCast(unseeded_count.fetchAdd(1, .monotonic) *% 1181783497276652981));
+}
+
+pub fn seedFromClock(io: std.Io) void {
+    const now: u96 = @bitCast(std.Io.Clock.real.now(io).nanoseconds);
+    unseeded_count.store(@truncate(now), .monotonic);
 }
 
 // Public so that a parity test can choose the seed of the next `new Random()`.

@@ -145,8 +145,10 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, mc: *Minecraft, host: []const u8
     const self = try create(gpa, io, mc);
     errdefer self.destroyUnconnected();
     const port_number = std.math.cast(u16, port) orelse return error.IllegalArgument;
-    const address = std.Io.net.IpAddress.parse(host, port_number) catch try std.Io.net.IpAddress.resolve(io, host, port_number);
-    const socket = try address.connect(io, .{ .mode = .stream });
+    const socket = if (std.Io.net.IpAddress.resolve(io, host, port_number)) |address|
+        try address.connect(io, .{ .mode = .stream })
+    else |_|
+        try (try std.Io.net.HostName.init(host)).connect(io, port_number, .{ .mode = .stream });
     errdefer socket.close(io);
     self.net_manager = try NetworkManager.init(gpa, io, socket, self.netHandler());
     return self;

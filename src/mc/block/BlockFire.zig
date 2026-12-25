@@ -115,7 +115,8 @@ pub fn updateTick(self: *BlockFire, world: *World, x: i32, y: i32, z: i32, rand:
                             const neighbor_chance = self.getChanceOfNeighborsEncouragingFire(world, dx, dy, dz);
                             if (neighbor_chance > 0) {
                                 const spread_chance = @divTrunc(neighbor_chance + 40, meta + 30);
-                                if (spread_chance > 0 and rand.nextIntBound(chance) <= spread_chance and (!world.isRaining() or !world.canBlockBeRainedOn(dx, dy, dz)) and !world.canBlockBeRainedOn(dx - 1, dy, dz) and !world.canBlockBeRainedOn(dx + 1, dy, dz) and !world.canBlockBeRainedOn(dx, dy, dz - 1) and !world.canBlockBeRainedOn(dx, dy, dz + 1)) {
+                                // `z` and not `dz`, as the original.
+                                if (spread_chance > 0 and rand.nextIntBound(chance) <= spread_chance and (!world.isRaining() or !world.canBlockBeRainedOn(dx, dy, dz)) and !world.canBlockBeRainedOn(dx - 1, dy, z) and !world.canBlockBeRainedOn(dx + 1, dy, dz) and !world.canBlockBeRainedOn(dx, dy, dz - 1) and !world.canBlockBeRainedOn(dx, dy, dz + 1)) {
                                     var new_meta = meta + @divTrunc(rand.nextIntBound(5), 4);
                                     if (new_meta > 15) {
                                         new_meta = 15;
