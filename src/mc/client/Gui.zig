@@ -50,6 +50,9 @@ const Tessellator = struct {
 
 // TODO(port: render-3)
 pub const FontRenderer = struct {
+    // Stands in for the glyph widths until the font is ported.
+    measure: ?*const fn ([]const u8) i32 = null,
+
     pub fn drawStringWithShadow(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32) void {
         @panic("TODO(port: render-3)");
     }
@@ -59,7 +62,8 @@ pub const FontRenderer = struct {
     pub fn func_27278_a(_: *FontRenderer, _: []const u8, _: i32, _: i32, _: i32, _: i32) void {
         @panic("TODO(port: render-3)");
     }
-    pub fn getStringWidth(_: *FontRenderer, _: []const u8) i32 {
+    pub fn getStringWidth(self: *FontRenderer, text: []const u8) i32 {
+        if (self.measure) |measure| return measure(text);
         @panic("TODO(port: render-3)");
     }
 };
@@ -74,6 +78,7 @@ pub const Kind = enum {
     text_field,
     achievement,
     screen,
+    ingame,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -83,6 +88,7 @@ pub const Kind = enum {
             .text_field => @import("GuiTextField.zig"),
             .achievement => @import("GuiAchievement.zig"),
             .screen => @import("GuiScreen.zig"),
+            .ingame => @import("GuiIngame.zig"),
         };
     }
 };

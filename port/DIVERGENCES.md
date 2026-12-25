@@ -81,3 +81,5 @@ difference on purpose, and say why and where it lives.
   application must install `NetLoginHandler.verify_login`, otherwise the login is refused with
   "Failed to verify username!". The address in log lines and in the IP ban check is always
   numeric, as for an accepted socket whose host name was never resolved.
+- `GuiIngame` (GuiIngame): the memory lines of the debug screen read `GuiIngame.runtime`, which the
+  platform fills in; there is no JVM heap to ask.

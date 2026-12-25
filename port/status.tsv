@@ -908,6 +908,13 @@ GuiButton.<init>(IIIIILjava/lang/String;)V	verified	parity:GuiButton
 GuiButton.<init>(IIILjava/lang/String;)V	verified	parity:GuiButton	
 GuiButton.getHoverState(Z)I	verified	parity:GuiButton	
 GuiButton.mousePressed(LMinecraft;II)Z	verified	parity:GuiButton	
+GuiIngame	ported	-	
+GuiIngame.<init>(LMinecraft;)V	verified	parity:GuiIngame	
+GuiIngame.addChatMessage(Ljava/lang/String;)V	verified	parity:GuiIngame	
+GuiIngame.addChatMessageTranslate(Ljava/lang/String;)V	verified	parity:GuiIngame	
+GuiIngame.clearChatMessages()V	verified	parity:GuiIngame	
+GuiIngame.setRecordPlayingMessage(Ljava/lang/String;)V	verified	parity:GuiIngame	
+GuiIngame.updateTick()V	verified	parity:GuiIngame	
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
 GuiParticle	ported	-	

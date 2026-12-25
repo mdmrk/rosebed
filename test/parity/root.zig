@@ -45,6 +45,7 @@ test {
     _ = @import("Explosion.zig");
     _ = @import("GameSettings.zig");
     _ = @import("GuiButton.zig");
+    _ = @import("GuiIngame.zig");
     _ = @import("GuiScreen.zig");
     _ = @import("GuiSlot.zig");
     _ = @import("GuiTextField.zig");

@@ -261,14 +261,7 @@ pub const RenderBlocks = struct {
     pub var fancy_grass: bool = true;
 };
 
-// TODO(port: GuiIngame) only what this class and PlayerControllerSP use
-pub const GuiIngame = struct {
-    damage_gui_partial_time: f32 = 0,
-
-    pub fn updateTick(_: *GuiIngame) void {}
-    pub fn clearChatMessages(_: *GuiIngame) void {}
-    pub fn addChatMessage(_: *GuiIngame, _: []const u8) void {}
-};
+pub const GuiIngame = @import("GuiIngame.zig");
 
 pub const GuiAchievement = @import("GuiAchievement.zig");
 pub const GuiScreen = @import("GuiScreen.zig");
@@ -339,6 +332,7 @@ pub const EntityRenderer = struct {
 
     pub fn getMouseOver(_: *EntityRenderer, _: f32) void {}
     pub fn updateCameraAndRender(_: *EntityRenderer, _: f32) void {}
+    pub fn func_905_b(_: *EntityRenderer) void {}
     pub fn updateRenderer(_: *EntityRenderer) void {}
 };
 
@@ -512,7 +506,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.effect_renderer = .{};
     self.download_resources_thread = .{};
     self.checkGLError("Post startup");
-    self.ingame_gui = .{};
+    self.ingame_gui = .init(self);
     if (self.server_name != null) {
         try self.displayGuiScreen(self.newScreen(.connecting));
     } else {

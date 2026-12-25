@@ -173,6 +173,7 @@ pub const GameSettings = @import("client/GameSettings.zig");
 pub const Gui = @import("client/Gui.zig");
 pub const GuiAchievement = @import("client/GuiAchievement.zig");
 pub const GuiButton = @import("client/GuiButton.zig");
+pub const GuiIngame = @import("client/GuiIngame.zig");
 pub const GuiParticle = @import("client/GuiParticle.zig");
 pub const GuiScreen = @import("client/GuiScreen.zig");
 pub const GuiSlot = @import("client/GuiSlot.zig");
