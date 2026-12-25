@@ -119,7 +119,7 @@ pub fn createPlayer(self: *PlayerController, world: *World) std.mem.Allocator.Er
     const player = try world.gpa.create(EntityPlayer);
     player.* = .{};
     player.init(.player, world);
-    if (self.mc.session.username.len > 0) player.username = self.mc.session.username;
+    if (self.mc.session.?.username.len > 0) player.username = self.mc.session.?.username;
     player.dimension = world.worldProvider().world_type;
     return player;
 }

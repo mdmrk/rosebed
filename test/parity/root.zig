@@ -50,6 +50,7 @@ test {
     _ = @import("GuiDownloadTerrain.zig");
     _ = @import("GuiEditSign.zig");
     _ = @import("GuiIngame.zig");
+    _ = @import("GuiMainMenu.zig");
     _ = @import("GuiOptions.zig");
     _ = @import("GuiScreen.zig");
     _ = @import("GuiSlot.zig");

@@ -43,8 +43,7 @@ pub fn initGui(self: *GuiConflictWarning) anyerror!void {
 pub fn actionPerformed(self: *GuiConflictWarning, button: *GuiButton) anyerror!void {
     if (button.enabled) {
         if (button.id == 0) {
-            // TODO(port: client-7) GuiMainMenu
-            try self.base.mc.displayGuiScreen(self.base.mc.newScreen(.main_menu));
+            try self.base.mc.displayGuiScreen(self.base.mc.newMainMenu());
         }
     }
 }

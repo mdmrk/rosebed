@@ -57,8 +57,7 @@ pub fn initGui(self: *GuiConnectFailed) anyerror!void {
 /// java: GuiConnectFailed.actionPerformed(LGuiButton;)V
 pub fn actionPerformed(self: *GuiConnectFailed, button: *GuiButton) anyerror!void {
     if (button.id == 0) {
-        // TODO(port: client-7) GuiMainMenu
-        try self.base.mc.displayGuiScreen(self.base.mc.newScreen(.main_menu));
+        try self.base.mc.displayGuiScreen(self.base.mc.newMainMenu());
     }
 }
 

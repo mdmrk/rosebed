@@ -661,7 +661,7 @@ pub fn func_22186_a(self: *NetClientHandler, packet: *Packet17Sleep) !void {
 pub fn handleHandshake(self: *NetClientHandler, packet: *Packet2Handshake) !void {
     const server_id = packet.username.?;
     if (std.mem.eql(u8, server_id, "-")) {
-        const login = try Packet1Login.initClient(self.gpa, self.mc.session.username, 14);
+        const login = try Packet1Login.initClient(self.gpa, self.mc.session.?.username, 14);
         self.addToSendQueue(&login.base);
     } else {
         self.joinServer(server_id) catch |e| {
@@ -677,7 +677,7 @@ pub fn handleHandshake(self: *NetClientHandler, packet: *Packet2Handshake) !void
 fn joinServer(self: *NetClientHandler, server_id: []const u8) !void {
     const answer = try self.join_server(self, server_id);
     if (std.ascii.eqlIgnoreCase(answer, "ok")) {
-        const login = try Packet1Login.initClient(self.gpa, self.mc.session.username, 14);
+        const login = try Packet1Login.initClient(self.gpa, self.mc.session.?.username, 14);
         self.addToSendQueue(&login.base);
     } else {
         self.net_manager.networkShutdown("disconnect.loginFailedInfo", &.{answer});

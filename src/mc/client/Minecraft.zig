@@ -56,6 +56,8 @@ pub var os_name: []const u8 = switch (builtin.os.tag) {
 };
 pub var user_home: []const u8 = ".";
 pub var app_data: ?[]const u8 = null;
+// What Calendar.getInstance() gets from the time zone.
+pub var utc_offset_seconds: i64 = 0;
 
 pub var lwjgl: Lwjgl = .{};
 
@@ -74,7 +76,7 @@ render_global: RenderGlobal = .{},
 the_player: ?*EntityPlayer = null,
 render_view_entity: ?*EntityPlayer = null,
 effect_renderer: EffectRenderer = .{},
-session: *Session = undefined,
+session: ?*Session = null,
 minecraft_uri: []const u8 = "",
 mc_canvas: ?*MouseHelper.Component = null,
 hide_quit_button: bool = true,
@@ -128,6 +130,13 @@ conflict_warning: ?GuiConflictWarning = null,
 connect_failed: ?GuiConnectFailed = null,
 controls: ?GuiControls = null,
 video_settings: ?GuiVideoSettings = null,
+main_menu: ?GuiMainMenu = null,
+ingame_menu: ?GuiIngameMenu = null,
+multiplayer: ?GuiMultiplayer = null,
+stats_screen: ?GuiStats = null,
+texture_packs: ?GuiTexturePacks = null,
+achievements: ?GuiAchievements = null,
+options_screen: ?GuiOptions = null,
 
 /// The LWJGL calls this class and MouseHelper make, which the window backend provides.
 pub const Lwjgl = struct {
@@ -152,6 +161,8 @@ pub const Lwjgl = struct {
     isButtonDown: *const fn (i32) bool = Silent.noKey,
     setGrabbed: *const fn (bool) void = Silent.flag,
     setCursorPosition: *const fn (i32, i32) void = Silent.position,
+    // org.lwjgl.Sys.openURL
+    openURL: *const fn ([]const u8) void = Silent.title,
     getDX: *const fn () i32 = Silent.zero,
     getDY: *const fn () i32 = Silent.zero,
     controllersCreate: *const fn () void = Silent.nothing,
@@ -280,6 +291,13 @@ const GuiConflictWarning = @import("GuiConflictWarning.zig");
 const GuiConnectFailed = @import("GuiConnectFailed.zig");
 const GuiControls = @import("GuiControls.zig");
 const GuiVideoSettings = @import("GuiVideoSettings.zig");
+const GuiMainMenu = @import("GuiMainMenu.zig");
+const GuiIngameMenu = @import("GuiIngameMenu.zig");
+const GuiMultiplayer = @import("GuiMultiplayer.zig");
+const GuiStats = @import("GuiStats.zig");
+const GuiTexturePacks = @import("GuiTexturePacks.zig");
+const GuiAchievements = @import("GuiAchievements.zig");
+const GuiOptions = @import("GuiOptions.zig");
 
 // TODO(port: RenderGlobal) only what the ported classes use
 pub const RenderGlobal = struct {
@@ -484,7 +502,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     Colorizers.load(&self.render_engine, "/misc/foliagecolor.png");
     self.entity_renderer = .{};
     // TODO(port: render-5) RenderManager.instance.itemRenderer = new ItemRenderer(this)
-    self.stat_file_writer = try StatFileWriter.init(self.gpa, self.io, self.session, self.mc_data_dir);
+    self.stat_file_writer = try StatFileWriter.init(self.gpa, self.io, self.session.?, self.mc_data_dir);
     self.key_inv_format = .init(self);
     _ = AchievementList.openInventory.?.setStatStringFormatter(self.key_inv_format.statStringFormat());
     try self.loadScreen();
@@ -525,7 +543,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     if (self.server_name != null) {
         try self.displayGuiScreen(self.newScreen(.connecting));
     } else {
-        try self.displayGuiScreen(self.newScreen(.main_menu));
+        try self.displayGuiScreen(self.newMainMenu());
     }
 }
 
@@ -637,20 +655,63 @@ pub fn newScreen(self: *Minecraft, which: GuiScreen.Screen) *GuiScreen {
     return screen;
 }
 
+// Java's new of the screens. Each has one place, which the next one of its class takes over.
+pub fn newMainMenu(self: *Minecraft) *GuiScreen {
+    if (self.main_menu) |*old| old.deinit(self.gpa);
+    self.main_menu = .init();
+    return &self.main_menu.?.base;
+}
+
+pub fn newIngameMenu(self: *Minecraft) *GuiScreen {
+    if (self.ingame_menu) |*old| old.deinit(self.gpa);
+    self.ingame_menu = .init();
+    return &self.ingame_menu.?.base;
+}
+
+pub fn newMultiplayer(self: *Minecraft, parent: *GuiScreen) *GuiScreen {
+    if (self.multiplayer) |*old| old.deinit(self.gpa);
+    self.multiplayer = .init(parent);
+    return &self.multiplayer.?.base;
+}
+
+pub fn newStats(self: *Minecraft, parent: *GuiScreen) *GuiScreen {
+    if (self.stats_screen) |*old| old.deinit(self.gpa);
+    self.stats_screen = .init(parent, self.stat_file_writer);
+    return &self.stats_screen.?.base;
+}
+
+pub fn newTexturePacks(self: *Minecraft, parent: *GuiScreen) *GuiScreen {
+    if (self.texture_packs) |*old| old.deinit(self.gpa);
+    self.texture_packs = .init(parent);
+    return &self.texture_packs.?.base;
+}
+
+pub fn newAchievements(self: *Minecraft) *GuiScreen {
+    if (self.achievements) |*old| old.deinit(self.gpa);
+    self.achievements = .init(self.stat_file_writer);
+    return &self.achievements.?.base;
+}
+
+pub fn newOptions(self: *Minecraft, parent: *GuiScreen) *GuiScreen {
+    if (self.options_screen) |*old| old.deinit(self.gpa);
+    self.options_screen = .init(parent, self.game_settings);
+    return &self.options_screen.?.base;
+}
+
 /// java: Minecraft.displayGuiScreen(LGuiScreen;)V
 pub fn displayGuiScreen(self: *Minecraft, screen_in: ?*GuiScreen) anyerror!void {
     if (self.display_gui_screen_override) |display| return display(self, screen_in);
     var screen = screen_in;
     if (self.current_screen != null and self.current_screen.?.screen == .unused) return;
     if (self.current_screen) |current| try oop.virtual(GuiScreen, "onGuiClosed", current, .{});
-    if (screen != null and screen.?.screen == .main_menu) self.stat_file_writer.func_27175_b();
+    if (screen != null and screen.?.base.kind == .main_menu) self.stat_file_writer.func_27175_b();
     try self.stat_file_writer.syncStats();
     if (screen == null and self.the_world == null) {
-        screen = self.newScreen(.main_menu);
+        screen = self.newMainMenu();
     } else if (screen == null and self.the_player.?.base.health <= 0) {
         screen = self.newScreen(.game_over);
     }
-    if (screen != null and screen.?.screen == .main_menu) self.ingame_gui.clearChatMessages();
+    if (screen != null and screen.?.base.kind == .main_menu) self.ingame_gui.clearChatMessages();
     self.current_screen = screen;
     if (screen != null) {
         try self.setIngameNotInFocus();
@@ -940,7 +1001,7 @@ pub fn setIngameNotInFocus(self: *Minecraft) anyerror!void {
 
 /// java: Minecraft.displayInGameMenu()V
 pub fn displayInGameMenu(self: *Minecraft) anyerror!void {
-    if (self.current_screen == null) try self.displayGuiScreen(self.newScreen(.ingame_menu));
+    if (self.current_screen == null) try self.displayGuiScreen(self.newIngameMenu());
 }
 
 /// java: Minecraft.func_6254_a(IZ)V

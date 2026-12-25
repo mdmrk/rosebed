@@ -96,6 +96,11 @@ pub const Kind = enum {
     options,
     slider,
     video_settings,
+    ingame_menu,
+    main_menu,
+    multiplayer,
+    stats,
+    texture_packs,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -119,6 +124,11 @@ pub const Kind = enum {
             .options => @import("GuiOptions.zig"),
             .slider => @import("GuiSlider.zig"),
             .video_settings => @import("GuiVideoSettings.zig"),
+            .ingame_menu => @import("GuiIngameMenu.zig"),
+            .main_menu => @import("GuiMainMenu.zig"),
+            .multiplayer => @import("GuiMultiplayer.zig"),
+            .stats => @import("GuiStats.zig"),
+            .texture_packs => @import("GuiTexturePacks.zig"),
         };
     }
 };

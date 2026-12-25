@@ -951,8 +951,24 @@ GuiIngame.addChatMessageTranslate(Ljava/lang/String;)V	verified	parity:GuiIngame
 GuiIngame.clearChatMessages()V	verified	parity:GuiIngame	
 GuiIngame.setRecordPlayingMessage(Ljava/lang/String;)V	verified	parity:GuiIngame	
 GuiIngame.updateTick()V	verified	parity:GuiIngame	
+GuiIngameMenu	ported	-	
+GuiIngameMenu.<init>()V	verified	parity:GuiMainMenu	
+GuiIngameMenu.initGui()V	verified	parity:GuiMainMenu	
+GuiIngameMenu.updateScreen()V	verified	parity:GuiMainMenu	
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
+GuiMainMenu	ported	-	
+GuiMainMenu.<init>()V	verified	parity:GuiMainMenu	
+GuiMainMenu.actionPerformed(LGuiButton;)V	verified	parity:GuiMainMenu	
+GuiMainMenu.keyTyped(CI)V	verified	parity:GuiMainMenu	
+GuiMainMenu.updateScreen()V	verified	parity:GuiMainMenu	
+GuiMultiplayer	ported	-	
+GuiMultiplayer.<init>(LGuiScreen;)V	verified	parity:GuiMainMenu	
+GuiMultiplayer.actionPerformed(LGuiButton;)V	verified	parity:GuiMainMenu	
+GuiMultiplayer.initGui()V	verified	parity:GuiMainMenu	
+GuiMultiplayer.keyTyped(CI)V	verified	parity:GuiMainMenu	
+GuiMultiplayer.onGuiClosed()V	verified	parity:GuiMainMenu	
+GuiMultiplayer.parseIntWithDefault(Ljava/lang/String;I)I	verified	parity:GuiMainMenu	
 GuiOptions	ported	-	
 GuiOptions.<clinit>()V	verified	parity:GuiOptions	
 GuiOptions.<init>(LGuiScreen;LGameSettings;)V	verified	parity:GuiOptions	
@@ -996,6 +1012,26 @@ GuiSlotStatsItem	ported	-
 GuiSlotStatsItem.<init>(LGuiStats;)V	verified	parity:GuiSlot	
 GuiSlotStatsItem.func_27263_a(I)Ljava/lang/String;	verified	parity:GuiSlot	
 GuiSmallButton	verified	parity:GuiDownloadTerrain	
+GuiStats	ported	-	
+GuiStats.<init>(LGuiScreen;LStatFileWriter;)V	verified	parity:GuiMainMenu	
+GuiStats.actionPerformed(LGuiButton;)V	verified	parity:GuiMainMenu	
+GuiStats.func_27127_n(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27130_k()V	verified	parity:GuiMainMenu	
+GuiStats.func_27131_o(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27132_j(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27133_h(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27134_k(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27137_i(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27139_l(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27140_d(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27141_a(LGuiStats;)LMinecraft;	na	-	javac accessor: field read
+GuiStats.func_27142_c(LGuiStats;)LStatFileWriter;	na	-	javac accessor: field read
+GuiStats.func_27143_f(LGuiStats;)LMinecraft;	na	-	javac accessor: field read
+GuiStats.func_27144_m(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27145_b(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27146_e(LGuiStats;)LFontRenderer;	na	-	javac accessor: field read
+GuiStats.func_27149_g(LGuiStats;)LMinecraft;	na	-	javac accessor: field read
+GuiStats.initGui()V	verified	parity:GuiMainMenu	
 GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
 GuiTextField	ported	-	
@@ -1008,6 +1044,21 @@ GuiTextField.setText(Ljava/lang/String;)V	verified	parity:GuiTextField
 GuiTextField.textboxKeyTyped(CI)V	verified	parity:GuiTextField	
 GuiTextField.updateCursorCounter()V	verified	parity:GuiTextField	
 GuiTexturePackSlot	ported	-	
+GuiTexturePacks	ported	-	
+GuiTexturePacks.<init>(LGuiScreen;)V	verified	parity:GuiMainMenu	
+GuiTexturePacks.func_22116_g(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22117_e(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22118_f(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22119_c(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22120_k(LGuiTexturePacks;)LFontRenderer;	na	-	javac accessor: field read
+GuiTexturePacks.func_22121_h(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22122_d(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22123_i(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22124_a(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22125_l(LGuiTexturePacks;)LFontRenderer;	na	-	javac accessor: field read
+GuiTexturePacks.func_22126_b(LGuiTexturePacks;)LMinecraft;	na	-	javac accessor: field read
+GuiTexturePacks.func_22127_j(LGuiTexturePacks;)LFontRenderer;	na	-	javac accessor: field read
+GuiTexturePacks.updateScreen()V	verified	parity:GuiMainMenu	
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
 GuiVideoSettings	ported	-	
 GuiVideoSettings.<clinit>()V	verified	parity:GuiOptions	

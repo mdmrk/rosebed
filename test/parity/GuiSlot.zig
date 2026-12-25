@@ -40,12 +40,15 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
     var sounds: mc.SoundManager = .init(gpa);
     defer sounds.deinit();
     mc.SoundManager.clinit();
-    var minecraft: mc.Minecraft = .{ .snd_manager = &sounds };
+    var minecraft: mc.Minecraft = .{ .gpa = gpa, .snd_manager = &sounds };
 
     var writer: Writer = .{ .gpa = gpa };
     defer writer.field_25102_a.deinit(gpa);
     var font: mc.Gui.FontRenderer = .{};
-    var gui: Stats.GuiStats = .{ .gpa = gpa, .mc = &minecraft, .width = 0, .height = 0, .font_renderer = &font, .stat_file_writer = &writer };
+    var parent: mc.GuiScreen = .init();
+    var gui: Stats.GuiStats = .init(&parent, &writer);
+    gui.base.mc = &minecraft;
+    gui.base.font_renderer = &font;
 
     // A list of any size: a stats slot is a kind that keeps the base's content height.
     var plain: StatsBlock = undefined;
@@ -116,8 +119,8 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
             arrays[@intCast(r.arg(i32, 0))][@intCast(item)] = &s.base;
             _ = try writer.field_25102_a.put(gpa, &s.base, r.arg(i32, 2));
         } else if (r.is("new")) {
-            gui.width = r.arg(i32, 0);
-            gui.height = r.arg(i32, 1);
+            gui.base.width = r.arg(i32, 0);
+            gui.base.height = r.arg(i32, 1);
             if (block) block_slot = try StatsBlock.init(&gui) else item_slot = try StatsItem.init(&gui);
             try expectState(r, if (block) &block_slot.?.base else &item_slot.?.base);
         } else if (r.is("size")) {
@@ -148,8 +151,8 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
                 next_stat += 1;
                 try StatList.field_25187_b.append(StatList.allocator(), &s.base);
             }
-            gui.width = 427;
-            gui.height = 240;
+            gui.base.width = 427;
+            gui.base.height = 240;
             var general: StatsGeneral = .init(&gui);
             try r.expect(i32, 0, oop.virtual(Slot, "getSize", &general.base, .{}));
             try r.expect(i32, 1, oop.virtual(Slot, "getContentHeight", &general.base, .{}));

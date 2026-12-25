@@ -45,7 +45,7 @@ pub fn func_27371_a(self: *SorterStatsItem, var1: *StatCrafting, var2: *StatCraf
             return -1;
         }
 
-        const writer = slot.field_27275_a.stat_file_writer;
+        const writer = slot.field_27275_a.field_27156_o;
         const var7 = writer.writeStat(var5.?);
         const var8 = writer.writeStat(var6.?);
         if (var7 != var8) {

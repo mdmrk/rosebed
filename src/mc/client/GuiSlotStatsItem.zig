@@ -19,7 +19,7 @@ sorter: SorterStatsItem,
 
 /// java: GuiSlotStatsItem.<init>(LGuiStats;)V
 pub fn init(gui: *GuiSlotStats.GuiStats) !*GuiSlotStatsItem {
-    const gpa = gui.gpa;
+    const gpa = gui.base.mc.gpa;
     const self = try gpa.create(GuiSlotStatsItem);
     errdefer gpa.destroy(self);
     self.base = .init(.stats_item, gui);
@@ -30,11 +30,11 @@ pub fn init(gui: *GuiSlotStats.GuiStats) !*GuiSlotStatsItem {
         const var3 = oop.cast(StatCrafting, stat);
         var var4 = false;
         const var5: usize = @intCast(var3.func_25072_b());
-        if (gui.stat_file_writer.writeStat(&var3.base) > 0) {
+        if (gui.field_27156_o.writeStat(&var3.base) > 0) {
             var4 = true;
-        } else if (StatList.field_25170_B[var5] != null and gui.stat_file_writer.writeStat(StatList.field_25170_B[var5].?) > 0) {
+        } else if (StatList.field_25170_B[var5] != null and gui.field_27156_o.writeStat(StatList.field_25170_B[var5].?) > 0) {
             var4 = true;
-        } else if (StatList.field_25158_z[var5] != null and gui.stat_file_writer.writeStat(StatList.field_25158_z[var5].?) > 0) {
+        } else if (StatList.field_25158_z[var5] != null and gui.field_27156_o.writeStat(StatList.field_25158_z[var5].?) > 0) {
             var4 = true;
         }
 
@@ -49,7 +49,7 @@ pub fn init(gui: *GuiSlotStats.GuiStats) !*GuiSlotStatsItem {
 }
 
 pub fn deinit(self: *GuiSlotStatsItem) void {
-    const gpa = self.field_27275_a.gpa;
+    const gpa = self.field_27275_a.base.mc.gpa;
     self.base.field_27273_c.deinit(gpa);
     gpa.destroy(self);
 }

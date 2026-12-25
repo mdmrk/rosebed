@@ -13,7 +13,7 @@ const gpa = std.testing.allocator;
 var shown: []const u8 = "none";
 
 fn display(_: *mc.Minecraft, screen: ?*Screen) anyerror!void {
-    shown = if (screen.?.screen == .main_menu) "main_menu" else "other";
+    shown = if (screen.?.base.kind == .main_menu) "main_menu" else "other";
 }
 
 test "the disconnect and save conflict screens are those of b1.7.3" {
@@ -21,7 +21,7 @@ test "the disconnect and save conflict screens are those of b1.7.3" {
     defer cov.deinit(gpa);
 
     var game: mc.Minecraft = .{ .gpa = gpa, .display_gui_screen_override = &display };
-    defer game.stub_screens.getPtr(.main_menu).deinit(gpa);
+    defer if (game.main_menu) |*menu| menu.deinit(gpa);
     var failed: ?mc.GuiConnectFailed = null;
     defer if (failed) |*s| s.deinit(gpa);
     var conflict: mc.GuiConflictWarning = .init();
