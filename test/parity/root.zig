@@ -170,5 +170,6 @@ test {
     _ = @import("WorldGenerator.zig");
     _ = @import("WorldInfo.zig");
     _ = @import("WorldProvider.zig");
+    _ = @import("WorldRenderer.zig");
     _ = @import("gl_log.zig");
 }

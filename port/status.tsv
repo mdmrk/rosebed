@@ -2128,5 +2128,6 @@ WorldProviderHell.getChunkProvider()LIChunkProvider;	ported	-
 WorldProviderSky	verified	parity:WorldProvider	
 WorldProviderSky.getChunkProvider()LIChunkProvider;	ported	-	
 WorldProviderSurface	verified	parity:WorldProvider	
+WorldRenderer	verified	parity:WorldRenderer	
 WorldServer	ported	-	
 WorldServerMulti	ported	-	

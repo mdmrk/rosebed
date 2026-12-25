@@ -559,6 +559,7 @@ pub const WorldGenTallGrass = @import("worldgen/WorldGenTallGrass.zig");
 pub const WorldGenTrees = @import("worldgen/WorldGenTrees.zig");
 pub const WorldInfo = @import("world/WorldInfo.zig");
 pub const WorldManager = @import("world/WorldManager.zig");
+pub const WorldRenderer = @import("client/WorldRenderer.zig");
 pub const WorldServer = @import("world/WorldServer.zig");
 pub const WorldServerMulti = @import("world/WorldServerMulti.zig");
 pub const WorldProvider = @import("world/WorldProvider.zig");
