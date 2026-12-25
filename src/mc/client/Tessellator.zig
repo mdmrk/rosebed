@@ -29,10 +29,20 @@ pub const GL11 = struct {
         enable_client_state: i32,
         disable_client_state: i32,
         draw_arrays: struct { mode: i32, first: i32, count: i32 },
+        color4f: [4]f32,
+        translatef: [3]f32,
     };
 
     // Receives the calls until there is a GL context to send them to.
     pub var sink: ?*const fn (Call) void = null;
+
+    pub fn glColor4f(r: f32, g: f32, b: f32, a: f32) void {
+        emit(.{ .color4f = .{ r, g, b, a } });
+    }
+
+    pub fn glTranslatef(x: f32, y: f32, z: f32) void {
+        emit(.{ .translatef = .{ x, y, z } });
+    }
 
     fn emit(call: Call) void {
         const f = sink orelse @panic("TODO(port: GL11)");

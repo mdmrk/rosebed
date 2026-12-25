@@ -1718,6 +1718,7 @@ RegionFileCache.getChunkOutputStream(Ljava/io/File;II)Ljava/io/DataOutputStream;
 RegionFileCache.getSizeDelta(Ljava/io/File;II)I	verified	parity:RegionFile	
 RegionFileChunkBuffer.<init>(LRegionFile;II)V	verified	parity:RegionFile	
 RegionFileChunkBuffer.close()V	verified	parity:RegionFile	
+RenderBlocks	verified	parity:RenderBlocks	
 RenderHelper	ported	-	
 RenderHelper.func_1156_a(FFFF)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	
 RenderHelper.func_1157_a(DDDD)Ljava/nio/FloatBuffer;	verified	parity:RenderMath	

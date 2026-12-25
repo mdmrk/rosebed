@@ -454,6 +454,7 @@ pub const RedstoneUpdateInfo = @import("util/RedstoneUpdateInfo.zig");
 pub const RegionFile = @import("world/RegionFile.zig");
 pub const RegionFileCache = @import("world/RegionFileCache.zig");
 pub const RegionFileChunkBuffer = @import("world/RegionFileChunkBuffer.zig");
+pub const RenderBlocks = @import("client/RenderBlocks.zig");
 pub const RenderHelper = @import("client/RenderHelper.zig");
 pub const RenderList = @import("client/RenderList.zig");
 pub const SaveConverterMcRegion = @import("world/SaveConverterMcRegion.zig");

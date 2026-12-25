@@ -287,10 +287,7 @@ pub const WorldRenderer = struct {
     pos_z_plus: i32 = 0,
 };
 
-// TODO(port: RenderBlocks)
-pub const RenderBlocks = struct {
-    pub var fancy_grass: bool = true;
-};
+pub const RenderBlocks = @import("RenderBlocks.zig");
 
 pub const GuiIngame = @import("GuiIngame.zig");
 
@@ -383,6 +380,8 @@ pub const EffectRenderer = struct {
 
 // TODO(port: EntityRenderer) with ItemRenderer
 pub const EntityRenderer = struct {
+    pub var field_28135_a: bool = false;
+
     item_renderer: ItemRenderer = .{},
 
     pub const ItemRenderer = struct {
