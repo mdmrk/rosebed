@@ -271,15 +271,7 @@ const GL11 = struct {
     fn glLineWidth(_: f32) void {}
 };
 
-// TODO(port: Tessellator)
-const Tessellator = struct {
-    fn startDrawingQuads() void {}
-    fn startDrawing(_: i32) void {}
-    fn setColorOpaque_I(_: i32) void {}
-    fn addVertex(_: f64, _: f64, _: f64) void {}
-    fn addVertexWithUV(_: f64, _: f64, _: f64, _: f64, _: f64) void {}
-    fn draw() void {}
-};
+const Tessellator = @import("Tessellator.zig");
 
 const ColorizerFoliage = @import("../world/ColorizerFoliage.zig");
 const ColorizerGrass = @import("../world/ColorizerGrass.zig");
@@ -600,19 +592,19 @@ fn loadScreen(self: *Minecraft) anyerror!void {
     GL11.glEnable(3553);
     GL11.glDisable(2912);
     GL11.glBindTexture(3553, self.render_engine.getTexture("/title/mojang.png"));
-    Tessellator.startDrawingQuads();
-    Tessellator.setColorOpaque_I(16777215);
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.setColorOpaque_I(16777215);
     const width: f64 = @floatFromInt(self.display_width);
     const height: f64 = @floatFromInt(self.display_height);
-    Tessellator.addVertexWithUV(0.0, height, 0.0, 0.0, 0.0);
-    Tessellator.addVertexWithUV(width, height, 0.0, 0.0, 0.0);
-    Tessellator.addVertexWithUV(width, 0.0, 0.0, 0.0, 0.0);
-    Tessellator.addVertexWithUV(0.0, 0.0, 0.0, 0.0, 0.0);
-    Tessellator.draw();
+    Tessellator.instance.addVertexWithUV(0.0, height, 0.0, 0.0, 0.0);
+    Tessellator.instance.addVertexWithUV(width, height, 0.0, 0.0, 0.0);
+    Tessellator.instance.addVertexWithUV(width, 0.0, 0.0, 0.0, 0.0);
+    Tessellator.instance.addVertexWithUV(0.0, 0.0, 0.0, 0.0, 0.0);
+    Tessellator.instance.draw();
     const logo_width: i32 = 256;
     const logo_height: i32 = 256;
     GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
-    Tessellator.setColorOpaque_I(16777215);
+    Tessellator.instance.setColorOpaque_I(16777215);
     self.func_6274_a(int.idiv(res.getScaledWidth() -% logo_width, 2), int.idiv(res.getScaledHeight() -% logo_height, 2), 0, 0, logo_width, logo_height);
     GL11.glDisable(2896);
     GL11.glDisable(2912);
@@ -625,12 +617,12 @@ fn loadScreen(self: *Minecraft) anyerror!void {
 pub fn func_6274_a(_: *Minecraft, x: i32, y: i32, u: i32, v: i32, width: i32, height: i32) void {
     const scale_u: f32 = 0.00390625;
     const scale_v: f32 = 0.00390625;
-    Tessellator.startDrawingQuads();
-    Tessellator.addVertexWithUV(toDouble(x), toDouble(y +% height), 0.0, texCoord(u, scale_u), texCoord(v +% height, scale_v));
-    Tessellator.addVertexWithUV(toDouble(x +% width), toDouble(y +% height), 0.0, texCoord(u +% width, scale_u), texCoord(v +% height, scale_v));
-    Tessellator.addVertexWithUV(toDouble(x +% width), toDouble(y), 0.0, texCoord(u +% width, scale_u), texCoord(v, scale_v));
-    Tessellator.addVertexWithUV(toDouble(x), toDouble(y), 0.0, texCoord(u, scale_u), texCoord(v, scale_v));
-    Tessellator.draw();
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.addVertexWithUV(toDouble(x), toDouble(y +% height), 0.0, texCoord(u, scale_u), texCoord(v +% height, scale_v));
+    Tessellator.instance.addVertexWithUV(toDouble(x +% width), toDouble(y +% height), 0.0, texCoord(u +% width, scale_u), texCoord(v +% height, scale_v));
+    Tessellator.instance.addVertexWithUV(toDouble(x +% width), toDouble(y), 0.0, texCoord(u +% width, scale_u), texCoord(v, scale_v));
+    Tessellator.instance.addVertexWithUV(toDouble(x), toDouble(y), 0.0, texCoord(u, scale_u), texCoord(v, scale_v));
+    Tessellator.instance.draw();
 }
 
 fn toDouble(v: i32) f64 {
@@ -1069,32 +1061,32 @@ fn displayDebugInfo(self: *Minecraft, tick_time: i64) void {
     GL11.glTranslatef(0.0, 0.0, -2000.0);
     GL11.glLineWidth(1.0);
     GL11.glDisable(3553);
-    Tessellator.startDrawing(7);
+    Tessellator.instance.startDrawing(7);
     const budget_height = int.l2i(int.ldiv(frame_budget, 200000));
     const height = self.display_height;
     const right: f64 = @floatFromInt(len);
-    Tessellator.setColorOpaque_I(536870912);
-    Tessellator.addVertex(0.0, toDouble(height -% budget_height), 0.0);
-    Tessellator.addVertex(0.0, toDouble(height), 0.0);
-    Tessellator.addVertex(right, toDouble(height), 0.0);
-    Tessellator.addVertex(right, toDouble(height -% budget_height), 0.0);
-    Tessellator.setColorOpaque_I(538968064);
-    Tessellator.addVertex(0.0, toDouble(height -% budget_height *% 2), 0.0);
-    Tessellator.addVertex(0.0, toDouble(height -% budget_height), 0.0);
-    Tessellator.addVertex(right, toDouble(height -% budget_height), 0.0);
-    Tessellator.addVertex(right, toDouble(height -% budget_height *% 2), 0.0);
-    Tessellator.draw();
+    Tessellator.instance.setColorOpaque_I(536870912);
+    Tessellator.instance.addVertex(0.0, toDouble(height -% budget_height), 0.0);
+    Tessellator.instance.addVertex(0.0, toDouble(height), 0.0);
+    Tessellator.instance.addVertex(right, toDouble(height), 0.0);
+    Tessellator.instance.addVertex(right, toDouble(height -% budget_height), 0.0);
+    Tessellator.instance.setColorOpaque_I(538968064);
+    Tessellator.instance.addVertex(0.0, toDouble(height -% budget_height *% 2), 0.0);
+    Tessellator.instance.addVertex(0.0, toDouble(height -% budget_height), 0.0);
+    Tessellator.instance.addVertex(right, toDouble(height -% budget_height), 0.0);
+    Tessellator.instance.addVertex(right, toDouble(height -% budget_height *% 2), 0.0);
+    Tessellator.instance.draw();
     var total: i64 = 0;
     for (frame_times) |time| total +%= time;
     const average = int.l2i(int.ldiv(int.ldiv(total, 200000), len));
-    Tessellator.startDrawing(7);
-    Tessellator.setColorOpaque_I(541065216);
-    Tessellator.addVertex(0.0, toDouble(height -% average), 0.0);
-    Tessellator.addVertex(0.0, toDouble(height), 0.0);
-    Tessellator.addVertex(right, toDouble(height), 0.0);
-    Tessellator.addVertex(right, toDouble(height -% average), 0.0);
-    Tessellator.draw();
-    Tessellator.startDrawing(1);
+    Tessellator.instance.startDrawing(7);
+    Tessellator.instance.setColorOpaque_I(541065216);
+    Tessellator.instance.addVertex(0.0, toDouble(height -% average), 0.0);
+    Tessellator.instance.addVertex(0.0, toDouble(height), 0.0);
+    Tessellator.instance.addVertex(right, toDouble(height), 0.0);
+    Tessellator.instance.addVertex(right, toDouble(height -% average), 0.0);
+    Tessellator.instance.draw();
+    Tessellator.instance.startDrawing(1);
     var i: i32 = 0;
     while (i < len) : (i += 1) {
         const age = int.idiv(((i -% num_recorded_frame_times) & (len - 1)) *% 255, len);
@@ -1104,20 +1096,20 @@ fn displayDebugInfo(self: *Minecraft, tick_time: i64) void {
         dim = int.idiv(dim *% dim, 255);
         const index: usize = @intCast(i);
         if (frame_times[index] > frame_budget) {
-            Tessellator.setColorOpaque_I(-16777216 +% shade *% 65536);
+            Tessellator.instance.setColorOpaque_I(-16777216 +% shade *% 65536);
         } else {
-            Tessellator.setColorOpaque_I(-16777216 +% shade *% 256);
+            Tessellator.instance.setColorOpaque_I(-16777216 +% shade *% 256);
         }
         const frame_height = int.ldiv(frame_times[index], 200000);
         const tick_height = int.ldiv(tick_times[index], 200000);
         const x: f64 = @as(f32, @floatFromInt(i)) + 0.5;
-        Tessellator.addVertex(x, graphY(@as(i64, height) -% frame_height), 0.0);
-        Tessellator.addVertex(x, @as(f32, @floatFromInt(height)) + 0.5, 0.0);
-        Tessellator.setColorOpaque_I(-16777216 +% shade *% 65536 +% shade *% 256 +% shade *% 1);
-        Tessellator.addVertex(x, graphY(@as(i64, height) -% frame_height), 0.0);
-        Tessellator.addVertex(x, graphY(@as(i64, height) -% (frame_height -% tick_height)), 0.0);
+        Tessellator.instance.addVertex(x, graphY(@as(i64, height) -% frame_height), 0.0);
+        Tessellator.instance.addVertex(x, @as(f32, @floatFromInt(height)) + 0.5, 0.0);
+        Tessellator.instance.setColorOpaque_I(-16777216 +% shade *% 65536 +% shade *% 256 +% shade *% 1);
+        Tessellator.instance.addVertex(x, graphY(@as(i64, height) -% frame_height), 0.0);
+        Tessellator.instance.addVertex(x, graphY(@as(i64, height) -% (frame_height -% tick_height)), 0.0);
     }
-    Tessellator.draw();
+    Tessellator.instance.draw();
     GL11.glEnable(3553);
 }
 

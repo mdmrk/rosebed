@@ -43,12 +43,7 @@ const GL11 = struct {
     }
 };
 
-// TODO(port: Tessellator)
-const Tessellator = struct {
-    fn setColorOpaque_I(_: i32) void {
-        @panic("TODO(port: Tessellator)");
-    }
-};
+const Tessellator = @import("Tessellator.zig");
 
 // Null until the class is first used.
 pub var rand: ?java.Random = null;
@@ -194,7 +189,7 @@ pub fn drawScreen(self: *GuiMainMenu, var1: i32, var2: i32, var3: f32) anyerror!
     GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
     gui.drawTexturedModalRect(var6 +% 0, var7 +% 0, 0, 0, 155, 44);
     gui.drawTexturedModalRect(var6 +% 155, var7 +% 0, 0, 45, 155, 44);
-    Tessellator.setColorOpaque_I(16777215);
+    Tessellator.instance.setColorOpaque_I(16777215);
     GL11.glPushMatrix();
     GL11.glTranslatef(@floatFromInt(int.idiv(self.base.width, 2) +% 90), 70.0, 0.0);
     GL11.glRotatef(-20.0, 0.0, 0.0, 1.0);

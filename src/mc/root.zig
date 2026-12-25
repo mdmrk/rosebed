@@ -470,6 +470,7 @@ pub const StepSoundSand = @import("block/StepSoundSand.zig");
 pub const StepSoundStone = @import("block/StepSoundStone.zig");
 pub const StringTranslate = @import("misc/StringTranslate.zig");
 pub const Teleporter = @import("world/Teleporter.zig");
+pub const Tessellator = @import("client/Tessellator.zig");
 pub const TexturePackBase = @import("client/TexturePackBase.zig");
 pub const TexturePackCustom = @import("client/TexturePackCustom.zig");
 pub const TexturePackDefault = @import("client/TexturePackDefault.zig");

@@ -46,18 +46,7 @@ const GL11 = struct {
     }
 };
 
-// TODO(port: Tessellator)
-const Tessellator = struct {
-    fn startDrawingQuads() void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn addVertexWithUV(_: f64, _: f64, _: f64, _: f64, _: f64) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn draw() void {
-        @panic("TODO(port: Tessellator)");
-    }
-};
+const Tessellator = @import("Tessellator.zig");
 
 const RenderHelper = @import("RenderHelper.zig");
 
@@ -196,12 +185,12 @@ fn func_27136_c(self: *GuiStats, var1: i32, var2: i32, var3: i32, var4: i32) voi
     GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
     engine.bindTexture(var5);
     const z: f64 = self.base.base.z_level;
-    Tessellator.startDrawingQuads();
-    Tessellator.addVertexWithUV(double(var1 +% 0), double(var2 +% 18), z, texel(var3 +% 0), texel(var4 +% 18));
-    Tessellator.addVertexWithUV(double(var1 +% 18), double(var2 +% 18), z, texel(var3 +% 18), texel(var4 +% 18));
-    Tessellator.addVertexWithUV(double(var1 +% 18), double(var2 +% 0), z, texel(var3 +% 18), texel(var4 +% 0));
-    Tessellator.addVertexWithUV(double(var1 +% 0), double(var2 +% 0), z, texel(var3 +% 0), texel(var4 +% 0));
-    Tessellator.draw();
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.addVertexWithUV(double(var1 +% 0), double(var2 +% 18), z, texel(var3 +% 0), texel(var4 +% 18));
+    Tessellator.instance.addVertexWithUV(double(var1 +% 18), double(var2 +% 18), z, texel(var3 +% 18), texel(var4 +% 18));
+    Tessellator.instance.addVertexWithUV(double(var1 +% 18), double(var2 +% 0), z, texel(var3 +% 18), texel(var4 +% 0));
+    Tessellator.instance.addVertexWithUV(double(var1 +% 0), double(var2 +% 0), z, texel(var3 +% 0), texel(var4 +% 0));
+    Tessellator.instance.draw();
 }
 
 /// java: GuiStats.func_27128_a(LGuiStats;IIII)V

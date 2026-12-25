@@ -134,6 +134,7 @@ test {
     _ = @import("StatList.zig");
     _ = @import("StringTranslate.zig");
     _ = @import("Teleporter.zig");
+    _ = @import("Tessellator.zig");
     _ = @import("TexturePackBase.zig");
     _ = @import("TexturePackCustom.zig");
     _ = @import("TexturePackDefault.zig");

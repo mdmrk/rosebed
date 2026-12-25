@@ -31,21 +31,7 @@ const GL11 = struct {
     }
 };
 
-// TODO(port: Tessellator)
-const Tessellator = struct {
-    fn startDrawingQuads() void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn setColorOpaque_I(_: i32) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn addVertexWithUV(_: f64, _: f64, _: f64, _: f64, _: f64) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn draw() void {
-        @panic("TODO(port: Tessellator)");
-    }
-};
+const Tessellator = @import("Tessellator.zig");
 
 pub const Screen = enum { unused };
 
@@ -201,17 +187,17 @@ pub fn drawBackground(self: *GuiScreen, offset: i32) void {
     GL11.glBindTexture(GL11.GL_TEXTURE_2D, self.mc.render_engine.getTexture("/gui/background.png"));
     GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
     const tile: f32 = 32.0;
-    Tessellator.startDrawingQuads();
-    Tessellator.setColorOpaque_I(4210752);
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.setColorOpaque_I(4210752);
     const width: f32 = @floatFromInt(self.width);
     const height: f32 = @floatFromInt(self.height);
     const shift: f32 = @floatFromInt(offset);
     const top: f64 = @floatFromInt(0 +% offset);
-    Tessellator.addVertexWithUV(0.0, @floatFromInt(self.height), 0.0, 0.0, height / tile + shift);
-    Tessellator.addVertexWithUV(@floatFromInt(self.width), @floatFromInt(self.height), 0.0, width / tile, height / tile + shift);
-    Tessellator.addVertexWithUV(@floatFromInt(self.width), 0.0, 0.0, width / tile, top);
-    Tessellator.addVertexWithUV(0.0, 0.0, 0.0, 0.0, top);
-    Tessellator.draw();
+    Tessellator.instance.addVertexWithUV(0.0, @floatFromInt(self.height), 0.0, 0.0, height / tile + shift);
+    Tessellator.instance.addVertexWithUV(@floatFromInt(self.width), @floatFromInt(self.height), 0.0, width / tile, height / tile + shift);
+    Tessellator.instance.addVertexWithUV(@floatFromInt(self.width), 0.0, 0.0, width / tile, top);
+    Tessellator.instance.addVertexWithUV(0.0, 0.0, 0.0, 0.0, top);
+    Tessellator.instance.draw();
 }
 
 /// java: GuiScreen.doesGuiPauseGame()Z

@@ -1825,6 +1825,24 @@ Teleporter.func_4106_b(LWorld;LEntity;)Z	verified	parity:Teleporter
 Teleporter.func_4107_a(LWorld;LEntity;)V	verified	parity:Teleporter	
 Teleporter.func_4108_c(LWorld;LEntity;)Z	verified	parity:Teleporter	
 TerrainTextureManager	na	-	AWT applet/isometric preview/crash window; no gameplay behaviour
+Tessellator	ported	-	
+Tessellator.<init>(I)V	verified	parity:Tessellator	
+Tessellator.addVertex(DDD)V	verified	parity:Tessellator	
+Tessellator.addVertexWithUV(DDDDD)V	verified	parity:Tessellator	
+Tessellator.disableColor()V	verified	parity:Tessellator	
+Tessellator.reset()V	verified	parity:Tessellator	
+Tessellator.setColorOpaque(III)V	verified	parity:Tessellator	
+Tessellator.setColorOpaque_F(FFF)V	verified	parity:Tessellator	
+Tessellator.setColorOpaque_I(I)V	verified	parity:Tessellator	
+Tessellator.setColorRGBA(IIII)V	verified	parity:Tessellator	
+Tessellator.setColorRGBA_F(FFFF)V	verified	parity:Tessellator	
+Tessellator.setColorRGBA_I(II)V	verified	parity:Tessellator	
+Tessellator.setNormal(FFF)V	verified	parity:Tessellator	
+Tessellator.setTextureUV(DD)V	verified	parity:Tessellator	
+Tessellator.setTranslationD(DDD)V	verified	parity:Tessellator	
+Tessellator.setTranslationF(FFF)V	verified	parity:Tessellator	
+Tessellator.startDrawing(I)V	verified	parity:Tessellator	
+Tessellator.startDrawingQuads()V	verified	parity:Tessellator	
 TexturePackBase.<init>()V	na	-	compiler-synthesized default constructor; Zig struct field defaults cover initialization
 TexturePackBase.bindThumbnailTexture(LMinecraft;)V	verified	parity:TexturePackBase	
 TexturePackBase.closeTexturePackFile()V	verified	parity:TexturePackBase	

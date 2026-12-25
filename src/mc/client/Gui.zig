@@ -29,24 +29,7 @@ const GL11 = struct {
     }
 };
 
-// TODO(port: Tessellator)
-const Tessellator = struct {
-    fn startDrawingQuads() void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn setColorRGBA_F(_: f32, _: f32, _: f32, _: f32) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn addVertex(_: f64, _: f64, _: f64) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn addVertexWithUV(_: f64, _: f64, _: f64, _: f64, _: f64) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn draw() void {
-        @panic("TODO(port: Tessellator)");
-    }
-};
+const Tessellator = @import("Tessellator.zig");
 
 // TODO(port: render-3)
 pub const FontRenderer = struct {
@@ -218,12 +201,12 @@ pub fn drawRect(_: *Gui, x0: i32, y0: i32, x1: i32, y1: i32, color: i32) void {
     GL11.glDisable(GL11.GL_TEXTURE_2D);
     GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
     GL11.glColor4f(var7, var8, var9, var11);
-    Tessellator.startDrawingQuads();
-    Tessellator.addVertex(@floatFromInt(var1), @floatFromInt(var4), 0.0);
-    Tessellator.addVertex(@floatFromInt(var3), @floatFromInt(var4), 0.0);
-    Tessellator.addVertex(@floatFromInt(var3), @floatFromInt(var2), 0.0);
-    Tessellator.addVertex(@floatFromInt(var1), @floatFromInt(var2), 0.0);
-    Tessellator.draw();
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.addVertex(@floatFromInt(var1), @floatFromInt(var4), 0.0);
+    Tessellator.instance.addVertex(@floatFromInt(var3), @floatFromInt(var4), 0.0);
+    Tessellator.instance.addVertex(@floatFromInt(var3), @floatFromInt(var2), 0.0);
+    Tessellator.instance.addVertex(@floatFromInt(var1), @floatFromInt(var2), 0.0);
+    Tessellator.instance.draw();
     GL11.glEnable(GL11.GL_TEXTURE_2D);
     GL11.glDisable(GL11.GL_BLEND);
 }
@@ -243,14 +226,14 @@ pub fn drawGradientRect(_: *Gui, x0: i32, y0: i32, x1: i32, y1: i32, top: i32, b
     GL11.glDisable(GL11.GL_ALPHA_TEST);
     GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
     GL11.glShadeModel(GL11.GL_SMOOTH);
-    Tessellator.startDrawingQuads();
-    Tessellator.setColorRGBA_F(var8, var9, var10, var7);
-    Tessellator.addVertex(@floatFromInt(x1), @floatFromInt(y0), 0.0);
-    Tessellator.addVertex(@floatFromInt(x0), @floatFromInt(y0), 0.0);
-    Tessellator.setColorRGBA_F(var12, var13, var14, var11);
-    Tessellator.addVertex(@floatFromInt(x0), @floatFromInt(y1), 0.0);
-    Tessellator.addVertex(@floatFromInt(x1), @floatFromInt(y1), 0.0);
-    Tessellator.draw();
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.setColorRGBA_F(var8, var9, var10, var7);
+    Tessellator.instance.addVertex(@floatFromInt(x1), @floatFromInt(y0), 0.0);
+    Tessellator.instance.addVertex(@floatFromInt(x0), @floatFromInt(y0), 0.0);
+    Tessellator.instance.setColorRGBA_F(var12, var13, var14, var11);
+    Tessellator.instance.addVertex(@floatFromInt(x0), @floatFromInt(y1), 0.0);
+    Tessellator.instance.addVertex(@floatFromInt(x1), @floatFromInt(y1), 0.0);
+    Tessellator.instance.draw();
     GL11.glShadeModel(GL11.GL_FLAT);
     GL11.glDisable(GL11.GL_BLEND);
     GL11.glEnable(GL11.GL_ALPHA_TEST);
@@ -273,10 +256,10 @@ fn texel(v: i32) f64 {
 
 /// java: Gui.drawTexturedModalRect(IIIIII)V
 pub fn drawTexturedModalRect(self: *Gui, x: i32, y: i32, u: i32, v: i32, width: i32, height: i32) void {
-    Tessellator.startDrawingQuads();
-    Tessellator.addVertexWithUV(@floatFromInt(x), @floatFromInt(y +% height), self.z_level, texel(u), texel(v +% height));
-    Tessellator.addVertexWithUV(@floatFromInt(x +% width), @floatFromInt(y +% height), self.z_level, texel(u +% width), texel(v +% height));
-    Tessellator.addVertexWithUV(@floatFromInt(x +% width), @floatFromInt(y), self.z_level, texel(u +% width), texel(v));
-    Tessellator.addVertexWithUV(@floatFromInt(x), @floatFromInt(y), self.z_level, texel(u), texel(v));
-    Tessellator.draw();
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.addVertexWithUV(@floatFromInt(x), @floatFromInt(y +% height), self.z_level, texel(u), texel(v +% height));
+    Tessellator.instance.addVertexWithUV(@floatFromInt(x +% width), @floatFromInt(y +% height), self.z_level, texel(u +% width), texel(v +% height));
+    Tessellator.instance.addVertexWithUV(@floatFromInt(x +% width), @floatFromInt(y), self.z_level, texel(u +% width), texel(v));
+    Tessellator.instance.addVertexWithUV(@floatFromInt(x), @floatFromInt(y), self.z_level, texel(u), texel(v));
+    Tessellator.instance.draw();
 }

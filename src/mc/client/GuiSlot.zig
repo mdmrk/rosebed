@@ -43,26 +43,7 @@ pub const GL11 = struct {
     }
 };
 
-// TODO(port: Tessellator)
-pub const Tessellator = struct {
-    pub var instance: Tessellator = .{};
-
-    pub fn startDrawingQuads(_: *Tessellator) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    pub fn setColorOpaque_I(_: *Tessellator, _: i32) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    pub fn setColorRGBA_I(_: *Tessellator, _: i32, _: i32) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    pub fn addVertexWithUV(_: *Tessellator, _: f64, _: f64, _: f64, _: f64, _: f64) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    pub fn draw(_: *Tessellator) void {
-        @panic("TODO(port: Tessellator)");
-    }
-};
+pub const Tessellator = @import("Tessellator.zig");
 
 // TODO(port: input) org.lwjgl.input.Mouse
 pub const Mouse = struct {

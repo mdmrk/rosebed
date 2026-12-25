@@ -72,18 +72,7 @@ const GL11 = struct {
     }
 };
 
-// TODO(port: Tessellator)
-const Tessellator = struct {
-    fn startDrawingQuads() void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn addVertexWithUV(_: f64, _: f64, _: f64, _: f64, _: f64) void {
-        @panic("TODO(port: Tessellator)");
-    }
-    fn draw() void {
-        @panic("TODO(port: Tessellator)");
-    }
-};
+const Tessellator = @import("Tessellator.zig");
 
 const RenderHelper = @import("RenderHelper.zig");
 
@@ -452,12 +441,12 @@ fn renderPumpkinBlur(self: *GuiIngame, width: i32, height: i32) void {
     GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
     GL11.glDisable(GL11.GL_ALPHA_TEST);
     GL11.glBindTexture(GL11.GL_TEXTURE_2D, self.mc.render_engine.getTexture("%blur%/misc/pumpkinblur.png"));
-    Tessellator.startDrawingQuads();
-    Tessellator.addVertexWithUV(0.0, @floatFromInt(height), -90.0, 0.0, 1.0);
-    Tessellator.addVertexWithUV(@floatFromInt(width), @floatFromInt(height), -90.0, 1.0, 1.0);
-    Tessellator.addVertexWithUV(@floatFromInt(width), 0.0, -90.0, 1.0, 0.0);
-    Tessellator.addVertexWithUV(0.0, 0.0, -90.0, 0.0, 0.0);
-    Tessellator.draw();
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.addVertexWithUV(0.0, @floatFromInt(height), -90.0, 0.0, 1.0);
+    Tessellator.instance.addVertexWithUV(@floatFromInt(width), @floatFromInt(height), -90.0, 1.0, 1.0);
+    Tessellator.instance.addVertexWithUV(@floatFromInt(width), 0.0, -90.0, 1.0, 0.0);
+    Tessellator.instance.addVertexWithUV(0.0, 0.0, -90.0, 0.0, 0.0);
+    Tessellator.instance.draw();
     GL11.glDepthMask(true);
     GL11.glEnable(GL11.GL_DEPTH_TEST);
     GL11.glEnable(GL11.GL_ALPHA_TEST);
@@ -481,12 +470,12 @@ fn renderVignette(self: *GuiIngame, brightness: f32, width: i32, height: i32) vo
     GL11.glBlendFunc(GL11.GL_ZERO, GL11.GL_ONE_MINUS_SRC_COLOR);
     GL11.glColor4f(self.prev_vignette_brightness, self.prev_vignette_brightness, self.prev_vignette_brightness, 1.0);
     GL11.glBindTexture(GL11.GL_TEXTURE_2D, self.mc.render_engine.getTexture("%blur%/misc/vignette.png"));
-    Tessellator.startDrawingQuads();
-    Tessellator.addVertexWithUV(0.0, @floatFromInt(height), -90.0, 0.0, 1.0);
-    Tessellator.addVertexWithUV(@floatFromInt(width), @floatFromInt(height), -90.0, 1.0, 1.0);
-    Tessellator.addVertexWithUV(@floatFromInt(width), 0.0, -90.0, 1.0, 0.0);
-    Tessellator.addVertexWithUV(0.0, 0.0, -90.0, 0.0, 0.0);
-    Tessellator.draw();
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.addVertexWithUV(0.0, @floatFromInt(height), -90.0, 0.0, 1.0);
+    Tessellator.instance.addVertexWithUV(@floatFromInt(width), @floatFromInt(height), -90.0, 1.0, 1.0);
+    Tessellator.instance.addVertexWithUV(@floatFromInt(width), 0.0, -90.0, 1.0, 0.0);
+    Tessellator.instance.addVertexWithUV(0.0, 0.0, -90.0, 0.0, 0.0);
+    Tessellator.instance.draw();
     GL11.glDepthMask(true);
     GL11.glEnable(GL11.GL_DEPTH_TEST);
     GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
@@ -513,12 +502,12 @@ fn renderPortalOverlay(self: *GuiIngame, time: f32, width: i32, height: i32) voi
     const tex_v0 = @as(f32, @floatFromInt(int.idiv(texture, 16))) / 16.0;
     const tex_u1 = @as(f32, @floatFromInt(int.irem(texture, 16) +% 1)) / 16.0;
     const tex_v1 = @as(f32, @floatFromInt(int.idiv(texture, 16) +% 1)) / 16.0;
-    Tessellator.startDrawingQuads();
-    Tessellator.addVertexWithUV(0.0, @floatFromInt(height), -90.0, tex_u0, tex_v1);
-    Tessellator.addVertexWithUV(@floatFromInt(width), @floatFromInt(height), -90.0, tex_u1, tex_v1);
-    Tessellator.addVertexWithUV(@floatFromInt(width), 0.0, -90.0, tex_u1, tex_v0);
-    Tessellator.addVertexWithUV(0.0, 0.0, -90.0, tex_u0, tex_v0);
-    Tessellator.draw();
+    Tessellator.instance.startDrawingQuads();
+    Tessellator.instance.addVertexWithUV(0.0, @floatFromInt(height), -90.0, tex_u0, tex_v1);
+    Tessellator.instance.addVertexWithUV(@floatFromInt(width), @floatFromInt(height), -90.0, tex_u1, tex_v1);
+    Tessellator.instance.addVertexWithUV(@floatFromInt(width), 0.0, -90.0, tex_u1, tex_v0);
+    Tessellator.instance.addVertexWithUV(0.0, 0.0, -90.0, tex_u0, tex_v0);
+    Tessellator.instance.draw();
     GL11.glDepthMask(true);
     GL11.glEnable(GL11.GL_DEPTH_TEST);
     GL11.glEnable(GL11.GL_ALPHA_TEST);
