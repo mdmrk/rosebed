@@ -65,7 +65,7 @@ pub fn blockActivated(_: *BlockPistonBase, _: *World, _: i32, _: i32, _: i32, _:
 
 /// java: BlockPistonBase.onBlockPlacedBy(LWorld;IIILEntityLiving;)V
 pub fn onBlockPlacedBy(self: *BlockPistonBase, world: *World, x: i32, y: i32, z: i32, entity_living: *EntityLiving) void {
-    const meta = func_31039_c(world, x, y, z, @ptrCast(@alignCast(entity_living)));
+    const meta = func_31039_c(world, x, y, z, oop.cast(EntityPlayer, entity_living));
     world.setBlockMetadataWithNotify(x, y, z, meta);
     if (!world.isMultiplayerWorld()) {
         self.func_31043_h(world, x, y, z);
@@ -160,7 +160,7 @@ pub fn playBlock(self: *BlockPistonBase, world: *World, x_in: i32, y_in: i32, z_
                 }
             }
 
-            if (moved or block_id <= 0 or !canPushBlock(block_id, world, bx, by, bz, false) or (Block.blocksList[@intCast(block_id)].?.getMobilityFlag() != 0 and block_id != Blocks.id.pistonBase and block_id != Blocks.id.pistonStickyBase)) {
+            if (moved or block_id <= 0 or !canPushBlock(block_id, world, bx, by, bz, false) or (oop.virtual(Block, "getMobilityFlag", Block.blocksList[@intCast(block_id)].?, .{}) != 0 and block_id != Blocks.id.pistonBase and block_id != Blocks.id.pistonStickyBase)) {
                 if (!moved) {
                     self.field_31048_b = false;
                     _ = world.setBlockWithNotify(x + PistonBlockTextures.field_31056_b[@intCast(orientation)], y + PistonBlockTextures.field_31059_c[@intCast(orientation)], z + PistonBlockTextures.field_31058_d[@intCast(orientation)], 0);
@@ -259,8 +259,8 @@ fn canPushBlock(block_id: i32, world: *World, x: i32, y: i32, z: i32, is_extendi
     if (block_id != Blocks.id.pistonBase and block_id != Blocks.id.pistonStickyBase) {
         const block = Block.blocksList[@intCast(block_id)].?;
         if (block.getHardness() == -1.0) return false;
-        if (block.getMobilityFlag() == 2) return false;
-        if (!is_extending and block.getMobilityFlag() == 1) return false;
+        if (oop.virtual(Block, "getMobilityFlag", block, .{}) == 2) return false;
+        if (!is_extending and oop.virtual(Block, "getMobilityFlag", block, .{}) == 1) return false;
     } else if (isPowered(world.getBlockMetadata(x, y, z))) {
         return false;
     }
@@ -287,7 +287,7 @@ fn func_31045_h(world: *World, x: i32, y: i32, z: i32, orientation: i32) bool {
                     return false;
                 }
 
-                if (Block.blocksList[@intCast(block_id)].?.getMobilityFlag() != 1) {
+                if (oop.virtual(Block, "getMobilityFlag", Block.blocksList[@intCast(block_id)].?, .{}) != 1) {
                     if (count == 12) {
                         return false;
                     }
@@ -324,7 +324,7 @@ fn func_31047_i(self: *BlockPistonBase, world: *World, x: i32, y: i32, z: i32, o
                     return false;
                 }
 
-                if (Block.blocksList[@intCast(block_id)].?.getMobilityFlag() != 1) {
+                if (oop.virtual(Block, "getMobilityFlag", Block.blocksList[@intCast(block_id)].?, .{}) != 1) {
                     if (count == 12) {
                         return false;
                     }
