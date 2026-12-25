@@ -373,8 +373,7 @@ const EntityPlayerSP = struct {
     fn setMovementInput(_: *EntityPlayer, _: MovementInputFromOptions) void {}
     fn func_6420_o(_: *EntityPlayer) void {}
 };
-// TODO(port: NetClientHandler)
-pub const NetClientHandler = struct {};
+pub const NetClientHandler = @import("../world/WorldClient.zig").NetClientHandler;
 
 fn isControllerTest(controller: ?*PlayerController) bool {
     return if (controller) |c| c.kind == .controller_test else false;

@@ -39,6 +39,7 @@ const MetadataChunkBlock = @import("MetadataChunkBlock.zig");
 const SpawnerAnimals = @import("SpawnerAnimals.zig");
 const WorldInfo = @import("WorldInfo.zig");
 const WorldProvider = @import("WorldProvider.zig");
+const WorldClient = @import("WorldClient.zig");
 
 const World = @This();
 
@@ -49,12 +50,14 @@ pub const Kind = enum {
     plain,
     server,
     server_multi,
+    client,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
             .plain => World,
             .server => @import("WorldServer.zig"),
             .server_multi => @import("WorldServerMulti.zig"),
+            .client => WorldClient,
         };
     }
 };
@@ -357,8 +360,14 @@ pub fn construct(self: *World, io: std.Io, save_handler: ISaveHandler, name: []c
 pub fn initWithProvider(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveHandler, name: []const u8, provider: *WorldProvider, seed: i64) !*World {
     const self = try create(gpa, io);
     errdefer self.deinit();
+    try self.constructWithProvider(io, save_handler, name, provider, seed);
+    return self;
+}
+
+// The body of that constructor, in place for a subclass.
+pub fn constructWithProvider(self: *World, io: std.Io, save_handler: ISaveHandler, name: []const u8, provider: *WorldProvider, seed: i64) !void {
     self.save_handler = save_handler;
-    try self.ownWorldInfo(try WorldInfo.initSeed(gpa, seed, name));
+    try self.ownWorldInfo(try WorldInfo.initSeed(self.gpa, seed, name));
     self.provider = provider;
     self.owns_provider = true;
     try self.makeMapStorage(io);
@@ -366,7 +375,6 @@ pub fn initWithProvider(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveH
     self.chunk_provider = try oop.virtual(World, "getChunkProvider", self, .{});
     self.calculateInitialSkylight();
     self.func_27163_E();
-    return self;
 }
 
 /// java: World.<init>(LWorld;LWorldProvider;)V (client only)
@@ -423,8 +431,15 @@ fn spread(self: *World, bound: i32) i32 {
     return first -% self.rand.nextIntBound(bound);
 }
 
-/// java: World.setSpawnLocation()V (client only)
+// The overrides of WorldClient are reached through the public name, so that every caller of
+// World dispatches. The `super` function holds the body, and is what `super` means there.
 pub fn setSpawnLocation(self: *World) void {
+    if (self.kind == .client) return oop.cast(WorldClient, self).setSpawnLocation();
+    self.superSetSpawnLocation();
+}
+
+/// java: World.setSpawnLocation()V (client only)
+pub fn superSetSpawnLocation(self: *World) void {
     if (self.worldInfo().getSpawnY() <= 0) {
         self.worldInfo().setSpawnY(64);
     }
@@ -564,16 +579,26 @@ pub fn getChunkFromChunkCoords(self: *World, x: i32, z: i32) *Chunk {
     return self.chunk_provider.?.provideChunk(self.gpa, x, z) catch |e| std.debug.panic("provideChunk: {t}", .{e});
 }
 
-/// java: World.setBlockAndMetadata(IIIII)Z
 pub fn setBlockAndMetadata(self: *World, x: i32, y: i32, z: i32, id: i32, meta: i32) bool {
+    if (self.kind == .client) return oop.cast(WorldClient, self).setBlockAndMetadata(x, y, z, id, meta);
+    return self.superSetBlockAndMetadata(x, y, z, id, meta);
+}
+
+/// java: World.setBlockAndMetadata(IIIII)Z
+pub fn superSetBlockAndMetadata(self: *World, x: i32, y: i32, z: i32, id: i32, meta: i32) bool {
     if (self.hooks) |h| return h.vtable.setBlockAndMetadata(h.ptr, x, y, z, id, meta);
     if (!inBounds(x, z) or y < 0 or y >= 128) return false;
     const chunk = self.getChunkFromChunkCoords(x >> 4, z >> 4);
     return oop.virtual(Chunk, "setBlockIDWithMetadata", chunk, .{ x & 15, y, z & 15, id, meta });
 }
 
-/// java: World.setBlock(IIII)Z
 pub fn setBlock(self: *World, x: i32, y: i32, z: i32, id: i32) bool {
+    if (self.kind == .client) return oop.cast(WorldClient, self).setBlock(x, y, z, id);
+    return self.superSetBlock(x, y, z, id);
+}
+
+/// java: World.setBlock(IIII)Z
+pub fn superSetBlock(self: *World, x: i32, y: i32, z: i32, id: i32) bool {
     if (self.hooks) |h| return h.vtable.setBlock(h.ptr, x, y, z, id);
     if (!inBounds(x, z) or y < 0 or y >= 128) return false;
     const chunk = self.getChunkFromChunkCoords(x >> 4, z >> 4);
@@ -607,8 +632,13 @@ pub fn setBlockMetadataWithNotify(self: *World, x: i32, y: i32, z: i32, meta: i3
     }
 }
 
-/// java: World.setBlockMetadata(IIII)Z
 pub fn setBlockMetadata(self: *World, x: i32, y: i32, z: i32, meta: i32) bool {
+    if (self.kind == .client) return oop.cast(WorldClient, self).setBlockMetadata(x, y, z, meta);
+    return self.superSetBlockMetadata(x, y, z, meta);
+}
+
+/// java: World.setBlockMetadata(IIII)Z
+pub fn superSetBlockMetadata(self: *World, x: i32, y: i32, z: i32, meta: i32) bool {
     if (self.hooks) |h| return h.vtable.setBlockMetadata(h.ptr, x, y, z, meta);
     if (!inBounds(x, z) or y < 0 or y >= 128) return false;
     const chunk = self.getChunkFromChunkCoords(x >> 4, z >> 4);
@@ -981,8 +1011,13 @@ pub fn addWeatherEffect(self: *World, entity: *Entity) bool {
     return true;
 }
 
-/// java: World.entityJoinedWorld(LEntity;)Z
 pub fn entityJoinedWorld(self: *World, entity: *Entity) bool {
+    if (self.kind == .client) return oop.cast(WorldClient, self).entityJoinedWorld(entity);
+    return self.superEntityJoinedWorld(entity);
+}
+
+/// java: World.entityJoinedWorld(LEntity;)Z
+pub fn superEntityJoinedWorld(self: *World, entity: *Entity) bool {
     if (self.hooks) |h| return h.vtable.entityJoinedWorld(h.ptr, entity);
     const x = MathHelper.floorDouble(entity.pos_x / 16.0);
     const z = MathHelper.floorDouble(entity.pos_z / 16.0);
@@ -1037,8 +1072,13 @@ fn removePlayerEntity(self: *World, player: *EntityPlayer) void {
     }
 }
 
-/// java: World.setEntityDead(LEntity;)V
 pub fn setEntityDead(self: *World, entity: *Entity) void {
+    if (self.kind == .client) return oop.cast(WorldClient, self).setEntityDead(entity);
+    self.superSetEntityDead(entity);
+}
+
+/// java: World.setEntityDead(LEntity;)V
+pub fn superSetEntityDead(self: *World, entity: *Entity) void {
     if (entity.riddenByEntity()) |rider| oop.virtual(Entity, "mountEntity", rider, .{null});
     if (entity.ridingEntity() != null) oop.virtual(Entity, "mountEntity", entity, .{null});
 
@@ -1273,8 +1313,13 @@ pub fn getStarBrightness(self: *World, partial: f32) f32 {
     return v * v * 0.5;
 }
 
-/// java: World.scheduleBlockUpdate(IIIII)V
 pub fn scheduleBlockUpdate(self: *World, x: i32, y: i32, z: i32, id: i32, delay: i32) void {
+    if (self.kind == .client) return oop.cast(WorldClient, self).scheduleBlockUpdate(x, y, z, id, delay);
+    self.superScheduleBlockUpdate(x, y, z, id, delay);
+}
+
+/// java: World.scheduleBlockUpdate(IIIII)V
+pub fn superScheduleBlockUpdate(self: *World, x: i32, y: i32, z: i32, id: i32, delay: i32) void {
     if (self.hooks) |h| return h.vtable.scheduleBlockUpdate(h.ptr, x, y, z, id, delay);
     var entry = NextTickListEntry.init(x, y, z, id);
     const range: i32 = 8;
@@ -1833,8 +1878,13 @@ pub fn setAllowedMobSpawns(self: *World, hostile: bool, peaceful: bool) void {
     self.spawn_peaceful_mobs = peaceful;
 }
 
-/// java: World.tick()V
 pub fn tick(self: *World) anyerror!void {
+    if (self.kind == .client) return oop.cast(WorldClient, self).tick();
+    return self.superTick();
+}
+
+/// java: World.tick()V
+pub fn superTick(self: *World) anyerror!void {
     oop.virtual(World, "updateWeather", self, .{});
     if (self.isAllPlayersFullyAsleep()) {
         var woken = false;
@@ -1876,7 +1926,7 @@ fn func_27163_E(self: *World) void {
 }
 
 // The strength moves by 0.01 towards its state and stays within [0, 1].
-fn stepStrength(strength: f32, on: bool) f32 {
+pub fn stepStrength(strength: f32, on: bool) f32 {
     const next: f32 = @floatCast(if (on) @as(f64, strength) + 0.01 else @as(f64, strength) - 0.01);
     return clamp01(next);
 }
@@ -2325,8 +2375,13 @@ pub fn getChunkData(self: *World, gpa: std.mem.Allocator, x: i32, y: i32, z: i32
     return data;
 }
 
+pub fn sendQuittingDisconnectingPacket(self: *World) void {
+    if (self.kind == .client) return oop.cast(WorldClient, self).sendQuittingDisconnectingPacket();
+    self.superSendQuittingDisconnectingPacket();
+}
+
 /// java: World.sendQuittingDisconnectingPacket()V (client only)
-pub fn sendQuittingDisconnectingPacket(_: *World) void {}
+pub fn superSendQuittingDisconnectingPacket(_: *World) void {}
 
 /// java: World.checkSessionLock()V
 pub fn checkSessionLock(self: *World) anyerror!void {

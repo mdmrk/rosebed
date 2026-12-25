@@ -1,5 +1,4 @@
-// TODO(port: WorldClient)
-const WorldClient = opaque {};
+const WorldClient = @import("WorldClient.zig");
 
 const WorldBlockPositionType = @This();
 

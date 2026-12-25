@@ -446,6 +446,7 @@ pub const WatchableObject = @import("util/WatchableObject.zig");
 pub const WorldBlockPositionType = @import("world/WorldBlockPositionType.zig");
 pub const WorldChunkManager = @import("worldgen/WorldChunkManager.zig");
 pub const WorldChunkManagerHell = @import("worldgen/WorldChunkManagerHell.zig");
+pub const WorldClient = @import("world/WorldClient.zig");
 pub const WorldGenBigTree = @import("worldgen/WorldGenBigTree.zig");
 pub const WorldGenCactus = @import("worldgen/WorldGenCactus.zig");
 pub const WorldGenClay = @import("worldgen/WorldGenClay.zig");

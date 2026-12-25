@@ -1724,6 +1724,7 @@ World.updatingLighting()Z	verified	parity:World
 WorldBlockPositionType	verified	parity:WorldBlockPositionType	
 WorldChunkManager	verified	parity:WorldChunkManager	
 WorldChunkManagerHell	verified	parity:WorldChunkManager	
+WorldClient	verified	parity:WorldClient	
 WorldGenBigTree	verified	parity:WorldGenBehaviour	
 WorldGenCactus.<init>()V	verified	parity:WorldGenBehaviour	
 WorldGenCactus.generate(LWorld;Ljava/util/Random;III)Z	verified	parity:WorldGenBehaviour	
