@@ -40,6 +40,9 @@ const GL11 = struct {
     }
 };
 
+// Stands in for both lighting calls until there is a GL context; the argument is "enable".
+pub var hook: ?*const fn (bool) void = null;
+
 var field_1695_a_storage: [16]f32 = @splat(0);
 var field_1695_a: nio.FloatBuffer = .{ .data = &field_1695_a_storage, .limit = 16 };
 
@@ -53,6 +56,7 @@ pub fn init() RenderHelper {
 
 /// java: RenderHelper.disableStandardItemLighting()V
 pub fn disableStandardItemLighting() void {
+    if (hook) |f| return f(false);
     GL11.glDisable(GL11.GL_LIGHTING);
     GL11.glDisable(GL11.GL_LIGHT0);
     GL11.glDisable(GL11.GL_LIGHT1);
@@ -61,6 +65,7 @@ pub fn disableStandardItemLighting() void {
 
 /// java: RenderHelper.enableStandardItemLighting()V
 pub fn enableStandardItemLighting() void {
+    if (hook) |f| return f(true);
     GL11.glEnable(GL11.GL_LIGHTING);
     GL11.glEnable(GL11.GL_LIGHT0);
     GL11.glEnable(GL11.GL_LIGHT1);

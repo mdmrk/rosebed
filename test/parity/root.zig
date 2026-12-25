@@ -41,6 +41,7 @@ test {
     _ = @import("EntityPainting.zig");
     _ = @import("EntityPlayer.zig");
     _ = @import("EntityPlayerMP.zig");
+    _ = @import("EntityRenderer.zig");
     _ = @import("EntitySnowball.zig");
     _ = @import("EntitySorter.zig");
     _ = @import("EntityTracker.zig");

@@ -146,6 +146,7 @@ pub const EntityOtherPlayerMP = @import("entity/EntityOtherPlayerMP.zig");
 pub const EntityPigZombie = @import("entity/EntityPigZombie.zig");
 pub const EntityPlayerMP = @import("entity/EntityPlayerMP.zig");
 pub const EntityPlayerSP = @import("entity/EntityPlayerSP.zig");
+pub const EntityRenderer = @import("client/EntityRenderer.zig");
 pub const EntitySheep = @import("entity/EntitySheep.zig");
 pub const EntitySkeleton = @import("entity/EntitySkeleton.zig");
 pub const EntitySlime = @import("entity/EntitySlime.zig");

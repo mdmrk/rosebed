@@ -55,6 +55,8 @@ pub var new_digging_fx: ?*const fn (DiggingFX) EntityFX = null;
 // Lets a test stand in for the renderer, as a Java subclass would.
 pub const Hooks = struct {
     addBlockHitEffects: ?*const fn (*EffectRenderer, i32, i32, i32, i32) void = null,
+    renderParticles: ?*const fn (*EffectRenderer, *Entity, f32) void = null,
+    func_1187_b: ?*const fn (*EffectRenderer, *Entity, f32) void = null,
 };
 
 gpa: std.mem.Allocator = std.heap.smp_allocator,
@@ -128,6 +130,7 @@ pub fn updateEffects(self: *EffectRenderer) void {
 
 /// java: EffectRenderer.renderParticles(LEntity;F)V
 pub fn renderParticles(self: *EffectRenderer, var1: *Entity, var2: f32) void {
+    if (self.hooks) |h| if (h.renderParticles) |f| return f(self, var1, var2);
     const pi: f32 = @floatCast(std.math.pi);
     const var3 = MathHelper.cos(var1.rotation_yaw * pi / 180.0);
     const var4 = MathHelper.sin(var1.rotation_yaw * pi / 180.0);
@@ -169,7 +172,8 @@ pub fn renderParticles(self: *EffectRenderer, var1: *Entity, var2: f32) void {
 }
 
 /// java: EffectRenderer.func_1187_b(LEntity;F)V
-pub fn func_1187_b(self: *EffectRenderer, _: *Entity, var2: f32) void {
+pub fn func_1187_b(self: *EffectRenderer, var1: *Entity, var2: f32) void {
+    if (self.hooks) |h| if (h.func_1187_b) |f| return f(self, var1, var2);
     const var3 = 3;
     if (self.fx_layers[var3].items.len != 0) {
         const var4 = &Tessellator.instance;

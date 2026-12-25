@@ -48,6 +48,8 @@ field_25091_h: ?GuiParticle = null,
 selected_button: ?*GuiButton = null,
 /// What a Java subclass's deleteWorld does (a test's).
 delete_world_override: ?*const fn (*GuiScreen, bool, i32) anyerror!void = null,
+// Lets a test stand in for drawScreen, as a Java subclass would.
+draw_screen_override: ?*const fn (*GuiScreen, i32, i32, f32) void = null,
 
 /// java: GuiScreen.<init>()V
 pub fn init() GuiScreen {
@@ -60,7 +62,8 @@ pub fn deinit(self: *GuiScreen, gpa: std.mem.Allocator) void {
 }
 
 /// java: GuiScreen.drawScreen(IIF)V
-pub fn drawScreen(self: *GuiScreen, mouse_x: i32, mouse_y: i32, _: f32) anyerror!void {
+pub fn drawScreen(self: *GuiScreen, mouse_x: i32, mouse_y: i32, partial: f32) anyerror!void {
+    if (self.draw_screen_override) |f| return f(self, mouse_x, mouse_y, partial);
     var i: usize = 0;
     while (i < self.control_list.items.len) : (i += 1) {
         self.control_list.items[i].drawButton(self.mc, mouse_x, mouse_y);

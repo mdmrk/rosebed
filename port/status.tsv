@@ -869,6 +869,7 @@ EntityPlayerSP.readEntityFromNBT(LNBTTagCompound;)V	verified	parity:EntityClient
 EntityPlayerSP.setHealth(I)V	verified	parity:EntityClientPlayerMP	
 EntityPlayerSP.updatePlayerActionState()V	verified	parity:EntityClientPlayerMP	
 EntityPlayerSP.writeEntityToNBT(LNBTTagCompound;)V	verified	parity:EntityClientPlayerMP	
+EntityRenderer	verified	parity:EntityRenderer	
 EntitySheep	verified	parity:EntityMob	
 EntitySkeleton	verified	parity:EntityCreeper	
 EntitySlime	verified	parity:EntityCreature	

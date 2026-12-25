@@ -94,6 +94,8 @@ pub const Runtime = struct {
 };
 
 pub var runtime: Runtime = .{};
+// Lets a test stand in for the overlay, as a Java subclass would.
+pub var render_override: ?*const fn (f32, bool, i32, i32) void = null;
 
 /// java: GuiIngame.<clinit>()V
 var item_renderer: RenderItem = .{};
@@ -180,7 +182,8 @@ pub fn hsbToRgb(hue: f32, saturation: f32, brightness: f32) i32 {
 }
 
 /// java: GuiIngame.renderGameOverlay(FZII)V
-pub fn renderGameOverlay(self: *GuiIngame, partial: f32, _: bool, _: i32, _: i32) !void {
+pub fn renderGameOverlay(self: *GuiIngame, partial: f32, screen_open: bool, mouse_x: i32, mouse_y: i32) !void {
+    if (render_override) |f| return f(partial, screen_open, mouse_x, mouse_y);
     const mc = self.mc;
     const res: ScaledResolution = .init(mc.game_settings, mc.display_width, mc.display_height);
     const width = res.getScaledWidth();
