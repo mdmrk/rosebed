@@ -86,7 +86,6 @@ pub fn init(gpa: std.mem.Allocator, settings: *const GameSettings, path: []const
     const var4 = try java.ImageIO.read(gpa, assets.font.default_png.bytes);
     defer var4.deinit(gpa);
     const var5 = var4.width;
-    const var6 = var4.height;
     const var7 = var4.rgb;
 
     for (0..256) |index| {
@@ -120,7 +119,7 @@ pub fn init(gpa: std.mem.Allocator, settings: *const GameSettings, path: []const
         self.char_width[index] = var11 + 2;
     }
 
-    self.font_texture_name = engine.allocateAndSetupTexture(.{ .width = var5, .height = var6 });
+    self.font_texture_name = engine.allocateAndSetupTexture(var4);
     self.font_display_lists = try GLAllocation.generateDisplayLists(gpa, 288);
     const var19 = &Tessellator.instance;
 

@@ -126,6 +126,7 @@ test {
     _ = @import("RegionFile.zig");
     _ = @import("Registry1.zig");
     _ = @import("RenderBlocks.zig");
+    _ = @import("RenderEngine.zig");
     _ = @import("RenderMath.zig");
     _ = @import("SaveFormatOld.zig");
     _ = @import("SaveHandler.zig");

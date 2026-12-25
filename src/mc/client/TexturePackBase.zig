@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const assets = @import("assets");
+const java = @import("java");
 
 const Minecraft = @import("Minecraft.zig");
 
@@ -46,6 +47,11 @@ pub const InputStream = struct {
 pub const Thumbnail = struct {
     width: i32,
     height: i32,
+    png: []const u8 = &.{},
+
+    pub fn decode(self: Thumbnail, gpa: std.mem.Allocator) java.ImageIO.Error!java.ImageIO.Image {
+        return java.ImageIO.read(gpa, self.png);
+    }
 };
 
 // Stands in for ImageIO.read: only the dimensions reach observable behaviour.
@@ -57,7 +63,7 @@ pub fn readThumbnail(bytes: []const u8) ?Thumbnail {
     const width = std.mem.readInt(u32, bytes[16..20], .big);
     const height = std.mem.readInt(u32, bytes[20..24], .big);
     if (width > std.math.maxInt(i32) or height > std.math.maxInt(i32)) return null;
-    return .{ .width = @intCast(width), .height = @intCast(height) };
+    return .{ .width = @intCast(width), .height = @intCast(height), .png = bytes };
 }
 
 // TODO(port: GL11)
@@ -66,12 +72,24 @@ pub const GL11 = struct {
     pub fn glBindTexture(_: i32, _: i32) void {}
 };
 
-// TODO(port: textures)
+// The jar's resources: Class.getResourceAsStream, where a relative name is never found.
 pub fn resource(path: []const u8) ?[]const u8 {
     if (!std.mem.startsWith(u8, path, "/")) return null;
-    if (std.mem.eql(u8, path, "/pack.png")) return assets.pack_png.bytes;
-    if (std.mem.eql(u8, path, "/pack.txt")) return assets.pack_txt.bytes;
-    if (std.mem.eql(u8, path, "/gui/unknown_pack.png")) return assets.gui.unknown_pack_png.bytes;
+    return find(assets, path[1..]);
+}
+
+fn find(comptime namespace: type, path: []const u8) ?[]const u8 {
+    @setEvalBranchQuota(100_000);
+    inline for (@typeInfo(namespace).@"struct".decl_names) |name| {
+        const decl = @field(namespace, name);
+        if (@TypeOf(decl) == type) {
+            if (@typeInfo(decl) == .@"struct") {
+                if (find(decl, path)) |bytes| return bytes;
+            }
+        } else if (@TypeOf(decl) == assets.Asset) {
+            if (std.mem.eql(u8, decl.path, path)) return decl.bytes;
+        }
+    }
     return null;
 }
 

@@ -14,7 +14,7 @@ test "maps are coloured and drawn as in b1.7.3" {
 
     mc.MapColor.clinit();
     var settings: mc.GameSettings = .initEmpty();
-    var engine: mc.Minecraft.RenderEngine = .{};
+    var engine: mc.Minecraft.RenderEngine = .{ .hooks = &gl.engine_hooks };
     var font: mc.FontRenderer = try .init(gpa, &settings, "/font/default.png", &engine);
     defer font.deinit();
     var renderer: mc.MapItemRenderer = .init(&font, &settings, &engine);

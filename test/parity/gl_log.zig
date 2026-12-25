@@ -2,6 +2,7 @@
 
 const std = @import("std");
 
+const java = @import("java");
 const mc = @import("mc");
 
 const Tessellator = mc.Tessellator;
@@ -80,6 +81,23 @@ fn tessellator(call: Tessellator.GL11.Call) void {
         else => {},
     }
 }
+
+fn allocateTexture(_: *mc.RenderEngine, _: java.ImageIO.Image) i32 {
+    return 0;
+}
+fn bindTexture(_: *mc.RenderEngine, _: i32) void {}
+fn getTexture(_: *mc.RenderEngine, _: []const u8) i32 {
+    return 0;
+}
+fn subTexture(_: *mc.RenderEngine, _: []const i32, _: i32, _: i32, _: i32) void {}
+
+// The engine of the fixtures, which override these methods and upload nothing.
+pub const engine_hooks: mc.RenderEngine.Hooks = .{
+    .allocateAndSetupTexture = allocateTexture,
+    .bindTexture = bindTexture,
+    .getTexture = getTexture,
+    .func_28150_a = subTexture,
+};
 
 fn genLists(_: i32) i32 {
     lists += 1;

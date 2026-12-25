@@ -92,3 +92,7 @@ difference on purpose, and say why and where it lives.
   exception's `toString()`.
 - `GuiSelectWorld` (client-9): the date of a save is formatted as Java does in the en_US locale
   (`M/d/yy h:mm a`) with the platform's current UTC offset, whatever the system locale is.
+- `RenderEngine` (RenderEngine): the "missingtex" lettering is the pixels Java 8 drew with its
+  default font on Linux, kept as a constant. `java.ImageIO` reads non-interlaced PNGs with 8-bit
+  RGB or RGBA or a palette; any other image in a texture pack shows as missing, where Java
+  would draw it.

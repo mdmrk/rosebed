@@ -149,10 +149,16 @@ pub fn deinit(self: *TexturePackCustom) void {
         z.deinit();
         self.texture_pack_zip_file = null;
     }
+    self.freeThumbnail();
     self.gpa.free(self.texture_pack_file);
     self.gpa.free(self.base.texture_pack_file_name.?);
     if (self.base.first_description_line) |s| self.gpa.free(s);
     if (self.base.second_description_line) |s| self.gpa.free(s);
+}
+
+fn freeThumbnail(self: *TexturePackCustom) void {
+    if (self.texture_pack_thumbnail) |t| self.gpa.free(t.png);
+    self.texture_pack_thumbnail = null;
 }
 
 fn appendWtf8(out: *std.ArrayList(u8), gpa: std.mem.Allocator, u: u16) !void {
@@ -261,7 +267,9 @@ pub fn func_6485_a(self: *TexturePackCustom, mc: *Minecraft) !void {
         if (z.entry("pack.png")) |e| {
             if (z.stream(e) catch null) |st| {
                 stream = st;
+                self.freeThumbnail();
                 self.texture_pack_thumbnail = TexturePackBase.readThumbnail(st.bytes);
+                if (self.texture_pack_thumbnail) |*t| t.png = try self.gpa.dupe(u8, t.png);
                 if (stream) |*s| s.close();
             }
         }
@@ -279,7 +287,13 @@ pub fn func_6484_b(self: *TexturePackCustom, mc: *Minecraft) void {
 /// java: TexturePackCustom.bindThumbnailTexture(LMinecraft;)V
 pub fn bindThumbnailTexture(self: *TexturePackCustom, mc: *Minecraft) void {
     if (self.texture_pack_thumbnail != null and self.texture_pack_name < 0) {
-        self.texture_pack_name = mc.render_engine.allocateAndSetupTexture(self.texture_pack_thumbnail);
+        if (self.texture_pack_thumbnail.?.decode(mc.render_engine.gpa)) |image| {
+            defer image.deinit(mc.render_engine.gpa);
+            self.texture_pack_name = mc.render_engine.allocateAndSetupTexture(image);
+        } else |_| {
+            // Java's ImageIO would have left the thumbnail null.
+            self.freeThumbnail();
+        }
     }
     if (self.texture_pack_thumbnail != null) {
         mc.render_engine.bindTexture(self.texture_pack_name);

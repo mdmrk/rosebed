@@ -13,6 +13,13 @@ const gpa = std.testing.allocator;
 const io = std.testing.io;
 
 var sounds: i32 = 0;
+var refresh_calls: i32 = 0;
+
+fn countRefresh(_: *mc.RenderEngine) void {
+    refresh_calls += 1;
+}
+
+const engine_hooks: mc.RenderEngine.Hooks = .{ .refreshTextures = countRefresh };
 
 fn stop(_: *anyopaque, _: []const u8) void {
     sounds += 1;
@@ -85,6 +92,8 @@ test "options are read, written, shown and changed as in b1.7.3" {
     var manager: mc.SoundManager = .init(gpa);
     defer manager.deinit();
     var game: mc.Minecraft = .{ .snd_manager = &manager };
+    game.render_engine.hooks = &engine_hooks;
+    refresh_calls = 0;
 
     var menu: Settings = .initEmpty();
     var changed: ?Settings = null;
@@ -193,7 +202,7 @@ test "options are read, written, shown and changed as in b1.7.3" {
             }
             changed.?.setOptionValue(option(r), r.arg(i32, 1));
             try r.expect(i32, 0, game.render_global.load_renderers_calls);
-            try r.expect(i32, 1, game.render_engine.refresh_textures_calls);
+            try r.expect(i32, 1, refresh_calls);
             try expectFile(r, 2, tmp.dir);
         } else if (r.is("setOptionFloatValue")) {
             manager.options = &changed.?;

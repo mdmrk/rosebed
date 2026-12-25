@@ -22,7 +22,7 @@ test "text is measured, wrapped and drawn as in b1.7.3" {
     defer gl.stop();
 
     var settings: mc.GameSettings = .initEmpty();
-    var engine: mc.Minecraft.RenderEngine = .{};
+    var engine: mc.Minecraft.RenderEngine = .{ .hooks = &gl.engine_hooks };
     var font: mc.FontRenderer = .{};
     defer font.deinit();
 

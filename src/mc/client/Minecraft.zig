@@ -333,36 +333,7 @@ pub const RenderGlobal = struct {
     }
 };
 
-// TODO(port: RenderEngine) only the calls the ported classes make
-pub const RenderEngine = struct {
-    refresh_textures_calls: i32 = 0,
-
-    // TODO(port: RenderEngine) read the palette image; until then the colours stay black.
-    pub fn func_28149_a(_: *RenderEngine, _: []const u8) []const i32 {
-        const black = struct {
-            const colors: [65536]i32 = @splat(0);
-        };
-        return &black.colors;
-    }
-
-    pub const TextureFX = enum { lava, water, portal, compass, watch, water_flow, lava_flow, flames_0, flames_1 };
-
-    pub fn refreshTextures(self: *RenderEngine) void {
-        self.refresh_textures_calls += 1;
-    }
-    pub fn deleteTexture(_: *RenderEngine, _: i32) void {}
-    pub fn allocateAndSetupTexture(_: *RenderEngine, thumbnail: ?TexturePackBase.Thumbnail) i32 {
-        _ = thumbnail;
-        return 0;
-    }
-    pub fn bindTexture(_: *RenderEngine, _: i32) void {}
-    pub fn func_28150_a(_: *RenderEngine, _: []const i32, _: i32, _: i32, _: i32) void {}
-    pub fn getTexture(_: *RenderEngine, _: []const u8) i32 {
-        return 0;
-    }
-    pub fn registerTextureFX(_: *RenderEngine, _: TextureFX) void {}
-    pub fn updateDynamicTextures(_: *RenderEngine) void {}
-};
+pub const RenderEngine = @import("RenderEngine.zig");
 
 // TODO(port: EffectRenderer) the calls are only counted
 pub const EffectRenderer = struct {
@@ -528,7 +499,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.game_settings = try self.gpa.create(GameSettings);
     self.game_settings.* = try .init(self.gpa, self.io, self, self.mc_data_dir);
     self.texture_pack_list = try TexturePackList.init(self.gpa, self.io, self, self.mc_data_dir);
-    self.render_engine = .{};
+    self.render_engine = try .init(self.gpa, self.texture_pack_list, self.game_settings);
     self.font_renderer = try .init(self.gpa, self.game_settings, "/font/default.png", &self.render_engine);
     ColorizerWater.func_28182_a(self.render_engine.func_28149_a("/misc/watercolor.png"));
     ColorizerGrass.func_28181_a(self.render_engine.func_28149_a("/misc/grasscolor.png"));
@@ -558,15 +529,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.checkGLError("Startup");
     self.gl_capabilities = .{};
     self.snd_manager.loadSoundSettings(self.game_settings);
-    self.render_engine.registerTextureFX(.lava);
-    self.render_engine.registerTextureFX(.water);
-    self.render_engine.registerTextureFX(.portal);
-    self.render_engine.registerTextureFX(.compass);
-    self.render_engine.registerTextureFX(.watch);
-    self.render_engine.registerTextureFX(.water_flow);
-    self.render_engine.registerTextureFX(.lava_flow);
-    self.render_engine.registerTextureFX(.flames_0);
-    self.render_engine.registerTextureFX(.flames_1);
+    // TODO(port: texturefx) register the nine animated textures
     self.render_global = .{};
     GL11.glViewport(0, 0, self.display_width, self.display_height);
     self.effect_renderer = .{};

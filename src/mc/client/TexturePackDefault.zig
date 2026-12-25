@@ -1,3 +1,5 @@
+const std = @import("std");
+
 const TexturePackBase = @import("TexturePackBase.zig");
 
 const Minecraft = @import("Minecraft.zig");
@@ -34,7 +36,10 @@ pub fn func_6484_b(self: *TexturePackDefault, mc: *Minecraft) void {
 /// java: TexturePackDefault.bindThumbnailTexture(LMinecraft;)V
 pub fn bindThumbnailTexture(self: *TexturePackDefault, mc: *Minecraft) void {
     if (self.texture_pack_thumbnail != null and self.texture_pack_name < 0) {
-        self.texture_pack_name = mc.render_engine.allocateAndSetupTexture(self.texture_pack_thumbnail);
+        // The jar's own pack.png always decodes.
+        const image = self.texture_pack_thumbnail.?.decode(mc.render_engine.gpa) catch |err| std.debug.panic("pack.png: {s}", .{@errorName(err)});
+        defer image.deinit(mc.render_engine.gpa);
+        self.texture_pack_name = mc.render_engine.allocateAndSetupTexture(image);
     }
     if (self.texture_pack_thumbnail != null) {
         mc.render_engine.bindTexture(self.texture_pack_name);

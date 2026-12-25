@@ -14,8 +14,11 @@ pub const GL11 = struct {
         const f = gen_lists orelse @panic("TODO(port: GL11)");
         return f(count);
     }
-    fn glGenTextures(_: *nio.IntBuffer) void {
-        @panic("TODO(port: GL11)");
+    pub var gen_textures: ?*const fn (*nio.IntBuffer) void = null;
+
+    fn glGenTextures(names: *nio.IntBuffer) void {
+        const f = gen_textures orelse @panic("TODO(port: GL11)");
+        f(names);
     }
     // Nothing can be generated yet, so there is nothing to delete at shutdown.
     fn glDeleteLists(_: i32, _: i32) void {}
