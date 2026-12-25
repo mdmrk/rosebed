@@ -18,6 +18,7 @@ the_world: ?*World = null,
 // TODO(port: client-10) EntityPlayerSP
 the_player: ?*EntityPlayer = null,
 session: *Session = undefined,
+texture_pack_list: *@import("TexturePackList.zig") = undefined,
 ingame_gui: GuiIngame = .{},
 
 // TODO(port: GuiIngame) only the field PlayerControllerSP sets

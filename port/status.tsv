@@ -904,9 +904,40 @@ GameWindowListener	na	-	AWT applet/isometric preview/crash window; no gameplay b
 Gui	ported	-	
 GuiLogFormatter	na	-	Swing server console/logging
 GuiLogOutputHandler	na	-	Swing server console/logging
+GuiSlot	ported	-	
+GuiSlot.<init>(LMinecraft;IIIII)V	verified	parity:GuiSlot	
+GuiSlot.actionPerformed(LGuiButton;)V	verified	parity:GuiSlot	
+GuiSlot.bindAmountScrolled()V	verified	parity:GuiSlot	
+GuiSlot.func_27256_c(II)I	verified	parity:GuiSlot	
+GuiSlot.func_27259_a(ZI)V	verified	parity:GuiSlot	
+GuiSlot.getContentHeight()I	verified	parity:GuiSlot	
+GuiSlot.registerScrollButtons(Ljava/util/List;II)V	verified	parity:GuiSlot	
+GuiSlotStats	ported	-	
+GuiSlotStats.<init>(LGuiStats;)V	verified	parity:GuiSlot	
+GuiSlotStats.func_27255_a(II)V	verified	parity:GuiSlot	
+GuiSlotStats.func_27266_c(I)V	verified	parity:GuiSlot	
+GuiSlotStats.getSize()I	verified	parity:GuiSlot	
+GuiSlotStatsBlock	ported	-	
+GuiSlotStatsBlock.<init>(LGuiStats;)V	verified	parity:GuiSlot	
+GuiSlotStatsBlock.func_27263_a(I)Ljava/lang/String;	verified	parity:GuiSlot	
+GuiSlotStatsGeneral	ported	-	
+GuiSlotStatsGeneral.<init>(LGuiStats;)V	verified	parity:GuiSlot	
+GuiSlotStatsGeneral.getContentHeight()I	verified	parity:GuiSlot	
+GuiSlotStatsGeneral.getSize()I	verified	parity:GuiSlot	
+GuiSlotStatsGeneral.isSelected(I)Z	verified	parity:GuiSlot	
+GuiSlotStatsItem	ported	-	
+GuiSlotStatsItem.<init>(LGuiStats;)V	verified	parity:GuiSlot	
+GuiSlotStatsItem.func_27263_a(I)Ljava/lang/String;	verified	parity:GuiSlot	
 GuiStatsComponent	na	-	Swing server console/logging
 GuiStatsListener	na	-	Swing server console/logging
+GuiTexturePackSlot	ported	-	
 GuiUnused	na	-	platform/JVM plumbing with no gameplay behaviour
+GuiWorldSlot	ported	-	
+GuiWorldSlot.<init>(LGuiSelectWorld;)V	verified	parity:GuiSlot	
+GuiWorldSlot.elementClicked(IZ)V	verified	parity:GuiSlot	
+GuiWorldSlot.getContentHeight()I	verified	parity:GuiSlot	
+GuiWorldSlot.getSize()I	verified	parity:GuiSlot	
+GuiWorldSlot.isSelected(I)Z	verified	parity:GuiSlot	
 IBlockAccess	ported	-	
 IChunkLoader	verified	parity:ChunkProvider	
 IChunkProvider	verified	parity:ChunkProvider	
@@ -1415,6 +1446,8 @@ Slot.isHere(LIInventory;I)Z	ported	-
 SlotArmor	verified	parity:Slot	
 SlotCrafting	verified	parity:Slot	
 SlotFurnace	verified	parity:Slot	
+SorterStatsBlock	verified	parity:GuiSlot	
+SorterStatsItem	verified	parity:GuiSlot	
 SoundManager	ported	-	
 SoundManager.addMusic(Ljava/lang/String;Ljava/io/File;)V	verified	parity:SoundManager	
 SoundManager.addSound(Ljava/lang/String;Ljava/io/File;)V	verified	parity:SoundManager	
