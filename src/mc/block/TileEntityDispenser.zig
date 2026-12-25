@@ -24,7 +24,7 @@ dispenser_random: java.Random = .init(0),
 /// java: TileEntityDispenser.<init>()V
 pub fn init(gpa: std.mem.Allocator) std.mem.Allocator.Error!*TileEntityDispenser {
     const self = try gpa.create(TileEntityDispenser);
-    self.* = .{ .base = .init(), .gpa = gpa };
+    self.* = .{ .base = .init(), .gpa = gpa, .dispenser_random = .initUnseededOrZero() };
     self.base.kind = .dispenser;
     return self;
 }

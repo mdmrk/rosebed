@@ -28,7 +28,7 @@ random: java.Random,
 pub fn init(self: *BlockChest, kind: Block.Kind, id: i32) void {
     self.base.init(kind, id, Material.wood);
     // Java seeds this from the clock, so there is no particular sequence to match.
-    self.random = .init(0);
+    self.random = .initUnseededOrZero();
     self.base.base.block_index_in_texture = 26;
 }
 

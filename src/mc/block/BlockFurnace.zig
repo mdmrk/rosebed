@@ -36,6 +36,7 @@ pub fn clinit() void {
 /// java: BlockFurnace.<init>(IZ)V
 pub fn init(self: *BlockFurnace, kind: Block.Kind, id: i32, active: bool) void {
     self.base.init(kind, id, Material.rock);
+    self.furnace_rand = .initUnseededOrZero();
     self.is_active = active;
     self.base.base.block_index_in_texture = 45;
 }

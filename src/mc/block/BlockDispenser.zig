@@ -32,6 +32,7 @@ random: java.Random = .init(0),
 /// java: BlockDispenser.<init>(I)V
 pub fn init(self: *BlockDispenser, kind: Block.Kind, id: i32) void {
     self.base.init(kind, id, Material.rock);
+    self.random = .initUnseededOrZero();
     self.base.base.block_index_in_texture = 45;
 }
 

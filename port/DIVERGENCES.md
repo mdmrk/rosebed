@@ -46,10 +46,8 @@ difference on purpose, and say why and where it lives.
   the same bytes as Java's `Deflater`, so a chunk's stored length (and, at a 4096-byte boundary,
   its sector count) can differ. `RegionFileCache` holds its files strongly; Java's soft
   references may drop one under memory pressure.
-- `TileEntityDispenser.dispenserRandom` (blocks-9): Java's `new Random()` is seeded from the clock;
-  the port starts it at seed 0, so every dispenser draws the same sequence.
-- `Math.random()`: Java seeds the generator from the clock on first use; `java.Math.random_source`
-  is seeded by whoever runs the game (the parity tests seed both sides).
+- `new Random()` and `Math.random()`: Java mixes the clock in at each call; the port does it once, when
+  the program starts (`java.Random.seedFromClock`), so that the tests stay repeatable.
 - `NetworkManager` (NetworkManager): the argument of `disconnect.genericReason` is
   `Internal exception: ` plus the Zig error name, not the Java exception's `toString()`.
   `setTrafficClass(24)` is not set. The 30 s read timeout is checked by the writer thread.
@@ -79,7 +77,7 @@ difference on purpose, and say why and where it lives.
   "Failed to verify username!". The address in log lines and in the IP ban check is always
   numeric, as for an accepted socket whose host name was never resolved.
 - `GuiIngame` (GuiIngame): the memory lines of the debug screen read `GuiIngame.runtime`, which the
-  platform fills in; there is no JVM heap to ask.
+  platform fills in with the memory of the process; there is no JVM heap to ask.
 - `NetClientHandler` (NetClientHandler): the session check of `joinserver.jsp` on minecraft.net is not made,
   so no session id leaves the game. `join_server` fails unless an application installs one, which shows
   "Internal client error".

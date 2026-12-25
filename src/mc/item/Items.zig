@@ -263,6 +263,7 @@ fn clinitBlockItems() void {
 pub fn clinit() void {
     Material.clinit();
     Blocks.clinit();
+    Item.itemRand = .initUnseededOrZero();
     clinitItems();
     clinitBlockItems();
 }
