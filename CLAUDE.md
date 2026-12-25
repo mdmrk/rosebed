@@ -31,6 +31,8 @@ tools/port-brief.sh <unit>       # the dossier a porting session works from
 ../oracle/fixture.sh <Name>      # record fixtures from the real game (Java 8)
 ../oracle/play.sh piston mobs-1  # play whole scenes in the real game and record them
 zig build play && ../oracle/compare.sh   # play them here too; prints the first difference
+../oracle/game.sh survive-1 server-1   # play whole sessions of the real client and server (compare-game.sh)
+tools/same-loop.sh               # Claude loop that hunts differences; its state is port/SAME.md
 ../oracle/manifest.sh            # regenerate port/manifest.tsv + classes.tsv
 ```
 

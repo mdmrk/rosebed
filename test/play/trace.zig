@@ -54,6 +54,12 @@ pub fn text(comptime format: []const u8, args: anytype) void {
     log.print(gpa, format, args) catch @panic("OOM");
 }
 
+pub fn newStack(id: i32, count: i32, damage: i32) !*ItemStack {
+    const s = try gpa.create(ItemStack);
+    s.* = .init(id, count, damage);
+    return s;
+}
+
 pub fn stackText(buffer: []u8, stack: ?*const ItemStack) []const u8 {
     const s = stack orelse return "-";
     return std.fmt.bufPrint(buffer, "{d}:{d}:{d}", .{ s.item_id, s.stack_size, s.getItemDamage() }) catch unreachable;
@@ -94,6 +100,27 @@ pub fn state(world: *World) void {
         while (k < slots.getSizeInventory()) : (k += 1) {
             if (slots.getStackInSlot(k)) |s| text(" {d}={s}", .{ k, stackText(&buffer, s) });
         }
+        text("\n", .{});
+    }
+}
+
+pub fn contents(slots: IInventory) void {
+    var buffer: [64]u8 = undefined;
+    text(" [", .{});
+    var k: i32 = 0;
+    while (k < slots.getSizeInventory()) : (k += 1) {
+        if (slots.getStackInSlot(k)) |s| text("{d}={s},", .{ k, stackText(&buffer, s) });
+    }
+    text("]", .{});
+}
+
+/// `state` as the whole client and server write it.
+pub fn worldState(world: *World) void {
+    header(world);
+    for (world.loaded_entity_list.items) |e| entity(e);
+    for (world.loaded_tile_entity_list.items) |t| {
+        text("b {d} {d} {d} {s}", .{ t.x_coord, t.y_coord, t.z_coord, tileName(t) });
+        if (inventory(t)) |slots| contents(slots) else text(" ", .{});
         text("\n", .{});
     }
 }

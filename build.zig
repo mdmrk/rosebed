@@ -167,17 +167,21 @@ pub fn build(b: *std.Build) void {
 
     // Play again what the real game played (../oracle/play.sh and game.sh), and compare.
     const play_step = b.step("play", "Build the players that compare whole scenes and sessions with the real game's");
-    for ([_][2][]const u8{ .{ "play", "test/play/main.zig" }, .{ "play-game", "test/play/game.zig" } }) |player| {
+    for (
+        [_][]const u8{ "play", "play-game", "play-server" },
+        [_][]const u8{ "test/play/main.zig", "test/play/game.zig", "test/play/server.zig" },
+        [_]*std.Build.Module{ modules.mc_client_mod, modules.mc_client_mod, modules.mc_server_mod },
+    ) |name, root, mc_mod| {
         const play = b.addExecutable(.{
-            .name = player[0],
+            .name = name,
             .root_module = b.createModule(.{
-                .root_source_file = b.path(player[1]),
+                .root_source_file = b.path(root),
                 .target = target,
                 .optimize = optimize,
                 .imports = &.{
                     .{ .name = "gl", .module = modules.mc_client_mod.import_table.get("gl").? },
                     .{ .name = "java", .module = modules.java_mod },
-                    .{ .name = "mc", .module = modules.mc_client_mod },
+                    .{ .name = "mc", .module = mc_mod },
                 },
             }),
         });

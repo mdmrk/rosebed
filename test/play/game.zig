@@ -613,26 +613,6 @@ const Sound = struct {
     }
 };
 
-fn slots(inventory: mc.IInventory) void {
-    var buffer: [64]u8 = undefined;
-    trace.text(" [", .{});
-    var k: i32 = 0;
-    while (k < inventory.getSizeInventory()) : (k += 1) {
-        if (inventory.getStackInSlot(k)) |s| trace.text("{d}={s},", .{ k, trace.stackText(&buffer, s) });
-    }
-    trace.text("]", .{});
-}
-
-fn worldState(world: *mc.World) void {
-    trace.header(world);
-    for (world.loaded_entity_list.items) |e| trace.entity(e);
-    for (world.loaded_tile_entity_list.items) |t| {
-        trace.text("b {d} {d} {d} {s}", .{ t.x_coord, t.y_coord, t.z_coord, trace.tileName(t) });
-        if (trace.inventory(t)) |inventory| slots(inventory) else trace.text(" ", .{});
-        trace.text("\n", .{});
-    }
-}
-
 fn chunks() !void {
     const world = game.the_world orelse return;
     const p = world.getIChunkProvider().?;
@@ -666,7 +646,7 @@ fn endOfFrame() void {
 
 fn endOfFrameOrError() !void {
     trace.log.clearRetainingCapacity();
-    if (game.the_world) |world| worldState(world);
+    if (game.the_world) |world| trace.worldState(world);
     var state: u64 = 0;
     for (trace.log.items) |c| state = state *% 31 +% c;
     _ = java.Math.random();
@@ -678,7 +658,7 @@ fn endOfFrameOrError() !void {
         const world_part = trace.log.items.len;
         trace.line("", .{ e.pos_x, e.pos_y, e.pos_z, e.motion_x, e.motion_y, e.motion_z, e.rotation_yaw, e.rotation_pitch, "hp", oop.cast(mc.EntityLiving, p).health, e.air, e.fire, e.on_ground, e.fall_distance, "dim", p.dimension, "inv", p.inventory.current_item });
         trace.log.items.len -= 1;
-        slots(.from(mc.InventoryPlayer, &p.inventory));
+        trace.contents(.from(mc.InventoryPlayer, &p.inventory));
         trace.text(" {s}", .{trace.stackText(&buffer, p.inventory.item_stack)});
         try out.writeAll(trace.log.items[world_part..]);
         trace.log.items.len = world_part;
@@ -712,12 +692,6 @@ fn press(gx: i32, gy: i32, button: i32) void {
 }
 
 const Command = enum { f, key, move, turn, btn, wheel, button, slot, active, resize, hash, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
-
-fn newStack(id: i32, count: i32, damage: i32) !*ItemStack {
-    const s = try gpa.create(ItemStack);
-    s.* = .init(id, count, damage);
-    return s;
-}
 
 fn command(words: []const u8) !void {
     var it = std.mem.splitScalar(u8, words, ' ');
@@ -783,8 +757,8 @@ fn command(words: []const u8) !void {
             const y = MathHelper.floorDouble(e.bounding_box.min_y);
             const z = MathHelper.floorDouble(e.pos_z);
             switch (what) {
-                .give => p.inventory.main_inventory[@intCast(n[1])] = if (n[2] == 0) null else try newStack(n[2], n[3], n[4]),
-                .wear => p.inventory.armor_inventory[@intCast(n[1])] = try newStack(n[2], 1, 0),
+                .give => p.inventory.main_inventory[@intCast(n[1])] = if (n[2] == 0) null else try trace.newStack(n[2], n[3], n[4]),
+                .wear => p.inventory.armor_inventory[@intCast(n[1])] = try trace.newStack(n[2], 1, 0),
                 // Looks at the middle of a block near the feet, or of the nearest entity.
                 .aim => aim(e, center(x + n[1]), center(y + n[2]), center(z + n[3])),
                 .face => {
@@ -802,7 +776,7 @@ fn command(words: []const u8) !void {
                 .fill => {
                     const t = world.getBlockTileEntity(x + n[1], y + n[2], z + n[3]) orelse return;
                     const inventory = trace.inventory(t) orelse return;
-                    if (n[4] < inventory.getSizeInventory()) inventory.setInventorySlotContents(n[4], try newStack(n[5], n[6], n[7]));
+                    if (n[4] < inventory.getSizeInventory()) inventory.setInventorySlotContents(n[4], try trace.newStack(n[5], n[6], n[7]));
                 },
                 .spawn => {
                     const made = mc.EntityList.createEntityInWorld(name, world).?;

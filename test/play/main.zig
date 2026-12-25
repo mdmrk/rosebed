@@ -181,12 +181,6 @@ fn heldLine() void {
     line("held", .{stackText(&buffer, s)});
 }
 
-fn newStack(id: i32, count: i32, damage: i32) !*ItemStack {
-    const s = try gpa.create(ItemStack);
-    s.* = .init(id, count, damage);
-    return s;
-}
-
 const Op = enum { world, put, tick, dig, hold, click, use, look, join, spawn, hit, touch, fill, time, rain, explode };
 
 fn run(io: std.Io, script: []const u8) !void {
@@ -238,7 +232,7 @@ fn run(io: std.Io, script: []const u8) !void {
         },
         .hold => {
             const id = w.int();
-            heldSlot().* = if (id == 0) null else try newStack(id, w.int(), w.int());
+            heldSlot().* = if (id == 0) null else try trace.newStack(id, w.int(), w.int());
         },
         .click => {
             const x, const y, const z, const face = .{ w.int(), w.int(), w.int(), w.int() };
@@ -277,7 +271,7 @@ fn run(io: std.Io, script: []const u8) !void {
             const t = world.getBlockTileEntity(w.int(), w.int(), w.int()) orelse return;
             const slots = inventory(t) orelse return;
             const slot = w.int();
-            if (slot < slots.getSizeInventory()) slots.setInventorySlotContents(slot, try newStack(w.int(), w.int(), w.int()));
+            if (slot < slots.getSizeInventory()) slots.setInventorySlotContents(slot, try trace.newStack(w.int(), w.int(), w.int()));
         },
         .time => world.setWorldTime(w.long()),
         .rain => {

@@ -334,7 +334,7 @@ pub fn run(self: *Class) void {
 }
 
 // The try block of run.
-fn runServer(self: *Class) !void {
+pub fn runServer(self: *Class) !void {
     if (try self.startServer()) {
         var var1 = self.currentTimeMillis();
 
