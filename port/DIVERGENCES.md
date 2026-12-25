@@ -90,3 +90,5 @@ difference on purpose, and say why and where it lives.
   shown by the next `updateScreen` on the main thread. Refused connections, timeouts and unknown
   hosts read as in Java 8 on Linux; any other error shows its Zig name where Java shows the
   exception's `toString()`.
+- `GuiSelectWorld` (client-9): the date of a save is formatted as Java does in the en_US locale
+  (`M/d/yy h:mm a`) with the platform's current UTC offset, whatever the system locale is.

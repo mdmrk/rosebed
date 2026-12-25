@@ -166,8 +166,7 @@ pub fn actionPerformed(self: *GuiMainMenu, button: *GuiButton) anyerror!void {
     }
 
     if (button.id == 1) {
-        // TODO(port: client-9) GuiSelectWorld(this)
-        try mc.displayGuiScreen(mc.newScreen(.select_world));
+        try mc.displayGuiScreen(mc.newSelectWorld(&self.base));
     }
 
     if (button.id == 2) {

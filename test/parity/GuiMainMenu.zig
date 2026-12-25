@@ -32,10 +32,8 @@ fn display(_: *mc.Minecraft, screen: ?*Screen) anyerror!void {
         .achievements => "GuiAchievements",
         .options => "GuiOptions",
         .connecting => "GuiConnecting",
-        else => switch (s.screen.?) {
-            .select_world => "GuiSelectWorld",
-            else => "other",
-        },
+        .select_world => "GuiSelectWorld",
+        else => "other",
     };
 }
 

@@ -16,6 +16,12 @@ const StatList = mc.StatList;
 const StatCrafting = mc.StatCrafting;
 const Writer = mc.StatFileWriter;
 
+var select_calls: i32 = 0;
+
+fn countSelect(_: *WorldSlot.GuiSelectWorld, _: i32) anyerror!void {
+    select_calls += 1;
+}
+
 fn expectState(r: *const fixture.Record, slot: *const Stats) !void {
     try r.expect(i32, 0, slot.field_27268_b);
     try r.expect(i32, 1, slot.field_27271_e);
@@ -67,6 +73,8 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
     var world_gui: WorldSlot.GuiSelectWorld = undefined;
     var world: WorldSlot = undefined;
     var saves: [8]*mc.SaveFormatComparator = undefined;
+    var world_parent: mc.GuiScreen = .init();
+    var world_buttons: [3]Slot.GuiButton = undefined;
 
     var it = fixture.iter(@embedFile("fixtures/GuiSlot.tsv"));
     while (it.next()) |rec| {
@@ -160,7 +168,18 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
             try r.expect(i32, 3, general.base.func_27256_c(213, 40));
         } else if (r.is("world")) {
             const size: usize = @intCast(r.arg(i32, 2));
-            world_gui = .{ .gpa = gpa, .mc = &minecraft, .width = r.arg(i32, 0), .height = r.arg(i32, 1), .font_renderer = &font, .save_list = saves[0..size] };
+            select_calls = 0;
+            world_gui = .init(&world_parent);
+            world_gui.base.mc = &minecraft;
+            world_gui.base.width = r.arg(i32, 0);
+            world_gui.base.height = r.arg(i32, 1);
+            world_gui.base.font_renderer = &font;
+            world_gui.save_list = saves[0..size];
+            world_gui.select_world_override = &countSelect;
+            for (&world_buttons) |*b| b.* = .init(0, 0, 0, "");
+            world_gui.button_select = &world_buttons[0];
+            world_gui.button_rename = &world_buttons[1];
+            world_gui.button_delete = &world_buttons[2];
             world = .init(&world_gui);
             try r.expect(i32, 0, oop.virtual(Slot, "getSize", &world.base, .{}));
             try r.expect(i32, 1, oop.virtual(Slot, "getContentHeight", &world.base, .{}));
@@ -169,7 +188,7 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
             try r.expect(bool, 0, world_gui.button_select.enabled);
             try r.expect(bool, 1, world_gui.button_rename.enabled);
             try r.expect(bool, 2, world_gui.button_delete.enabled);
-            try r.expect(i32, 3, world_gui.select_world_calls);
+            try r.expect(i32, 3, select_calls);
         } else if (r.is("selected")) {
             try r.expect(bool, 0, oop.virtual(Slot, "isSelected", &world.base, .{r.arg(i32, 0)}));
         } else try cov.skip(gpa, &rec);

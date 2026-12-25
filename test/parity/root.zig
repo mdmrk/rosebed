@@ -35,6 +35,7 @@ test {
     _ = @import("EntityMinecart.zig");
     _ = @import("EntityMob.zig");
     _ = @import("EntityObjects.zig");
+    _ = @import("EntityOtherPlayerMP.zig");
     _ = @import("EntityPainting.zig");
     _ = @import("EntityPlayer.zig");
     _ = @import("EntityPlayerMP.zig");
@@ -47,6 +48,7 @@ test {
     _ = @import("GuiAchievements.zig");
     _ = @import("GuiButton.zig");
     _ = @import("GuiChat.zig");
+    _ = @import("GuiChest.zig");
     _ = @import("GuiConnectFailed.zig");
     _ = @import("GuiConnecting.zig");
     _ = @import("GuiContainer.zig");
@@ -58,6 +60,7 @@ test {
     _ = @import("GuiMainMenu.zig");
     _ = @import("GuiOptions.zig");
     _ = @import("GuiScreen.zig");
+    _ = @import("GuiSelectWorld.zig");
     _ = @import("GuiSlot.zig");
     _ = @import("GuiTextField.zig");
     _ = @import("Hash.zig");

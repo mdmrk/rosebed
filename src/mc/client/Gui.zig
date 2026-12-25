@@ -106,6 +106,11 @@ pub const Kind = enum {
     create_world,
     game_over,
     container,
+    chest,
+    crafting,
+    dispenser,
+    furnace,
+    select_world,
 
     pub fn Type(comptime k: Kind) type {
         return switch (k) {
@@ -139,6 +144,11 @@ pub const Kind = enum {
             .create_world => @import("GuiCreateWorld.zig"),
             .game_over => @import("GuiGameOver.zig"),
             .container => @import("GuiContainer.zig"),
+            .chest => @import("GuiChest.zig"),
+            .crafting => @import("GuiCrafting.zig"),
+            .dispenser => @import("GuiDispenser.zig"),
+            .furnace => @import("GuiFurnace.zig"),
+            .select_world => @import("GuiSelectWorld.zig"),
         };
     }
 };

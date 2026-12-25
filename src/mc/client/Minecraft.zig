@@ -141,6 +141,9 @@ chat: ?GuiChat = null,
 // The connecting thread holds it, so it has its own memory.
 connecting: ?*GuiConnecting = null,
 create_world: ?GuiCreateWorld = null,
+select_world: ?GuiSelectWorld = null,
+rename_world: ?GuiRenameWorld = null,
+yes_no: ?GuiYesNo = null,
 game_over: ?GuiGameOver = null,
 /// What a Java subclass's changeWorld does instead (a test's).
 change_world_override: ?*const fn (*Minecraft, ?*World, []const u8, ?*EntityPlayer) anyerror!void = null,
@@ -310,6 +313,9 @@ const GuiOptions = @import("GuiOptions.zig");
 const GuiChat = @import("GuiChat.zig");
 const GuiConnecting = @import("GuiConnecting.zig");
 const GuiCreateWorld = @import("GuiCreateWorld.zig");
+const GuiRenameWorld = @import("GuiRenameWorld.zig");
+const GuiSelectWorld = @import("GuiSelectWorld.zig");
+const GuiYesNo = @import("GuiYesNo.zig");
 const GuiGameOver = @import("GuiGameOver.zig");
 
 // TODO(port: RenderGlobal) only what the ported classes use
@@ -689,6 +695,24 @@ pub fn newCreateWorld(self: *Minecraft, parent: *GuiScreen) *GuiScreen {
     if (self.create_world) |*old| old.deinit(self.gpa);
     self.create_world = .init(parent);
     return &self.create_world.?.base;
+}
+
+pub fn newSelectWorld(self: *Minecraft, parent: *GuiScreen) *GuiScreen {
+    if (self.select_world) |*old| old.deinit(self.gpa);
+    self.select_world = .init(parent);
+    return &self.select_world.?.base;
+}
+
+pub fn newRenameWorld(self: *Minecraft, parent: *GuiScreen, folder: []const u8) *GuiScreen {
+    if (self.rename_world) |*old| old.deinit(self.gpa);
+    self.rename_world = .init(parent, folder);
+    return &self.rename_world.?.base;
+}
+
+pub fn newYesNo(self: *Minecraft, parent: *GuiScreen, message1: []const u8, message2: []const u8, yes: []const u8, no: []const u8, world_number: i32) *GuiScreen {
+    if (self.yes_no) |*old| old.deinit(self.gpa);
+    self.yes_no = .init(parent, message1, message2, yes, no, world_number);
+    return &self.yes_no.?.base;
 }
 
 pub fn newGameOver(self: *Minecraft) *GuiScreen {

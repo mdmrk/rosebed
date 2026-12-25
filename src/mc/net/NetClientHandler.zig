@@ -24,6 +24,7 @@ const EntityList = @import("../entity/EntityList.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityMinecart = @import("../entity/EntityMinecart.zig");
 const EntityPainting = @import("../entity/EntityPainting.zig");
+const EntityOtherPlayerMP = @import("../entity/EntityOtherPlayerMP.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const EntitySnowball = @import("../entity/EntitySnowball.zig");
 const EntityTNTPrimed = @import("../entity/EntityTNTPrimed.zig");
@@ -418,18 +419,8 @@ pub fn handleNamedEntitySpawn(self: *NetClientHandler, packet: *Packet20NamedEnt
     const z = fromPixels(packet.z_position);
     const yaw = fromAngle(packet.rotation);
     const pitch = fromAngle(packet.pitch);
-    // TODO(port: client-9) EntityOtherPlayerMP: only what its constructor sets on EntityPlayer
-    const world = self.mc.the_world.?;
-    const other = try world.gpa.create(EntityPlayer);
-    other.* = .{};
-    other.init(.player, world);
+    const other = try EntityOtherPlayerMP.init(self.mc.the_world.?, packet.name.?);
     const entity = asEntity(other);
-    other.username = try world.gpa.dupe(u8, packet.name.?);
-    entity.y_offset = 0.0;
-    entity.step_height = 0.0;
-    entity.no_clip = true;
-    other.field_22062_y = 0.25;
-    entity.render_distance_weight = 10.0;
 
     entity.server_pos_x = packet.x_position;
     entity.last_tick_pos_x = @floatFromInt(packet.x_position);
@@ -441,11 +432,11 @@ pub fn handleNamedEntitySpawn(self: *NetClientHandler, packet: *Packet20NamedEnt
     entity.last_tick_pos_z = @floatFromInt(packet.z_position);
     entity.prev_pos_z = entity.last_tick_pos_z;
     const held = packet.current_item;
-    const slot: usize = @intCast(other.inventory.current_item);
+    const slot: usize = @intCast(other.base.inventory.current_item);
     if (held == 0) {
-        other.inventory.main_inventory[slot] = null;
+        other.base.inventory.main_inventory[slot] = null;
     } else {
-        other.inventory.main_inventory[slot] = try self.heapStack(.init(held, 1, 0));
+        other.base.inventory.main_inventory[slot] = try self.heapStack(.init(held, 1, 0));
     }
 
     oop.virtual(Entity, "setPositionAndRotation", entity, .{ x, y, z, yaw, pitch });

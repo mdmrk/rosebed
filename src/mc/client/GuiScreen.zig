@@ -47,8 +47,8 @@ const Tessellator = struct {
     }
 };
 
-// TODO(port: client-9) GuiSelectWorld; TODO(port: client-10) GuiInventory, GuiSleepMP: which screen it is, and nothing they do
-pub const Screen = enum { unused, sleep_mp, select_world, inventory };
+// TODO(port: client-10) GuiInventory, GuiSleepMP: which screen it is, and nothing they do
+pub const Screen = enum { unused, sleep_mp, inventory };
 
 base: Gui = .{ .kind = .screen },
 screen: ?Screen = null,
