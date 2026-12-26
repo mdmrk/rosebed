@@ -19,6 +19,8 @@ const Harness = struct {
     world: *WorldClient = undefined,
     entities: [entity_count]Entity = @splat(.{}),
     log: std.Io.Writer.Allocating,
+    /// The provider's own table, but no chunk exists.
+    missing: mc.IChunkProvider.VTable = undefined,
 
     fn create(seed: i64, dimension: i32) !*Harness {
         const self = try gpa.create(Harness);
@@ -54,6 +56,10 @@ const Harness = struct {
         const kick: *mc.Packet255KickDisconnect = @alignCast(@fieldParentPtr("base", packet));
         self.print("K {s};", .{kick.reason.?});
         packet.release();
+    }
+
+    fn nowhere(_: *anyopaque, _: i32, _: i32) bool {
+        return false;
     }
 
     fn entityAt(self: *Harness, r: *const fixture.Record, i: usize) *Entity {
@@ -129,6 +135,14 @@ fn expectState(h: *Harness, r: *const fixture.Record) !void {
 }
 
 test "the client world behaves as b1.7.3's over its own chunks" {
+    try check(@embedFile("fixtures/WorldClient.tsv"));
+}
+
+test "the client world behaves as b1.7.3's where no game takes it" {
+    try check(@embedFile("fixtures/WorldClientEdges.tsv"));
+}
+
+fn check(records: []const u8) !void {
     mc.Material.clinit();
     // Other tests leave their own blocks in the tables.
     mc.Block.blocksList = @splat(null);
@@ -147,8 +161,9 @@ test "the client world behaves as b1.7.3's over its own chunks" {
     var harness: ?*Harness = null;
     defer if (harness) |h| h.destroy();
 
-    var it = fixture.iter(@embedFile("fixtures/WorldClient.tsv"));
+    var it = fixture.iter(records);
     while (it.next()) |rec| {
+        errdefer std.debug.print("WorldClient, line {d}: {s}\n", .{ rec.line, rec.method });
         try cov.handled(gpa, &rec);
         const r = &rec;
         if (r.is("new")) {
@@ -243,11 +258,37 @@ test "the client world behaves as b1.7.3's over its own chunks" {
             try r.expect(f32, 2, world.prev_thundering_strength);
             try r.expect(f32, 3, world.thundering_strength);
             try r.expect(i32, 4, world.field_27168_f);
+        } else if (r.is("weather")) {
+            const info = world.worldInfo();
+            info.setRaining(r.arg(bool, 0));
+            info.setThundering(r.arg(bool, 1));
+            world.field_27168_f = r.arg(i32, 2);
+            world.prev_raining_strength = 0.25;
+            world.raining_strength = r.arg(f32, 3);
+            world.prev_thundering_strength = 0.75;
+            world.thundering_strength = r.arg(f32, 4);
+            oop.virtual(World, "updateWeather", world, .{});
+            try r.expect(f32, 0, world.prev_raining_strength);
+            try r.expect(f32, 1, world.raining_strength);
+            try r.expect(f32, 2, world.prev_thundering_strength);
+            try r.expect(f32, 3, world.thundering_strength);
+            try r.expect(i32, 4, world.field_27168_f);
+            try r.expect(i32, 5, info.getRainTime());
+            try r.expect(i32, 6, info.getThunderTime());
+        } else if (r.is("exists")) {
+            const provider = &world.chunk_provider.?;
+            if (r.arg(bool, 0)) {
+                provider.* = w.field_20915_c.?.iface();
+            } else {
+                h.missing = provider.vtable.*;
+                h.missing.chunkExists = Harness.nowhere;
+                provider.vtable = &h.missing;
+            }
         } else if (r.is("noops")) {
             world.setSpawnLocation();
             world.scheduleBlockUpdate(r.arg(i32, 0), r.arg(i32, 1), r.arg(i32, 2), r.arg(i32, 3), r.arg(i32, 4));
             oop.virtual(World, "updateBlocksAndPlayCaveSounds", world, .{});
-            try r.expect(bool, 0, oop.virtual(World, "TickUpdates", world, .{true}));
+            try r.expect(bool, 0, oop.virtual(World, "TickUpdates", world, .{r.n_args < 6 or r.arg(bool, 5)}));
             const spawn = world.getSpawnPoint();
             try r.expect(i32, 1, spawn.x);
             try r.expect(i32, 2, spawn.y);

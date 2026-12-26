@@ -215,6 +215,15 @@ exits 0**; the script then plays everything again and has the last word.
     because the server counts the time in the portal by them. On the client clear the ground first, and look for `dim -1` in the trace.
   - `old_world` in `worlds.py` takes `player` now: tags of a saved player. The way to what `readEntityFromNBT` seldom reads.
   - Ten lines went to `cover-except.tsv`. **A second session has yet to review them** too.
+- `WorldClient` (2026-12-26): from 23 gaps to 0, all by the new fixture `WorldClientEdges`. No difference in the port was found, and
+  nothing in `src` changed. Nothing went to `cover-except.tsv`: no game calls its `updateWeather`, `TickUpdates` or
+  `updateBlocksAndPlayCaveSounds` (only `World.tick` does, and `WorldClient` has its own), so the fixture calls them directly.
+  - The old fixture `WorldClient` does not repeat because eight entities or more in one bucket of a `HashSet` become a tree, which
+    Java orders by `identityHashCode`: a generator with sets of entities needs ids that do not collide. Both are checked by `check`
+    in `WorldClient.zig`, and share `WorldClient.start` in Java.
+  - An entity that waits for its chunk with the id of a loaded one holds up all those behind it for ever (`equals` goes by the id).
+    The first version of the records only had that case, and did not notice 11 tries a tick instead of 10. With `waiting` they do:
+    try a wrong number like this before believing a new fixture.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -222,12 +231,13 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 910 (3.6%) in 243 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `WorldClient` (23), `ChunkLoader` (21), `Container` (20), `MapStorage` (20).
+2. **The gaps of `cover.py`**: 886 (3.5%) in 242 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `ChunkLoader` (21), `Container` (20), `MapStorage` (20), `EntityMinecart` (19).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
-   - `WorldClient`, from reading: 17 of its 23 are `updateWeather`, which only `World.tick` seems to call, and `WorldClient`
-     has a `tick` of its own. Check that nothing else calls it: then they are exceptions, not sessions. The other six:
-     `entityJoinedWorld` and `func_712_a` need a chunk that is not there, and the client's provider says all are.
+   - `ChunkLoader`, not started: 15 of its 21 are `loadChunkIntoWorldFromCompound` on both sides (chunks saved with
+     broken or missing light, entities or tile entities that nobody knows). `old_world` in `worlds.py` writes chunks by hand:
+     it may do for both. The rest: a file without `Level` or `Blocks`, a `catch` in `saveChunk`, three empty methods.
+     `MapStorage` is also half on the server; most of it is missing or broken files of maps.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
      Its generator shares `FakeWorld` with the Sky's: set `odd`, and give it a twin in `fixtures/server`.
