@@ -314,6 +314,16 @@ exits 0**; the script then plays everything again and has the last word.
     and looks for the text of the panic (only on Linux): reuse it for other gaps of this kind. Two wrong conditions put in on purpose were noticed.
   - 12 lines went to `cover-except.tsv`: vertex buffers and quads left whole, behind two private statics that nothing sets, and a big
     endian machine. **A second session has yet to review them** too.
+- `ServerConfigurationManager` (2026-12-27): from 13 gaps to 0. No difference in the port was found, and nothing in `src` changed.
+  Nothing went to `cover-except.tsv`. New sessions, both the same: `server-trip-1`, a player who goes to the Nether and back, who dies on
+  the way there, on the way back and in the Nether, and who comes back to life by a bed, by one that is gone and by one with no room
+  beside it (each direction); `server-start-41`, a folder in the place of each of the four lists (banned, addresses, operators, white list).
+  - No session had come back from the Nether on a server before. `trip` in `server_session.py` does it: clear the ground, 25 packets `b10`
+    out of the portal (until it would take the player again), `portal`, and 84 more. Reuse it for more life in the Nether.
+  - To die on the way, `hp 0` comes in the last few of those 80 packets. A dead player still counts the time in a portal, and joins no world on arrival.
+  - Three mistakes put in on purpose were noticed: the reason of packet 70, a dead player who joins the world, and the warning of a list not saved.
+  - Not compared: what follows "Failed to load ban list:". Here it is the name of the Zig error, in Java the text of the exception.
+    Each new server prints it, so whoever runs one sees the difference.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -321,8 +331,8 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 637 (2.5%) in 222 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `ServerConfigurationManager` (13), `EntitySnowShovelFX` (12), `GuiMainMenu` (12), `TexturePackCustom` (12), `NetServerHandler` (12).
+2. **The gaps of `cover.py`**: 623 (2.5%) in 220 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `EntitySnowShovelFX` (12), `GuiMainMenu` (12), `TexturePackCustom` (12), `NetServerHandler` (12), `BlockChest` (9).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.
@@ -349,7 +359,7 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
      nothing. The generator `WorldServer.server` stops at the field `weatherEffects`, which is the client's name (the
      server's is `lightningEntities`); `NetLoginHandler.server` was asked for in the same run and has not been
      tried alone. Put both right, and run them from `server.zig`.
-   Sessions still lack: life in the Nether on a server (only `server-bed-1` gets there; use its way in a new kind), dispensers, doors with redstone, ice and snow, screenshots,
+   Sessions still lack: life in the Nether on a server (`server-trip-1` goes and comes back, but does little there, and without monsters), dispensers, doors with redstone, ice and snow, screenshots,
    texture packs, the sky dimension, note blocks.
 3. **Server log**: Java prints `2026-12-25 21:03:58 [INFO] …` and appends it to `server.log`; `src/app/server.zig`
    prints `[INFO] …`, writes no file, and does not set the loggers of `NetServerHandler`,
