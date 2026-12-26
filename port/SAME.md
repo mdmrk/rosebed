@@ -181,14 +181,21 @@ exits 0**; the script then plays everything again and has the last word.
   - After `login()` the player comes to rest with the feet at 63, not 64 (both games): count the `y` of `aim` from there.
   - The records `pistonElsewhere` and `movingEntity` at the end of the client's `WorldEdges` are for what no game does.
   - Four lines went to `cover-except.tsv`. **A second session has yet to review them** too.
+- `server-f221` (2026-12-26) was the harness, not the port. A small region that does not compress is cut off by the server
+  (packet 51 has room for its plain size only). Java's `Inflater` gives what there is of such a stream, but
+  `test/play/server.zig` read it with `std.compress.flate`, which fails. It uses `java.Inflater` now, as the port's client does.
+  - Where the stream is cut still hangs on the compressor (`DIVERGENCES.md`, `Packet51MapChunk`): here both sides gave the same
+    bytes. If another session differs only in a small packet 51, that is why, and only a `Deflater` like zlib's would cure it.
+  - A panic loses what the trace had not yet written out, so the frame that `compare-game.sh` names is **before** the real
+    one. `diff-game.sh` then shows no difference in that frame: read the panic in `out/game/<session>.zig.err` instead.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). One came in on
-   2026-12-26 and nobody has looked at it yet: **`server-f221`**, where the server panics with `ReadFailed` in
-   `IUpdatePlayerListBox.update`, at frame 2503. Start here.
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is left that
+   nobody has looked at: `server-f221` is the same now, and the fuzzer closes it by itself after the commit. Look
+   there first for new ones; if there are none, go on with item 2.
 2. **The gaps of `cover.py`**: 1007 (4.0%) in 247 classes. Take the class at the top of `--next` that nobody has
    marked here as stuck; now `NetClientHandler` (25), `BlockBed` (24), `EntityPlayer` (24), `WorldClient` (23).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.

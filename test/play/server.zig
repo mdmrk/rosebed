@@ -181,10 +181,8 @@ const Conn = struct {
             var plain: [16 * 128 * 16 * 5 / 2 + 18]u8 = undefined;
             if (packet[0] == 0x33) {
                 @memcpy(plain[0..14], packet[0..14]);
-                var data: std.Io.Reader = .fixed(packet[18..]);
-                var window: [std.compress.flate.max_window_len]u8 = undefined;
-                var z: std.compress.flate.Decompress = .init(&data, .zlib, &window);
-                packet = plain[0 .. 14 + try z.reader.readSliceShort(plain[14..])];
+                // A small region that does not compress is cut off, which is no error.
+                packet = plain[0 .. 14 + try java.Inflater.inflate(packet[18..], plain[14..])];
             }
             c.hash = hashBytes(c.hash, packet);
             c.packets += 1;
