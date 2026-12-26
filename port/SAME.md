@@ -236,6 +236,14 @@ exits 0**; the script then plays everything again and has the last word.
     is asked for; rosebed would panic. Nor an entity without `Pos`, `Motion` or `Rotation`: Java throws in `readFromNBT`, so the
     chunk is made anew; `doubleAt` in `Entity.zig` would probably panic.
   - Six lines went to `cover-except.tsv`. **A second session has yet to review them** too.
+- `Container` (2026-12-26): from 20 gaps to 0, and with it its four subclasses and `CraftingManager`. No difference in the port was
+  found, and nothing in `src` changed. New sessions `craft-1` and `2`, both the same, where each number is a case: 1, crafting with
+  the hand full of the same item, of another kind of it, or of what does not pile up, in the inventory and at a bench; 2, a small
+  server that gives stacks of 0, -1, -128, 65 or 127, in the hand, in a slot and in the place of the helmet.
+  - Packet 103 is the way to a stack that no game makes: window 0 for a slot, window -1 and slot -1 for the hand (`case` in `craft`).
+  - A wrong comparison put in on purpose (`n >= 0` in `func_27280_a`) was noticed by `craft-2`.
+  - 23 lines went to `cover-except.tsv`: slots that are null, `get` past the last slot, and the same `stackSize == 0` in the
+    `decrStackSize` of seven inventories. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -243,10 +251,12 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 865 (3.4%) in 241 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `Container` (20), `MapStorage` (20), `EntityMinecart` (19), `MCHashEntry` (19).
+2. **The gaps of `cover.py`**: 826 (3.3%) in 234 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `MapStorage` (20), `MCHashEntry` (19), `PlayerHashEntry` (19), `PlayerNBTManager` (19).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - `MapStorage` is half on the server; most of it is missing or broken files of maps.
+   - Left of the inventories: `TileEntityFurnace` (4), `InventoryBasic` (3), `InventoryPlayer` (2), and one each in `readFromNBT` of the
+     chest and the dispenser (a slot below 0, which may be impossible: it is a byte & 255).
    - Left of `McRegionChunkLoader`: the `catch` of `saveChunk` (1).
    - Try the two broken chunks that were not played (see `ChunkLoader` above): add them to a new session, not to `broken`,
      which `chunks-1` and `server-start-29` use as it is.
