@@ -224,6 +224,18 @@ exits 0**; the script then plays everything again and has the last word.
   - An entity that waits for its chunk with the id of a loaded one holds up all those behind it for ever (`equals` goes by the id).
     The first version of the records only had that case, and did not notice 11 tries a tick instead of 10. With `waiting` they do:
     try a wrong number like this before believing a new fixture.
+- `ChunkLoader` (2026-12-26): from 21 gaps to 0. New sessions `chunks-1` and `server-start-29`, both the same: an old world whose
+  chunks are broken, each in its way (`broken` in `worlds.py`): no `Level`, no `Blocks`, tags of another type, one that says it is
+  another chunk, entities and tile entities that nobody knows or that cannot be made, a tile entity in the air or outside its chunk.
+  - Found with them, all in what is printed: "Wrong location!" lacked the class of the entity (Java's `toString`). And what `System.out`
+    says of chunks, entities and tile entities went where no session compares it, while the stack traces of the chunk providers
+    counted as lines of the server's log. They have the scopes `.stdout` and `.stack_trace` now.
+  - `old_world` takes `change` now: a function that gets the tags of each chunk and gives those of its file.
+  - The fixture `ChunkLoader` has new records at the end: no file, a `tmp_chunk.dat` that cannot be written, the empty methods.
+  - Not played: a chunk without `Data`, `SkyLight` or `BlockLight`. From reading, Java gets an empty array and throws when the light
+    is asked for; rosebed would panic. Nor an entity without `Pos`, `Motion` or `Rotation`: Java throws in `readFromNBT`, so the
+    chunk is made anew; `doubleAt` in `Entity.zig` would probably panic.
+  - Six lines went to `cover-except.tsv`. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -231,13 +243,13 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 886 (3.5%) in 242 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `ChunkLoader` (21), `Container` (20), `MapStorage` (20), `EntityMinecart` (19).
+2. **The gaps of `cover.py`**: 865 (3.4%) in 241 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `Container` (20), `MapStorage` (20), `EntityMinecart` (19), `MCHashEntry` (19).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
-   - `ChunkLoader`, not started: 15 of its 21 are `loadChunkIntoWorldFromCompound` on both sides (chunks saved with
-     broken or missing light, entities or tile entities that nobody knows). `old_world` in `worlds.py` writes chunks by hand:
-     it may do for both. The rest: a file without `Level` or `Blocks`, a `catch` in `saveChunk`, three empty methods.
-     `MapStorage` is also half on the server; most of it is missing or broken files of maps.
+   - `MapStorage` is half on the server; most of it is missing or broken files of maps.
+   - Left of `McRegionChunkLoader`: the `catch` of `saveChunk` (1).
+   - Try the two broken chunks that were not played (see `ChunkLoader` above): add them to a new session, not to `broken`,
+     which `chunks-1` and `server-start-29` use as it is.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
      Its generator shares `FakeWorld` with the Sky's: set `odd`, and give it a twin in `fixtures/server`.

@@ -17,6 +17,10 @@ const World = @import("World.zig");
 
 const ChunkLoader = @This();
 
+// Java's System.out and printStackTrace.
+const stdout = std.log.scoped(.stdout);
+const stack_trace = std.log.scoped(.stack_trace);
+
 gpa: std.mem.Allocator,
 io: std.Io,
 // Borrowed.
@@ -95,7 +99,7 @@ pub fn loadChunk(self: *ChunkLoader, gpa: std.mem.Allocator, world: *World, x: i
         return self.readChunk(gpa, world, path, x, z) catch |e| switch (e) {
             error.OutOfMemory => return error.OutOfMemory,
             else => {
-                std.debug.print("{s}\n", .{@errorName(e)});
+                stack_trace.warn("{t}", .{e});
                 return null;
             },
         };
@@ -113,21 +117,21 @@ fn readChunk(self: *ChunkLoader, gpa: std.mem.Allocator, world: *World, path: []
     const root = try CompressedStreamTools.func_1138_a(gpa, &reader.interface);
     defer root.destroy();
     if (!root.hasKey("Level")) {
-        std.debug.print("Chunk file at {d},{d} is missing level data, skipping\n", .{ x, z });
+        stdout.info("Chunk file at {d},{d} is missing level data, skipping", .{ x, z });
         return null;
     }
 
     try checkType(root, "Level", .compound);
     const level = try root.getCompoundTag("Level");
     if (!level.hasKey("Blocks")) {
-        std.debug.print("Chunk file at {d},{d} is missing block data, skipping\n", .{ x, z });
+        stdout.info("Chunk file at {d},{d} is missing block data, skipping", .{ x, z });
         return null;
     }
 
     var chunk = try loadChunkIntoWorldFromCompound(gpa, world, level);
     errdefer discard(chunk);
     if (!chunk.isAtLocation(x, z)) {
-        std.debug.print("Chunk file at {d},{d} is in the wrong location; relocating. (Expected {d}, {d}, got {d}, {d})\n", .{ x, z, x, z, chunk.x_position, chunk.z_position });
+        stdout.info("Chunk file at {d},{d} is in the wrong location; relocating. (Expected {d}, {d}, got {d}, {d})", .{ x, z, x, z, chunk.x_position, chunk.z_position });
         // b1.7.3 sets these beside "Level", not in it, so the reload finds the same position.
         try root.setInteger("xPos", x);
         try root.setInteger("zPos", z);
@@ -172,7 +176,7 @@ pub fn saveChunk(self: *ChunkLoader, world: *World, chunk: *Chunk) !void {
 
     self.writeChunk(world, chunk, path) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
-        else => std.debug.print("{s}\n", .{@errorName(e)}),
+        else => stack_trace.warn("{t}", .{e}),
     };
 }
 

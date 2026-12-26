@@ -408,8 +408,14 @@ pub fn addEntity(self: *Chunk, entity: *Entity) std.mem.Allocator.Error!void {
     const x = MathHelper.floorDouble(entity.pos_x / 16.0);
     const z = MathHelper.floorDouble(entity.pos_z / 16.0);
     if (x != self.x_position or z != self.z_position) {
-        // Java prints the default toString of the entity and a stack dump.
-        std.debug.print("Wrong location! entity {d}\n", .{entity.entity_id});
+        // Java's default toString (hashCode is the id), and then a stack dump.
+        const class = switch (entity.kind) {
+            inline else => |k| comptime name: {
+                const path = @typeName(k.Type());
+                break :name path[if (std.mem.findScalarLast(u8, path, '.')) |dot| dot + 1 else 0..];
+            },
+        };
+        std.log.scoped(.stdout).info("Wrong location! net.minecraft.src.{s}@{x}", .{ class, @as(u32, @bitCast(entity.entity_id)) });
     }
 
     var y = MathHelper.floorDouble(entity.pos_y / 16.0);
@@ -491,7 +497,7 @@ pub fn setChunkBlockTileEntity(self: *Chunk, x: i32, y: i32, z: i32, tile: *Tile
         tile.func_31004_j();
         _ = try self.chunk_tile_entity_map.put(self.gpa, position, tile);
     } else {
-        std.debug.print("Attempted to place a tile entity where there was no entity tile!\n", .{});
+        std.log.scoped(.stdout).info("Attempted to place a tile entity where there was no entity tile!", .{});
     }
 }
 

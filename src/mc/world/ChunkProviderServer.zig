@@ -132,7 +132,7 @@ fn func_4063_e(self: *ChunkProviderServer, gpa: std.mem.Allocator, x: i32, z: i3
 // Java prints the stack trace and goes on; running out of memory is not an Exception there.
 fn report(err: anyerror) error{OutOfMemory}!void {
     if (err == error.OutOfMemory) return error.OutOfMemory;
-    std.log.warn("{t}", .{err});
+    std.log.scoped(.stack_trace).warn("{t}", .{err});
 }
 
 /// java: ChunkProviderServer.func_375_a(LChunk;)V

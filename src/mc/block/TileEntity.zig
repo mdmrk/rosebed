@@ -140,7 +140,7 @@ pub fn createAndLoadEntity(gpa: std.mem.Allocator, var0: *NBTTagCompound) ?*Tile
     if (var1 != null) {
         oop.virtual(TileEntity, "readFromNBT", var1.?, .{var0});
     } else {
-        std.debug.print("Skipping TileEntity with id {s}\n", .{var0.getString("id")});
+        std.log.scoped(.stdout).info("Skipping TileEntity with id {s}", .{var0.getString("id")});
     }
 
     return var1;

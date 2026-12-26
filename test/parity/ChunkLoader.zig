@@ -135,6 +135,9 @@ test "chunk files are named, written and read as in b1.7.3" {
     const paths_dir = try std.fmt.bufPrint(&paths_buf, "{s}/paths", .{root});
     var chunks_buf: [160]u8 = undefined;
     const chunks_dir = try std.fmt.bufPrint(&chunks_buf, "{s}/chunks", .{root});
+    try tmp.dir.createDir(io, "edges", .default_dir);
+    var edges_buf: [160]u8 = undefined;
+    const edges_dir = try std.fmt.bufPrint(&edges_buf, "{s}/edges", .{root});
 
     var h: Harness = .{};
     const empty = try NBTTagCompound.init(gpa);
@@ -245,12 +248,61 @@ test "chunk files are named, written and read as in b1.7.3" {
             const bytes = try stored(loaded, &h.world);
             defer gpa.free(bytes);
             try r.expectHashBytes(1, bytes);
+        } else if (r.is("loadMissing")) {
+            var missing: Loader = .init(gpa, io, edges_dir, r.arg(bool, 2));
+            const loaded = try missing.loadChunk(world_heap.allocator(), &h.world, r.arg(i32, 0), r.arg(i32, 1));
+            try r.expect(bool, 0, loaded == null);
+            try r.expect(i32, 1, try countFiles(edges_dir));
+        } else if (r.is("saveFails")) {
+            h.time = 77;
+            var edges: Loader = .init(gpa, io, edges_dir, true);
+            const blocked = try std.fmt.bufPrint(&buf, "{s}/tmp_chunk.dat", .{edges_dir});
+            if (!exists(blocked)) try cwd.createDir(io, blocked, .default_dir);
+            const path = (try edges.chunkFileForXZ(r.arg(i32, 1), r.arg(i32, 2))).?;
+            defer gpa.free(path);
+            var old_buf: [16]i8 = undefined;
+            const old = fixture.parseArray(i8, r.args[3], &old_buf);
+            if (old.len > 0) try cwd.writeFile(io, .{ .sub_path = path, .data = std.mem.sliceAsBytes(old) });
+            h.info.setSizeOnDisk(1000);
+            const chunk = try build(&h.world, r.arg(i64, 0), r.arg(i32, 1), r.arg(i32, 2));
+            defer drop(chunk);
+            try edges.saveChunk(&h.world, chunk);
+            try r.expect(i64, 0, h.info.getSizeOnDisk());
+            try r.expect(bool, 1, chunk.has_entities);
+            const left = if (exists(path)) try cwd.readFileAlloc(io, path, gpa, .unlimited) else try gpa.alloc(u8, 0);
+            defer gpa.free(left);
+            try r.expectHashBytes(2, left);
+            const stat = try cwd.statFile(io, blocked, .{});
+            try r.expect(bool, 3, stat.kind == .directory);
+            try r.expect(i32, 4, try countFiles(edges_dir));
+        } else if (r.is("nothing")) {
+            var edges: Loader = .init(gpa, io, edges_dir, true);
+            try cwd.deleteDir(io, try std.fmt.bufPrint(&buf, "{s}/tmp_chunk.dat", .{edges_dir}));
+            const chunk = try build(&h.world, r.arg(i64, 0), r.arg(i32, 1), r.arg(i32, 2));
+            defer drop(chunk);
+            edges.func_814_a();
+            edges.saveExtraData();
+            try edges.saveExtraChunkData(&h.world, chunk);
+            try r.expect(i64, 0, h.info.getSizeOnDisk());
+            try r.expect(bool, 1, chunk.has_entities);
+            try r.expect(i32, 2, try countFiles(edges_dir));
+            const bytes = try stored(chunk, &h.world);
+            defer gpa.free(bytes);
+            try r.expectHashBytes(3, bytes);
         } else try cov.skip(gpa, &rec);
     }
     try cov.finish();
+}
 
-    loader.func_814_a();
-    loader.saveExtraData();
+// The folder itself and all there is in it.
+fn countFiles(path: []const u8) !i32 {
+    var dir = try std.Io.Dir.cwd().openDir(io, path, .{ .iterate = true });
+    defer dir.close(io);
+    var walker = try dir.walk(gpa);
+    defer walker.deinit();
+    var n: i32 = 1;
+    while (try walker.next(io)) |_| n += 1;
+    return n;
 }
 
 fn exists(path: []const u8) bool {

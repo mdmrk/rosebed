@@ -83,7 +83,7 @@ pub const mappings = [_]Mapping{
 // The `(World)` constructor is `init` or, where that name has another overload, `initWorld`.
 fn construct(comptime mapping: Mapping, world: *World) ?*Entity {
     if (mapping.is_abstract) {
-        std.debug.print("java.lang.InstantiationException: {s}\n", .{mapping.java_name});
+        std.log.scoped(.stack_trace).warn("java.lang.InstantiationException: {s}", .{mapping.java_name});
         return null;
     }
     if (mapping.class) |T| {
@@ -113,7 +113,7 @@ pub fn createEntityFromNBT(tag: *NBTTagCompound, world: *World) ?*Entity {
     if (entity) |e| {
         e.readFromNBT(tag);
     } else {
-        std.debug.print("Skipping Entity with id {s}\n", .{tag.getString("id")});
+        std.log.scoped(.stdout).info("Skipping Entity with id {s}", .{tag.getString("id")});
     }
 
     return entity;
@@ -126,7 +126,7 @@ pub fn createEntity(id: i32, world: *World) ?*Entity {
     } else null;
 
     if (entity == null) {
-        std.debug.print("Skipping Entity with id {d}\n", .{id});
+        std.log.scoped(.stdout).info("Skipping Entity with id {d}", .{id});
     }
 
     return entity;
