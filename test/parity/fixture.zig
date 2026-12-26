@@ -138,25 +138,21 @@ pub fn iter(text: []const u8) Iterator {
 }
 
 pub const Coverage = struct {
-    seen: std.StringHashMapUnmanaged(void) = .empty,
     unhandled: std.StringHashMapUnmanaged(u32) = .empty,
 
-    pub fn handled(c: *Coverage, gpa: std.mem.Allocator, r: *const Record) !void {
-        try c.seen.put(gpa, r.method, {});
-    }
+    // The tests call this before they know whether they check the record, so it excuses nothing.
+    pub fn handled(_: *Coverage, _: std.mem.Allocator, _: *const Record) !void {}
     pub fn skip(c: *Coverage, gpa: std.mem.Allocator, r: *const Record) !void {
         const gop = try c.unhandled.getOrPut(gpa, r.method);
         if (!gop.found_existing) gop.value_ptr.* = r.line;
     }
     pub fn deinit(c: *Coverage, gpa: std.mem.Allocator) void {
-        c.seen.deinit(gpa);
         c.unhandled.deinit(gpa);
     }
     pub fn finish(c: *Coverage) !void {
         var it = c.unhandled.iterator();
         var bad = false;
         while (it.next()) |e| {
-            if (c.seen.contains(e.key_ptr.*)) continue;
             std.debug.print("fixture method {s} (first at line {d}) is not checked by the parity test\n", .{ e.key_ptr.*, e.value_ptr.* });
             bad = true;
         }

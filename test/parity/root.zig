@@ -174,6 +174,7 @@ test {
     _ = @import("WorldBlockPositionType.zig");
     _ = @import("WorldChunkManager.zig");
     _ = @import("WorldClient.zig");
+    _ = @import("WorldEdges.zig");
     _ = @import("WorldGenBehaviour.zig");
     _ = @import("WorldGenFire.zig");
     _ = @import("WorldGenerator.zig");

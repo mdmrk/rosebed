@@ -207,4 +207,17 @@ pub fn build(b: *std.Build) void {
     const parity_test = b.addTest(.{ .root_module = parity_mod, .filters = filters.items });
     const parity_step = b.step("parity", "Run parity tests against fixtures from the real game (-Dparity-filter=Name)");
     parity_step.dependOn(&b.addRunArtifact(parity_test).step);
+
+    // What the dedicated server does apart, over the port built for it.
+    const parity_server_mod = b.createModule(.{
+        .root_source_file = b.path("test/parity/server.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "java", .module = modules.java_mod },
+            .{ .name = "mc", .module = modules.mc_server_mod },
+        },
+    });
+    const parity_server_test = b.addTest(.{ .name = "server", .root_module = parity_server_mod, .filters = filters.items });
+    parity_step.dependOn(&b.addRunArtifact(parity_server_test).step);
 }

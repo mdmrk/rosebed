@@ -75,16 +75,36 @@ exits 0**; the script then plays everything again and has the last word.
   is what rosebed does). `diff-game.sh` ran Java without the coverage agent, which changes the identity hashes,
   so its dump showed no difference; it now runs as `game.sh` does. When the dump and the recording disagree,
   suspect such an order. Sessions recorded before this may still hold the other order until recorded again.
+  The fuzzer has played it again and closed it.
+- `World` (2026-12-26): from 175 gaps to 1 (see item 2). No difference in the port was found. What there is now:
+  - The fixture generator `WorldEdges`, one for each side. The server's is checked over the port **built for the
+    server**: `test/parity/server.zig`, a second test program of `zig build parity`. Before, no parity test ran that
+    build. Add there what the server does apart; the harness in `WorldEdges.zig` works for both sides.
+  - Sessions `hell-<n>` (saved and loaded again in the Nether) and `server-sleep-<n>` (a player alone goes to bed
+    until a monster finds the bed). The server counts the sleep by the packets of the client: without one each
+    tick nobody ever falls fully asleep. Near the spawn a player who is not an operator cannot even use a bed.
+  - The first lines of `cover-except.tsv`: 16 outcomes of `World`. **A second session has yet to review them.**
+- "Load it again" at the end of our client sessions did nothing: the list of worlds centres a single world, and asks
+  once a frame if the button is down, so the click fell above it and between two frames. `session.py` now does it
+  right (`pick`). Recorded again with it, and the same: walk-1, build-1, screens-1, stats-1, sleep-1, items-1,
+  use-1, survive-2, mobs-2, nether-2. The other client sessions of ours still have the old script.
+- A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). `fuzz-124`, the only one
-   on 2026-12-26, is solved (see Done), but its recording in `out/game` is the old one: `compare-game.sh` calls it
-   DIFFERENT until the fuzzer takes the commit of `../oracle`, plays it again and closes it. If it is still open
-   there, look at `../oracle/diff-game.sh fuzz-124 1124`: when that prints nothing, wait for the fuzzer and go on
-   with item 2. Any other open finding comes first.
-2. **The gaps of `cover.py`**. Take the class at the top of `--next` that nobody has marked here as stuck.
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
+2. **The gaps of `cover.py`**: 1803 (7.1%) in 266 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `Minecraft` (126), `EntityMinecart` (121), `ChunkProviderSky` (90).
+   - First, cheap: record the rest of our client sessions again (walk, build, screens, stats, sleep, items, use,
+     survive, mobs, nether), for the loading of a saved world, a few at a time.
+   - Left of `World`: `spawnPlayerWithLoadedChunks` 5, the `catch`. Java prints the error of a `Player` tag that it
+     cannot read and goes on without the player in the world. From reading, rosebed has no such way out and would
+     probably panic (not tried). It needs a `level.dat` with, say, an empty `Player`, and a reader that can fail.
+   - `test/parity/WorldServer.zig` and `NetLoginHandler.zig` are not in `root.zig` and have no fixture, so they check
+     nothing. The generator `WorldServer.server` stops at the field `weatherEffects`, which is the client's name (the
+     server's is `lightningEntities`); `NetLoginHandler.server` was asked for in the same run and has not been
+     tried alone. Put both right, and run them from `server.zig`.
    Sessions still lack: pistons that move, dispensers, doors with redstone, ice and snow, screenshots,
    texture packs, the sky dimension. In `NetClientHandler`: other players who sleep, swing or collect, note
    blocks, a handshake that asks for the session check, packets about entities the client does not know. A
