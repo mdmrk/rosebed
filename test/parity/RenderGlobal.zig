@@ -620,6 +620,48 @@ fn run(s: *Script) !void {
     global.changeWorld(null);
     print("accesses {d}\n", .{world.world_accesses.items.len});
     try s.expect("changeWorldNull");
+
+    // The same world again: entities at the edge of the chunks there are, every side of a block, and nobody to see.
+    global.changeWorld(world);
+    try s.expect("changeWorldAgain");
+
+    world.loaded_entity_list.clearRetainingCapacity();
+    world.weather_effects.clearRetainingCapacity();
+    var late: [3]Entity = undefined;
+    for (&late, [_]f64{ 31.9, 32.0, 40.0 }, 20..) |*t, x, id| {
+        t.* = .{};
+        t.entity_id = @intCast(id);
+        t.pos_x = x;
+        t.pos_y = 4.0;
+        t.pos_z = 2.0;
+        t.ignore_frustum_check = true;
+        _ = t.bounding_box.setBounds(x, 4.0, 2.0, x + 1.0, 5.0, 3.0);
+        try world.loaded_entity_list.append(gpa, t);
+    }
+    for (0..3) |_| {
+        global.renderEntities(mc.Vec3D.createVectorHelper(1.0, 4.0, 2.0), view, 0.75);
+        try s.expect("missingChunk");
+    }
+
+    hit.block_x = 2;
+    hit.block_y = 2;
+    hit.block_z = 3;
+    var side: i32 = -1;
+    while (side < 7) : (side += 1) {
+        hit.side_hit = side;
+        var stack: mc.ItemStack = .init(1, 1, 0);
+        global.drawBlockBreaking(&player, hit, 1, &stack, 0.5);
+        try s.expect("breakingSide");
+    }
+
+    for (0..2) |i| {
+        game.render_view_entity = if (i == 0) null else &player;
+        global.spawnParticle("smoke", 4.0, 5.0, -2.0, 0.1, -0.2, 0.3);
+        try s.expect("viewerParticle");
+    }
+
+    global.changeWorld(null);
+    try s.expect("changeWorldNull");
 }
 
 test "the world is drawn around the viewer as b1.7.3 does" {

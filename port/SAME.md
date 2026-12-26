@@ -148,14 +148,25 @@ exits 0**; the script then plays everything again and has the last word.
     (the window). A server that cannot tick writes `idle <n>` every 10 ms, and takes commands there.
   - `worlds.py` has the worlds written by hand, for both session scripts.
   - Five lines went to `cover-except.tsv`. **A second session has yet to review them** too.
+- `RenderGlobal` (2026-12-26): from 38 gaps to 0. No difference in the port was found. New sessions `video-1` to `4`, all the
+  same, where each number is a case: the settings of the picture changed before there is a world and inside one (red and
+  blue, advanced OpenGL, distance), and a small server that puts the player exactly at x or z 0, where the pieces share an origin.
+  - `options(...)` and `in_world(...)` in `video` of `session.py` press the buttons of the video settings by number: reuse them
+    for other settings. `packet(13, …)` after `login` is the way to an exact position: `tp` always adds 0.5.
+  - The client's chunk provider says that every chunk exists, so an entity in a missing chunk is a fixture. So are the sides of
+    `drawBlockBreaking` with a stack (nothing depends on them) and a particle with no viewer. They are the last records of each round.
+  - 26 lines went to `cover-except.tsv`: 17 are a branch behind a local that is always false. **A second session has yet to
+    review them** too.
+  - `zig build parity` ends its output with "failed command" even when all is well, because the tests write to stderr. Ask it
+    with `--summary all`, or look at its exit code.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
-2. **The gaps of `cover.py`**: 1123 (4.4%) in 253 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `RenderGlobal` (38), `Entity` (34), `BlockPistonBase` (26), `NetClientHandler` (26).
+2. **The gaps of `cover.py`**: 1085 (4.3%) in 252 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `Entity` (34), `BlockPistonBase` (26), `NetClientHandler` (26), `BlockBed` (24).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
