@@ -1,8 +1,10 @@
+const std = @import("std");
+
 const PlayerHash = @import("PlayerHash.zig");
 
 const PlayerHashEntry = @This();
 
-// Java's Object value is an opaque reference here: equality is identity.
+// Java's Object value is an opaque reference here: who needs its class has to name it.
 pub const Value = ?*anyopaque;
 
 key: i64,
@@ -25,15 +27,29 @@ pub fn getValue(self: *const PlayerHashEntry) Value {
     return self.value;
 }
 
+// V is the class of the values; without an `equals` of its own they are compared by identity.
+// A null `other` also stands for what is not an entry.
 /// java: PlayerHashEntry.equals(Ljava/lang/Object;)Z
-pub fn equals(self: *const PlayerHashEntry, other: *const PlayerHashEntry) bool {
-    if (self.getKey() == other.getKey()) {
-        if (self.getValue() == other.getValue()) return true;
-    }
-    return false;
+pub fn equals(self: *const PlayerHashEntry, comptime V: type, other: ?*const PlayerHashEntry) bool {
+    const entry = other orelse return false;
+    if (self.getKey() != entry.getKey()) return false;
+    if (self.getValue() == entry.getValue()) return true;
+    if (!@hasDecl(V, "equals")) return false;
+    const a: *const V = @ptrCast(@alignCast(self.getValue() orelse return false));
+    const b: *const V = @ptrCast(@alignCast(entry.getValue() orelse return false));
+    return a.equals(b);
 }
 
 /// java: PlayerHashEntry.hashCode()I
 pub fn hashCode(self: *const PlayerHashEntry) i32 {
     return PlayerHash.getHashCode(self.key);
+}
+
+/// java: PlayerHashEntry.toString()Ljava/lang/String;
+pub fn toString(self: *const PlayerHashEntry, comptime V: type, gpa: std.mem.Allocator) std.mem.Allocator.Error![]u8 {
+    const value: *const V = @ptrCast(@alignCast(self.getValue() orelse
+        return std.fmt.allocPrint(gpa, "{d}=null", .{self.getKey()})));
+    const text = try value.toString(gpa);
+    defer gpa.free(text);
+    return std.fmt.allocPrint(gpa, "{d}={s}", .{ self.getKey(), text });
 }

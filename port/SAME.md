@@ -257,6 +257,14 @@ exits 0**; the script then plays everything again and has the last word.
     `fixtures/server`. A generator there named as a class of the game hides it from the others: `WorldEdges` imports its own by name.
   - Not played: a map of 128 by 128 whose `colors` are missing or too short. Both should break when it is drawn or updated.
   - Three lines went to `cover-except.tsv`. **A second session has yet to review them** too.
+- `MCHashEntry` and `PlayerHashEntry` (2026-12-26): from 38 gaps to 0, by new records at the end of the fixtures `MCHash` and
+  `PlayerHash.server`: two entries on their own, with every pair of keys. No game calls these methods. Found by reading:
+  - `equals` compared the values by identity, where Java asks their own `equals` (two path points in the same place are equal).
+    And `toString` was `blocked`. Both take the class of the values as an argument now (`V`), since a table keeps them opaque.
+    Put back on purpose, the comparison by identity was noticed on both sides.
+  - Two lines went to `cover-except.tsv` (a boxed number that is null). **A second session has yet to review them** too.
+  - Left of `MCHash` and `PlayerHash`, one each: a table that already has 2^30 places. It is not proved impossible: a fixture
+    could only set such an array by reflection, and it takes 4 GB in Java and 8 GB here.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -264,8 +272,8 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 796 (3.1%) in 232 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `MCHashEntry` (19), `PlayerHashEntry` (19), `PlayerNBTManager` (19), `EntityFish` (18).
+2. **The gaps of `cover.py`**: 755 (3.0%) in 230 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `PlayerNBTManager` (19), `EntityFish` (18), `EntityMinecart` (18), `SoundManager` (16).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - `PlayerNBTManager` reads the files of players: look there for tags of another type (see `MapStorage` above).
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player

@@ -1380,8 +1380,8 @@ J_ThingWithPosition	na	-	bundled argo JSON library; rosebed uses std.json
 KeyBinding	verified	parity:GameSettings	
 LoadingScreenRenderer	ported	-	
 MCHash	verified	parity:MCHash	
-MCHashEntry	ported	-	
-MCHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
+MCHashEntry	verified	parity:MCHash	
+MCHashEntry.toString()Ljava/lang/String;	verified	parity:MCHash	the class of the value is an argument
 MD5String	na	-	platform/JVM plumbing with no gameplay behaviour
 MapColor	verified	parity:Registry1	
 MapCoord	verified	parity:MapData	
@@ -1683,8 +1683,8 @@ PlayerControllerTest.<init>(LMinecraft;)V	verified	parity:PlayerControllerTest
 PlayerControllerTest.func_6473_b(LEntityPlayer;)V	verified	parity:PlayerControllerTest	
 PlayerControllerTest.shouldDrawHUD()Z	verified	parity:PlayerControllerTest	
 PlayerHash	verified	parity:PlayerHash	
-PlayerHashEntry	ported	-	
-PlayerHashEntry.toString()Ljava/lang/String;	blocked	-	Object.toString of an opaque value cannot be expressed until values have a type
+PlayerHashEntry	verified	parity:PlayerHash	
+PlayerHashEntry.toString()Ljava/lang/String;	verified	parity:PlayerHash	the class of the value is an argument
 PlayerInstance	verified	parity:PlayerManager	
 PlayerListBox	na	-	Swing server console/logging
 PlayerManager	verified	parity:PlayerManager	
