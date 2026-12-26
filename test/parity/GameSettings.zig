@@ -216,7 +216,7 @@ test "options are read, written, shown and changed as in b1.7.3" {
             try expectFile(r, 2, tmp.dir);
         } else if (r.is("setOptionFloatValue")) {
             manager.options = &changed.?;
-            changed.?.setOptionFloatValue(option(r), r.arg(f32, 1));
+            try changed.?.setOptionFloatValue(option(r), r.arg(f32, 1));
             try r.expect(i32, 0, sounds);
             changed.?.saveOptions();
             try expectFile(r, 1, tmp.dir);

@@ -131,7 +131,7 @@ pub fn loadSoundSettings(self: *SoundManager, options: ?*GameSettings) void {
 /// java: SoundManager.tryToSetLibraryAndCodecs()V
 fn tryToSetLibraryAndCodecs(self: *SoundManager) void {
     self.setLibraryAndCodecs() catch |err| {
-        std.log.warn("{t}: error linking with the LibraryJavaSound plug-in", .{err});
+        std.log.scoped(.stack_trace).warn("{t}: error linking with the LibraryJavaSound plug-in", .{err});
     };
     loaded = true;
 }
@@ -151,26 +151,26 @@ fn setLibraryAndCodecs(self: *SoundManager) !void {
 }
 
 /// java: SoundManager.onSoundOptionsChanged()V
-pub fn onSoundOptionsChanged(self: *SoundManager) void {
+pub fn onSoundOptionsChanged(self: *SoundManager) error{NullPointer}!void {
     if (!loaded and (self.options.?.sound_volume != 0.0 or self.options.?.music_volume != 0.0)) {
         self.tryToSetLibraryAndCodecs();
     }
 
     if (loaded) {
+        // There is none if it could not be made.
+        const snd = snd_system orelse return error.NullPointer;
         if (self.options.?.music_volume == 0.0) {
-            const snd = snd_system.?;
             snd.vtable.stop(snd.ptr, "BgMusic");
         } else {
-            const snd = snd_system.?;
             snd.vtable.setVolume(snd.ptr, "BgMusic", self.options.?.music_volume);
         }
     }
 }
 
 /// java: SoundManager.closeMinecraft()V
-pub fn closeMinecraft(_: *SoundManager) void {
+pub fn closeMinecraft(_: *SoundManager) error{NullPointer}!void {
     if (loaded) {
-        const snd = snd_system.?;
+        const snd = snd_system orelse return error.NullPointer;
         snd.vtable.cleanup(snd.ptr);
     }
 }

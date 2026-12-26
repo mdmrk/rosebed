@@ -48,7 +48,7 @@ pub fn getHoverState(_: *GuiSlider, _: bool) i32 {
 }
 
 // The value under the mouse, stored in the settings and shown.
-fn slideTo(self: *GuiSlider, mc: *Minecraft, mouse_x: i32) void {
+fn slideTo(self: *GuiSlider, mc: *Minecraft, mouse_x: i32) !void {
     self.slider_value = @as(f32, @floatFromInt(mouse_x -% (self.base.x_position +% 4))) / @as(f32, @floatFromInt(self.base.width -% 8));
     if (self.slider_value < 0.0) {
         self.slider_value = 0.0;
@@ -58,7 +58,7 @@ fn slideTo(self: *GuiSlider, mc: *Minecraft, mouse_x: i32) void {
         self.slider_value = 1.0;
     }
 
-    mc.game_settings.setOptionFloatValue(self.id_float, self.slider_value);
+    try mc.game_settings.setOptionFloatValue(self.id_float, self.slider_value);
     self.base.display_string = optionLabel(mc.game_settings, &self.text, self.id_float) catch |err| @panic(@errorName(err));
 }
 
@@ -66,7 +66,8 @@ fn slideTo(self: *GuiSlider, mc: *Minecraft, mouse_x: i32) void {
 pub fn mouseDragged(self: *GuiSlider, mc: *Minecraft, mouse_x: i32, _: i32) void {
     if (self.base.enabled2) {
         if (self.dragging) {
-            self.slideTo(mc, mouse_x);
+            // Without a sound system the click that starts the drag has failed already.
+            self.slideTo(mc, mouse_x) catch |err| @panic(@errorName(err));
         }
 
         GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
@@ -77,9 +78,9 @@ pub fn mouseDragged(self: *GuiSlider, mc: *Minecraft, mouse_x: i32, _: i32) void
 }
 
 /// java: GuiSlider.mousePressed(LMinecraft;II)Z
-pub fn mousePressed(self: *GuiSlider, mc: *Minecraft, x: i32, y: i32) bool {
-    if (oop.super(GuiSlider, "mousePressed", self, .{ mc, x, y })) {
-        self.slideTo(mc, x);
+pub fn mousePressed(self: *GuiSlider, mc: *Minecraft, x: i32, y: i32) anyerror!bool {
+    if (try oop.super(GuiSlider, "mousePressed", self, .{ mc, x, y })) {
+        try self.slideTo(mc, x);
         self.dragging = true;
         return true;
     } else {

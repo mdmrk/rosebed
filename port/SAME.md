@@ -291,6 +291,19 @@ exits 0**; the script then plays everything again and has the last word.
     nothing sets there. Other entities may have the same: look for who writes the field before making a fixture.
   - 31 lines went to `cover-except.tsv`. **A second session has yet to review them** too. A line there has no side: those that say "only the
     server's" would also hide a client's gap of the same number, if the session that reaches it were lost.
+- `SoundManager` (2026-12-27): from 16 gaps to 0. Nothing went to `cover-except.tsv`. No session had started with a volume at 0 before. New
+  sessions `sound-1` to `8`, all the same, where each number is a case: silent from the start to the end, turned up in the menu or in a
+  world, one volume only, volumes that no slider gives (NaN, below 0), and a sound system that cannot be made (6 and 7).
+  Found by reading, and fixed before they were played:
+  - Without a sound system the game panicked on leaving, and when a slider of the volumes was pressed. In Java it leaves, or shows
+    its crash screen. `onSoundOptionsChanged` and `closeMinecraft` give an error now, and with them `GuiButton.mousePressed`.
+  - "error linking with the LibraryJavaSound plug-in" goes to `System.err` in Java: it has the scope `.stack_trace` now.
+  - `src/app/client.zig`: on a computer without a sound device, `Sound.create` failed, so both volumes were saved as 0. From what is
+    known of paulscode, it goes on in silence there, so the program now uses `SoundSystem.silent`. Built, but not tried without a device.
+  - Script line `boot badsound`: the sound system cannot be made. `slide` in `sound` of `session.py` presses and drags a slider of the
+    first row of the options to an exact place (`button` only presses the middle).
+  - The fixture `SoundManager` has two new records at the end: no options at all, which no game does.
+  - `session.py` takes an unknown kind for the seed of a plain world and says nothing: a new kind that is misspelt comes out "the same".
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -298,8 +311,8 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 682 (2.7%) in 225 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `SoundManager` (16), `Tessellator` (15), `ServerConfigurationManager` (13), `EntitySnowShovelFX` (12), `GuiMainMenu` (12).
+2. **The gaps of `cover.py`**: 652 (2.6%) in 223 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `Tessellator` (15), `ServerConfigurationManager` (13), `EntitySnowShovelFX` (12), `GuiMainMenu` (12), `TexturePackCustom` (12), `NetServerHandler` (12).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.

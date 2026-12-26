@@ -102,15 +102,15 @@ pub fn setKeyBinding(self: *GameSettings, index: i32, key_code: i32) void {
 }
 
 /// java: GameSettings.setOptionFloatValue(LEnumOptions;F)V
-pub fn setOptionFloatValue(self: *GameSettings, option: EnumOptions, value: f32) void {
+pub fn setOptionFloatValue(self: *GameSettings, option: EnumOptions, value: f32) error{NullPointer}!void {
     if (option == .MUSIC) {
         self.music_volume = value;
-        self.mc.?.snd_manager.onSoundOptionsChanged();
+        try self.mc.?.snd_manager.onSoundOptionsChanged();
     }
 
     if (option == .SOUND) {
         self.sound_volume = value;
-        self.mc.?.snd_manager.onSoundOptionsChanged();
+        try self.mc.?.snd_manager.onSoundOptionsChanged();
     }
 
     if (option == .SENSITIVITY) {

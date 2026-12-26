@@ -199,7 +199,7 @@ test "sound pools and the calls on the sound system are those of b1.7.3" {
             const name = r.arg([]const u8, 0);
             manager.playStreaming(if (std.mem.eql(u8, name, "-")) null else name, r.arg(f32, 1), r.arg(f32, 2), r.arg(f32, 3), r.arg(f32, 4), r.arg(f32, 5));
         } else if (r.is("onSoundOptionsChanged")) {
-            manager.onSoundOptionsChanged();
+            try manager.onSoundOptionsChanged();
         } else if (r.is("func_338_a")) {
             const e = &pig.base;
             e.rotation_yaw = r.arg(f32, 2);
@@ -212,7 +212,14 @@ test "sound pools and the calls on the sound system are those of b1.7.3" {
             e.prev_pos_z = r.arg(f64, 9);
             manager.setListener(if (r.arg(bool, 0)) null else &pig, r.arg(f32, 1));
         } else if (r.is("closeMinecraft")) {
-            manager.closeMinecraft();
+            try manager.closeMinecraft();
+        } else if (r.is("loadSoundSettings")) {
+            // Without options: it fails, and is not tried again.
+            Manager.loaded = r.arg(bool, 0);
+            Manager.snd_system = null;
+            manager.loadSoundSettings(null);
+            try r.expect(bool, 0, Manager.loaded);
+            try r.expect(bool, 1, Manager.snd_system != null);
         } else try cov.skip(gpa, &rec);
     }
     try std.testing.expect(!checker.failed);

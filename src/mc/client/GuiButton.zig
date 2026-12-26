@@ -80,6 +80,6 @@ pub fn mouseDragged(_: *GuiButton, _: *Minecraft, _: i32, _: i32) void {}
 pub fn mouseReleased(_: *GuiButton, _: i32, _: i32) void {}
 
 /// java: GuiButton.mousePressed(LMinecraft;II)Z
-pub fn mousePressed(self: *GuiButton, _: *Minecraft, x: i32, y: i32) bool {
+pub fn mousePressed(self: *GuiButton, _: *Minecraft, x: i32, y: i32) anyerror!bool {
     return self.enabled and self.contains(x, y);
 }

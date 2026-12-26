@@ -585,7 +585,10 @@ const Sound = struct {
     var going: std.StringHashMapUnmanaged(i32) = .empty;
     var started: i32 = 0;
 
+    var broken = false; // it cannot be made
+
     fn create() anyerror!SoundSystem {
+        if (broken) return error.NoSound;
         return .{ .ptr = undefined, .vtable = &.{
             .backgroundMusic = music,
             .newSource = newSource,
@@ -895,7 +898,7 @@ const Boot = struct {
     }
 
     fn make(io: std.Io, folder: []const u8) !*Minecraft {
-        const Option = enum { nocanvas, fullscreen, applet, mode, server, nodisplay, interrupt, nocontroller, nosound, noresources, painted, home, appdata, main, thread, file, print, hold };
+        const Option = enum { nocanvas, fullscreen, applet, mode, server, nodisplay, interrupt, nocontroller, nosound, badsound, noresources, painted, home, appdata, main, thread, file, print, hold };
         var canvas = true;
         var fullscreen = false;
         var applet: ?*Minecraft.MinecraftApplet = null;
@@ -923,6 +926,7 @@ const Boot = struct {
                 .nocontroller => Input.no_controller = true,
                 // Java gives up on the rest of its goodbyes, none of which can fail or be seen here.
                 .nosound => {},
+                .badsound => Sound.broken = true,
                 .noresources => {
                     const path = try std.fs.path.join(gpa, &.{ folder, "resources" });
                     try std.Io.Dir.cwd().symLink(io, "nowhere", path, .{});

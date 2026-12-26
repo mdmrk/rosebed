@@ -31,7 +31,7 @@ test "buttons hover and take clicks as in b1.7.3" {
             button.enabled = r.arg(bool, 0);
             try r.expect(i32, 0, button.getHoverState(r.arg(bool, 1)));
         } else if (r.is("mousePressed")) {
-            try r.expect(bool, 0, button.mousePressed(&game, r.arg(i32, 0), r.arg(i32, 1)));
+            try r.expect(bool, 0, try button.mousePressed(&game, r.arg(i32, 0), r.arg(i32, 1)));
         } else try cov.skip(gpa, &rec);
     }
     try cov.finish();

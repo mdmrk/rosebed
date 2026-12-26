@@ -85,7 +85,7 @@ pub fn mouseClicked(self: *GuiScreen, x: i32, y: i32, button: i32) anyerror!void
         var i: usize = 0;
         while (i < self.control_list.items.len) : (i += 1) {
             const control = self.control_list.items[i];
-            if (oop.virtual(GuiButton, "mousePressed", control, .{ self.mc, x, y })) {
+            if (try oop.virtual(GuiButton, "mousePressed", control, .{ self.mc, x, y })) {
                 self.selected_button = control;
                 self.mc.snd_manager.playSoundFX("random.click", 1.0, 1.0);
                 try oop.virtual(GuiScreen, "actionPerformed", self, .{control});

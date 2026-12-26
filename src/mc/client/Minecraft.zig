@@ -883,7 +883,7 @@ pub fn shutdownMinecraftApplet(self: *Minecraft) void {
     std.log.info("Stopping!", .{});
     self.changeWorld1(null) catch {};
     GLAllocation.deleteTexturesAndDisplayLists(self.gpa) catch {};
-    self.snd_manager.closeMinecraft();
+    self.snd_manager.closeMinecraft() catch return;
     lwjgl.mouseDestroy();
     lwjgl.keyboardDestroy();
 }

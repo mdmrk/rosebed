@@ -7063,3 +7063,5 @@ sys.setVolume	s:sound_239	f:3de3ce50	=>
 sys.play	s:sound_239	=>
 closeMinecraft	=>
 sys.cleanup	=>
+loadSoundSettings	z:0	=>	z:1	z:0
+loadSoundSettings	z:1	=>	z:1	z:0
