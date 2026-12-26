@@ -311,6 +311,36 @@ test "blocks are rendered as in b1.7.3" {
             }
             try expectVertices(r, 0);
             clear();
+        } else if (r.is("direct")) {
+            const id: usize = @intCast(r.arg(i32, 1));
+            const b = Block.blocksList[id].?;
+            options(&settings, r.arg(i32, 2));
+            setBounds(b, r, 8);
+            const light = Block.lightValue[id];
+            Block.lightValue[id] = r.arg(i32, 3);
+            defer Block.lightValue[id] = light;
+            var renderer: RenderBlocks = .init(block_access);
+            renderer.field_22352_g = r.arg(i32, 4);
+            renderer.override_block_texture = r.arg(i32, 5);
+            renderer.render_all_faces = r.arg(bool, 6);
+            var c: [3]f32 = undefined;
+            _ = fixture.parseArray(f32, r.args[7], &c);
+            const x = access.ox;
+            const y = access.oy;
+            const z = access.oz;
+            start();
+            const result = switch (r.arg(i32, 0)) {
+                0 => renderer.renderStandardBlockWithColorMultiplier(b, x, y, z, c[0], c[1], c[2]),
+                1 => renderer.func_1230_b(b, x, y, z, c[0], c[1], c[2]),
+                2 => renderer.renderStandardBlockWithAmbientOcclusion(b, x, y, z, c[0], c[1], c[2]),
+                3 => renderer.renderBlockDoor(b, x, y, z),
+                4 => renderer.renderBlockLever(b, x, y, z),
+                else => renderer.renderBlockRedstoneWire(b, x, y, z),
+            };
+            try r.expect(bool, 0, result);
+            try expectBounds(b, r, 1);
+            try expectVertices(r, 7);
+            clear();
         } else if (r.is("reset")) {
             Block.blocksList[@intCast(r.arg(i32, 0))].?.setBlockBounds(0, 0, 0, 1, 1, 1);
         } else if (r.is("renderItemIn3d")) {

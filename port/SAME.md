@@ -110,15 +110,24 @@ exits 0**; the script then plays everything again and has the last word.
     a class with nearly all its gaps in `s` needs just this twin.
   - In a harness, ask a `Material` with `oop.virtual`: called directly, a flower is solid.
   - Five lines went to `cover-except.tsv`. **A second session has yet to review them** too.
+- `RenderBlocks` (2026-12-26): from 47 gaps to 0. No difference in the port was found. 36 are reached by the fixture,
+  which now ends with 600 more faces, with bounds that leave the block, and 1800 records `direct`: the public methods
+  that draw a block (colour, cactus, smooth light, door, lever, wire) called on their own, with bounds, light and
+  settings that `renderBlockByRenderType` never gives them. The records there were did not change: new ones go at the
+  end, with a `Random` of their own. A wrong comparison put in the door on purpose was noticed by them.
+  - 11 lines went to `cover-except.tsv` (the bed's bounds, constant locals). **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
-2. **The gaps of `cover.py`**: 1299 (5.1%) in 257 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `RenderBlocks` (47), `StatsSyncher` (46), `MinecraftServer` (41), `RenderGlobal` (38).
+2. **The gaps of `cover.py`**: 1252 (4.9%) in 256 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `StatsSyncher` (46), `MinecraftServer` (41), `RenderGlobal` (38), `Entity` (34).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
+   - `StatsSyncher`: most gaps are in how it reads its files (`func_27415_a`, `func_27408_a`: the file, its `_old` and
+     its `_tmp`, missing or broken) and in what fails when it writes them. See first whether `file` in a script
+     (bytes in the folder of the game, before the start) reaches the reading; the rest wants a fixture.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
      Its generator shares `FakeWorld` with the Sky's: set `odd`, and give it a twin in `fixtures/server`.
