@@ -159,14 +159,24 @@ exits 0**; the script then plays everything again and has the last word.
     review them** too.
   - `zig build parity` ends its output with "failed command" even when all is well, because the tests write to stderr. Ask it
     with `--summary all`, or look at its exit code.
+- `Entity` (2026-12-26): from 34 gaps to 0, all by the fixture `EntityBase`. No difference in the port was found. It has new
+  records at the end (`edges`): moves by exact values (0, -0, the height of a step and the numbers next to it, 0.05, NaN) of a
+  probe that stops where it touches (`field_9293_aM` false), a rider that a hit throws off, places past the range of an int.
+  - It has a twin in `fixtures/server` now, checked by `server.zig`: 23 of the gaps were only `moveEntity` on the server.
+    Importing a harness there runs the client's own test over the server's build too, so what depends on the side must ask
+    which side **recorded** the records (an argument of `check`), not `mc.side`.
+  - For item 7: a probe that stops where it touches never climbs a step. What the second pass of `moveEntity` does with it is
+    always undone, so two changes there (its conditions on the height) go unnoticed, rightly. One in the first pass is noticed.
+  - Two lines went to `cover-except.tsv` (`setPositionAndRotation` compares a number less itself with 180). **A second session
+    has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
-2. **The gaps of `cover.py`**: 1085 (4.3%) in 252 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `Entity` (34), `BlockPistonBase` (26), `NetClientHandler` (26), `BlockBed` (24).
+2. **The gaps of `cover.py`**: 1051 (4.2%) in 251 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `BlockPistonBase` (26), `NetClientHandler` (26), `BlockBed` (24), `EntityPlayer` (24).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.

@@ -25,6 +25,8 @@ const Fake = struct {
     world: World,
     salt: i32 = 0,
     density: i32 = 0,
+    // A hit throws the probe off what it rides.
+    thrown: bool = false,
     log: std.ArrayList(u8) = .empty,
 
     fn from(p: *anyopaque) *Fake {
@@ -75,6 +77,7 @@ const Fake = struct {
     fn attack(e: *Entity, _: ?*Entity, damage: i32) bool {
         const w: *Fake = @fieldParentPtr("world", e.world_obj.?);
         w.print("h {d};", .{damage});
+        if (w.thrown) e.mountEntity(null);
         return true;
     }
 
@@ -106,6 +109,10 @@ fn expectDoubles(r: *const fixture.Record, i: usize, actual: []const f64) !void 
 }
 
 test "entities move, burn, ride and save as in b1.7.3" {
+    try check(@embedFile("fixtures/EntityBase.tsv"), .client);
+}
+
+pub fn check(text: []const u8, recorded: @TypeOf(mc.side)) !void {
     const saved = .{ Block.blocksList, Block.tickOnLoad, Block.opaqueCubeLookup, Block.isBlockContainer, Block.lightOpacity, Block.canBlockGrass, Block.lightValue, Block.requiresSelfNotify };
     defer Block.blocksList, Block.tickOnLoad, Block.opaqueCubeLookup, Block.isBlockContainer, Block.lightOpacity, Block.canBlockGrass, Block.lightValue, Block.requiresSelfNotify = saved;
     Block.blocksList = @splat(null);
@@ -142,7 +149,7 @@ test "entities move, burn, ride and save as in b1.7.3" {
 
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
-    var it = fixture.iter(@embedFile("fixtures/EntityBase.tsv"));
+    var it = fixture.iter(text);
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);
         const r = &rec;
@@ -230,6 +237,8 @@ test "entities move, burn, ride and save as in b1.7.3" {
             for (answers, 0..) |yes, i| {
                 if (yes) mask |= java.int.ishl(1, @intCast(i));
             }
+            // The server's entities have no isBurning, isRiding nor distance to be drawn.
+            if (recorded == .server) mask &= ~@as(i32, 64 | 128 | 1024 | 2048);
             try r.expect(i32, 0, mask);
             try r.expect(f32, 1, e.getEntityBrightness(1.0));
             try r.expect(f32, 2, e.getDistanceToEntity(&o));
@@ -238,7 +247,7 @@ test "entities move, burn, ride and save as in b1.7.3" {
             try r.expect(f64, 5, e.getDistanceSqToEntity(&o));
             try r.expect(f64, 6, e.getMountedYOffset());
             try r.expect(f64, 7, e.getYOffset());
-            try r.expect(f32, 8, e.getShadowSize());
+            if (recorded == .client) try r.expect(f32, 8, e.getShadowSize());
             try r.expect([]const u8, 9, fake.log.items);
             fake.log.clearRetainingCapacity();
         } else if (r.is("applyEntityCollision")) {
@@ -297,6 +306,38 @@ test "entities move, burn, ride and save as in b1.7.3" {
         } else if (r.is("preparePlayerToSpawn")) {
             e.setPosition(r.arg(f64, 0), r.arg(f64, 1), r.arg(f64, 2));
             e.preparePlayerToSpawn();
+            try fake.state(r, 0, &e);
+        } else if (r.is("thrown")) {
+            e.setPositionAndRotation(r.arg(f64, 0), r.arg(f64, 1), r.arg(f64, 2), 10.0, 20.0);
+            e.fire = r.arg(i32, 3);
+            o.setPosition(r.arg(f64, 2), 70.0, r.arg(f64, 0));
+            o.rotation_yaw = 50.0;
+            e.mountEntity(&o);
+            o.is_dead = r.arg(bool, 4);
+            fake.thrown = true;
+            if (r.arg(bool, 5)) e.onUpdate() else e.updateRidden();
+            fake.thrown = false;
+            try r.expect(bool, 0, o.ridden_by_entity == null);
+            try fake.state(r, 1, &e);
+            o.is_dead = false;
+            e.riding_entity = null;
+            o.ridden_by_entity = null;
+        } else if (r.is("noWorld")) {
+            e.setPositionAndRotation(0.5, 60.0, 0.5, 10.0, 20.0);
+            e.setVelocity(0.1, 0.2, 0.3);
+            e.world_obj = null;
+            e.preparePlayerToSpawn();
+            e.world_obj = &fake.world;
+            try fake.state(r, 0, &e);
+        } else if (r.is("nothing")) {
+            const texture = e.getEntityTexture();
+            e.performHurtAnimation();
+            e.outfitWithItem(1, 2, 3);
+            try r.expect(bool, 0, texture == null);
+            try fake.state(r, 1, &e);
+        } else if (r.is("moveFlying")) {
+            // The server turns nobody with a mouse, so its `fly` is only this.
+            e.moveFlying(r.arg(f32, 0), r.arg(f32, 1), r.arg(f32, 2));
             try fake.state(r, 0, &e);
         } else try cov.skip(gpa, &rec);
     }
