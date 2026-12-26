@@ -1,5 +1,15 @@
 //! Parity tests over the port built for the dedicated server.
+const ChunkProvider = @import("ChunkProvider.zig");
+const ChunkProviderSky = @import("ChunkProviderSky.zig");
 const WorldEdges = @import("WorldEdges.zig");
+
+test "ChunkProvider: the server's copy keeps its chunks in the order of b1.7.3's" {
+    try ChunkProvider.check(@embedFile("fixtures/ChunkProvider.server.tsv"));
+}
+
+test "ChunkProviderSky: the server generates and decorates the Sky like b1.7.3's" {
+    try ChunkProviderSky.check(@embedFile("fixtures/ChunkProviderSky.server.tsv"));
+}
 
 test "WorldEdges: a world of the server at its edges behaves as b1.7.3's" {
     try WorldEdges.check(@embedFile("fixtures/WorldEdges.server.tsv"));

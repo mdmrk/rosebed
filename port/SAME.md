@@ -102,14 +102,26 @@ exits 0**; the script then plays everything again and has the last word.
   - `hear` gives the client the bytes of a server. `login`, `land` and `packet` in `session.py` make a small one by
     hand: **the cheap way to the gaps of `NetClientHandler`**, with no server to record.
   - 26 outcomes of `Minecraft` went to `cover-except.tsv`. **A second session has yet to review them** too.
+- `ChunkProviderSky` and `ChunkProvider` (2026-12-26): from 150 gaps to 0. No difference in the port was found. No game
+  makes either provider, so they are fixtures: whole chunks of the Sky (terrain, caves, light, heights), its
+  decoration over odd columns (empty, full to the top, ice, a flower), and a `ChunkProvider` without a generator.
+  - Both generators now have a twin in `fixtures/server`, checked by `server.zig` with the same harness (`check`).
+    The bodies of the two sides differ only in names, but `cover.py` counts each side when it cannot pair them:
+    a class with nearly all its gaps in `s` needs just this twin.
+  - In a harness, ask a `Material` with `oop.virtual`: called directly, a flower is solid.
+  - Five lines went to `cover-except.tsv`. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
-2. **The gaps of `cover.py`**: 1628 (6.4%) in 262 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `EntityMinecart` (121), `ChunkProviderSky` (90), `ChunkProvider` (60).
+2. **The gaps of `cover.py`**: 1299 (5.1%) in 257 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `RenderBlocks` (47), `StatsSyncher` (46), `MinecraftServer` (41), `RenderGlobal` (38).
+   The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
+   - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
+     tops of -1 and 128 in `populate`.
+     Its generator shares `FakeWorld` with the Sky's: set `odd`, and give it a twin in `fixtures/server`.
    - Left of `Minecraft`: `runTick` 146, a world without a player. From reading: memory runs out while the world is
      being built, before there is a player, and the save's lock is lost too, so the world is not taken away. Java then
      crashes in `EntityRenderer.updateRenderer`; rosebed would probably panic at `render_view_entity.?` or

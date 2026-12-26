@@ -119,6 +119,12 @@ fn expectLog(token: []const u8) !void {
 }
 
 test "chunks are loaded, populated, saved and unloaded in the order of b1.7.3" {
+    if (mc.side != .client) return error.SkipZigTest;
+    try check(@embedFile("fixtures/ChunkProvider.tsv"));
+}
+
+pub fn check(text: []const u8) !void {
+    log = .empty;
     const gpa = std.testing.allocator;
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
@@ -131,16 +137,18 @@ test "chunks are loaded, populated, saved and unloaded in the order of b1.7.3" {
     var provider: ?Provider = null;
     defer if (provider) |*p| p.deinit();
 
-    var it = fixture.iter(@embedFile("fixtures/ChunkProvider.tsv"));
+    var it = fixture.iter(text);
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);
         const r = &rec;
-        if (r.is("new")) {
+        if (r.is("new") or r.is("newBlank")) {
             if (provider) |*p| p.deinit();
             provider = null;
             harness.time = 0;
             const chunk_loader: ?IChunkLoader = if (r.arg(bool, 0)) .from(Loader, &loader) else null;
-            provider = try .init(gpa, &harness.world, chunk_loader, .from(Generator, &generator));
+            // Without a generator, what the loader lacks is the provider's one blank chunk.
+            const chunk_generator: ?IChunkProvider = if (r.is("new")) .from(Generator, &generator) else null;
+            provider = try .init(gpa, &harness.world, chunk_loader, chunk_generator);
             log.clearRetainingCapacity();
             continue;
         }
@@ -177,6 +185,8 @@ test "chunks are loaded, populated, saved and unloaded in the order of b1.7.3" {
             var name: [64]i8 = undefined;
             try std.testing.expectEqualStrings(std.mem.sliceAsBytes(fixture.parseArray(i8, r.rets[0], &name)), iface.makeString());
             try r.expect(bool, 1, iface.canSave());
+        } else if (r.is("canSave")) {
+            try r.expect(bool, 0, iface.canSave());
         } else if (r.is("list")) {
             for (p.chunk_list.items) |c| note(&.{ c.x_position, c.z_position, @intFromBool(c.is_modified), @intFromBool(c.is_terrain_populated), @intCast(c.last_save_time) });
             try expectLog(r.rets[0]);

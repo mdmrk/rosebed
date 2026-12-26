@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const java = @import("java");
+const oop = java.oop;
 const mc = @import("mc");
 const Block = mc.Block;
 const World = mc.World;
@@ -15,6 +16,8 @@ pub const Ground = struct {
     arena: std.mem.Allocator,
     manager: *WorldChunkManager = undefined,
     salt: i32 = 0,
+    // Some columns are empty, full to the top, or end in ice or in a flower, and a top is what World calls one.
+    odd: bool = false,
     reads: i32 = 0,
     sets: i32 = 0,
     log: i32 = 0,
@@ -28,6 +31,15 @@ pub const Ground = struct {
 
     fn ground(self: *Ground, x: i32, y: i32, z: i32) i32 {
         if (y < 0 or y > 127) return 0;
+        if (self.odd) switch (@mod(x *% 5 +% z *% 3 +% self.salt, 9)) {
+            0 => return 0,
+            1 => return if (y < 127) 1 else 0,
+            2 => return 1,
+            3 => return if (y < 70) 1 else if (y == 70) 79 else 0,
+            4 => return if (y < 70) 1 else if (y == 70) 2 else if (y == 71) 38 else 0,
+            5 => return if (y < 64) 1 else 0,
+            else => {},
+        };
         const h = 56 + @mod(x *% 3 +% z *% 5 +% self.salt, 9) + @mod((x >> 3) + (z >> 2), 7);
         if (y > h) return if (y <= 61) 9 else 0;
         if (y == h) return if (@mod(self.salt +% (x >> 4), 3) == 0) 12 else 2;
@@ -128,9 +140,18 @@ pub const Ground = struct {
     fn top(self: *Ground, x: i32, z: i32) i32 {
         var y: i32 = 127;
         while (y > 0) : (y -= 1) {
-            if (self.peek(x, y, z) != 0) return y + 1;
+            const id = self.peek(x, y, z);
+            if (id == 0) continue;
+            const material = Block.blocksList[@intCast(id)].?.block_material;
+            if (!self.odd or oop.virtual(mc.Material, "getIsSolid", material, .{}) or oop.virtual(mc.Material, "getIsLiquid", material, .{})) return y + 1;
         }
         return -1;
+    }
+
+    fn scheduleLightingUpdate(p: *anyopaque, kind: mc.EnumSkyBlock, a: i32, b: i32, c: i32, d: i32, e: i32, f: i32) void {
+        const self = from(p);
+        self.note(a, b, c, d, e);
+        self.note(f, @intFromBool(kind == .sky), 0, 0, 0);
     }
 
     fn findTopSolidBlock(p: *anyopaque, x: i32, z: i32) i32 {
@@ -204,6 +225,12 @@ const Biome = mc.WorldChunkManager.BiomeGenBase;
 const biomeAt = @import("WorldChunkManager.zig").biomeAt;
 
 test "the Sky is generated and decorated like b1.7.3" {
+    if (mc.side != .client) return error.SkipZigTest;
+    try check(@embedFile("fixtures/ChunkProviderSky.tsv"));
+}
+
+// Both sides write the same records, but only the client's provider has a name (makeString).
+pub fn check(text: []const u8) !void {
     const gpa = std.testing.allocator;
     const saved = .{ Block.blocksList, Block.tickOnLoad, Block.opaqueCubeLookup, Block.isBlockContainer, Block.lightOpacity, Block.canBlockGrass, Block.lightValue, Block.requiresSelfNotify };
     defer Block.blocksList, Block.tickOnLoad, Block.opaqueCubeLookup, Block.isBlockContainer, Block.lightOpacity, Block.canBlockGrass, Block.lightValue, Block.requiresSelfNotify = saved;
@@ -223,14 +250,23 @@ test "the Sky is generated and decorated like b1.7.3" {
     var g: Ground = .{ .gpa = gpa, .arena = arena.allocator() };
     defer g.deinit();
     var vtable = Ground.vtable();
-    var world: World = .{ .rand = .init(1), .hell_world = false, .hooks = .{ .ptr = &g, .vtable = &vtable } };
+    var chunk_vtable: World.ChunkHooks.VTable = undefined;
+    chunk_vtable.scheduleLightingUpdate = Ground.scheduleLightingUpdate;
+    var world_provider: mc.WorldProvider = .init(gpa, .sky);
+    var world: World = .{
+        .rand = .init(1),
+        .hell_world = false,
+        .provider = &world_provider,
+        .hooks = .{ .ptr = &g, .vtable = &vtable },
+        .chunk_hooks = .{ .ptr = &g, .vtable = &chunk_vtable },
+    };
     const provider = try gpa.create(mc.ChunkProviderSky);
     defer gpa.destroy(provider);
     provider.init(&world, 0);
     defer provider.deinit(gpa);
     var blocks: [32768]i8 = undefined;
 
-    var it = fixture.iter(@embedFile("fixtures/ChunkProviderSky.tsv"));
+    var it = fixture.iter(text);
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);
         const r = &rec;
@@ -243,7 +279,7 @@ test "the Sky is generated and decorated like b1.7.3" {
             try r.expect(bool, 1, provider.saveChunks(true, null));
             try r.expect(bool, 2, provider.unload100OldestChunks());
             try r.expect(bool, 3, provider.canSave());
-            try r.expect([]const u8, 4, provider.makeString());
+            if (r.n_rets > 4) try r.expect([]const u8, 4, provider.makeString());
         } else if (r.is("noiseField") or r.is("generateTerrain")) {
             var manager: mc.WorldChunkManagerHell = .init(gpa, Biome.sky, 0.5, 0.0);
             defer manager.base.deinit();
@@ -279,11 +315,37 @@ test "the Sky is generated and decorated like b1.7.3" {
             provider.replaceSurface(r.arg(i32, 0), r.arg(i32, 1), &blocks, &biomes);
             try r.expectHashBytes(0, @ptrCast(&blocks));
             try r.expect(i64, 1, provider.field_28087_j.nextLong());
-        } else if (r.is("populate")) {
+        } else if (r.is("chunk")) {
+            var manager: mc.WorldChunkManagerHell = .init(gpa, biomeAt(r.arg(i32, 4)), 0.5, r.arg(f64, 5));
+            defer manager.base.deinit();
+            g.manager = &manager.base;
+            g.clear();
+            g.odd = true;
+            g.salt = r.arg(i32, 3);
+            world.random_seed = r.arg(i64, 2);
+            const x = r.arg(i32, 0);
+            const z = r.arg(i32, 1);
+            const chunk = if (r.arg(bool, 6)) try provider.prepareChunk(gpa, x, z) else try provider.provideChunk(gpa, x, z);
+            defer chunk.deinit();
+            try r.expectHashBytes(0, @ptrCast(chunk.blocks));
+            try r.expectHashBytes(1, @ptrCast(chunk.data.data));
+            try r.expectHashBytes(2, @ptrCast(chunk.skylight_map.data));
+            try r.expectHashBytes(3, @ptrCast(chunk.blocklight_map.data));
+            try r.expectHashBytes(4, @ptrCast(chunk.height_map));
+            try r.expect(i32, 5, chunk.lowest_block_height);
+            try r.expect(i32, 6, chunk.x_position);
+            try r.expect(i32, 7, chunk.z_position);
+            try r.expect(bool, 8, chunk.is_modified);
+            try r.expect(bool, 9, chunk.is_terrain_populated);
+            try r.expect(i32, 10, g.sets);
+            try r.expect(i32, 11, g.log);
+            try r.expect(i64, 12, provider.field_28087_j.nextLong());
+        } else if (r.is("populate") or r.is("populateOdd")) {
             var manager: mc.WorldChunkManagerHell = .init(gpa, biomeAt(r.arg(i32, 4)), r.arg(f64, 5), 0.5);
             defer manager.base.deinit();
             g.manager = &manager.base;
             g.clear();
+            g.odd = r.is("populateOdd");
             g.salt = r.arg(i32, 3);
             world.random_seed = r.arg(i64, 2);
             world.scheduled_updates_are_immediate = false;
