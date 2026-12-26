@@ -116,13 +116,13 @@ field_1210_g: bool = false,
 field_28118_b: *MapStorage,
 rand: java.Random,
 overrides: ?*const Overrides = null,
-/// The session check of minecraft.net, which is gone: returns the line it answered.
-join_server: *const fn (*NetClientHandler, []const u8) anyerror![]const u8 = joinServerGone,
+/// The session check of minecraft.net, which is gone: returns the line it answered, or null if it said nothing.
+join_server: *const fn (*NetClientHandler, []const u8) anyerror!?[]const u8 = joinServerGone,
 // Java's exception from a packet handler leaves processReadPackets.
 handler_error: ?anyerror = null,
 
-fn joinServerGone(_: *NetClientHandler, _: []const u8) anyerror![]const u8 {
-    return error.ServiceUnavailable;
+pub fn joinServerGone(_: *NetClientHandler, _: []const u8) anyerror!?[]const u8 {
+    return error.UnknownHostName;
 }
 
 fn create(gpa: std.mem.Allocator, io: std.Io, mc: *Minecraft) !*NetClientHandler {
@@ -173,12 +173,19 @@ pub fn netHandler(self: *NetClientHandler) NetHandler {
         fn from(p: *anyopaque) *NetClientHandler {
             return @ptrCast(@alignCast(p));
         }
+        // What a packet cannot do without. A server can speak before the login, or go on after a goodbye:
+        // Java then stops at a NullPointerException.
+        const Needs = enum { nothing, client, player };
         // After an exception Java reads no further packet.
-        fn on(comptime name: []const u8, comptime P: type) *const fn (*anyopaque, *P) void {
+        fn on(comptime name: []const u8, comptime P: type, comptime needs: Needs) *const fn (*anyopaque, *P) void {
             return struct {
                 fn call(p: *anyopaque, packet: *P) void {
                     const s = from(p);
                     if (s.handler_error != null) return;
+                    if (needs != .nothing and s.world_client == null or needs == .player and s.mc.the_player == null) {
+                        s.handler_error = error.NullPointer;
+                        return;
+                    }
                     @field(NetClientHandler, name)(s, packet) catch |e| {
                         s.handler_error = e;
                     };
@@ -197,49 +204,49 @@ pub fn netHandler(self: *NetClientHandler) NetHandler {
         const vtable: NetHandler.VTable = .{
             .isServerHandler = isServer,
             .handleErrorMessage = errorMessage,
-            .handleLogin = on("handleLogin", Packet1Login),
-            .handlePickupSpawn = on("handlePickupSpawn", Packet21PickupSpawn),
-            .handleVehicleSpawn = on("handleVehicleSpawn", Packet23VehicleSpawn),
-            .handleWeather = on("handleWeather", Packet71Weather),
-            .handlePainting = on("func_21146_a", Packet25EntityPainting),
-            .handleEntityVelocity = on("func_6498_a", Packet28EntityVelocity),
-            .handleEntityMetadata = on("func_21148_a", Packet40EntityMetadata),
-            .handleNamedEntitySpawn = on("handleNamedEntitySpawn", Packet20NamedEntitySpawn),
-            .handleEntityTeleport = on("handleEntityTeleport", Packet34EntityTeleport),
-            .handleEntity = on("handleEntity", Packet30Entity),
-            .handleDestroyEntity = on("handleDestroyEntity", Packet29DestroyEntity),
-            .handleFlying = on("handleFlying", Packet10Flying),
-            .handlePreChunk = on("handlePreChunk", Packet50PreChunk),
-            .handleMultiBlockChange = on("handleMultiBlockChange", Packet52MultiBlockChange),
-            .handleMapChunk = on("handleMapChunk", Packet51MapChunk),
-            .handleBlockChange = on("handleBlockChange", Packet53BlockChange),
-            .handleKickDisconnect = on("handleKickDisconnect", Packet255KickDisconnect),
-            .handleCollect = on("handleCollect", Packet22Collect),
-            .handleChat = on("handleChat", Packet3Chat),
-            .handleArmAnimation = on("handleArmAnimation", Packet18Animation),
-            .handleSleep = on("func_22186_a", Packet17Sleep),
-            .handleHandshake = on("handleHandshake", Packet2Handshake),
-            .handleMobSpawn = on("handleMobSpawn", Packet24MobSpawn),
-            .handleUpdateTime = on("handleUpdateTime", Packet4UpdateTime),
-            .handleSpawnPosition = on("handleSpawnPosition", Packet6SpawnPosition),
-            .handleAttachEntity = on("func_6497_a", Packet39AttachEntity),
-            .handleEntityStatus = on("func_9447_a", Packet38EntityStatus),
-            .handleHealth = on("handleHealth", Packet8UpdateHealth),
-            .handleRespawn = on("func_9448_a", Packet9Respawn),
-            .handleExplosion = on("func_12245_a", Packet60Explosion),
-            .handleOpenWindow = on("func_20087_a", Packet100OpenWindow),
-            .handleSetSlot = on("func_20088_a", Packet103SetSlot),
-            .handleTransaction = on("func_20089_a", Packet106Transaction),
-            .handleWindowItems = on("func_20094_a", Packet104WindowItems),
-            .handleSignUpdate = on("handleSignUpdate", Packet130UpdateSign),
-            .handleUpdateProgressbar = on("func_20090_a", Packet105UpdateProgressbar),
-            .handlePlayerInventory = on("handlePlayerInventory", Packet5PlayerInventory),
-            .handleCloseWindow = on("func_20092_a", Packet101CloseWindow),
-            .handleNotePlay = on("handleNotePlay", Packet54PlayNoteBlock),
-            .handleBed = on("func_25118_a", Packet70Bed),
-            .handleMapData = on("func_28116_a", Packet131MapData),
-            .handleDoorChange = on("func_28115_a", Packet61DoorChange),
-            .handleStatistic = on("func_27245_a", Packet200Statistic),
+            .handleLogin = on("handleLogin", Packet1Login, .nothing),
+            .handlePickupSpawn = on("handlePickupSpawn", Packet21PickupSpawn, .client),
+            .handleVehicleSpawn = on("handleVehicleSpawn", Packet23VehicleSpawn, .client),
+            .handleWeather = on("handleWeather", Packet71Weather, .client),
+            .handlePainting = on("func_21146_a", Packet25EntityPainting, .client),
+            .handleEntityVelocity = on("func_6498_a", Packet28EntityVelocity, .player),
+            .handleEntityMetadata = on("func_21148_a", Packet40EntityMetadata, .player),
+            .handleNamedEntitySpawn = on("handleNamedEntitySpawn", Packet20NamedEntitySpawn, .player),
+            .handleEntityTeleport = on("handleEntityTeleport", Packet34EntityTeleport, .player),
+            .handleEntity = on("handleEntity", Packet30Entity, .player),
+            .handleDestroyEntity = on("handleDestroyEntity", Packet29DestroyEntity, .client),
+            .handleFlying = on("handleFlying", Packet10Flying, .player),
+            .handlePreChunk = on("handlePreChunk", Packet50PreChunk, .client),
+            .handleMultiBlockChange = on("handleMultiBlockChange", Packet52MultiBlockChange, .client),
+            .handleMapChunk = on("handleMapChunk", Packet51MapChunk, .client),
+            .handleBlockChange = on("handleBlockChange", Packet53BlockChange, .client),
+            .handleKickDisconnect = on("handleKickDisconnect", Packet255KickDisconnect, .nothing),
+            .handleCollect = on("handleCollect", Packet22Collect, .player),
+            .handleChat = on("handleChat", Packet3Chat, .nothing),
+            .handleArmAnimation = on("handleArmAnimation", Packet18Animation, .player),
+            .handleSleep = on("func_22186_a", Packet17Sleep, .player),
+            .handleHandshake = on("handleHandshake", Packet2Handshake, .nothing),
+            .handleMobSpawn = on("handleMobSpawn", Packet24MobSpawn, .client),
+            .handleUpdateTime = on("handleUpdateTime", Packet4UpdateTime, .player),
+            .handleSpawnPosition = on("handleSpawnPosition", Packet6SpawnPosition, .player),
+            .handleAttachEntity = on("func_6497_a", Packet39AttachEntity, .player),
+            .handleEntityStatus = on("func_9447_a", Packet38EntityStatus, .player),
+            .handleHealth = on("handleHealth", Packet8UpdateHealth, .player),
+            .handleRespawn = on("func_9448_a", Packet9Respawn, .player),
+            .handleExplosion = on("func_12245_a", Packet60Explosion, .player),
+            .handleOpenWindow = on("func_20087_a", Packet100OpenWindow, .nothing),
+            .handleSetSlot = on("func_20088_a", Packet103SetSlot, .player),
+            .handleTransaction = on("func_20089_a", Packet106Transaction, .player),
+            .handleWindowItems = on("func_20094_a", Packet104WindowItems, .player),
+            .handleSignUpdate = on("handleSignUpdate", Packet130UpdateSign, .player),
+            .handleUpdateProgressbar = on("func_20090_a", Packet105UpdateProgressbar, .player),
+            .handlePlayerInventory = on("handlePlayerInventory", Packet5PlayerInventory, .player),
+            .handleCloseWindow = on("func_20092_a", Packet101CloseWindow, .player),
+            .handleNotePlay = on("handleNotePlay", Packet54PlayNoteBlock, .player),
+            .handleBed = on("func_25118_a", Packet70Bed, .nothing),
+            .handleMapData = on("func_28116_a", Packet131MapData, .nothing),
+            .handleDoorChange = on("func_28115_a", Packet61DoorChange, .player),
+            .handleStatistic = on("func_27245_a", Packet200Statistic, .player),
         };
     };
     return .{ .ptr = self, .vtable = &gen.vtable };
@@ -247,6 +254,15 @@ pub fn netHandler(self: *NetClientHandler) NetHandler {
 
 fn player(self: *NetClientHandler) *EntityPlayer {
     return self.mc.the_player.?;
+}
+
+// For what needs the player only on some of its ways: see `Needs`.
+fn needPlayer(self: *NetClientHandler) error{NullPointer}!void {
+    if (self.mc.the_player == null) return error.NullPointer;
+}
+
+fn needSlot(container: *const Container, slot: i32) error{IndexOutOfBounds}!void {
+    if (slot < 0 or slot >= container.slots.items.len) return error.IndexOutOfBounds;
 }
 
 fn client(self: *NetClientHandler) *WorldClient {
@@ -366,6 +382,7 @@ pub fn handleVehicleSpawn(self: *NetClientHandler, packet: *Packet23VehicleSpawn
     self.client().func_712_a(packet.entity_id, entity);
     if (packet.field_28044_i > 0) {
         if (packet.type == 60) {
+            try self.needPlayer();
             if (self.getEntityByID(packet.field_28044_i)) |shooter| {
                 if (oop.instanceOf(EntityLiving, shooter)) {
                     oop.cast(EntityArrow, entity).owner = oop.cast(EntityLiving, shooter);
@@ -660,9 +677,14 @@ pub fn handleHandshake(self: *NetClientHandler, packet: *Packet2Handshake) !void
         self.addToSendQueue(&login.base);
     } else {
         self.joinServer(server_id) catch |e| {
-            std.log.err("join server: {t}", .{e});
+            std.log.scoped(.stack_trace).err("join server: {t}", .{e});
+            const exception = switch (e) {
+                error.UnknownHostName => "java.net.UnknownHostException: www.minecraft.net",
+                error.NullPointer => "java.lang.NullPointerException",
+                else => @errorName(e),
+            };
             var buf: [128]u8 = undefined;
-            const text = std.fmt.bufPrint(&buf, "Internal client error: {t}", .{e}) catch "Internal client error";
+            const text = std.fmt.bufPrint(&buf, "Internal client error: {s}", .{exception}) catch "Internal client error";
             self.net_manager.networkShutdown("disconnect.genericReason", &.{text});
         };
     }
@@ -670,7 +692,7 @@ pub fn handleHandshake(self: *NetClientHandler, packet: *Packet2Handshake) !void
 
 // The body of the `try` of handleHandshake.
 fn joinServer(self: *NetClientHandler, server_id: []const u8) !void {
-    const answer = try self.join_server(self, server_id);
+    const answer = try self.join_server(self, server_id) orelse return error.NullPointer;
     if (std.ascii.eqlIgnoreCase(answer, "ok")) {
         const login = try Packet1Login.initClient(self.gpa, self.mc.session.?.username, 14);
         self.addToSendQueue(&login.base);
@@ -693,7 +715,8 @@ pub fn handleMobSpawn(self: *NetClientHandler, packet: *Packet24MobSpawn) !void 
     const z = fromPixels(packet.z_position);
     const yaw = fromAngle(packet.yaw);
     const pitch = fromAngle(packet.pitch);
-    const made = EntityList.createEntity(packet.type, self.mc.the_world.?);
+    // After a goodbye Java makes it without a world and leaves it in the old one, where nothing ticks.
+    const made = EntityList.createEntity(packet.type, self.mc.the_world orelse &self.client().base);
     if (made) |entity| {
         if (!oop.instanceOf(EntityLiving, entity)) return error.ClassCast;
     }
@@ -774,6 +797,7 @@ pub fn func_12245_a(self: *NetClientHandler, packet: *Packet60Explosion) !void {
 
 /// java: NetClientHandler.func_20087_a(LPacket100OpenWindow;)V
 pub fn func_20087_a(self: *NetClientHandler, packet: *Packet100OpenWindow) !void {
+    if (packet.inventory_type >= 0 and packet.inventory_type <= 3) try self.needPlayer();
     if (packet.inventory_type == 0) {
         const title = try self.gpa.dupe(u8, packet.window_title.?);
         const chest = try InventoryBasic.init(self.gpa, title, packet.slots_count);
@@ -808,6 +832,7 @@ pub fn func_20088_a(self: *NetClientHandler, packet: *Packet103SetSlot) !void {
         const stack = if (packet.my_item_stack) |value| try self.heapStack(value) else null;
         self.player().inventory_slots.?.putStackInSlot(packet.item_slot, stack);
     } else if (packet.window_id == self.player().crafting_inventory.?.window_id) {
+        try needSlot(self.player().crafting_inventory.?, packet.item_slot);
         const stack = if (packet.my_item_stack) |value| try self.heapStack(value) else null;
         self.player().crafting_inventory.?.putStackInSlot(packet.item_slot, stack);
     }
@@ -843,6 +868,7 @@ pub fn func_20094_a(self: *NetClientHandler, packet: *Packet104WindowItems) !voi
     } else return;
 
     const items = packet.item_stack.?;
+    if (items.len > container.slots.items.len) return error.IndexOutOfBounds;
     const stacks = try self.gpa.alloc(?*ItemStack, items.len);
     defer self.gpa.free(stacks);
     for (stacks, items) |*stack, item| {
@@ -882,6 +908,8 @@ pub fn func_20090_a(self: *NetClientHandler, packet: *Packet105UpdateProgressbar
 /// java: NetClientHandler.handlePlayerInventory(LPacket5PlayerInventory;)V
 pub fn handlePlayerInventory(self: *NetClientHandler, packet: *Packet5PlayerInventory) !void {
     if (self.getEntityByID(packet.entity_id)) |entity| {
+        // Another player has a hand and four pieces of armour. The other entities take no notice of the packet.
+        if (oop.instanceOf(EntityOtherPlayerMP, entity) and (packet.slot < 0 or packet.slot > 4)) return error.ArrayIndexOutOfBounds;
         oop.virtual(Entity, "outfitWithItem", entity, .{ packet.slot, packet.item_id, packet.item_damage });
     }
 }
@@ -901,10 +929,12 @@ pub fn func_25118_a(self: *NetClientHandler, packet: *Packet70Bed) !void {
     const reason = packet.field_25019_b;
     if (reason >= 0 and reason < Packet70Bed.field_25020_a.len) {
         if (Packet70Bed.field_25020_a[@intCast(reason)]) |message| {
+            try self.needPlayer();
             oop.virtual(EntityPlayer, "addChatMessage", self.player(), .{message});
         }
     }
 
+    if ((reason == 1 or reason == 2) and self.world_client == null) return error.NullPointer;
     if (reason == 1) {
         self.client().base.worldInfo().setRaining(true);
         self.client().base.func_27158_h(1.0);
@@ -917,10 +947,11 @@ pub fn func_25118_a(self: *NetClientHandler, packet: *Packet70Bed) !void {
 /// java: NetClientHandler.func_28116_a(LPacket131MapData;)V
 pub fn func_28116_a(self: *NetClientHandler, packet: *Packet131MapData) !void {
     if (packet.map_id == Items.id.mapItem) {
+        try self.needPlayer();
         const map = oop.cast(ItemMap, Item.itemsList[@intCast(Items.id.mapItem)].?);
         try map.func_28013_a(packet.damage, self.mc.the_world.?).func_28171_a(@ptrCast(packet.data.?));
     } else {
-        std.debug.print("Unknown itemid: {d}\n", .{packet.damage});
+        std.log.scoped(.stdout).info("Unknown itemid: {d}", .{packet.damage});
     }
 }
 

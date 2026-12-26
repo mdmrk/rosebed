@@ -42,7 +42,6 @@ termination_reason: []const u8 = "",
 field_20101_t: []const []const u8 = &.{},
 // Every shutdown in b1.7.3 has at most one argument.
 argument: [1][]const u8 = undefined,
-argument_text: [128]u8 = undefined,
 time_since_last_read: i32 = 0,
 send_queue_byte_length: i32 = 0,
 chunkDataSendCounter: i32 = 0,
@@ -107,6 +106,7 @@ pub fn deinit(self: *NetworkManager) void {
     if (self.read_thread) |t| t.join();
     if (self.write_thread) |t| t.join();
     if (self.network_socket) |s| s.close(io);
+    for (self.field_20101_t) |arg| gpa.free(arg);
     for ([_]*Queue{ &self.read_packets, &self.data_packets, &self.chunk_data_packets }) |queue| {
         for (queue.items) |packet| packet.release();
         queue.deinit(gpa);
@@ -233,11 +233,7 @@ pub fn networkShutdown(self: *NetworkManager, reason: []const u8, args: []const 
         self.is_terminating.store(true, .release);
         self.termination_reason = reason;
         std.debug.assert(args.len <= 1);
-        for (args, 0..) |arg, i| {
-            const len = @min(arg.len, self.argument_text.len);
-            @memcpy(self.argument_text[0..len], arg[0..len]);
-            self.argument[i] = self.argument_text[0..len];
-        }
+        for (args, 0..) |arg, i| self.argument[i] = self.gpa.dupe(u8, arg) catch @panic("OOM");
         self.field_20101_t = self.argument[0..args.len];
         self.is_running.store(false, .release);
         self.socket_input_stream.store(null, .release);

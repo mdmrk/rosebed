@@ -81,8 +81,8 @@ difference on purpose, and say why and where it lives.
 - `GuiIngame` (GuiIngame): the memory lines of the debug screen read `GuiIngame.runtime`, which the
   platform fills in with the memory of the process; there is no JVM heap to ask.
 - `NetClientHandler` (NetClientHandler): the session check of `joinserver.jsp` on minecraft.net is not made,
-  so no session id leaves the game. `join_server` fails unless an application installs one, which shows
-  "Internal client error".
+  so no session id leaves the game. `join_server` fails unless an application installs one, and the player reads
+  what Java shows when it cannot find that host: "Internal client error: java.net.UnknownHostException: www.minecraft.net".
 - `GuiConnecting` (client-8): the connecting thread does not change the screen itself; a failure is
   shown by the next `updateScreen` on the main thread. Refused connections, timeouts and unknown
   hosts read as in Java 8 on Linux; any other error shows its Zig name where Java shows the

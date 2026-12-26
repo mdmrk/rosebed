@@ -188,17 +188,35 @@ exits 0**; the script then plays everything again and has the last word.
     bytes. If another session differs only in a small packet 51, that is why, and only a `Deflater` like zlib's would cure it.
   - A panic loses what the trace had not yet written out, so the frame that `compare-game.sh` names is **before** the real
     one. `diff-game.sh` then shows no difference in that frame: read the panic in `out/game/<session>.zig.err` instead.
+- `NetClientHandler` (2026-12-26): from 25 gaps to 0. New sessions `packets-1` to `27`, all the same, where each number is a
+  case: 1, what a server seldom says and breaks nothing (another player who sleeps, swings, collects and dresses, entities
+  that are not there, windows of no known type); 2, a login after a goodbye in the same tick, which gives a world that hears
+  nothing more; 3 to 8, a server that checks the names; 9 to 27, packets that Java stops at, with its crash screen (25
+  is the exception: it is what still works after a goodbye). All these were found by reading, and fixed before they were played:
+  - A packet that Java cannot take panicked here: one that needs the player before the login or after a goodbye, a slot
+    that the window lacks, a piece of armour past the fourth. Now it is an error, so the crash is the game's own. The
+    table of handlers in `netHandler` says what each packet needs (`Needs`): give a new one its own.
+  - The reason of a lost connection was cut at 128 bytes. A failed check of the names shows Java's text now.
+  - "Unknown itemid" was a debug line; it logs with the scope `.stdout`.
+  - Script command `check <answer>`: what minecraft.net says of the names from then on (`nobody`: no such host, which is also
+    what it is without the command; `nothing`: an empty page; + is a space). Java's side never goes out to the network.
+  - Not played: ids of items or blocks that do not exist (they break where they are drawn, not in the handler), and
+    lists with a negative length.
+  - One line went to `cover-except.tsv`. **A second session has yet to review it** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is left that
-   nobody has looked at: `server-f221` is the same now, and the fuzzer closes it by itself after the commit. Look
-   there first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 1007 (4.0%) in 247 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `NetClientHandler` (25), `BlockBed` (24), `EntityPlayer` (24), `WorldClient` (23).
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
+   first for new ones; if there are none, go on with item 2.
+2. **The gaps of `cover.py`**: 968 (3.8%) in 245 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `BlockBed` (24), `EntityPlayer` (24), `WorldClient` (23), `ChunkLoader` (21).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
+   - `WorldClient`, from reading: 17 of its 23 are `updateWeather`, which only `World.tick` seems to call, and `WorldClient`
+     has a `tick` of its own. Check that nothing else calls it: then they are exceptions, not sessions. The other six:
+     `entityJoinedWorld` and `func_712_a` need a chunk that is not there, and the client's provider says all are.
+   - `BlockBed` and `EntityPlayer` share their gaps (beds): take them together, with `packets-1` as the way for a client.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
      Its generator shares `FakeWorld` with the Sky's: set `odd`, and give it a twin in `fixtures/server`.
@@ -217,9 +235,7 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
      server's is `lightningEntities`); `NetLoginHandler.server` was asked for in the same run and has not been
      tried alone. Put both right, and run them from `server.zig`.
    Sessions still lack: dispensers, doors with redstone, ice and snow, screenshots,
-   texture packs, the sky dimension. In `NetClientHandler`: other players who sleep, swing or collect, note
-   blocks, a handshake that asks for the session check, packets about entities the client does not know. A
-   `server-*` session whose first player sees those, and a `multi-*` that hears it, would reach most.
+   texture packs, the sky dimension, note blocks.
 3. **Server log**: Java prints `2026-12-25 21:03:58 [INFO] …` and appends it to `server.log`; `src/app/server.zig`
    prints `[INFO] …`, writes no file, and does not set the loggers of `NetServerHandler`,
    `NetLoginHandler`, `ServerConfigurationManager` and the other classes. It also calls `run` and not

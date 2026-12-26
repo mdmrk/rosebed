@@ -657,6 +657,18 @@ const Net = struct {
     var sent_bytes: usize = 0;
     var sent_hash: i64 = 0;
 
+    // What minecraft.net says to a client that joins a server which checks names.
+    var answer: []const u8 = "nobody";
+
+    fn joinServer(handler: *mc.NetClientHandler, server_id: []const u8) anyerror!?[]const u8 {
+        const session = game.session.?;
+        const url = try std.fmt.allocPrint(gpa, "http://www.minecraft.net/game/joinserver.jsp?user={s}&sessionId={s}&serverId={s}", .{ session.username, session.session_id, server_id });
+        defer gpa.free(url);
+        call("check", .{@as([]const u8, url)});
+        if (std.mem.eql(u8, answer, "nobody")) return handler.joinServerGone(server_id);
+        return if (std.mem.eql(u8, answer, "nothing")) null else answer;
+    }
+
     const Wire = struct {
         in: std.Io.Reader = .fixed(""),
         sent: std.Io.Writer.Allocating = .init(gpa),
@@ -693,6 +705,7 @@ const Net = struct {
         if (std.math.cast(u16, port) == null) return error.IllegalArgument;
         if (port == 1) return error.ConnectionRefused;
         w.net = handler.net_manager;
+        handler.join_server = joinServer;
         // Nothing closes the connection two seconds after a goodbye.
         w.net.close_thread = @as(std.Thread, undefined);
         wire = w;
@@ -958,7 +971,7 @@ fn file(name: []const u8, digits: []const u8) !void {
     try cwd.writeFile(real_io, .{ .sub_path = path, .data = try hex(digits) });
 }
 
-const Command = enum { inactive, cross, interrupt, nofullscreen, mode, glerror, fail, print, firstframe, queue, file, hold, hear, f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
+const Command = enum { inactive, cross, interrupt, nofullscreen, mode, glerror, fail, print, firstframe, queue, file, hold, hear, check, f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
 
 fn command(words: []const u8) !void {
     var it = std.mem.splitScalar(u8, words, ' ');
@@ -1034,6 +1047,12 @@ fn command(words: []const u8) !void {
             try parts.appendSlice(gpa, Net.recorded);
             try parts.append(gpa, .{ .tick = n[1], .bytes = try hex(second) });
             Net.recorded = parts.items;
+        },
+        // What minecraft.net answers from now on; + stands for a space.
+        .check => {
+            const answer = try gpa.dupe(u8, name);
+            std.mem.replaceScalar(u8, answer, '+', ' ');
+            Net.answer = answer;
         },
         .resize => game.mc_canvas.?.* = .{ .width = n[1], .height = n[2] },
         .hash => try chunks(),
