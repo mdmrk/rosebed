@@ -144,7 +144,7 @@ pub fn init(gpa: std.mem.Allocator) std.mem.Allocator.Error!*CraftingManager {
     // Collections.sort and std.mem.sort are both stable.
     const sorter: RecipeSorter = .init(self);
     std.mem.sort(IRecipe, self.recipes.items, sorter, lessThan);
-    std.log.info("{d} recipes", .{self.recipes.items.len});
+    std.log.scoped(.stdout).info("{d} recipes", .{self.recipes.items.len});
     return self;
 }
 

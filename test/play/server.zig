@@ -21,7 +21,7 @@ const trace = @import("trace.zig");
 
 const gpa = std.heap.smp_allocator;
 
-var server: MinecraftServer = undefined;
+var server: *MinecraftServer = undefined;
 var script: []const []const u8 = &.{};
 var at: usize = 0;
 var tick: i32 = 0;
@@ -36,14 +36,115 @@ var nanos: i64 = 0;
 const epoch_ms = 1300000000000;
 
 fn now(_: ?*anyopaque, clock: std.Io.Clock) std.Io.Timestamp {
+    if (clock == .real and Boot.drifts > 0) {
+        Boot.drifts -= 1;
+        nanos += Boot.drift * std.time.ns_per_ms;
+    }
     return .{ .nanoseconds = if (clock == .real) @as(i96, epoch_ms) * std.time.ns_per_ms + nanos else nanos + 1000000000 };
 }
 
+var interrupted = false; // the next sleep is broken off
+
 fn sleep(_: ?*anyopaque, timeout: std.Io.Timeout) std.Io.Cancelable!void {
+    if (interrupted) {
+        interrupted = false;
+        return error.Canceled;
+    }
     switch (timeout) {
-        .duration => |d| nanos += @intCast(d.raw.nanoseconds),
+        .duration => |d| {
+            nanos += @intCast(d.raw.nanoseconds);
+            // A server that cannot tick only reads its console, every 10 ms.
+            if (d.raw.nanoseconds == 10 * std.time.ns_per_ms) idle() catch |e| std.debug.panic("{t}", .{e});
+        },
         else => {},
     }
+}
+
+/// Before the server starts: the lines `boot ...` of server-start-*.
+const Boot = struct {
+    const Option = enum { main, window, memory, clock, bind, busy, halt, print, file };
+
+    var whole = false;
+    var args: ?[]const []const u8 = null; // the arguments of the program, if it is started by them
+    var no_window = false;
+    var drift: i64 = 0; // so many milliseconds the clock moves each time it is asked
+    var drifts: i32 = 0; // and how many more times it does
+    var halt: ?[]const u8 = null; // the line of the log at which somebody closes the window,
+    var halt_at: i32 = 1; // the first time it comes, the second...
+    var printing = false;
+
+    /// Does what the lines say and gives the rest of the script. The folder of the server is the current one.
+    fn take(io: std.Io, text: []const u8) ![]const u8 {
+        var rest: std.ArrayList(u8) = .empty;
+        var it = std.mem.tokenizeScalar(u8, text, '\n');
+        while (it.next()) |l| {
+            if (!std.mem.startsWith(u8, l, "boot ")) {
+                try rest.print(gpa, "{s}\n", .{l});
+                continue;
+            }
+            whole = true;
+            var w: std.ArrayList([]const u8) = .empty;
+            var parts = std.mem.splitScalar(u8, l, ' ');
+            while (parts.next()) |part| try w.append(gpa, part);
+            switch (std.meta.stringToEnum(Option, w.items[1]) orelse return error.UnknownOption) {
+                .main => args = w.items[2..],
+                .window => {
+                    MinecraftServer.init_gui = window;
+                    no_window = w.items.len > 2;
+                },
+                .memory => MinecraftServer.max_memory = try std.fmt.parseInt(i64, w.items[2], 10),
+                .clock => {
+                    drift = try std.fmt.parseInt(i64, w.items[2], 10);
+                    drifts = try std.fmt.parseInt(i32, w.items[3], 10);
+                },
+                .bind => {}, // here the server always listens
+                // Another rosebed has the port.
+                .busy => {
+                    const address: std.Io.net.IpAddress = .{ .ip4 = .loopback(try std.fmt.parseInt(u16, w.items[2], 10)) };
+                    _ = try address.listen(io, .{ .reuse_address = true });
+                },
+                .halt => {
+                    halt = try gpa.dupe(u8, w.items[2]);
+                    std.mem.replaceScalar(u8, @constCast(halt.?), '_', ' ');
+                    if (w.items.len > 3) halt_at = try std.fmt.parseInt(i32, w.items[3], 10);
+                },
+                .print => printing = true,
+                .file => {
+                    const data = try gpa.alloc(u8, w.items[3].len / 2);
+                    _ = try std.fmt.hexToBytes(data, w.items[3]);
+                    if (std.fs.path.dirname(w.items[2])) |dir| try std.Io.Dir.cwd().createDirPath(io, dir);
+                    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = w.items[2], .data = data });
+                },
+            }
+        }
+        return rest.items;
+    }
+
+    fn window(_: *MinecraftServer) anyerror!void {
+        try out.writeAll("window\n");
+        if (no_window) return error.Headless;
+    }
+
+    fn start(made: *MinecraftServer) anyerror!void {
+        server = made;
+        try server.func_6022_a(.from(Observer, &observer));
+        server.run();
+    }
+
+    fn exit(_: u8) noreturn {
+        finish(server);
+    }
+};
+
+var observer: Observer = .{};
+
+fn finish(made: ?*MinecraftServer) noreturn {
+    if (Boot.whole) {
+        if (made) |s| out.print("stopped {}\n", .{s.server_stopped}) catch {} else out.writeAll("stopped -\n") catch {};
+    }
+    out.writeAll("end\n") catch {};
+    out.flush() catch {};
+    std.process.exit(0);
 }
 
 /// A player's end of a connection.
@@ -112,14 +213,23 @@ fn log(level: MinecraftServer.Level, message: []const u8) void {
         .warning => "WARNING",
         .severe => "SEVERE",
     }, message[0 .. end orelse message.len] }) catch {};
+    if (Boot.halt) |line| if (std.mem.startsWith(u8, message, line)) {
+        Boot.halt_at -= 1;
+        if (Boot.halt_at == 0) server.initiateShutdown();
+    };
 }
 
 // The classes with a logger of their own write here unless told otherwise.
 pub const std_options: std.Options = .{ .logFn = logAny };
 
-fn logAny(comptime level: std.log.Level, comptime _: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
+fn logAny(comptime level: std.log.Level, comptime scope: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
     var buffer: [1024]u8 = undefined;
     const message = std.fmt.bufPrint(&buffer, format, args) catch &buffer;
+    if (scope == .stack_trace) return std.debug.print("{s}\n", .{message});
+    if (scope == .stdout) {
+        if (Boot.printing) out.print("print {s}\n", .{message}) catch {};
+        return;
+    }
     // These the Java prints elsewhere.
     if (std.mem.startsWith(u8, message, "network: ") or std.mem.eql(u8, message, "Reached end of stream")) return;
     log(switch (level) {
@@ -204,6 +314,19 @@ fn endOfTick() !void {
     for (server.config_manager.?.player_entities.items) |p| try playerLine(p);
     if (full) try out.print("{s}nether\n{s}", .{ over[0], nether[0] });
     tick += 1;
+    try next();
+}
+
+/// What stands for a tick when the server cannot tick.
+fn idle() !void {
+    try out.print("idle {d}\n", .{tick});
+    tick += 1;
+    try next();
+}
+
+/// The commands of the script whose time has come.
+fn next() !void {
+    Boot.drifts = 0; // only while it starts: the packets are dated by another clock
     if (left > 0) left -= 1;
     while (left == 0 and at < script.len) {
         const l = script[at];
@@ -214,7 +337,7 @@ fn endOfTick() !void {
     if (left == 0) server.initiateShutdown();
 }
 
-const Command = enum { f, hash, cmd, conn, end, send, give, hp, time, tp, put, fill, spawn };
+const Command = enum { f, hash, skip, interrupt, close, cmd, conn, end, send, give, hp, time, tp, put, fill, spawn };
 
 fn command(l: []const u8) !void {
     var words: [32][]const u8 = undefined;
@@ -229,12 +352,16 @@ fn command(l: []const u8) !void {
     switch (what) {
         .f => left = n[1],
         .hash => try chunks(),
-        .cmd => try server.addCommand(l[4..], .from(MinecraftServer, &server)),
+        // The clock of the system is set, the thread's next sleep is broken off, and the window is closed.
+        .skip => nanos += @as(i64, n[1]) * std.time.ns_per_ms,
+        .interrupt => interrupted = true,
+        .close => server.initiateShutdown(),
+        .cmd => try server.addCommand(l[4..], .from(MinecraftServer, server)),
         .conn => {
             const c = try gpa.create(Conn);
             c.* = .{};
             const login = try gpa.create(NetLoginHandler);
-            login.* = .{ .gpa = gpa, .mc_server = &server };
+            login.* = .{ .gpa = gpa, .mc_server = server };
             c.net = try .initStreams(gpa, server.io, &c.in, &c.sent.writer, login.netHandler());
             c.net.remote_socket_address = .{ .ip4 = .loopback(@intCast(40000 + conns.items.len)) };
             // Nothing closes the connection two seconds after a kick.
@@ -335,19 +462,22 @@ pub fn main(init: std.process.Init) !void {
     const io: std.Io = .{ .userdata = init.io.userdata, .vtable = &vtable };
 
     var lines: std.ArrayList([]const u8) = .empty;
-    const whole = try std.Io.Dir.cwd().readFileAlloc(io, args[1], gpa, .unlimited);
-    const start = std.mem.indexOf(u8, whole, "start\n").?;
+    const text = try std.Io.Dir.cwd().readFileAlloc(io, args[1], gpa, .unlimited);
+    var buffer: [1 << 16]u8 = undefined;
+    var writer = (try std.Io.Dir.cwd().createFile(io, args[3], .{})).writerStreaming(io, &buffer);
+    out = &writer.interface;
+    // As in Java, the server's folder is the current one: the log has the names of its files.
+    try std.process.setCurrentPath(io, args[2]);
+    const whole = try Boot.take(io, text);
+    const start = if (std.mem.startsWith(u8, whole, "start\n")) 0 else std.mem.indexOf(u8, whole, "\nstart\n").? + 1;
     var it = std.mem.tokenizeScalar(u8, whole[start + "start\n".len ..], '\n');
     while (it.next()) |l| try lines.append(gpa, l);
     script = lines.items;
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = try std.Io.Dir.path.join(gpa, &.{ args[2], "server.properties" }), .data = whole[0..start] });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "server.properties", .data = whole[0..start] });
     if (args.len > 5) {
         dump_from = try std.fmt.parseInt(i32, args[4], 10);
         dump_to = try std.fmt.parseInt(i32, args[5], 10);
     }
-    var buffer: [1 << 16]u8 = undefined;
-    var writer = (try std.Io.Dir.cwd().createFile(io, args[3], .{})).writerStreaming(io, &buffer);
-    out = &writer.interface;
 
     mc.Items.clinit();
     mc.BiomeGenBase.clinit();
@@ -355,14 +485,12 @@ pub fn main(init: std.process.Init) !void {
     mc.StatList.init();
     java.Random.unseeded_count.store(1, .monotonic);
     MinecraftServer.logger = log;
-    writer.interface.end = 0;
-    server = .init(gpa, io);
-    server.directory = args[2];
-    var observer: Observer = .{};
-    try server.func_6022_a(.from(Observer, &observer));
-    // run(), but for the end of the process.
-    server.runServer() catch |e| try out.print("crash {t}\n", .{e});
-    try server.stopServer();
-    try out.writeAll("end\n");
-    try out.flush();
+    MinecraftServer.start = Boot.start;
+    MinecraftServer.exit = Boot.exit;
+    if (Boot.args) |words| {
+        MinecraftServer.main(gpa, io, words);
+        finish(null);
+    }
+    var made: MinecraftServer = .init(gpa, io);
+    try Boot.start(&made);
 }

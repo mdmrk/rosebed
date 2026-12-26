@@ -1,3 +1,4 @@
+const builtin = @import("builtin");
 const std = @import("std");
 
 const MinecraftServer = @import("../server/MinecraftServer.zig");
@@ -36,12 +37,54 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, ip:
         .gpa = gpa,
         .io = io,
         .mc_server = mc_server,
-        .server_socket = try address.listen(io, .{ .reuse_address = true, .kernel_backlog = 50 }),
+        .server_socket = try listen(io, address),
     };
     errdefer self.server_socket.deinit(io);
     self.field_973_b.store(true, .release);
     self.network_accept_thread = try std.Thread.spawn(.{}, acceptLoop, .{self});
     return self;
+}
+
+const backlog = 50;
+
+// What ServerSocket does. The reuse_address of std.Io also sets SO_REUSEPORT, and with it a second server
+// starts on the port of the first; Java's only passes over connections that linger.
+fn listen(io: std.Io, address: IpAddress) !std.Io.net.Server {
+    if (builtin.os.tag != .linux) return address.listen(io, .{ .reuse_address = true, .kernel_backlog = backlog });
+    const linux = std.os.linux;
+    const fd: linux.fd_t = @intCast(try call(linux.socket(if (address == .ip4) linux.AF.INET else linux.AF.INET6, linux.SOCK.STREAM | linux.SOCK.CLOEXEC, 0)));
+    errdefer _ = linux.close(fd);
+    const on: c_int = 1;
+    _ = try call(linux.setsockopt(fd, linux.SOL.SOCKET, linux.SO.REUSEADDR, @ptrCast(&on), @sizeOf(c_int)));
+    var bound = address;
+    switch (bound) {
+        .ip4 => |*a| {
+            var name: linux.sockaddr.in = .{ .port = std.mem.nativeToBig(u16, a.port), .addr = @bitCast(a.bytes) };
+            var len: linux.socklen_t = @sizeOf(linux.sockaddr.in);
+            _ = try call(linux.bind(fd, @ptrCast(&name), len));
+            _ = try call(linux.getsockname(fd, @ptrCast(&name), &len));
+            a.port = std.mem.bigToNative(u16, name.port);
+        },
+        .ip6 => |*a| {
+            var name: linux.sockaddr.in6 = .{ .port = std.mem.nativeToBig(u16, a.port), .flowinfo = a.flow, .addr = a.bytes, .scope_id = a.interface.index };
+            var len: linux.socklen_t = @sizeOf(linux.sockaddr.in6);
+            _ = try call(linux.bind(fd, @ptrCast(&name), len));
+            _ = try call(linux.getsockname(fd, @ptrCast(&name), &len));
+            a.port = std.mem.bigToNative(u16, name.port);
+        },
+    }
+    _ = try call(linux.listen(fd, backlog));
+    return .{ .socket = .{ .handle = fd, .address = bound }, .options = {} };
+}
+
+fn call(result: usize) !usize {
+    return switch (std.os.linux.errno(result)) {
+        .SUCCESS => result,
+        .ADDRINUSE => error.AddressInUse,
+        .ADDRNOTAVAIL => error.AddressUnavailable,
+        .ACCES, .PERM => error.AccessDenied,
+        else => |e| std.posix.unexpectedErrno(e),
+    };
 }
 
 /// Stops the accept thread and frees the lists and the login handlers.
@@ -196,9 +239,19 @@ pub fn func_716_a(self: *NetworkListenThread, handler: *NetLoginHandler) !void {
     try self.addPendingConnection(handler);
 }
 
-test "the accept thread stops with the listener" {
-    const loopback: IpAddress = .{ .ip4 = .loopback(0) };
+test "the accept thread stops with the listener, and no other has its port meanwhile" {
     var server: MinecraftServer = .{};
-    const listener = try init(std.testing.allocator, std.testing.io, &server, loopback, 0);
-    listener.deinit();
+    for ([_]IpAddress{ .{ .ip4 = .loopback(0) }, .{ .ip6 = .loopback(0) } }) |loopback| {
+        const listener = init(std.testing.allocator, std.testing.io, &server, loopback, 0) catch |e| switch (e) {
+            error.AddressUnavailable => continue, // a machine without IPv6
+            else => return e,
+        };
+        const port = listener.server_socket.socket.address.getPort();
+        const second = init(std.testing.allocator, std.testing.io, &server, loopback, port);
+        listener.deinit();
+        try std.testing.expectError(error.AddressInUse, second);
+        // The connection that woke the accept thread lingers, and does not count.
+        const again = try init(std.testing.allocator, std.testing.io, &server, loopback, port);
+        again.deinit();
+    }
 }

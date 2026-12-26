@@ -20,6 +20,11 @@ const SaveConverterMcRegion = @This();
 
 const flate = std.compress.flate;
 
+// System.out: the server's own log does not have these.
+const stdout = std.log.scoped(.stdout);
+// Where Java prints the stack trace of an exception and goes on.
+const stack_trace = std.log.scoped(.stack_trace);
+
 pub const Base = SaveFormatOld;
 
 base: SaveFormatOld,
@@ -102,14 +107,14 @@ pub fn convertMapFormat(self: *SaveConverterMcRegion, name: []const u8, progress
     var nether_folders: std.ArrayList([]const u8) = .empty;
     const world = try std.fs.path.join(arena, &.{ self.base.field_22180_a, name });
     const nether = try std.fs.path.join(arena, &.{ world, "DIM-1" });
-    std.log.info("Scanning folders...", .{});
+    stdout.info("Scanning folders...", .{});
     try self.func_22183_a(arena, world, &chunks, &folders);
     if (SaveFormatOld.exists(self.base.io, nether)) {
         try self.func_22183_a(arena, nether, &nether_chunks, &nether_folders);
     }
 
     const total: i32 = @intCast(chunks.items.len + nether_chunks.items.len + folders.items.len + nether_folders.items.len);
-    std.log.info("Total conversion count is {d}", .{total});
+    stdout.info("Total conversion count is {d}", .{total});
     try self.func_22181_a(world, chunks.items, 0, total, progress);
     try self.func_22181_a(nether, nether_chunks.items, @intCast(chunks.items.len), total, progress);
     var info = try self.base.getWorldInfo(name) orelse return error.NullPointerException;
@@ -177,7 +182,7 @@ fn func_22181_a(self: *SaveConverterMcRegion, dir: []const u8, chunks: []ChunkFi
                 const data = readGzipped(gpa, io, chunk.func_22324_a()) catch |e| switch (e) {
                     error.OutOfMemory => return error.OutOfMemory,
                     else => {
-                        std.log.warn("{s}: {s}", .{ chunk.func_22324_a(), @errorName(e) });
+                        stack_trace.warn("{s}: {s}", .{ chunk.func_22324_a(), @errorName(e) });
                         break :copy;
                     },
                 };
@@ -187,7 +192,7 @@ fn func_22181_a(self: *SaveConverterMcRegion, dir: []const u8, chunks: []ChunkFi
                 out.writer().writeAll(data) catch return error.OutOfMemory;
                 out.close() catch |e| switch (e) {
                     error.OutOfMemory => return error.OutOfMemory,
-                    else => std.log.warn("{s}: {s}", .{ chunk.func_22324_a(), @errorName(e) }),
+                    else => stack_trace.warn("{s}: {s}", .{ chunk.func_22324_a(), @errorName(e) }),
                 };
             }
         }

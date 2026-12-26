@@ -1,3 +1,4 @@
+const side = @import("mc_options").side;
 const std = @import("std");
 
 const java = @import("java");
@@ -104,7 +105,7 @@ fn clinit() void {
     playerKillsStat = register(basic(2024, "stat.playerKills"));
     fishCaughtStat = register(basic(2025, "stat.fishCaught"));
     mineBlockStatArray = func_25153_a("stat.mineBlock", 16777216);
-    AchievementList.func_27374_a();
+    if (side == .client) AchievementList.func_27374_a();
     field_25166_D = false;
     field_25164_E = false;
 }
@@ -161,6 +162,9 @@ pub fn func_25157_c() void {
         }
     }
     replaceAllSimilarBlocks(&field_25158_z);
+    // The server loads this class before any other, so its blocks, items and recipes are made halfway through
+    // clinit, before the achievements. The client loads AchievementList first.
+    if (side == .server) AchievementList.func_27374_a();
 }
 
 fn formatted(key: []const u8, arg: []const u8) []const u8 {

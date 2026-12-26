@@ -18,6 +18,9 @@ const WorldProviderHell = @import("WorldProviderHell.zig");
 
 const SaveHandler = @This();
 
+// Where Java prints the stack trace of an exception and goes on.
+const stack_trace = std.log.scoped(.stack_trace);
+
 pub const Kind = enum {
     save_handler,
     player_nbt_manager,
@@ -107,7 +110,7 @@ fn setSessionLock(self: *SaveHandler) !void {
     var bytes: [8]u8 = undefined;
     std.mem.writeInt(i64, &bytes, self.now, .big);
     std.Io.Dir.cwd().writeFile(self.io, .{ .sub_path = path, .data = &bytes }) catch |e| {
-        std.log.warn("{s}", .{@errorName(e)});
+        stack_trace.warn("{s}", .{@errorName(e)});
         // A plain RuntimeException: the game breaks, it does not warn of a conflict.
         return error.SessionLockNotWritten;
     };
@@ -167,7 +170,7 @@ pub fn loadWorldInfo(self: *SaveHandler) anyerror!?WorldInfo {
                 return info;
             } else |e| switch (e) {
                 error.OutOfMemory => return error.OutOfMemory,
-                else => std.log.warn("{s}: {s}", .{ path, @errorName(e) }),
+                else => stack_trace.warn("{s}: {s}", .{ path, @errorName(e) }),
             }
         }
     }
@@ -233,7 +236,7 @@ fn writeLevel(self: *SaveHandler, data: *NBTTagCompound) !void {
     self.writeCompressed(new_path, root) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
         else => {
-            std.log.warn("{s}: {s}", .{ new_path, @errorName(e) });
+            stack_trace.warn("{s}: {s}", .{ new_path, @errorName(e) });
             return;
         },
     };

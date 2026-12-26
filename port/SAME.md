@@ -131,14 +131,31 @@ exits 0**; the script then plays everything again and has the last word.
     (only `StatsSyncher` so far; do the same where a session with `print` meets another).
   - The fixture `StatsSyncher` has the order in which `.dat`, `.old` and `.tmp` are read, for when one goes between two looks.
   - 12 lines went to `cover-except.tsv`. **A second session has yet to review them** too.
+- `MinecraftServer` (2026-12-26): from 41 gaps to 0. New sessions `server-start-1` to `28`, all the same, where each number is a
+  case: how the server starts (by `main`, with a window, an old world, no memory, a clock that jumps), what stops it from
+  starting (the port, the address, the lock of the world) and when it is closed. Found with them:
+  - A second server started on the port of the first: the `reuse_address` of `std.Io` also sets `SO_REUSEPORT`. On Linux
+    `NetworkListenThread.listen` now asks the system itself. Other systems still do it the old way (not tried).
+  - `server-ip` only took addresses: `localhost` ended the server. And a port that is taken gave the name of the Zig error.
+  - A server that could not start still reads its console. There `list`, `say` and even `stop` panicked, for lack of a
+    manager; in Java they are a `NullPointerException`: the first is logged, the second ends the process.
+  - With the lock of the world not written, stopping failed; Java passes over worlds that are null (`world_slots`).
+  - The server prints its recipes before its achievements, the client the other way round.
+  - What Java prints with `System.out` can log with the scope `.stdout`: the server's sessions only compare it so, after `boot print`
+    (`CraftingManager`, `AchievementList` and `SaveConverterMcRegion` do; the others in `src/mc` still use the plain log).
+  - The player runs the real `run` and `main` now, through `MinecraftServer.start`, `exit` and `init_gui`. Script lines, before
+    `start`: `boot main|window|memory|clock|bind|busy|halt|print|file`; after it: `skip <ms>` (the clock is set), `interrupt`, `close`
+    (the window). A server that cannot tick writes `idle <n>` every 10 ms, and takes commands there.
+  - `worlds.py` has the worlds written by hand, for both session scripts.
+  - Five lines went to `cover-except.tsv`. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
-2. **The gaps of `cover.py`**: 1191 (4.7%) in 253 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `MinecraftServer` (41), `RenderGlobal` (38), `Entity` (34), `BlockPistonBase` (26).
+2. **The gaps of `cover.py`**: 1123 (4.4%) in 253 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `RenderGlobal` (38), `Entity` (34), `BlockPistonBase` (26), `NetClientHandler` (26).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
@@ -163,7 +180,8 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
    `server-*` session whose first player sees those, and a `multi-*` that hears it, would reach most.
 3. **Server log**: Java prints `2026-12-25 21:03:58 [INFO] …` and appends it to `server.log`; `src/app/server.zig`
    prints `[INFO] …`, writes no file, and does not set the loggers of `NetServerHandler`,
-   `NetLoginHandler`, `ServerConfigurationManager` and the other classes. Then take the `server.log` line out of
+   `NetLoginHandler`, `ServerConfigurationManager` and the other classes. It also calls `run` and not
+   `MinecraftServer.main`, and prints the scopes `.stdout` and `.stack_trace` as any other line. Then take the `server.log` line out of
    `../oracle/compare_game.py`, or compare the file without its dates.
 4. **Speed of the server start**: a session of 2 to 3 thousand ticks takes 30 s here in a safe build;
    Java seems faster (four at once in 22 s). Measure it and find out why.

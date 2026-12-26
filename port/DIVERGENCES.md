@@ -71,6 +71,9 @@ difference on purpose, and say why and where it lives.
   match its case.
 - `NetworkListenThread` (server-1) guards the pending connections with a mutex; Java shares the
   list between the accept thread and the tick unguarded.
+- `MinecraftServer` (MinecraftServer): there is no window, so it always starts as with `nogui` (`init_gui` is for one). There is no
+  JVM heap either: "NOT ENOUGH RAM" is only said if the platform sets `max_memory`. When the port cannot be opened, the
+  reasons Java 8 gives on Linux read the same; any other shows its Zig name.
 - `NetLoginHandler` (server-2): `ThreadLoginVerifier` is not ported (na). In online mode an
   application must install `NetLoginHandler.verify_login`, otherwise the login is refused with
   "Failed to verify username!". The address in log lines and in the IP ban check is always

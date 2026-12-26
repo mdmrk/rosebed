@@ -56,7 +56,7 @@ fn clinit() void {
     killEnemy = new(13, "killEnemy", 8, -1, item.bone, buildSword).registerAchievement();
     killCow = new(14, "killCow", 7, -3, item.leather, buildSword).registerAchievement();
     flyPig = new(15, "flyPig", 8, -4, item.saddle, killCow).setSpecial().registerAchievement();
-    std.log.info("{d} achievements", .{achievementList.items.len});
+    std.log.scoped(.stdout).info("{d} achievements", .{achievementList.items.len});
 }
 
 /// java: AchievementList.<init>()V

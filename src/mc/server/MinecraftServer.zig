@@ -53,6 +53,18 @@ fn logDefault(level: Level, message: []const u8) void {
     }
 }
 
+// Where Java prints the stack trace of an exception and goes on.
+const stack_trace = std.log.scoped(.stack_trace);
+
+/// Runtime.maxMemory(): Java's answer when there is no limit, unless the platform has one.
+pub var max_memory: i64 = std.math.maxInt(i64);
+/// Opens ServerGUI's window. Null where Java would be headless.
+pub var init_gui: ?*const fn (*Class) anyerror!void = null;
+/// Starts ThreadServerApplication.
+pub var start: *const fn (*Class) anyerror!void = startThread;
+/// System.exit.
+pub var exit: *const fn (u8) noreturn = std.process.exit;
+
 /// java: MinecraftServer.<clinit>()V
 pub var logger: *const fn (Level, []const u8) void = logDefault;
 pub var field_6037_b: java.HashMap([]const u8, i32, java.StringContext) = .empty;
@@ -66,6 +78,8 @@ hooks: ?Hooks = null,
 network_server: ?*NetworkListenThread = null,
 property_manager_obj: *PropertyManager = undefined,
 world_mngr: []const *WorldServer = &.{},
+/// The length of Java's worldMngr, which holds nulls for the worlds not made yet; null before the array itself.
+world_slots: ?usize = null,
 config_manager: ?*ServerConfigurationManager = null,
 command_handler: ?ConsoleCommandHandler = null,
 server_running: bool = true,
@@ -136,7 +150,10 @@ pub fn startServer(self: *Class) !bool {
     self.command_handler = .init(self.gpa, self);
     // ThreadCommandReader and ConsoleLogManager belong to the application, which feeds addCommand.
     logger(.info, "Starting minecraft server version Beta 1.7.3");
-    // There is no heap limit to warn about.
+    if (@divTrunc(@divTrunc(max_memory, 1024), 1024) < 512) {
+        logger(.warning, "**** NOT ENOUGH RAM!");
+        logger(.warning, "To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
+    }
 
     logger(.info, "Loading properties");
     self.owned_property_manager = try .init(self.gpa, self.io, try self.getFile(arena, "server.properties"));
@@ -149,7 +166,7 @@ pub fn startServer(self: *Class) !bool {
     self.allow_flight = try properties.getBooleanProperty("allow-flight", false);
     var var3: ?std.Io.net.IpAddress = null;
     if (var2.len > 0) {
-        var3 = std.Io.net.IpAddress.parse(var2, 0) catch try std.Io.net.IpAddress.resolve(self.io, var2, 0);
+        var3 = try getByName(self.io, var2);
     }
 
     const var4 = try properties.getIntProperty("server-port", 25565);
@@ -159,7 +176,7 @@ pub fn startServer(self: *Class) !bool {
         error.IllegalArgument, error.OutOfMemory => return e,
         else => {
             logger(.warning, "**** FAILED TO BIND TO PORT!");
-            logf(.warning, "The exception was: {t}", .{e});
+            logf(.warning, "The exception was: {s}", .{bindFailure(e)});
             logger(.warning, "Perhaps a server is already running on that port?");
             return false;
         },
@@ -189,6 +206,35 @@ pub fn startServer(self: *Class) !bool {
     return true;
 }
 
+// InetAddress.getByName: an address, or the first one of a host, IPv4 before IPv6.
+fn getByName(io: std.Io, host: []const u8) !std.Io.net.IpAddress {
+    const net = std.Io.net;
+    if (net.IpAddress.parse(host, 0)) |address| return address else |_| {}
+    if (net.IpAddress.resolve(io, host, 0)) |address| return address else |_| {}
+    const name: net.HostName = try .init(host);
+    for ([_]net.IpAddress.Family{ .ip4, .ip6 }) |family| {
+        var storage: [64]net.HostName.LookupResult = undefined;
+        var results: std.Io.Queue(net.HostName.LookupResult) = .init(&storage);
+        var canonical: [net.HostName.max_len]u8 = undefined;
+        name.lookup(io, &results, .{ .port = 0, .canonical_name_buffer = &canonical, .family = family }) catch continue;
+        while (results.getOne(io)) |result| switch (result) {
+            .address => |address| return address,
+            .canonical_name => {},
+        } else |_| {}
+    }
+    return error.UnknownHostName;
+}
+
+// The toString() of what ServerSocket throws, as Java 8 has it on Linux.
+fn bindFailure(e: anyerror) []const u8 {
+    return switch (e) {
+        error.AddressInUse => "java.net.BindException: Address already in use (Bind failed)",
+        error.AddressUnavailable => "java.net.BindException: Cannot assign requested address (Bind failed)",
+        error.AccessDenied, error.PermissionDenied => "java.net.BindException: Permission denied (Bind failed)",
+        else => @errorName(e),
+    };
+}
+
 // The try block of startServer around level-seed.
 pub fn parseSeed(text: []const u8) i64 {
     return java.int.parseLong(text) catch java.string.hashCode(text);
@@ -203,6 +249,7 @@ fn initWorld(self: *Class, var1: ISaveFormat, var2: []const u8, var3: i64) !void
     }
 
     self.world_mngr = self.world_storage[0..0];
+    self.world_slots = self.world_storage.len;
     self.save_old_dir = try .init(self.gpa, self.io, self.directory, var2, true);
     const var5 = ISaveHandler.from(SaveOldDir, &self.save_old_dir.?);
 
@@ -284,6 +331,13 @@ pub fn saveServerWorld(self: *Class) !void {
         try var2.base.saveWorld(true, null);
         self.func_30006_w(var2);
     }
+    try self.checkWorlds();
+}
+
+/// What a loop over worldMngr ends in when the array is not there, or has a world missing.
+pub fn checkWorlds(self: *const Class) error{NullPointer}!void {
+    const made = self.world_mngr.len;
+    if (made < self.world_slots orelse @max(made, 1)) return error.NullPointer;
 }
 
 // A test may stand in for the call.
@@ -304,7 +358,8 @@ pub fn stopServer(self: *Class) !void {
     }
 
     // Java's array is null until initWorld: the NullPointerException leaves serverStopped false.
-    if (self.world_mngr.len == 0) return error.NullPointer;
+    if (self.world_mngr.len == 0 and self.world_slots == null) return error.NullPointer;
+    // A world that is null is passed over here, but not in saveServerWorld.
     var var1: usize = 0;
     while (var1 < self.world_mngr.len) : (var1 += 1) {
         try self.saveServerWorld();
@@ -322,19 +377,20 @@ pub fn run(self: *Class) void {
     self.runServer() catch |e| {
         logf(.severe, "Unexpected exception: {t}", .{e});
         if (@errorReturnTrace()) |trace| std.debug.dumpErrorReturnTrace(trace);
-        self.idle() catch |again| logf(.severe, "Unexpected exception: {t}", .{again});
+        // Java never gets to print a second one: the process ends first.
+        self.idle() catch {};
     };
 
     if (self.stopServer()) {
         self.server_stopped = true;
     } else |e| {
-        logf(.severe, "{t}", .{e});
+        stack_trace.err("{t}", .{e});
     }
-    std.process.exit(0);
+    exit(0);
 }
 
 // The try block of run.
-pub fn runServer(self: *Class) !void {
+fn runServer(self: *Class) !void {
     if (try self.startServer()) {
         var var1 = self.currentTimeMillis();
 
@@ -374,7 +430,7 @@ pub fn runServer(self: *Class) !void {
 fn idle(self: *Class) !void {
     while (self.server_running) {
         try self.commandLineParser();
-        self.io.sleep(.fromMilliseconds(10), .awake) catch |e| logf(.warning, "{t}", .{e});
+        self.io.sleep(.fromMilliseconds(10), .awake) catch |e| stack_trace.warn("{t}", .{e});
     }
 }
 
@@ -466,15 +522,24 @@ pub fn func_6022_a(self: *Class, var1: IUpdatePlayerListBox) !void {
 }
 
 /// java: MinecraftServer.main([Ljava/lang/String;)V
-/// The window the Java opens without `nogui` is not ported.
-pub fn main(gpa: std.mem.Allocator, io: std.Io) void {
+/// The window the Java opens without `nogui` is not ported: see `init_gui`.
+pub fn main(gpa: std.mem.Allocator, io: std.Io, var0: []const []const u8) void {
     StatList.init();
 
     var var1: Class = .init(gpa, io);
-    const thread = std.Thread.spawn(.{}, run, .{&var1}) catch |e| {
-        logf(.severe, "Failed to start the minecraft server: {t}", .{e});
-        return;
-    };
+    var1.openAndStart(var0) catch |e| logf(.severe, "Failed to start the minecraft server: {t}", .{e});
+}
+
+// The try block of main.
+fn openAndStart(self: *Class, var0: []const []const u8) !void {
+    if (init_gui) |initGui| {
+        if (var0.len == 0 or !std.mem.eql(u8, var0[0], "nogui")) try initGui(self);
+    }
+    try start(self);
+}
+
+fn startThread(self: *Class) anyerror!void {
+    const thread = try std.Thread.spawn(.{}, run, .{self});
     // run ends the process.
     thread.join();
 }
