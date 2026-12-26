@@ -237,6 +237,7 @@ pub fn updateRenderer(self: *WorldRenderer, gpa: std.mem.Allocator) std.mem.Allo
         }
 
         // Java adds and removes through HashSets ordered by identity hashes, so any order is faithful.
+        // The recorded sessions pin the order the tiles were found in (`Boot` in ../oracle).
         const shared = self.tile_entities.?;
         const new = self.tile_entity_renderers.items;
         for (new, 0..) |tile, i| {

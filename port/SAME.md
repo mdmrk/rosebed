@@ -69,14 +69,21 @@ exits 0**; the script then plays everything again and has the last word.
   - The connecting screen draws no text for a null line; a port out of range shows Java's message.
   - Read, not played (the fake has its own order): for an unknown host **and** a port out of range Java says
     "Unknown host", because it looks the host up first; `NetClientHandler.init` checks the port first.
+- `fuzz-124` (2026-12-26) was the harness, not the port. `WorldRenderer.updateRenderer` passes the new tile entities
+  of a chunk through a `HashSet`, and `TileEntity` has no `hashCode`: the two halves of a moving piston are drawn in
+  an order that changes with each run of Java. `Boot` now makes it a `LinkedHashSet` there (the order found, which
+  is what rosebed does). `diff-game.sh` ran Java without the coverage agent, which changes the identity hashes,
+  so its dump showed no difference; it now runs as `game.sh` does. When the dump and the recording disagree,
+  suspect such an order. Sessions recorded before this may still hold the other order until recorded again.
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). On 2026-12-26 only
-   `fuzz-124` was recorded in `out/game`: frame 1124, a different `color3`. The others it lists had no script
-   there (`fuzz-6`, `server-f17` and more end in a panic of the player: `UnknownCommand`, `index out of bounds`,
-   so ask first whether `test/play` lacks a command or an argument).
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). `fuzz-124`, the only one
+   on 2026-12-26, is solved (see Done), but its recording in `out/game` is the old one: `compare-game.sh` calls it
+   DIFFERENT until the fuzzer takes the commit of `../oracle`, plays it again and closes it. If it is still open
+   there, look at `../oracle/diff-game.sh fuzz-124 1124`: when that prints nothing, wait for the fuzzer and go on
+   with item 2. Any other open finding comes first.
 2. **The gaps of `cover.py`**. Take the class at the top of `--next` that nobody has marked here as stuck.
    Sessions still lack: pistons that move, dispensers, doors with redstone, ice and snow, screenshots,
    texture packs, the sky dimension. In `NetClientHandler`: other players who sleep, swing or collect, note
