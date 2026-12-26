@@ -613,6 +613,94 @@ const Sound = struct {
     }
 };
 
+/// The connection of the client. What it reads is what the real server sent in a session of play-server.
+const Net = struct {
+    const Part = struct { tick: i32, bytes: []const u8 };
+    var folder: []const u8 = ".";
+    var recorded: []const Part = &.{};
+    // The screen whose connecting thread runs when the script says `net`.
+    var connecting: ?*mc.GuiConnecting = null;
+    var wire: ?*Wire = null;
+    var sent_bytes: usize = 0;
+    var sent_hash: i64 = 0;
+
+    const Wire = struct {
+        in: std.Io.Reader = .fixed(""),
+        sent: std.Io.Writer.Allocating = .init(gpa),
+        net: *mc.NetworkManager = undefined,
+        ended: bool = false,
+        quiet: bool = false,
+        since: i64,
+        next: usize = 0,
+    };
+
+    fn load(session: []const u8) !void {
+        const path = try std.fmt.allocPrint(gpa, "{s}/{s}.wire", .{ folder, session });
+        var in: std.Io.Reader = .fixed(try std.Io.Dir.cwd().readFileAlloc(real_io, path, gpa, .unlimited));
+        var parts: std.ArrayList(Part) = .empty;
+        while (in.bufferedLen() > 0) {
+            const tick = try in.takeInt(i32, .big);
+            const size = try in.takeInt(u32, .big);
+            try parts.append(gpa, .{ .tick = tick, .bytes = try in.take(size) });
+        }
+        recorded = parts.items;
+    }
+
+    fn launch(screen: *mc.GuiConnecting) anyerror!void {
+        connecting = screen;
+    }
+
+    // Nobody listens on port 1.
+    fn open(allocator: std.mem.Allocator, io: std.Io, minecraft: *Minecraft, host: []const u8, port: i32) anyerror!*mc.NetClientHandler {
+        const w = try gpa.create(Wire);
+        w.* = .{ .since = nanos };
+        // Before anything fails: the handler takes a random seed even then.
+        const handler: *mc.NetClientHandler = try .initStreams(allocator, io, minecraft, &w.in, &w.sent.writer);
+        if (std.mem.eql(u8, host, "nowhere")) return error.UnknownHostName;
+        if (std.math.cast(u16, port) == null) return error.IllegalArgument;
+        if (port == 1) return error.ConnectionRefused;
+        w.net = handler.net_manager;
+        // Nothing closes the connection two seconds after a goodbye.
+        w.net.close_thread = @as(std.Thread, undefined);
+        wire = w;
+        return handler;
+    }
+
+    /// What the connecting thread does, here and now.
+    fn connect() !void {
+        const screen = connecting orelse return;
+        connecting = null;
+        wire = null;
+        screen.run();
+        // Java's thread shows the failure itself; here the screen does, in its next update.
+        if (screen.failure != null) try screen.updateScreen();
+    }
+
+    /// What the writing thread does: notes what the client sent in this frame.
+    fn collect() !void {
+        const w = wire orelse return;
+        if (w.net.isRunning()) while (w.net.sendNetworkPacket()) {};
+        const sent = w.sent.written();
+        sent_bytes += sent.len;
+        for (sent) |b| sent_hash = sent_hash *% 31 +% @as(i8, @bitCast(b));
+        write("\n  sent ", .{});
+        for (sent) |b| write("{x:0>2}", .{b});
+        w.sent.clearRetainingCapacity();
+    }
+
+    /// What the reading thread does, with the packets that the server had sent by now.
+    fn receive() !void {
+        const w = wire orelse return;
+        const tick = @divTrunc(nanos - w.since, 50 * std.time.ns_per_ms);
+        var more: std.ArrayList(u8) = .empty;
+        defer more.deinit(gpa);
+        while (!w.quiet and w.next < recorded.len and recorded[w.next].tick <= tick) : (w.next += 1) try more.appendSlice(gpa, recorded[w.next].bytes);
+        w.in = .fixed(more.items);
+        while ((w.in.bufferedLen() > 0 or w.ended) and w.net.isRunning()) if (!w.net.readNetworkPacket()) break;
+        w.in = .fixed("");
+    }
+};
+
 fn chunks() !void {
     const world = game.the_world orelse return;
     const p = world.getIChunkProvider().?;
@@ -645,6 +733,7 @@ fn endOfFrame() void {
 }
 
 fn endOfFrameOrError() !void {
+    try Net.collect();
     trace.log.clearRetainingCapacity();
     if (game.the_world) |world| trace.worldState(world);
     var state: u64 = 0;
@@ -663,6 +752,7 @@ fn endOfFrameOrError() !void {
         try out.writeAll(trace.log.items[world_part..]);
         trace.log.items.len = world_part;
     }
+    if (Net.wire != null) try out.print(" sent {d}:{x}", .{ Net.sent_bytes, @as(u64, @bitCast(Net.sent_hash)) });
     try out.writeAll("\n");
     if (dump) |*d| {
         try out.print("{s}{s}\n", .{ trace.log.items, d.items });
@@ -679,6 +769,7 @@ fn endOfFrameOrError() !void {
     }
     if (left == 0) game.shutdown();
     nanos += @as(i64, step) * std.time.ns_per_ms;
+    try Net.receive();
     if (frame >= dump_from and frame <= dump_to) dump = .empty;
 }
 
@@ -691,7 +782,7 @@ fn press(gx: i32, gy: i32, button: i32) void {
     Input.pushMouse(button, false, 0);
 }
 
-const Command = enum { f, key, move, turn, btn, wheel, button, slot, active, resize, hash, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
+const Command = enum { f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
 
 fn command(words: []const u8) !void {
     var it = std.mem.splitScalar(u8, words, ' ');
@@ -744,6 +835,15 @@ fn command(words: []const u8) !void {
         .active => Input.active = n[1] != 0,
         .resize => game.mc_canvas.?.* = .{ .width = n[1], .height = n[2] },
         .hash => try chunks(),
+        // The recording to hear, the connecting thread's turn, a server that says no more, and one that is gone.
+        .wire => try Net.load(name),
+        .net => try Net.connect(),
+        .quiet => if (Net.wire) |w| {
+            w.quiet = true;
+        },
+        .hangup => if (Net.wire) |w| {
+            w.ended = true;
+        },
         // Escape, but only if a screen is open.
         .close => if (game.current_screen != null) {
             try Input.keys.append(gpa, .{ .key = 1, .character = 27, .down = true });
@@ -864,6 +964,9 @@ pub fn main(init: std.process.Init) !void {
     Minecraft.lwjgl.displayDestroy = destroyed;
     Minecraft.ThreadDownloadResources.install = Sound.install;
     mc.SoundManager.createSoundSystem = Sound.create;
+    Net.folder = std.Io.Dir.path.dirname(args[1]) orelse ".";
+    mc.GuiConnecting.launch = Net.launch;
+    mc.GuiConnecting.connect = Net.open;
     game = try Minecraft.main(gpa, io, &.{"Player"});
     game.display_unexpected_throwable = crashed;
     game.run();

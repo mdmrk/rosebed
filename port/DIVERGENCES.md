@@ -53,8 +53,6 @@ difference on purpose, and say why and where it lives.
   `setTrafficClass(24)` is not set. The 30 s read timeout is checked by the writer thread.
   `NetworkMasterThread` has no counterpart: shutting the socket down ends both threads, which
   Java would stop after 5 s.
-- `Packet15Place` (packets-0) holds a copy of the `ItemStack`. Java holds the player's instance, so
-  a change made before the writer thread serialises the packet can reach the wire there.
 - `Packet51MapChunk` (packets-2): the server compresses with `std.compress.flate`, whose bytes (and
   so `chunkSize`) differ from Java's `Deflater`. When a small region does not fit its buffer, both
   cut the stream off, but not necessarily after the same bytes of the region. In what a client

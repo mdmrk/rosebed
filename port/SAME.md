@@ -35,6 +35,7 @@ exits 0**; the script then plays everything again and has the last word.
   Rare or laborious is not impossible.
 - New sessions get new names. Keep the ones there are: deleting or recording fewer loses coverage.
 - First measure, 2026-12-26: 25321 outcomes; 60.8% by whole games, 25.9% only by fixtures, 3360 gaps (13.3%).
+  Later that day, with the fuzzer's sessions and multi-1 to 18: 79.6%, 12.5%, 1999 gaps (7.9%).
 - Fixtures that use the clock or an unseeded random (Timer, Particles, WorldClient, PistonBlockTextures) do not
   come out the same twice and do not count. Do not record them again: add a repeatable generator beside them.
 - One class, or a few small ones of a kind, per session of Claude. Note here what was learnt, not each branch.
@@ -56,20 +57,31 @@ exits 0**; the script then plays everything again and has the last word.
   - Packet 24 keeps the live `DataWatcher` (`DataWatcher.Live`): a sheep is coloured after it is made.
     Packet 40 still holds a copy (`DIVERGENCES.md`); no session has shown a difference.
   - Packet 131 had item id 0 instead of 358, and the client compared with 0 too. The server half is proved by
-    server-4; the client half by nothing yet (item 1).
+    server-4, the client half by multi-4.
   - A click on a slot the window lacks panicked the server; Java kicks the player.
+- Multiplayer client (2026-12-26): multi-1 to 18 the same, in what they draw, sound, do and send. `multi-<n>` joins
+  the whole client to what `server-<(n-1)%12+1>` sent its first player (`out/game/<session>.wire`: tick, length,
+  bytes); `game.sh` records the server first if its `.wire` is missing. The server is deaf: it repeats its
+  recording whatever the client sends. Script commands: `wire`, `net` (the connecting thread runs), `quiet`, `hangup`.
+  Found with them:
+  - Packet 15 is written after the block is placed, with the stack as it is by then (one fewer): it needs the
+    player's own stack (`Packet15Place.held`), not a copy. The client never frees a player's stack, so it is safe.
+  - The connecting screen draws no text for a null line; a port out of range shows Java's message.
+  - Read, not played (the fake has its own order): for an unknown host **and** a port out of range Java says
+    "Unknown host", because it looks the host up first; `NetClientHandler.init` checks the port first.
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **Multiplayer client**. `Serve` writes what the server sent to the first player to
-   A session cut short on 2026-12-26 left work on this, unchecked: `git diff 6e03b7f^ 6e03b7f` here and
-   `git -C ../oracle diff 8f71d9f^ 8f71d9f`. It recorded `multi-1` to `multi-12` (out/game) with that harness. Take what is right.
-   `out/game/<session>.wire` (tick, length, bytes). Feed it to the whole client in both games
-   (a connection without a socket, as in `Serve` and `test/play/server.zig`) and compare as `game.sh` does.
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). On 2026-12-26 only
+   `fuzz-124` was recorded in `out/game`: frame 1124, a different `color3`. The others it lists had no script
+   there (`fuzz-6`, `server-f17` and more end in a panic of the player: `UnknownCommand`, `index out of bounds`,
+   so ask first whether `test/play` lacks a command or an argument).
 2. **The gaps of `cover.py`**. Take the class at the top of `--next` that nobody has marked here as stuck.
    Sessions still lack: pistons that move, dispensers, doors with redstone, ice and snow, screenshots,
-   texture packs, the sky dimension.
+   texture packs, the sky dimension. In `NetClientHandler`: other players who sleep, swing or collect, note
+   blocks, a handshake that asks for the session check, packets about entities the client does not know. A
+   `server-*` session whose first player sees those, and a `multi-*` that hears it, would reach most.
 3. **Server log**: Java prints `2026-12-25 21:03:58 [INFO] …` and appends it to `server.log`; `src/app/server.zig`
    prints `[INFO] …`, writes no file, and does not set the loggers of `NetServerHandler`,
    `NetLoginHandler`, `ServerConfigurationManager` and the other classes. Then take the `server.log` line out of

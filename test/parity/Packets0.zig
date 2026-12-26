@@ -72,7 +72,8 @@ fn dump(w: *std.Io.Writer, value: anytype) !void {
     inline for (info.field_names, info.field_types) |name, F| {
         if (comptime std.mem.eql(u8, name, "base")) {
             if (F != Packet) try dump(w, &value.base);
-        } else {
+            // Packet15Place.held: Java's one field is `item_stack` here.
+        } else if (F != ?*const ItemStack) {
             const v = @field(value, name);
             if (F == f32) {
                 try w.print("{d}", .{@as(i32, @bitCast(v))});

@@ -15,6 +15,8 @@ y_position: i32 = 0,
 z_position: i32 = 0,
 direction: i32 = 0,
 item_stack: ?ItemStack = null,
+// The player's own stack: placing the block takes one from it before this packet is written.
+held: ?*const ItemStack = null,
 
 /// java: Packet15Place.<init>()V
 pub fn init(gpa: std.mem.Allocator) !*Packet15Place {
@@ -48,7 +50,7 @@ pub fn writePacketData(self: *Packet15Place, w: *std.Io.Writer) !void {
     try Packet.stream.write(w, self.y_position);
     try w.writeInt(i32, self.z_position, .big);
     try Packet.stream.write(w, self.direction);
-    if (self.item_stack) |stack| {
+    if (if (self.held) |held| held.* else self.item_stack) |stack| {
         try Packet.stream.writeShort(w, stack.item_id);
         try Packet.stream.write(w, stack.stack_size);
         try Packet.stream.writeShort(w, stack.getItemDamage());

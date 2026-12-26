@@ -184,22 +184,25 @@ fn syncCurrentPlayItem(self: *PlayerControllerMP) void {
     }
 }
 
-// The packet is serialized later: it takes the stack as it is when queued.
-fn currentStack(player: *EntityPlayer) ?ItemStack {
-    return if (player.inventory.getCurrentItem()) |stack| stack.* else null;
+// The packet is serialized later, with the stack as it is by then.
+fn sendPlace(self: *PlayerControllerMP, player: *EntityPlayer, x: i32, y: i32, z: i32, face: i32) void {
+    const held = player.inventory.getCurrentItem();
+    const packet = Packet15Place.initPlace(self.net_client_handler.gpa, x, y, z, face, if (held) |stack| stack.* else null) catch @panic("OOM");
+    packet.held = held;
+    self.net_client_handler.addToSendQueue(&packet.base);
 }
 
 /// java: PlayerControllerMP.sendPlaceBlock(LEntityPlayer;LWorld;LItemStack;IIII)Z
 pub fn sendPlaceBlock(self: *PlayerControllerMP, player: *EntityPlayer, world: *World, stack: ?*ItemStack, x: i32, y: i32, z: i32, face: i32) bool {
     self.syncCurrentPlayItem();
-    self.send(Packet15Place.initPlace(self.net_client_handler.gpa, x, y, z, face, currentStack(player)));
+    self.sendPlace(player, x, y, z, face);
     return oop.super(PlayerControllerMP, "sendPlaceBlock", self, .{ player, world, stack, x, y, z, face });
 }
 
 /// java: PlayerControllerMP.sendUseItem(LEntityPlayer;LWorld;LItemStack;)Z
 pub fn sendUseItem(self: *PlayerControllerMP, player: *EntityPlayer, world: *World, stack: *ItemStack) bool {
     self.syncCurrentPlayItem();
-    self.send(Packet15Place.initPlace(self.net_client_handler.gpa, -1, -1, -1, 255, currentStack(player)));
+    self.sendPlace(player, -1, -1, -1, 255);
     return oop.super(PlayerControllerMP, "sendUseItem", self, .{ player, world, stack });
 }
 

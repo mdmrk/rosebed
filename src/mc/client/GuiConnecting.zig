@@ -19,6 +19,12 @@ pub const Base = GuiScreen;
 
 // ThreadConnectToServer. A test starts no thread.
 pub var launch: *const fn (*GuiConnecting) anyerror!void = startThread;
+// The handler of a new connection. A test opens no socket.
+pub var connect: *const fn (std.mem.Allocator, std.Io, *Minecraft, []const u8, i32) anyerror!*NetClientHandler = openSocket;
+
+fn openSocket(gpa: std.mem.Allocator, io: std.Io, mc: *Minecraft, host: []const u8, port: i32) anyerror!*NetClientHandler {
+    return NetClientHandler.init(gpa, io, mc, host, port);
+}
 
 base: GuiScreen,
 button: GuiButton = undefined,
@@ -59,7 +65,8 @@ fn startThread(self: *GuiConnecting) anyerror!void {
     thread.detach();
 }
 
-fn run(self: *GuiConnecting) void {
+/// The body of the connecting thread.
+pub fn run(self: *GuiConnecting) void {
     defer self.finished.store(true, .release);
     self.connectAndGreet() catch |err| {
         self.failure = err;
@@ -68,15 +75,16 @@ fn run(self: *GuiConnecting) void {
 
 fn connectAndGreet(self: *GuiConnecting) !void {
     const mc = self.base.mc;
-    const handler = setNetClientHandler(self, try NetClientHandler.init(mc.gpa, mc.io, mc, self.host, self.port));
+    const handler = setNetClientHandler(self, try connect(mc.gpa, mc.io, mc, self.host, self.port));
     if (isCancelled(self)) return;
     const packet = try Packet2Handshake.initUsername(mc.gpa, mc.session.?.username);
     handler.addToSendQueue(&packet.base);
 }
 
 // What the thread's catch blocks pass to "disconnect.genericReason".
-pub fn failureReason(gpa: std.mem.Allocator, err: anyerror, host: []const u8) std.mem.Allocator.Error![]u8 {
+pub fn failureReason(gpa: std.mem.Allocator, err: anyerror, host: []const u8, port: i32) std.mem.Allocator.Error![]u8 {
     return switch (err) {
+        error.IllegalArgument => std.fmt.allocPrint(gpa, "java.lang.IllegalArgumentException: port out of range:{d}", .{port}),
         error.UnknownHostName => std.fmt.allocPrint(gpa, "Unknown host '{s}'", .{host}),
         error.ConnectionRefused => gpa.dupe(u8, "Connection refused (Connection refused)"),
         error.Timeout => gpa.dupe(u8, "Connection timed out (Connection timed out)"),
@@ -100,7 +108,7 @@ pub fn updateScreen(self: *GuiConnecting) anyerror!void {
 
 fn showFailure(self: *GuiConnecting, err: anyerror) !void {
     const mc = self.base.mc;
-    const reason = try failureReason(mc.gpa, err, self.host);
+    const reason = try failureReason(mc.gpa, err, self.host, self.port);
     defer mc.gpa.free(reason);
     const screen = try GuiConnectFailed.init(mc.gpa, "connect.failed", "disconnect.genericReason", &.{.{ .string = reason }});
     if (mc.connect_failed) |*old| old.deinit(mc.gpa);
@@ -140,7 +148,8 @@ pub fn drawScreen(self: *GuiConnecting, var1: i32, var2: i32, var3: f32) anyerro
     const font = self.base.font_renderer;
     if (getNetClientHandler(self)) |handler| {
         self.base.base.drawCenteredString(font, var4.translateKey("connect.authorizing"), x, y -% 50, 16777215);
-        self.base.base.drawCenteredString(font, handler.field_1209_a orelse "", x, y -% 10, 16777215);
+        // The font draws nothing for null, which is not what it does for "".
+        if (handler.field_1209_a) |text| self.base.base.drawCenteredString(font, text, x, y -% 10, 16777215);
     } else {
         self.base.base.drawCenteredString(font, var4.translateKey("connect.connecting"), x, y -% 50, 16777215);
         self.base.base.drawCenteredString(font, "", x, y -% 10, 16777215);
