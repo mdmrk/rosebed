@@ -77,6 +77,17 @@ test "vertices are packed as in b1.7.3" {
             upload = &.{};
             t.addVertexWithUV(r.arg(f64, 0), r.arg(f64, 1), r.arg(f64, 2), r.arg(f64, 3), r.arg(f64, 4));
             try checkUpload(&expected_upload, r.ret(bool, 0));
+        } else if (r.is("refused")) {
+            // Java throws an exception that nothing catches; the port panics with its text.
+            const what = r.arg([]const u8, 0);
+            const call: OutOfOrder = if (std.mem.eql(u8, what, "draw")) .draw else .{ .start = r.arg(i32, 1) };
+            var buffer: [256]u8 = undefined;
+            try expectSaid(&t, call, try std.fmt.bufPrint(&buffer, "panic: {s}\n", .{r.ret([]const u8, 0)}));
+        } else if (r.is("complain")) {
+            const normal: [3]f32 = .{ r.arg(f32, 0), r.arg(f32, 1), r.arg(f32, 2) };
+            var buffer: [256]u8 = undefined;
+            try expectSaid(&t, .{ .normal = normal }, try std.fmt.bufPrint(&buffer, "{s}\n", .{r.ret([]const u8, 0)}));
+            t.setNormal(normal[0], normal[1], normal[2]);
         } else if (r.is("state")) {
             try r.expect(i32, 0, t.raw_buffer_index);
             try r.expect(i32, 1, t.vertex_count);
@@ -97,6 +108,55 @@ test "vertices are packed as in b1.7.3" {
         } else try cov.skip(gpa, &rec);
     }
     try cov.finish();
+}
+
+const OutOfOrder = union(enum) {
+    draw,
+    start: i32,
+    normal: [3]f32,
+};
+
+/// Makes the call in a process of its own, since it may panic, and looks for `text` in what that prints.
+fn expectSaid(t: *Tessellator, call: OutOfOrder, text: []const u8) !void {
+    if (@import("builtin").os.tag != .linux) return;
+    const linux = std.os.linux;
+    var ends: [2]linux.fd_t = undefined;
+    try std.testing.expectEqual(0, linux.pipe(&ends));
+    const pid: linux.pid_t = @bitCast(@as(u32, @truncate(linux.fork())));
+    if (pid == 0) {
+        // No core dump of a panic that is expected.
+        _ = linux.prctl(@backingInt(linux.PR.SET_DUMPABLE), 0, 0, 0, 0);
+        _ = linux.dup2(ends[1], 2);
+        _ = linux.close(ends[0]);
+        _ = linux.close(ends[1]);
+        std.testing.log_level = .debug;
+        switch (call) {
+            .draw => t.draw(),
+            .start => |mode| t.startDrawing(mode),
+            .normal => |n| t.setNormal(n[0], n[1], n[2]),
+        }
+        linux.exit_group(0);
+    }
+    _ = linux.close(ends[1]);
+    try std.testing.expect(pid > 0);
+
+    var said: [8192]u8 = undefined;
+    var len: usize = 0;
+    const found = while (len < said.len) {
+        const n: isize = @bitCast(linux.read(ends[0], said[len..].ptr, said.len - len));
+        if (n <= 0) break false;
+        len += @intCast(n);
+        if (std.mem.indexOf(u8, said[0..len], text) != null) break true;
+    } else false;
+    // The stack trace that follows a panic is slow, and nobody reads it.
+    _ = linux.kill(pid, .KILL);
+    _ = linux.close(ends[0]);
+    var status: i32 = 0;
+    _ = linux.waitpid(pid, &status, 0);
+    if (!found) {
+        std.debug.print("expected \"{s}\", but it said \"{s}\"\n", .{ text, said[0..len] });
+        return error.TestUnexpectedResult;
+    }
 }
 
 fn checkUpload(expected: *?fixture.Record, flushed: bool) !void {

@@ -332,7 +332,7 @@ pub fn disableColor(self: *Tessellator) void {
 /// java: Tessellator.setNormal(FFF)V
 pub fn setNormal(self: *Tessellator, x: f32, y: f32, z: f32) void {
     if (!self.is_drawing) {
-        std.debug.print("But..\n", .{});
+        std.log.scoped(.stdout).info("But..", .{});
     }
 
     self.has_normals = true;

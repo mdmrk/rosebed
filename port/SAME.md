@@ -304,6 +304,16 @@ exits 0**; the script then plays everything again and has the last word.
     first row of the options to an exact place (`button` only presses the middle).
   - The fixture `SoundManager` has two new records at the end: no options at all, which no game does.
   - `session.py` takes an unknown kind for the seed of a plain world and says nothing: a new kind that is misspelt comes out "the same".
+- `Tessellator` (2026-12-27): from 15 gaps to 0. No difference in what it draws was found. New records at the end of its fixture: calls out
+  of order (`draw` and `startDrawing` that throw, also after a flush by itself, and `setNormal` outside a drawing).
+  - "But.." went straight to stderr; it has the scope `.stdout` now, so a session with `print` would compare it. Nothing in the
+    sessions prints it. `std.debug.print` still stands for `System.out` or a stack trace in `TexturePackCustom`,
+    `TexturePackList`, `EntityMinecart`, `Item`, `NetServerHandler`, `MetadataChunkBlock`, `PlayerInstance`, `RegionFile` and `World`:
+    give each its scope when its turn comes.
+  - An exception that Java never catches is a panic here. `expectSaid` in `test/parity/Tessellator.zig` makes the call in a process of its own
+    and looks for the text of the panic (only on Linux): reuse it for other gaps of this kind. Two wrong conditions put in on purpose were noticed.
+  - 12 lines went to `cover-except.tsv`: vertex buffers and quads left whole, behind two private statics that nothing sets, and a big
+    endian machine. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -311,8 +321,8 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 652 (2.6%) in 223 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `Tessellator` (15), `ServerConfigurationManager` (13), `EntitySnowShovelFX` (12), `GuiMainMenu` (12), `TexturePackCustom` (12), `NetServerHandler` (12).
+2. **The gaps of `cover.py`**: 637 (2.5%) in 222 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `ServerConfigurationManager` (13), `EntitySnowShovelFX` (12), `GuiMainMenu` (12), `TexturePackCustom` (12), `NetServerHandler` (12).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.
