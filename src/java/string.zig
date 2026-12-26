@@ -46,6 +46,40 @@ pub fn length(s: []const u8) i32 {
     return n;
 }
 
+// Character.toLowerCase for ASCII, Latin-1 and the Kelvin sign (port/DIVERGENCES.md).
+pub fn lowerChar(c: u21) u21 {
+    return switch (c) {
+        'A'...'Z', 0xc0...0xd6, 0xd8...0xde => c + 32,
+        0x212a => 'k',
+        else => c,
+    };
+}
+
+pub fn toLowerCase(arena: std.mem.Allocator, s: []const u8) std.mem.Allocator.Error![]const u8 {
+    var out: std.ArrayList(u8) = .empty;
+    var it: Utf16Iterator = .{ .bytes = s };
+    var i: usize = 0;
+    while (i < s.len) {
+        const start = i;
+        _ = it.next();
+        if (it.pending_low != null) _ = it.next();
+        i = it.i;
+        const cp = std.unicode.wtf8Decode(s[start..i]) catch {
+            try out.appendSlice(arena, s[start..i]);
+            continue;
+        };
+        // The one char whose lower case is two chars.
+        if (cp == 0x130) {
+            try out.appendSlice(arena, "i\u{307}");
+            continue;
+        }
+        var buf: [4]u8 = undefined;
+        const n = std.unicode.wtf8Encode(lowerChar(cp), &buf) catch unreachable;
+        try out.appendSlice(arena, buf[0..n]);
+    }
+    return out.items;
+}
+
 pub const WriteUtfError = std.Io.Writer.Error || error{UTFDataFormat};
 pub const ReadUtfError = std.mem.Allocator.Error || std.Io.Reader.Error || error{UTFDataFormat};
 

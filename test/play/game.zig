@@ -51,12 +51,7 @@ fn sleep(_: ?*anyopaque, timeout: std.Io.Timeout) std.Io.Cancelable!void {
         return error.Canceled;
     }
     switch (timeout) {
-        // The statistics wait 100 ms at a time for their thread, which has no part in the clock.
-        .duration => |d| if (d.raw.nanoseconds == 100 * std.time.ns_per_ms)
-            real_io.sleep(.fromMilliseconds(1), .awake) catch {}
-        else {
-            nanos += @intCast(d.raw.nanoseconds);
-        },
+        .duration => |d| nanos += @intCast(d.raw.nanoseconds),
         else => {},
     }
 }
@@ -828,12 +823,13 @@ const Printed = struct {
     var text: std.ArrayList(u8) = .empty;
 
     fn log(comptime level: std.log.Level, comptime scope: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
-        if (on) text.print(gpa, format ++ "\n", args) catch @panic("OOM");
+        // Java prints its stack traces elsewhere.
+        if (scope != .stack_trace) text.print(gpa, format ++ "\n", args) catch @panic("OOM");
         std.log.defaultLog(level, scope, format, args);
     }
 
     fn take() !void {
-        try out.writeAll(text.items);
+        if (on) try out.writeAll(text.items);
         text.clearRetainingCapacity();
     }
 };
@@ -858,6 +854,23 @@ const Failure = struct {
     }
 };
 
+/// The threads of the statistics: they run at once, or wait until the script lets them go.
+const Stats = struct {
+    const Held = struct { syncher: *mc.StatsSyncher, work: mc.StatsSyncher.Work };
+    var holding = false;
+    var held: std.ArrayList(Held) = .empty;
+
+    fn launch(syncher: *mc.StatsSyncher, work: mc.StatsSyncher.Work) anyerror!void {
+        if (holding) try held.append(gpa, .{ .syncher = syncher, .work = work }) else work.run(syncher);
+    }
+
+    fn release() void {
+        holding = false;
+        for (held.items) |h| h.work.run(h.syncher);
+        held.clearRetainingCapacity();
+    }
+};
+
 /// How the game starts: the lines `boot ...` that follow `start`.
 const Boot = struct {
     // The end says what was drawn too.
@@ -869,7 +882,7 @@ const Boot = struct {
     }
 
     fn make(io: std.Io, folder: []const u8) !*Minecraft {
-        const Option = enum { nocanvas, fullscreen, applet, mode, server, nodisplay, interrupt, nocontroller, nosound, noresources, painted, home, appdata, main, thread, file };
+        const Option = enum { nocanvas, fullscreen, applet, mode, server, nodisplay, interrupt, nocontroller, nosound, noresources, painted, home, appdata, main, thread, file, print, hold };
         var canvas = true;
         var fullscreen = false;
         var applet: ?*Minecraft.MinecraftApplet = null;
@@ -912,6 +925,8 @@ const Boot = struct {
                 .main => made = try Minecraft.main(gpa, io, w[2..count]),
                 .thread => made = try Minecraft.startMainThread(gpa, io, word(w[2]), word(w[3]), word(w[4])),
                 .file => try file(w[2], w[3]),
+                .print => Printed.on = true,
+                .hold => Stats.holding = true,
             }
         }
         if (made) |g| return g;
@@ -943,7 +958,7 @@ fn file(name: []const u8, digits: []const u8) !void {
     try cwd.writeFile(real_io, .{ .sub_path = path, .data = try hex(digits) });
 }
 
-const Command = enum { inactive, cross, interrupt, nofullscreen, mode, glerror, fail, print, firstframe, queue, file, hear, f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
+const Command = enum { inactive, cross, interrupt, nofullscreen, mode, glerror, fail, print, firstframe, queue, file, hold, hear, f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
 
 fn command(words: []const u8) !void {
     var it = std.mem.splitScalar(u8, words, ' ');
@@ -1009,6 +1024,10 @@ fn command(words: []const u8) !void {
         .firstframe => game.prev_frame_time = -1,
         .queue => try out.print("queue {}\n", .{game.getSendQueue() != null}),
         .file => try file(name, second),
+        // The threads of the statistics wait, or do what they had waiting.
+        .hold => if (n[1] != 0) {
+            Stats.holding = true;
+        } else Stats.release(),
         // What a server sends at a tick of the connection.
         .hear => {
             var parts: std.ArrayList(Net.Part) = .empty;
@@ -1155,6 +1174,7 @@ pub fn main(init: std.process.Init) !void {
     mc.SoundManager.createSoundSystem = Sound.create;
     Net.folder = std.Io.Dir.path.dirname(args[1]) orelse ".";
     mc.GuiConnecting.launch = Net.launch;
+    mc.StatsSyncher.launch = Stats.launch;
     mc.GuiConnecting.connect = Net.open;
     game_folder = args[2];
     game = try Boot.make(io, args[2]);

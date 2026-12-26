@@ -1,11 +1,40 @@
 const std = @import("std");
 
+const java = @import("java");
+
 const Session = @import("../client/Session.zig");
 const StatFileWriter = @import("StatFileWriter.zig");
 
 const StatsSyncher = @This();
 
 const Map = StatFileWriter.Map;
+
+/// Java's Errors, which its `catch (Exception)` lets through.
+pub const Error = error{ StackOverflow, OutOfMemory };
+
+// What Java prints with printStackTrace, which is not among the lines of the game.
+const log = std.log.scoped(.stack_trace);
+
+/// What the two threads do: ThreadStatSyncherReceive, and ThreadStatSyncherSend with its own map.
+pub const Work = union(enum) {
+    receive,
+    send: Map,
+
+    pub fn run(work: Work, self: *StatsSyncher) void {
+        switch (work) {
+            .receive => self.receive(),
+            .send => |map| self.send(map),
+        }
+    }
+};
+
+// Starts one of them. A test starts no thread.
+pub var launch: *const fn (*StatsSyncher, Work) anyerror!void = startThread;
+
+fn startThread(self: *StatsSyncher, work: Work) anyerror!void {
+    self.join();
+    self.thread = try std.Thread.spawn(.{}, Work.run, .{ work, self });
+}
 
 gpa: std.mem.Allocator,
 io: std.Io,
@@ -35,7 +64,7 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, session: *const Session, writer:
     const arena = paths.allocator();
 
     const name = session.username;
-    const lower = try std.ascii.allocLowerString(arena, name);
+    const lower = try java.string.toLowerCase(arena, name);
     const suffixes = [_][]const u8{ "_unsent.dat", ".dat", "_unsent.old", ".old", "_unsent.tmp", ".tmp" };
     var files: [suffixes.len][]const u8 = undefined;
     for (&files, suffixes) |*file, suffix| {
@@ -65,7 +94,7 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, session: *const Session, writer:
     self.paths = paths;
 
     if (self.exists(self.field_27434_e)) {
-        var unsent = self.func_27415_a(self.field_27434_e, self.field_27432_g, self.field_27430_i);
+        var unsent = try self.func_27415_a(self.field_27434_e, self.field_27432_g, self.field_27430_i);
         defer if (unsent) |*m| m.deinit(gpa);
         try writer.func_27179_a(if (unsent) |*m| m else null);
     }
@@ -112,15 +141,18 @@ fn func_28214_a(self: *StatsSyncher, dir: []const u8, name: []const u8, to: []co
 }
 
 /// java: StatsSyncher.func_27415_a(Ljava/io/File;Ljava/io/File;Ljava/io/File;)Ljava/util/Map;
-fn func_27415_a(self: *StatsSyncher, current: []const u8, tmp: []const u8, old: []const u8) ?Map {
+pub fn func_27415_a(self: *StatsSyncher, current: []const u8, tmp: []const u8, old: []const u8) Error!?Map {
     return if (self.exists(current)) self.func_27408_a(current) else if (self.exists(old)) self.func_27408_a(old) else if (self.exists(tmp)) self.func_27408_a(tmp) else null;
 }
 
 /// java: StatsSyncher.func_27408_a(Ljava/io/File;)Ljava/util/Map;
-fn func_27408_a(self: *StatsSyncher, path: []const u8) ?Map {
-    return self.read(path) catch |e| {
-        std.log.warn("{s}: {t}", .{ path, e });
-        return null;
+fn func_27408_a(self: *StatsSyncher, path: []const u8) Error!?Map {
+    return self.read(path) catch |e| switch (e) {
+        error.StackOverflow, error.OutOfMemory => |fatal| return fatal,
+        else => {
+            log.warn("{s}: {t}", .{ path, e });
+            return null;
+        },
     };
 }
 
@@ -151,19 +183,22 @@ fn func_27410_a(self: *StatsSyncher, map: *Map, current: []const u8, tmp: []cons
 /// java: StatsSyncher.func_27418_a()V
 pub fn func_27418_a(self: *StatsSyncher) !void {
     if (self.field_27438_a.load(.acquire)) return error.StatsSyncherBusy;
-    self.join();
     self.field_27427_l = 100;
     self.field_27438_a.store(true, .release);
-    self.thread = try std.Thread.spawn(.{}, receive, .{self});
+    try launch(self, .receive);
 }
 
 // ThreadStatSyncherReceive.run
 fn receive(self: *StatsSyncher) void {
     defer _ = func_27416_a(self, false);
     if (func_27422_a(self)) |map| {
-        func_27412_a(self, map, func_27423_b(self), func_27411_c(self), func_27413_d(self)) catch |e| std.log.warn("stats: {t}", .{e});
+        func_27412_a(self, map, func_27423_b(self), func_27411_c(self), func_27413_d(self)) catch |e| log.warn("stats: {t}", .{e});
     } else if (self.exists(func_27423_b(self))) {
-        var found = func_27409_a(self, func_27423_b(self), func_27411_c(self), func_27413_d(self)) orelse return;
+        const read_back = func_27409_a(self, func_27423_b(self), func_27411_c(self), func_27413_d(self)) catch |e| {
+            log.warn("stats: {t}", .{e});
+            return;
+        };
+        var found = read_back orelse return;
         const map = self.gpa.create(Map) catch {
             found.deinit(self.gpa);
             return;
@@ -179,10 +214,9 @@ pub fn func_27424_a(self: *StatsSyncher, map: Map) !void {
     var owned = map;
     errdefer owned.deinit(self.gpa);
     if (self.field_27438_a.load(.acquire)) return error.StatsSyncherBusy;
-    self.join();
     self.field_27427_l = 100;
     self.field_27438_a.store(true, .release);
-    self.thread = std.Thread.spawn(.{}, send, .{ self, owned }) catch |e| {
+    launch(self, .{ .send = owned }) catch |e| {
         self.field_27438_a.store(false, .release);
         return e;
     };
@@ -193,7 +227,7 @@ fn send(self: *StatsSyncher, map: Map) void {
     var owned = map;
     defer _ = func_27416_a(self, false);
     defer owned.deinit(self.gpa);
-    func_27412_a(self, &owned, func_27414_e(self), func_27417_f(self), func_27419_g(self)) catch |e| std.log.warn("stats: {t}", .{e});
+    func_27412_a(self, &owned, func_27414_e(self), func_27417_f(self), func_27419_g(self)) catch |e| log.warn("stats: {t}", .{e});
 }
 
 /// java: StatsSyncher.syncStatsFileWithMap(Ljava/util/Map;)V
@@ -207,7 +241,7 @@ pub fn syncStatsFileWithMap(self: *StatsSyncher, map: *Map) void {
 
     self.field_27438_a.store(true, .release);
     defer self.field_27438_a.store(false, .release);
-    self.func_27410_a(map, self.field_27434_e, self.field_27432_g, self.field_27430_i) catch |e| std.log.warn("stats: {t}", .{e});
+    self.func_27410_a(map, self.field_27434_e, self.field_27432_g, self.field_27430_i) catch |e| log.warn("stats: {t}", .{e});
 }
 
 /// java: StatsSyncher.func_27420_b()Z
@@ -262,7 +296,7 @@ fn func_27421_a(self: *StatsSyncher, map: *Map) *Map {
 }
 
 /// java: StatsSyncher.func_27409_a(LStatsSyncher;Ljava/io/File;Ljava/io/File;Ljava/io/File;)Ljava/util/Map;
-fn func_27409_a(self: *StatsSyncher, current: []const u8, tmp: []const u8, old: []const u8) ?Map {
+fn func_27409_a(self: *StatsSyncher, current: []const u8, tmp: []const u8, old: []const u8) Error!?Map {
     return self.func_27415_a(current, tmp, old);
 }
 

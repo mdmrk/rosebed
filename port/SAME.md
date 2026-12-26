@@ -116,18 +116,30 @@ exits 0**; the script then plays everything again and has the last word.
   settings that `renderBlockByRenderType` never gives them. The records there were did not change: new ones go at the
   end, with a `Random` of their own. A wrong comparison put in the door on purpose was noticed by them.
   - 11 lines went to `cover-except.tsv` (the bed's bounds, constant locals). **A second session has yet to review them** too.
+- `StatsSyncher` and `StatFileWriter` (2026-12-26): from 56 gaps to 0. New sessions `statfile-1` to `17`, all the same, where
+  each number is a case: the files of the statistics under their old names, broken, badly signed, with folders in their
+  place, or with a thread that takes its time. Found with them:
+  - "16 achievements", which Java prints when it starts, was a debug line that no release build prints.
+  - From reading, fixed before it was played: a name such as `Émile` kept its capital in the names of the files. `toLowerCase`
+    moved from `ConsoleCommandHandler` to `java.string` for it.
+  - From reading too: a file nested too deep overflows Java's stack. That ends the thread that reads the file of the server, or
+    the game while it starts, with no crash screen (`statfile-16`, `17`). Here it is an error past 1000 levels (`DIVERGENCES.md`).
+  - The harness runs the threads of the statistics itself now, at once as Java's side does (`StatsSyncher.launch`), so their
+    waits of 100 ms count in the clock of both. Script commands: `hold 1` keeps those threads waiting, `hold 0` lets them run; at the
+    start, `boot hold`, and `boot print` to compare what the game prints from its first line.
+  - The stack traces of Java are not compared: what stands for them in the port logs with the scope `.stack_trace`
+    (only `StatsSyncher` so far; do the same where a session with `print` meets another).
+  - The fixture `StatsSyncher` has the order in which `.dat`, `.old` and `.tmp` are read, for when one goes between two looks.
+  - 12 lines went to `cover-except.tsv`. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
-2. **The gaps of `cover.py`**: 1252 (4.9%) in 256 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `StatsSyncher` (46), `MinecraftServer` (41), `RenderGlobal` (38), `Entity` (34).
+2. **The gaps of `cover.py`**: 1191 (4.7%) in 253 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `MinecraftServer` (41), `RenderGlobal` (38), `Entity` (34), `BlockPistonBase` (26).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
-   - `StatsSyncher`: most gaps are in how it reads its files (`func_27415_a`, `func_27408_a`: the file, its `_old` and
-     its `_tmp`, missing or broken) and in what fails when it writes them. See first whether `file` in a script
-     (bytes in the folder of the game, before the start) reaches the reading; the rest wants a fixture.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
      Its generator shares `FakeWorld` with the Sky's: set `odd`, and give it a twin in `fixtures/server`.

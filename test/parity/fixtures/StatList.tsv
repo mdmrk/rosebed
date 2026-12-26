@@ -2868,3 +2868,5 @@ describe	i:0	=>	s:Press 'NONE' to open your inventory.
 describe	i:57	=>	s:Press 'SPACE' to open your inventory.
 describe	i:200	=>	s:Press 'UP' to open your inventory.
 describe	i:255	=>	s:Press 'null' to open your inventory.
+noSession	s:Player	ai:1000,5,5242880,1	=>	s:{\n  "stats-change":[\n    {"1000":5},\n    {"5242880":1}\n  ],\n  "checksum":"3e1d54aa53bb10c57b5f62fc76c35468"\n}
+noSession	s:-	ai:1000,5,5242880,1	=>	s:{\n  "stats-change":[\n    {"1000":5},\n    {"5242880":1}\n  ],\n  "checksum":"3e1d54aa53bb10c57b5f62fc76c35468"\n}

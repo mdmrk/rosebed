@@ -22,7 +22,7 @@ const StatContext = struct {
 
 pub const Map = java.HashMap(*StatBase, i32, StatContext);
 
-pub const ReadError = error{ BadStats, OutOfMemory };
+pub const ReadError = error{ BadStats, StackOverflow, OutOfMemory };
 
 gpa: std.mem.Allocator,
 field_25102_a: Map = .empty,
@@ -158,12 +158,30 @@ fn md5String(gpa: std.mem.Allocator, salt: []const u8, text: []const u8) std.mem
     return std.fmt.allocPrint(gpa, "{x}", .{std.mem.readInt(u128, &digest, .big)});
 }
 
+// Java's parser calls itself for each array or object inside another, and std.json does not.
+// About where the stack ends in Java 8 when it reads its first file (port/DIVERGENCES.md).
+const max_depth = 1000;
+
+fn overflowsStack(gpa: std.mem.Allocator, text: []const u8) std.mem.Allocator.Error!bool {
+    var scanner: std.json.Scanner = .initCompleteInput(gpa, text);
+    defer scanner.deinit();
+    while (scanner.stackHeight() <= max_depth) {
+        const token = scanner.next() catch |e| switch (e) {
+            error.OutOfMemory => return error.OutOfMemory,
+            else => return false,
+        };
+        if (token == .end_of_document) return false;
+    }
+    return true;
+}
+
 /// java: StatFileWriter.func_27177_a(Ljava/lang/String;)Ljava/util/Map;
 /// The caller owns the map. `error.BadStats` stands for the exceptions Java lets through.
 pub fn func_27177_a(gpa: std.mem.Allocator, text: []const u8) ReadError!?Map {
     var result: Map = .empty;
     errdefer result.deinit(gpa);
 
+    if (try overflowsStack(gpa, text)) return error.StackOverflow;
     const parsed = std.json.parseFromSlice(std.json.Value, gpa, text, .{ .parse_numbers = false }) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
         // J_InvalidSyntaxException is printed and the empty map returned.

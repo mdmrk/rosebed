@@ -17,7 +17,11 @@ difference on purpose, and say why and where it lives.
   - `StatTypeDistance`/`StatTypeTime` always format with `.`; Java's `DecimalFormat` follows the
     machine's locale.
   - The stats file is read with `std.json`, not the bundled Argo parser: inputs that only one of
-    the two accepts, or that repeat a key, can load differently.
+    the two accepts, or that repeat a key, can load differently. Argo overflows Java's stack with
+    a file nested too deep: at about 1000 levels when the JVM has just started, more once it has
+    compiled the parser. The port returns `error.StackOverflow` past 1000. When that ends the start
+    of the game, the program ends; Java's window stays open with nothing behind it.
+  - The names of the files fold case as `ConsoleCommandHandler` does (below).
   - The entries of the stats file are written in `statId` hash order. Java hashes stats by
     identity, so its order changes from run to run.
 - NBT (`src/mc/nbt`).

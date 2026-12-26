@@ -895,6 +895,8 @@ pub fn run(self: *Minecraft) void {
     self.running = true;
     self.startGame() catch |err| {
         std.log.err("{s}", .{@errorName(err)});
+        // Java only catches an Exception here: an Error ends the thread without a word on the screen.
+        if (err == error.StackOverflow) return;
         self.onMinecraftCrash(.{ .description = "Failed to start game", .cause = err });
         return;
     };
