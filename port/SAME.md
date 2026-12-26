@@ -265,6 +265,21 @@ exits 0**; the script then plays everything again and has the last word.
   - Two lines went to `cover-except.tsv` (a boxed number that is null). **A second session has yet to review them** too.
   - Left of `MCHash` and `PlayerHash`, one each: a table that already has 2^30 places. It is not proved impossible: a fixture
     could only set such an array by reflection, and it takes 4 GB in Java and 8 GB here.
+- `PlayerNBTManager` (2026-12-26): from 19 gaps to 0. Nothing went to `cover-except.tsv`. No session had had a player with a saved
+  file join before. New sessions `server-start-32` to `40`, all the same, where each number is a case: 32, 49 players whose files are
+  sound or broken (`broken_players` in `worlds.py`), and one who comes back; 33, none of them can be written; 34 to 37, a `level.dat`
+  that is broken, or a folder in its place or in that of the old or the new one; 38 to 40, a `session.lock` that changes or breaks while people play.
+  Found with them:
+  - A player's file with a tag missing or of another type, or with an item id that does not fit the table, **ended the server**. Java
+    turns the player away with "Internal server error". `EntityPlayer.checkTags` now asks first, all at once.
+  - What it does not do as Java: with `Sleeping` 1 and a `SpawnX` of another type, Java wakes the player before it fails, which could
+    free a bed marked as taken where he lay. Read, not played.
+  - After a login that fails, the packets that came with it are not read any more (`login_error` in `NetLoginHandler`). From reading.
+  - The exceptions of `SaveFormatOld` counted as lines of the server's log. They have the scope `.stack_trace` now.
+  - The command `file <path> <hex>` works in the middle of a server session now, not only after `boot`. Without bytes, the file is empty.
+  - The last six gaps are new records at the end of the fixture `PlayerNBTManager.server`: the loaders (`SaveOldDir` has its own), a
+    world saved without its players, and a lock on a full disk (`session.lock` as a link to `/dev/full`: the way to a write that fails).
+  - Not played: a player's file with a place that is NaN or very far.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -272,10 +287,9 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 755 (3.0%) in 230 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `PlayerNBTManager` (19), `EntityFish` (18), `EntityMinecart` (18), `SoundManager` (16).
+2. **The gaps of `cover.py`**: 733 (2.9%) in 228 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `EntityFish` (18), `EntityMinecart` (18), `SoundManager` (16), `EntityBoat` (15), `Tessellator` (15).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
-   - `PlayerNBTManager` reads the files of players: look there for tags of another type (see `MapStorage` above).
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.
    - Left of the inventories: `TileEntityFurnace` (4), `InventoryBasic` (3), `InventoryPlayer` (2), and one each in `readFromNBT` of the
@@ -295,7 +309,8 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
      Java shows the text of its exception (`ScreenShotHelper`).
    - Left of `World`: `spawnPlayerWithLoadedChunks` 5, the `catch`. Java prints the error of a `Player` tag that it
      cannot read and goes on without the player in the world. From reading, rosebed has no such way out and would
-     probably panic (not tried). It needs a `level.dat` with, say, an empty `Player`, and a reader that can fail.
+     probably panic (not tried). It needs a `level.dat` with, say, an empty `Player`. `EntityPlayer.checkTags`
+     now says when Java would throw, but Java keeps what it had read until then, so the check alone is not enough here.
    - `test/parity/WorldServer.zig` and `NetLoginHandler.zig` are not in `root.zig` and have no fixture, so they check
      nothing. The generator `WorldServer.server` stops at the field `weatherEffects`, which is the client's name (the
      server's is `lightningEntities`); `NetLoginHandler.server` was asked for in the same run and has not been

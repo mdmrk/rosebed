@@ -109,15 +109,19 @@ const Boot = struct {
                     if (w.items.len > 3) halt_at = try std.fmt.parseInt(i32, w.items[3], 10);
                 },
                 .print => printing = true,
-                .file => {
-                    const data = try gpa.alloc(u8, w.items[3].len / 2);
-                    _ = try std.fmt.hexToBytes(data, w.items[3]);
-                    if (std.fs.path.dirname(w.items[2])) |dir| try std.Io.Dir.cwd().createDirPath(io, dir);
-                    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = w.items[2], .data = data });
-                },
+                .file => try file(io, w.items[2], w.items[3]),
             }
         }
         return rest.items;
+    }
+
+    /// Writes the bytes, in hex, of a file in the folder of the server.
+    fn file(io: std.Io, path: []const u8, hex: []const u8) !void {
+        const data = try gpa.alloc(u8, hex.len / 2);
+        defer gpa.free(data);
+        _ = try std.fmt.hexToBytes(data, hex);
+        if (std.fs.path.dirname(path)) |dir| try std.Io.Dir.cwd().createDirPath(io, dir);
+        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = data });
     }
 
     fn window(_: *MinecraftServer) anyerror!void {
@@ -335,7 +339,7 @@ fn next() !void {
     if (left == 0) server.initiateShutdown();
 }
 
-const Command = enum { f, hash, skip, interrupt, close, cmd, conn, end, send, give, hp, time, tp, put, fill, spawn };
+const Command = enum { f, hash, skip, interrupt, close, file, cmd, conn, end, send, give, hp, time, tp, put, fill, spawn };
 
 fn command(l: []const u8) !void {
     var words: [32][]const u8 = undefined;
@@ -354,6 +358,7 @@ fn command(l: []const u8) !void {
         .skip => nanos += @as(i64, n[1]) * std.time.ns_per_ms,
         .interrupt => interrupted = true,
         .close => server.initiateShutdown(),
+        .file => try Boot.file(server.io, words[1], if (count > 2) words[2] else ""),
         .cmd => try server.addCommand(l[4..], .from(MinecraftServer, server)),
         .conn => {
             const c = try gpa.create(Conn);

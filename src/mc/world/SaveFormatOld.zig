@@ -17,6 +17,9 @@ const WorldInfo = @import("WorldInfo.zig");
 
 const SaveFormatOld = @This();
 
+// Where Java prints the stack trace of an exception and goes on.
+const stack_trace = std.log.scoped(.stack_trace);
+
 pub const Kind = enum {
     save_format_old,
     save_converter_mc_region,
@@ -132,7 +135,7 @@ pub fn getWorldInfo(self: *SaveFormatOld, name: []const u8) anyerror!?WorldInfo 
                 return info;
             } else |e| switch (e) {
                 error.OutOfMemory => return error.OutOfMemory,
-                else => std.log.warn("{s}: {s}", .{ path, @errorName(e) }),
+                else => stack_trace.warn("{s}: {s}", .{ path, @errorName(e) }),
             }
         }
     }
@@ -149,7 +152,7 @@ pub fn renameWorld(self: *SaveFormatOld, name: []const u8, new_name: []const u8)
     if (exists(self.io, path)) {
         self.writeLevelName(path, new_name) catch |e| switch (e) {
             error.OutOfMemory => return error.OutOfMemory,
-            else => std.log.warn("{s}: {s}", .{ path, @errorName(e) }),
+            else => stack_trace.warn("{s}: {s}", .{ path, @errorName(e) }),
         };
     }
 }

@@ -97,6 +97,8 @@ pub fn readPlayerData(self: *PlayerNBTManager, player: *EntityPlayer) anyerror!v
     const tag = try self.getPlayerData(player.username);
     if (tag) |t| {
         defer t.destroy();
+        // Java's exception goes on to the login, which turns the player away.
+        try EntityPlayer.checkTags(t);
         oop.cast(Entity, player).readFromNBT(t);
     }
 }

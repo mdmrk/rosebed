@@ -13,8 +13,10 @@ const TileEntitySign = @import("../block/TileEntitySign.zig");
 const Container = @import("../item/Container.zig");
 const ContainerPlayer = @import("../item/ContainerPlayer.zig");
 const IInventory = @import("../item/IInventory.zig");
+const Item = @import("../item/Item.zig");
 const Items = @import("../item/Items.zig");
 const ItemStack = @import("../item/ItemStack.zig");
+const NBTBase = @import("../nbt/NBTBase.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const NBTTagList = @import("../nbt/NBTTagList.zig");
 const AchievementList = @import("../stats/AchievementList.zig");
@@ -24,6 +26,7 @@ const AxisAlignedBB = @import("../util/AxisAlignedBB.zig");
 const ChunkCoordinates = @import("../util/ChunkCoordinates.zig");
 const EnumStatus = @import("../util/EnumStatus.zig").EnumStatus;
 const MathHelper = @import("../util/MathHelper.zig");
+const ChunkLoader = @import("../world/ChunkLoader.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
 const EntityArrow = @import("EntityArrow.zig");
@@ -441,6 +444,37 @@ pub fn getCurrentPlayerStrVsBlock(self: *EntityPlayer, block: *Block) f32 {
 /// java: EntityPlayer.canHarvestBlock(LBlock;)Z
 pub fn canHarvestBlock(self: *EntityPlayer, block: *Block) bool {
     return self.inventory.canHarvestBlock(block);
+}
+
+/// Fails where readFromNBT would throw in Java, for a file that may be broken. Ask before reading: the readers panic.
+pub fn checkTags(tag: *NBTTagCompound) error{ OutOfMemory, ClassCast, IndexOutOfBounds }!void {
+    const check = ChunkLoader.checkType;
+    for ([_]struct { []const u8, NBTBase.Kind, usize }{ .{ "Pos", .double, 3 }, .{ "Motion", .double, 3 }, .{ "Rotation", .float, 2 } }) |numbers| {
+        const key, const kind, const least = numbers;
+        try check(tag, key, .list);
+        const list = (try tag.getTagList(key)).tag_list.items;
+        if (list.len < least) return error.IndexOutOfBounds;
+        for (list[0..least])|number| if (number.kind != kind) return error.ClassCast;
+    }
+    for ([_]struct { []const u8, NBTBase.Kind }{
+        .{ "FallDistance", .float }, .{ "Fire", .short },     .{ "Air", .short },       .{ "OnGround", .byte },
+        .{ "Health", .short },       .{ "HurtTime", .short }, .{ "DeathTime", .short }, .{ "AttackTime", .short },
+        .{ "Inventory", .list },     .{ "Dimension", .int },  .{ "Sleeping", .byte },   .{ "SleepTimer", .short },
+    }) |value| try check(tag, value[0], value[1]);
+
+    for ((try tag.getTagList("Inventory")).tag_list.items) |entry| {
+        if (entry.kind != .compound) return error.ClassCast;
+        const stack = oop.cast(NBTTagCompound, entry);
+        for ([_]struct { []const u8, NBTBase.Kind }{ .{ "Slot", .byte }, .{ "id", .short }, .{ "Count", .byte }, .{ "Damage", .short } }) |value| {
+            try check(stack, value[0], value[1]);
+        }
+        const id = stack.getShort("id");
+        if (id < 0 or id >= Item.itemsList.len) return error.IndexOutOfBounds;
+    }
+
+    const spawn = [_][]const u8{ "SpawnX", "SpawnY", "SpawnZ" };
+    for (spawn) |key| if (!tag.hasKey(key)) return;
+    for (spawn) |key| try check(tag, key, .int);
 }
 
 /// java: EntityPlayer.readEntityFromNBT(LNBTTagCompound;)V

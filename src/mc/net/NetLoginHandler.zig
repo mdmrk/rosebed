@@ -70,17 +70,18 @@ pub fn netHandler(self: *NetLoginHandler) NetHandler {
         fn isServer(p: *anyopaque) bool {
             return from(p).isServerHandler();
         }
+        // After login_error, Java's exception has already left the loop that reads the packets.
         fn register(p: *anyopaque, packet: *Packet) void {
-            from(p).registerPacket(packet);
+            if (from(p).login_error == null) from(p).registerPacket(packet);
         }
         fn errorMessage(p: *anyopaque, reason: []const u8, args: []const []const u8) void {
-            from(p).handleErrorMessage(reason, args);
+            if (from(p).login_error == null) from(p).handleErrorMessage(reason, args);
         }
         fn login(p: *anyopaque, packet: *Packet1Login) void {
-            from(p).handleLogin(packet);
+            if (from(p).login_error == null) from(p).handleLogin(packet);
         }
         fn handshake(p: *anyopaque, packet: *Packet2Handshake) void {
-            from(p).handleHandshake(packet);
+            if (from(p).login_error == null) from(p).handleHandshake(packet);
         }
         const vtable: NetHandler.VTable = .{
             .isServerHandler = isServer,
