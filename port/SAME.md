@@ -203,6 +203,18 @@ exits 0**; the script then plays everything again and has the last word.
   - Not played: ids of items or blocks that do not exist (they break where they are drawn, not in the handler), and
     lists with a negative length.
   - One line went to `cover-except.tsv`. **A second session has yet to review it** too.
+- `BlockBed` and `EntityPlayer` (2026-12-26): from 48 gaps to 0. No difference in the port was found, and nothing in `src` changed.
+  New sessions, all the same, where each number is a case: `server-bed-1` (two players, beds of each direction, taken, too far,
+  by day, half a bed, beds that explode in the Nether, a server without monsters, where players heal); `bed-1` (several beds, and
+  tools that break at a blow), `bed-2` (beds in the Nether), `bed-3` (a small server: a long sleep, riding a sheep, a thousand blocks
+  by cart), `bed-4` and `5` (a player saved with half a place to come back to).
+  - In single player no screen opens for one who sleeps: he can still click, so another bed is clicked from the first.
+  - A bed that explodes looks for its other half on the wrong side, past the pillow: only a second bed there is taken away too.
+  - A portal needs its frame: `put` of the block 90 alone vanishes, so the old line for the Nether in `server_session.py` brings nobody
+    there: `server-3`, `6`, `9` and `12` have a Nether, but no player ever gets to it. `server-bed-1` has the way: a frame, fire, and a packet `b10` each tick,
+    because the server counts the time in the portal by them. On the client clear the ground first, and look for `dim -1` in the trace.
+  - `old_world` in `worlds.py` takes `player` now: tags of a saved player. The way to what `readEntityFromNBT` seldom reads.
+  - Ten lines went to `cover-except.tsv`. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -210,13 +222,12 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 968 (3.8%) in 245 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `BlockBed` (24), `EntityPlayer` (24), `WorldClient` (23), `ChunkLoader` (21).
+2. **The gaps of `cover.py`**: 910 (3.6%) in 243 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `WorldClient` (23), `ChunkLoader` (21), `Container` (20), `MapStorage` (20).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - `WorldClient`, from reading: 17 of its 23 are `updateWeather`, which only `World.tick` seems to call, and `WorldClient`
      has a `tick` of its own. Check that nothing else calls it: then they are exceptions, not sessions. The other six:
      `entityJoinedWorld` and `func_712_a` need a chunk that is not there, and the client's provider says all are.
-   - `BlockBed` and `EntityPlayer` share their gaps (beds): take them together, with `packets-1` as the way for a client.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
      Its generator shares `FakeWorld` with the Sky's: set `odd`, and give it a twin in `fixtures/server`.
@@ -234,7 +245,7 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
      nothing. The generator `WorldServer.server` stops at the field `weatherEffects`, which is the client's name (the
      server's is `lightningEntities`); `NetLoginHandler.server` was asked for in the same run and has not been
      tried alone. Put both right, and run them from `server.zig`.
-   Sessions still lack: dispensers, doors with redstone, ice and snow, screenshots,
+   Sessions still lack: life in the Nether on a server (only `server-bed-1` gets there; use its way in a new kind), dispensers, doors with redstone, ice and snow, screenshots,
    texture packs, the sky dimension, note blocks.
 3. **Server log**: Java prints `2026-12-25 21:03:58 [INFO] …` and appends it to `server.log`; `src/app/server.zig`
    prints `[INFO] …`, writes no file, and does not set the loggers of `NetServerHandler`,
