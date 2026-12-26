@@ -2,6 +2,7 @@
 const ChunkProvider = @import("ChunkProvider.zig");
 const ChunkProviderSky = @import("ChunkProviderSky.zig");
 const Entity = @import("Entity.zig");
+const MapStorage = @import("MapStorage.zig");
 const WorldEdges = @import("WorldEdges.zig");
 
 test "ChunkProvider: the server's copy keeps its chunks in the order of b1.7.3's" {
@@ -14,6 +15,10 @@ test "ChunkProviderSky: the server generates and decorates the Sky like b1.7.3's
 
 test "Entity: the server's entities move, burn, ride and save as b1.7.3's" {
     try Entity.check(@embedFile("fixtures/EntityBase.server.tsv"), .server);
+}
+
+test "MapStorage: the server keeps its maps as b1.7.3's" {
+    try MapStorage.check(@embedFile("fixtures/MapStorage.server.tsv"));
 }
 
 test "WorldEdges: a world of the server at its edges behaves as b1.7.3's" {

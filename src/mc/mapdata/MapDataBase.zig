@@ -15,7 +15,7 @@ pub const Kind = enum {
     }
 };
 
-pub const ReadError = std.mem.Allocator.Error || error{IndexOutOfBounds};
+pub const ReadError = std.mem.Allocator.Error || error{ IndexOutOfBounds, ClassCast };
 
 kind: Kind,
 name: []u8,

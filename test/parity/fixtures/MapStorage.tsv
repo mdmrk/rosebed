@@ -70,3 +70,7 @@ load	s:map_1	=>	i:1	i:0	i:1	h:bf4bda1cd8353b4de7ea4d00422fa34d28927078
 load	s:map_2	=>	i:0
 load	s:map_9	=>	i:1	i:0	i:0	h:897256b6709e1a4da9daba92b6bde39ccfccd8c1
 load	s:map_0	=>	i:1	i:-100	i:0	h:ded57848d68c592afd900776decd5a65cd36dd69
+open	z:1	=>
+unmakeable	s:map_0	=>	z:1	z:0
+nowhere	z:0	=>	i:0	i:1	i:0	i:2	z:1	z:1	z:0	z:1	z:1	z:0	z:1
+nowhere	z:1	=>	i:0	i:1	i:0	i:2	z:1	z:1	z:0	z:1	z:1	z:0	z:1

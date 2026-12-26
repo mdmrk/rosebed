@@ -244,6 +244,19 @@ exits 0**; the script then plays everything again and has the last word.
   - A wrong comparison put in on purpose (`n >= 0` in `func_27280_a`) was noticed by `craft-2`.
   - 23 lines went to `cover-except.tsv`: slots that are null, `get` past the last slot, and the same `stackSize == 0` in the
     `decrStackSize` of seven inventories. **A second session has yet to review them** too.
+- `MapStorage` (2026-12-26): from 20 gaps to 0, and with it `MapData`; `ItemMap` from 13 to 6. New sessions `maps-1` and `2`, and
+  `server-start-30` and `31`, all the same: an old world with 20 files of maps, most of them broken (`broken_maps` in `worlds.py`: garbage,
+  cut short, a folder, tags of another type, other sizes), each held in turn, saved and, on the client, loaded again. In `maps-2` and
+  `server-start-31` a folder stands in the place of `idcounts.dat`. Found by reading, and fixed before it was played:
+  - A tag of another type in the file of a map would have panicked; Java prints the exception and keeps the map with what it had read until
+    then. `MapData.readFromNBT` and `MapStorage` ask `ChunkLoader.checkType` first now. **Any other reader of a file whose Java
+    catches the exception has the same hole** where it uses the getters of `NBTTagCompound` alone (they panic).
+  - The exceptions of `MapStorage` log with the scope `.stack_trace`.
+  - A last number lower than the maps there are gives a new map the name of an old one: the way to `setData` over another.
+  - The fixture `MapStorage` has new records at the end (no handler, one without files, a class that cannot be made), and a twin in
+    `fixtures/server`. A generator there named as a class of the game hides it from the others: `WorldEdges` imports its own by name.
+  - Not played: a map of 128 by 128 whose `colors` are missing or too short. Both should break when it is drawn or updated.
+  - Three lines went to `cover-except.tsv`. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -251,10 +264,12 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 826 (3.3%) in 234 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `MapStorage` (20), `MCHashEntry` (19), `PlayerHashEntry` (19), `PlayerNBTManager` (19).
+2. **The gaps of `cover.py`**: 796 (3.1%) in 232 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `MCHashEntry` (19), `PlayerHashEntry` (19), `PlayerNBTManager` (19), `EntityFish` (18).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
-   - `MapStorage` is half on the server; most of it is missing or broken files of maps.
+   - `PlayerNBTManager` reads the files of players: look there for tags of another type (see `MapStorage` above).
+   - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
+     (`onUpdate` 4: perhaps impossible), and four of the ground it draws.
    - Left of the inventories: `TileEntityFurnace` (4), `InventoryBasic` (3), `InventoryPlayer` (2), and one each in `readFromNBT` of the
      chest and the dispenser (a slot below 0, which may be impossible: it is a byte & 255).
    - Left of `McRegionChunkLoader`: the `catch` of `saveChunk` (1).

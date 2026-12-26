@@ -6,6 +6,7 @@ const int = java.int;
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
+const ChunkLoader = @import("../world/ChunkLoader.zig");
 const World = @import("../world/World.zig");
 const MapCoord = @import("MapCoord.zig");
 const MapDataBase = @import("MapDataBase.zig");
@@ -58,9 +59,14 @@ fn destroyInfo(self: *MapData, info: *MapInfo) void {
 
 /// java: MapData.readFromNBT(LNBTTagCompound;)V
 pub fn readFromNBT(self: *MapData, tag: *NBTTagCompound) MapDataBase.ReadError!void {
+    // What was read before a tag of another type stays.
+    try ChunkLoader.checkType(tag, "dimension", .byte);
     self.world_type = tag.getByte("dimension");
+    try ChunkLoader.checkType(tag, "xCenter", .int);
     self.center_x = tag.getInteger("xCenter");
+    try ChunkLoader.checkType(tag, "zCenter", .int);
     self.center_z = tag.getInteger("zCenter");
+    try ChunkLoader.checkType(tag, "scale", .byte);
     self.scale = tag.getByte("scale");
     if (self.scale < 0) {
         self.scale = 0;
@@ -70,8 +76,11 @@ pub fn readFromNBT(self: *MapData, tag: *NBTTagCompound) MapDataBase.ReadError!v
         self.scale = 4;
     }
 
+    try ChunkLoader.checkType(tag, "width", .short);
     const width: i32 = tag.getShort("width");
+    try ChunkLoader.checkType(tag, "height", .short);
     const height: i32 = tag.getShort("height");
+    try ChunkLoader.checkType(tag, "colors", .byte_array);
     if (width == 128 and height == 128) {
         const colors = try self.gpa.dupe(i8, tag.getByteArray("colors"));
         self.gpa.free(self.colors);

@@ -16,7 +16,26 @@ const Directory = struct {
     }
 };
 
+fn noFile(_: *anyopaque, _: std.mem.Allocator, _: []const u8) anyerror!?[]u8 {
+    return null;
+}
+
+// Java's lacks the constructor that takes a name.
+const Unmakeable = struct {
+    pub const Base = mc.MapDataBase;
+
+    base: mc.MapDataBase,
+
+    pub fn init(_: std.mem.Allocator, _: []const u8) error{NoSuchMethod}!*Unmakeable {
+        return error.NoSuchMethod;
+    }
+};
+
 test "maps and id counts are stored as b1.7.3 stores them" {
+    try check(@embedFile("fixtures/MapStorage.tsv"));
+}
+
+pub fn check(records: []const u8) !void {
     const gpa = std.testing.allocator;
     const io = std.testing.io;
     var cov: fixture.Coverage = .{};
@@ -29,11 +48,14 @@ test "maps and id counts are stored as b1.7.3 stores them" {
     var vtable: mc.ISaveHandler.VTable = undefined;
     vtable.getMapFileFromName = Directory.mapFile;
     const handler: mc.ISaveHandler = .{ .ptr = &dir, .vtable = &vtable };
+    var no_files: mc.ISaveHandler.VTable = undefined;
+    no_files.getMapFileFromName = noFile;
+    const nowhere: mc.ISaveHandler = .{ .ptr = &dir, .vtable = &no_files };
 
     var storage: MapStorage = .init(gpa, io, null);
     defer storage.deinit();
 
-    var it = fixture.iter(@embedFile("fixtures/MapStorage.tsv"));
+    var it = fixture.iter(records);
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);
         const r = &rec;
@@ -83,6 +105,30 @@ test "maps and id counts are stored as b1.7.3 stores them" {
                 try r.expect(i32, 2, m.scale);
                 try r.expectHashBytes(3, std.mem.sliceAsBytes(m.colors));
             }
+        } else if (r.is("unmakeable")) {
+            const name = r.arg([]const u8, 0);
+            try r.expect(bool, 0, try storage.loadData(Unmakeable, name) == null);
+            try r.expect(bool, 1, try storage.loadData(MapData, name) == null);
+        } else if (r.is("nowhere")) {
+            var s: MapStorage = .init(gpa, io, if (r.arg(bool, 0)) nowhere else null);
+            defer s.deinit();
+            for ([_][]const u8{ "map", "map", "a", "map" }, 0..) |name, i| try r.expect(i32, i, try s.getUniqueDataId(name));
+            try r.expect(bool, 4, try s.loadData(MapData, "map_0") == null);
+            const first = try MapData.init(gpa, "map_0");
+            try s.setData("map_0", &first.base);
+            first.base.markDirty();
+            try r.expect(bool, 5, first.base.isDirty());
+            s.saveAllData();
+            try r.expect(bool, 6, first.base.isDirty());
+            try r.expect(bool, 7, try s.loadData(MapData, "map_0") == &first.base);
+            const second = try MapData.init(gpa, "map_0");
+            first.base.markDirty();
+            second.base.markDirty();
+            try s.setData("map_0", &second.base);
+            s.saveAllData();
+            try r.expect(bool, 8, first.base.isDirty());
+            try r.expect(bool, 9, second.base.isDirty());
+            try r.expect(bool, 10, try s.loadData(MapData, "map_0") == &second.base);
         } else try cov.skip(gpa, &rec);
     }
     try cov.finish();

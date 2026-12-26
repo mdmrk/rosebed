@@ -6,11 +6,14 @@ const oop = java.oop;
 const CompressedStreamTools = @import("../misc/CompressedStreamTools.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const NBTTagShort = @import("../nbt/NBTTagShort.zig");
+const ChunkLoader = @import("../world/ChunkLoader.zig");
 const ISaveHandler = @import("../world/ISaveHandler.zig");
 const SaveHandler = @import("../world/SaveHandler.zig");
 const MapDataBase = @import("MapDataBase.zig");
 
 const MapStorage = @This();
+
+const stack_trace = std.log.scoped(.stack_trace);
 
 gpa: std.mem.Allocator,
 io: std.Io,
@@ -77,7 +80,7 @@ pub fn loadData(self: *MapStorage, comptime T: type, name: []const u8) std.mem.A
     var found: ?*MapDataBase = null;
     if (self.save_handler) |handler| {
         // An object that fails to read is kept, with whatever it had read.
-        self.readData(T, handler, name, &found) catch |e| std.debug.print("{s}\n", .{@errorName(e)});
+        self.readData(T, handler, name, &found) catch |e| stack_trace.warn("{t}", .{e});
     }
 
     if (found) |data| {
@@ -102,6 +105,7 @@ fn readData(self: *MapStorage, comptime T: type, handler: ISaveHandler, name: []
     var reader: std.Io.Reader = .fixed(bytes);
     const root = try CompressedStreamTools.func_1138_a(gpa, &reader);
     defer root.base.deinit();
+    try ChunkLoader.checkType(root, "data", .compound);
     try oop.virtual(MapDataBase, "readFromNBT", data, .{try root.getCompoundTag("data")});
 }
 
@@ -132,7 +136,7 @@ pub fn saveAllData(self: *MapStorage) void {
 /// java: MapStorage.saveData(LMapDataBase;)V
 fn saveData(self: *MapStorage, data: *MapDataBase) void {
     if (self.save_handler) |handler| {
-        self.writeData(handler, data) catch |e| std.debug.print("{s}\n", .{@errorName(e)});
+        self.writeData(handler, data) catch |e| stack_trace.warn("{t}", .{e});
     }
 }
 
@@ -153,7 +157,7 @@ fn writeData(self: *MapStorage, handler: ISaveHandler, data: *MapDataBase) !void
 
 /// java: MapStorage.loadIdCounts()V
 fn loadIdCounts(self: *MapStorage) void {
-    self.readIdCounts() catch |e| std.debug.print("{s}\n", .{@errorName(e)});
+    self.readIdCounts() catch |e| stack_trace.warn("{t}", .{e});
 }
 
 fn readIdCounts(self: *MapStorage) !void {
@@ -185,7 +189,7 @@ pub fn getUniqueDataId(self: *MapStorage, name: []const u8) std.mem.Allocator.Er
 
     try self.putIdCount(name, id);
     if (self.save_handler) |handler| {
-        self.writeIdCounts(handler) catch |e| std.debug.print("{s}\n", .{@errorName(e)});
+        self.writeIdCounts(handler) catch |e| stack_trace.warn("{t}", .{e});
     }
     return id;
 }
