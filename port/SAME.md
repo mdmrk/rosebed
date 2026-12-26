@@ -86,18 +86,37 @@ exits 0**; the script then plays everything again and has the last word.
   - The first lines of `cover-except.tsv`: 16 outcomes of `World`. **A second session has yet to review them.**
 - "Load it again" at the end of our client sessions did nothing: the list of worlds centres a single world, and asks
   once a frame if the button is down, so the click fell above it and between two frames. `session.py` now does it
-  right (`pick`). Recorded again with it, and the same: walk-1, build-1, screens-1, stats-1, sleep-1, items-1,
-  use-1, survive-2, mobs-2, nether-2. The other client sessions of ours still have the old script.
+  right (`pick`). All our client sessions in single player are recorded again with it, and the same.
+- `Minecraft` (2026-12-26): from 126 gaps to 1 (see item 2). New sessions, all the same, where each number is a case
+  of its own and not a seed: `start-1` to `22` (how the program starts: options, folder of the game, applet, full
+  screen, what fails on the way) and `edge-1` to `16` (what a player rarely meets: a lost save lock, memory that
+  runs out, GL errors, a hand-made server). Found with them, all in what happens when something fails:
+  - A chunk that cannot be saved because another game took the world was logged and forgotten. Java stops at it:
+    `MinecraftException` is not an `IOException`. The same in the server's chunk provider, there only from reading.
+  - A `session.lock` that cannot be written crashes the game; rosebed showed the screen of the conflict.
+  - Memory that runs out a second time, a game without a canvas, and F3+S without the thread of the resources
+    panicked. Full screen or controllers that fail were ignored, and GL errors were printed without their text.
+  - The script commands for this: `boot <option>` (before the first frame), `fail memory|save|panel` (the next
+    screen throws), `file` (writes bytes in the folder of the game), `glerror`, `nofullscreen`, `interrupt`, `print`
+    (what the game prints is compared from there on). A word of a script has no spaces, and a line at most five.
+  - `hear` gives the client the bytes of a server. `login`, `land` and `packet` in `session.py` make a small one by
+    hand: **the cheap way to the gaps of `NetClientHandler`**, with no server to record.
+  - 26 outcomes of `Minecraft` went to `cover-except.tsv`. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
-2. **The gaps of `cover.py`**: 1803 (7.1%) in 266 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `Minecraft` (126), `EntityMinecart` (121), `ChunkProviderSky` (90).
-   - First, cheap: record the rest of our client sessions again (walk, build, screens, stats, sleep, items, use,
-     survive, mobs, nether), for the loading of a saved world, a few at a time.
+2. **The gaps of `cover.py`**: 1628 (6.4%) in 262 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `EntityMinecart` (121), `ChunkProviderSky` (90), `ChunkProvider` (60).
+   - Left of `Minecraft`: `runTick` 146, a world without a player. From reading: memory runs out while the world is
+     being built, before there is a player, and the save's lock is lost too, so the world is not taken away. Java then
+     crashes in `EntityRenderer.updateRenderer`; rosebed would probably panic at `render_view_entity.?` or
+     `the_player.?` (not tried). `fail` only throws from `displayGuiScreen`: it needs a way to throw from the
+     loading screen.
+   - Read, not played: when a screenshot fails, "Failed to save: " is followed by the name of the Zig error, where
+     Java shows the text of its exception (`ScreenShotHelper`).
    - Left of `World`: `spawnPlayerWithLoadedChunks` 5, the `catch`. Java prints the error of a `Player` tag that it
      cannot read and goes on without the player in the world. From reading, rosebed has no such way out and would
      probably panic (not tried). It needs a `level.dat` with, say, an empty `Player`, and a reader that can fail.

@@ -123,10 +123,14 @@ fn func_28063_a(self: *ChunkProvider, chunk: *Chunk) error{OutOfMemory}!void {
 }
 
 /// java: ChunkProvider.func_28062_b(LChunk;)V
-fn func_28062_b(self: *ChunkProvider, chunk: *Chunk) error{OutOfMemory}!void {
+fn func_28062_b(self: *ChunkProvider, chunk: *Chunk) !void {
     const loader = self.chunk_loader orelse return;
     chunk.last_save_time = self.field_28066_g.getWorldTime();
-    loader.saveChunk(self.field_28066_g, chunk) catch |err| try report(err);
+    loader.saveChunk(self.field_28066_g, chunk) catch |err| switch (err) {
+        // MinecraftException is not an IOException, so it gets past this catch.
+        error.SessionLockFailed, error.SaveAccessedElsewhere => return err,
+        else => try report(err),
+    };
 }
 
 /// java: ChunkProvider.populate(LIChunkProvider;II)V
@@ -142,7 +146,7 @@ pub fn populate(self: *ChunkProvider, provider: IChunkProvider, x: i32, z: i32) 
 }
 
 /// java: ChunkProvider.saveChunks(ZLIProgressUpdate;)Z
-pub fn saveChunks(self: *ChunkProvider, all: bool, _: ?IProgressUpdate) error{OutOfMemory}!bool {
+pub fn saveChunks(self: *ChunkProvider, all: bool, _: ?IProgressUpdate) anyerror!bool {
     var saved: i32 = 0;
 
     var i: usize = 0;

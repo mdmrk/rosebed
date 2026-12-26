@@ -347,9 +347,9 @@ fn isActive() bool {
 fn isCloseRequested() bool {
     return close_requested;
 }
-fn setFullscreen(on: bool) void {
+fn setFullscreen(on: bool) anyerror!void {
+    if (!c.SDL_SetWindowFullscreen(window, on)) return sdlError("SDL_SetWindowFullscreen");
     fullscreen = on;
-    _ = c.SDL_SetWindowFullscreen(window, on);
     _ = c.SDL_SyncWindow(window);
     resized();
     // Java shows the canvas at the size of the mode it set.

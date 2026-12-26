@@ -42,7 +42,14 @@ fn now(_: ?*anyopaque, clock: std.Io.Clock) std.Io.Timestamp {
     return .{ .nanoseconds = if (clock == .real) @as(i96, epoch_ms) * std.time.ns_per_ms + nanos else nanos + 1000000000 };
 }
 
+// The next sleep is interrupted.
+var interrupt = false;
+
 fn sleep(_: ?*anyopaque, timeout: std.Io.Timeout) std.Io.Cancelable!void {
+    if (interrupt) {
+        interrupt = false;
+        return error.Canceled;
+    }
     switch (timeout) {
         // The statistics wait 100 ms at a time for their thread, which has no part in the clock.
         .duration => |d| if (d.raw.nanoseconds == 100 * std.time.ns_per_ms)
@@ -156,6 +163,8 @@ const cc = gl.APIENTRY;
 
 const Gl = struct {
     var errors: i32 = 0;
+    // What the next question gets.
+    var next_error: gl.@"enum" = 0;
     var lists: u32 = 1;
     var textures: u32 = 1;
     var queries: u32 = 1;
@@ -226,7 +235,8 @@ const Gl = struct {
         pub fn GetError() callconv(cc) gl.@"enum" {
             errors += 1;
             if (errors > 3 and @mod(errors, 2) == 1) endOfFrame();
-            return 0;
+            defer next_error = 0;
+            return next_error;
         }
         pub fn MatrixMode(m: gl.@"enum") callconv(cc) void {
             call("matrixMode", .{m});
@@ -318,8 +328,9 @@ const Gl = struct {
             call("texSubImage", .{ t, l, x, y, w, h, f, k });
             bytes(data, w * h * 4);
         }
-        pub fn ReadPixels(x: i32, y: i32, w: i32, h: i32, f: gl.@"enum", k: gl.@"enum", _: ?*anyopaque) callconv(cc) void {
+        pub fn ReadPixels(x: i32, y: i32, w: i32, h: i32, f: gl.@"enum", k: gl.@"enum", data: ?*anyopaque) callconv(cc) void {
             call("readPixels", .{ x, y, w, h, f, k });
+            for (@as([*]u8, @ptrCast(data.?))[0..@intCast(w * h * 3)], 0..) |*b, n| b.* = @truncate(n * 7 + (n >> 8));
         }
         pub fn GenTextures(n: i32, names: [*]u32) callconv(cc) void {
             for (names[0..@intCast(n)]) |*name| {
@@ -419,12 +430,33 @@ const Input = struct {
     var dx: i32 = 0;
     var dy: i32 = 0;
     var active = true;
+    var mode_size: Minecraft.Lwjgl.DisplayMode = .{ .width = 1280, .height = 720 };
+    var close_requested = false;
+    var no_fullscreen = false;
+    var no_controller = false;
+    // So many times the window cannot be created.
+    var no_display: i32 = 0;
+
+    fn closeRequested() bool {
+        return close_requested;
+    }
+    fn controllers() anyerror!void {
+        if (no_controller) return error.Lwjgl;
+    }
+    // Java looks at how much of the canvas was painted black.
+    fn parent(_: *mc.MouseHelper.Component, w: i32, h: i32) void {
+        if (Boot.painted) call("parent", .{ w, h });
+    }
 
     fn pushMouse(button: i32, down: bool, wheel: i32) void {
         mice.append(gpa, .{ .button = button, .down = down, .wheel = wheel, .x = x, .y = y }) catch @panic("OOM");
     }
 
     fn create() anyerror!void {
+        if (no_display > 0) {
+            no_display -= 1;
+            return error.Lwjgl;
+        }
         mc.GL11.active = true;
         mc.RenderGlobal.GL11.arb_occlusion = true;
         mc.EntityRenderer.GL11.nv_fog_distance = true;
@@ -443,11 +475,14 @@ const Input = struct {
     fn isActive() bool {
         return active;
     }
-    fn setFullscreen(on: bool) void {
+    fn setFullscreen(on: bool) anyerror!void {
         call("fullscreen", .{on});
+        if (!no_fullscreen) return;
+        no_fullscreen = false;
+        return error.Lwjgl;
     }
     fn displayMode() Minecraft.Lwjgl.DisplayMode {
-        return .{ .width = 1280, .height = 720 };
+        return mode_size;
     }
     fn repeat(on: bool) void {
         call("repeat", .{on});
@@ -522,6 +557,9 @@ const Input = struct {
         .displayUpdate = update,
         .swapBuffers = swap,
         .isActive = isActive,
+        .isCloseRequested = closeRequested,
+        .controllersCreate = controllers,
+        .setParent = parent,
         .setFullscreen = setFullscreen,
         .getDisplayMode = displayMode,
         .getDesktopDisplayMode = displayMode,
@@ -733,6 +771,8 @@ fn endOfFrame() void {
 }
 
 fn endOfFrameOrError() !void {
+    if (frame == 0 and Boot.whole) try out.print("session {s} [{s}] {s} {d} {} {d} {d}\n", .{ game.session.?.username, game.session.?.session_id, game.server_name orelse "null", game.server_port, game.hide_quit_button, game.display_width, game.display_height });
+    try Printed.take();
     try Net.collect();
     trace.log.clearRetainingCapacity();
     if (game.the_world) |world| trace.worldState(world);
@@ -782,16 +822,139 @@ fn press(gx: i32, gy: i32, button: i32) void {
     Input.pushMouse(button, false, 0);
 }
 
-const Command = enum { f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
+/// What the game prints while the script asks for it.
+const Printed = struct {
+    var on = false;
+    var text: std.ArrayList(u8) = .empty;
+
+    fn log(comptime level: std.log.Level, comptime scope: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
+        if (on) text.print(gpa, format ++ "\n", args) catch @panic("OOM");
+        std.log.defaultLog(level, scope, format, args);
+    }
+
+    fn take() !void {
+        try out.writeAll(text.items);
+        text.clearRetainingCapacity();
+    }
+};
+
+pub const std_options: std.Options = .{ .logFn = Printed.log };
+
+/// Fails as the script says, in place of the game's own ways to run out of memory and the like.
+const Failure = struct {
+    var kind: anyerror = error.Script;
+    var times: i32 = 0;
+
+    fn arm(what: []const u8, count: i32) void {
+        kind = if (std.mem.eql(u8, what, "memory")) error.OutOfMemory else if (std.mem.eql(u8, what, "save")) error.SaveAccessedElsewhere else error.Script;
+        times = count;
+        if (times > 0) game.display_gui_screen_override = display;
+    }
+
+    fn display(minecraft: *Minecraft, _: ?*mc.Minecraft.GuiScreen) anyerror!void {
+        times -= 1;
+        if (times <= 0) minecraft.display_gui_screen_override = null;
+        return kind;
+    }
+};
+
+/// How the game starts: the lines `boot ...` that follow `start`.
+const Boot = struct {
+    // The end says what was drawn too.
+    var whole = false;
+    var painted = false;
+
+    fn word(w: []const u8) ?[]const u8 {
+        return if (std.mem.eql(u8, w, "-")) null else w;
+    }
+
+    fn make(io: std.Io, folder: []const u8) !*Minecraft {
+        const Option = enum { nocanvas, fullscreen, applet, mode, server, nodisplay, interrupt, nocontroller, nosound, noresources, painted, home, appdata, main, thread, file };
+        var canvas = true;
+        var fullscreen = false;
+        var applet: ?*Minecraft.MinecraftApplet = null;
+        var server: ?struct { []const u8, i32 } = null;
+        var made: ?*Minecraft = null;
+        while (at < script.len and std.mem.startsWith(u8, script[at], "boot ")) : (at += 1) {
+            whole = true;
+            var w: [5][]const u8 = @splat("");
+            var count: usize = 0;
+            var it = std.mem.splitScalar(u8, script[at], ' ');
+            while (it.next()) |part| : (count += 1) w[count] = part;
+            const a = std.fmt.parseInt(i32, w[2], 10) catch 0;
+            const b = std.fmt.parseInt(i32, w[3], 10) catch 0;
+            switch (std.meta.stringToEnum(Option, w[1]) orelse return error.UnknownOption) {
+                .nocanvas => canvas = false,
+                .fullscreen => fullscreen = true,
+                .applet => {
+                    applet = try gpa.create(Minecraft.MinecraftApplet);
+                    applet.?.* = .{ .stand_alone = word(w[2]), .clear = clearApplet };
+                },
+                .mode => Input.mode_size = .{ .width = a, .height = b },
+                .server => server = .{ w[2], b },
+                .nodisplay => Input.no_display = a,
+                .interrupt => interrupt = true,
+                .nocontroller => Input.no_controller = true,
+                // Java gives up on the rest of its goodbyes, none of which can fail or be seen here.
+                .nosound => {},
+                .noresources => {
+                    const path = try std.fs.path.join(gpa, &.{ folder, "resources" });
+                    try std.Io.Dir.cwd().symLink(io, "nowhere", path, .{});
+                },
+                .painted => painted = true,
+                // The folder that the system gives the game: a home, or the APPDATA of Windows.
+                .home, .appdata => |k| {
+                    Minecraft.minecraft_dir = null;
+                    const path = try std.fs.path.join(gpa, &.{ folder, w[2] });
+                    if (k == .home) Minecraft.user_home = path else Minecraft.app_data = path;
+                    Minecraft.os_name = w[3];
+                },
+                .main => made = try Minecraft.main(gpa, io, w[2..count]),
+                .thread => made = try Minecraft.startMainThread(gpa, io, word(w[2]), word(w[3]), word(w[4])),
+                .file => try file(w[2], w[3]),
+            }
+        }
+        if (made) |g| return g;
+        const component = try gpa.create(mc.MouseHelper.Component);
+        component.* = .{ .width = 854, .height = 480 };
+        const g = try Minecraft.init(gpa, io, if (canvas) component else null, applet, 854, 480, fullscreen);
+        g.minecraft_uri = "www.minecraft.net";
+        g.session = try gpa.create(mc.Session);
+        g.session.?.* = .init("Player", "-");
+        if (server) |s| g.setServer(s[0], s[1]);
+        return g;
+    }
+
+    fn clearApplet() void {
+        call("clearApplet", .{});
+    }
+};
+
+fn hex(digits: []const u8) ![]u8 {
+    return std.fmt.hexToBytes(try gpa.alloc(u8, digits.len / 2), digits);
+}
+
+/// A file of the game's folder, in hexadecimal; + stands for a space.
+fn file(name: []const u8, digits: []const u8) !void {
+    const path = try std.fs.path.join(gpa, &.{ game_folder, name });
+    std.mem.replaceScalar(u8, path, '+', ' ');
+    const cwd = std.Io.Dir.cwd();
+    try cwd.createDirPath(real_io, std.fs.path.dirname(path).?);
+    try cwd.writeFile(real_io, .{ .sub_path = path, .data = try hex(digits) });
+}
+
+const Command = enum { inactive, cross, interrupt, nofullscreen, mode, glerror, fail, print, firstframe, queue, file, hear, f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
 
 fn command(words: []const u8) !void {
     var it = std.mem.splitScalar(u8, words, ' ');
     const what = std.meta.stringToEnum(Command, it.first()) orelse return error.UnknownCommand;
     var n: [9]i32 = @splat(0);
     var name: []const u8 = "";
+    var second: []const u8 = "";
     var count: usize = 1;
     while (it.next()) |w| : (count += 1) {
         if (count == 1) name = w;
+        if (count == 2) second = w;
         n[count] = std.fmt.parseInt(i32, w, 10) catch 0;
     }
     switch (what) {
@@ -833,6 +996,26 @@ fn command(words: []const u8) !void {
             press(@divTrunc(screen.width - g.x_size, 2) + s.x_display_position + 8, @divTrunc(screen.height - g.y_size, 2) + s.y_display_position + 8, n[2]);
         },
         .active => Input.active = n[1] != 0,
+        // The page is left; the window's cross; a sleep cut short; no full screen to be had; an OpenGL error.
+        .inactive => game.mc_applet.?.active = false,
+        .cross => Input.close_requested = true,
+        .interrupt => interrupt = true,
+        .nofullscreen => Input.no_fullscreen = true,
+        .mode => Input.mode_size = .{ .width = n[1], .height = n[2] },
+        .glerror => Gl.next_error = @intCast(n[1]),
+        // The next n times the game shows a screen it runs out of memory, loses the save or breaks.
+        .fail => Failure.arm(name, n[2]),
+        .print => Printed.on = n[1] != 0,
+        .firstframe => game.prev_frame_time = -1,
+        .queue => try out.print("queue {}\n", .{game.getSendQueue() != null}),
+        .file => try file(name, second),
+        // What a server sends at a tick of the connection.
+        .hear => {
+            var parts: std.ArrayList(Net.Part) = .empty;
+            try parts.appendSlice(gpa, Net.recorded);
+            try parts.append(gpa, .{ .tick = n[1], .bytes = try hex(second) });
+            Net.recorded = parts.items;
+        },
         .resize => game.mc_canvas.?.* = .{ .width = n[1], .height = n[2] },
         .hash => try chunks(),
         // The recording to hear, the connecting thread's turn, a server that says no more, and one that is gone.
@@ -913,13 +1096,19 @@ fn center(v: i32) f64 {
 
 fn crashed(_: *Minecraft, throwable: Minecraft.UnexpectedThrowable) void {
     std.debug.print("crash {s}: {t}\n", .{ throwable.description, throwable.cause });
+    out.print("crash {s} gl {d}:{x}\n", .{ throwable.description, calls, hash }) catch {};
+    Boot.whole = true;
 }
 
-// The game ends the process itself, right after this.
+// The game ends the process itself, right after this, unless it broke.
 fn destroyed() void {
-    out.writeAll("end\n") catch {};
+    if (Boot.whole) out.print("end gl {d}:{x}\n", .{ calls, hash }) catch {} else out.writeAll("end\n") catch {};
     out.flush() catch {};
+    ended = true;
 }
+
+var ended = false;
+var game_folder: []const u8 = undefined;
 
 pub fn main(init: std.process.Init) !void {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
@@ -967,7 +1156,9 @@ pub fn main(init: std.process.Init) !void {
     Net.folder = std.Io.Dir.path.dirname(args[1]) orelse ".";
     mc.GuiConnecting.launch = Net.launch;
     mc.GuiConnecting.connect = Net.open;
-    game = try Minecraft.main(gpa, io, &.{"Player"});
+    game_folder = args[2];
+    game = try Boot.make(io, args[2]);
     game.display_unexpected_throwable = crashed;
     game.run();
+    if (!ended) destroyed();
 }

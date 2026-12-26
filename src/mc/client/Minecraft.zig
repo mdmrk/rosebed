@@ -189,14 +189,14 @@ pub const Lwjgl = struct {
     getMouseY: *const fn () i32 = Silent.zero,
     getDX: *const fn () i32 = Silent.zero,
     getDY: *const fn () i32 = Silent.zero,
-    controllersCreate: *const fn () void = Silent.nothing,
+    controllersCreate: *const fn () anyerror!void = Silent.create,
     displayCreate: *const fn () anyerror!void = Silent.create,
     displayDestroy: *const fn () void = Silent.nothing,
     displayUpdate: *const fn () void = Silent.nothing,
     swapBuffers: *const fn () void = Silent.nothing,
     isActive: *const fn () bool = Silent.yes,
     isCloseRequested: *const fn () bool = Silent.no,
-    setFullscreen: *const fn (bool) void = Silent.flag,
+    setFullscreen: *const fn (bool) anyerror!void = Silent.full,
     setDisplayMode: *const fn (DisplayMode) void = Silent.mode,
     getDisplayMode: *const fn () DisplayMode = Silent.desktop,
     getDesktopDisplayMode: *const fn () DisplayMode = Silent.desktop,
@@ -229,6 +229,7 @@ pub const Lwjgl = struct {
         fn flag(_: bool) void {}
         fn position(_: i32, _: i32) void {}
         fn create() anyerror!void {}
+        fn full(_: bool) anyerror!void {}
         fn mode(_: DisplayMode) void {}
         fn desktop() DisplayMode {
             return .{ .width = 854, .height = 480 };
@@ -341,12 +342,25 @@ pub const MinecraftApplet = struct {
     stand_alone: ?[]const u8 = null,
     active: bool = true,
 
-    fn clearApplet(_: *MinecraftApplet) void {}
+    clear: *const fn () void = Lwjgl.Silent.nothing,
+
+    fn clearApplet(self: *MinecraftApplet) void {
+        self.clear();
+    }
 };
 
 // minecraft.net no longer serves the resources: the application hands them over with installResource.
 pub const ThreadDownloadResources = struct {
     pub var install: ?*const fn (*Minecraft) void = null;
+
+    // Java makes the folder of the resources, and has no such thread if it cannot.
+    fn init(gpa: std.mem.Allocator, io: std.Io, dir: []const u8) anyerror!ThreadDownloadResources {
+        const folder = try std.fs.path.join(gpa, &.{ dir, "resources" });
+        defer gpa.free(folder);
+        const cwd = std.Io.Dir.cwd();
+        cwd.access(io, folder, .{}) catch try cwd.createDirPath(io, folder);
+        return .{};
+    }
 
     pub fn reloadResources(_: *ThreadDownloadResources) void {
         if (install) |f| f(the_minecraft.?);
@@ -444,7 +458,7 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     if (self.mc_canvas) |canvas| {
         lwjgl.setParent(canvas, self.display_width, self.display_height);
     } else if (self.fullscreen) {
-        lwjgl.setFullscreen(true);
+        try lwjgl.setFullscreen(true);
         self.display_width = lwjgl.getDisplayMode().width;
         self.display_height = lwjgl.getDisplayMode().height;
         if (self.display_width <= 0) self.display_width = 1;
@@ -484,8 +498,8 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     try self.loadScreen();
     lwjgl.keyboardCreate();
     lwjgl.mouseCreate();
-    self.mouse_helper = .init(self.mc_canvas.?);
-    lwjgl.controllersCreate();
+    self.mouse_helper = .init(self.mc_canvas);
+    lwjgl.controllersCreate() catch |err| std.log.warn("{s}", .{@errorName(err)});
     self.checkGLError("Pre startup");
     GL11.glEnable(3553);
     GL11.glShadeModel(7425);
@@ -524,8 +538,10 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     self.render_global = try .init(self, &self.render_engine);
     GL11.glViewport(0, 0, self.display_width, self.display_height);
     self.effect_renderer = .init(self.gpa, self.the_world, &self.render_engine);
-    self.download_resources_thread = .{};
-    self.download_resources_thread.?.reloadResources();
+    if (ThreadDownloadResources.init(self.gpa, self.io, self.mc_data_dir)) |thread| {
+        self.download_resources_thread = thread;
+        self.download_resources_thread.?.reloadResources();
+    } else |_| {}
     self.checkGLError("Post startup");
     self.ingame_gui = .init(self);
     if (self.server_name != null) {
@@ -833,8 +849,25 @@ pub fn displayGuiScreen(self: *Minecraft, screen_in: ?*GuiScreen) anyerror!void 
 fn checkGLError(_: *Minecraft, where: []const u8) void {
     const code = GL11.glGetError();
     if (code != 0) {
-        std.log.err("########## GL ERROR ##########\n@ {s}\n{d}", .{ where, code });
+        std.log.err("########## GL ERROR ##########", .{});
+        std.log.err("@ {s}", .{where});
+        std.log.err("{d}: {s}", .{ code, gluErrorString(code) });
     }
+}
+
+// org.lwjgl.util.glu.GLU.gluErrorString, with Java's text for its null.
+fn gluErrorString(code: i32) []const u8 {
+    return switch (code) {
+        1280 => "Invalid enum",
+        1281 => "Invalid value",
+        1282 => "Invalid operation",
+        1283 => "Stack overflow",
+        1284 => "Stack underflow",
+        1285 => "Out of memory",
+        1286 => "Invalid framebuffer operation",
+        32817 => "Table too large",
+        else => "null",
+    };
 }
 
 /// java: Minecraft.shutdownMinecraftApplet()V
@@ -981,7 +1014,8 @@ fn runFrame(self: *Minecraft, loop: *Loop) anyerror!bool {
 pub fn func_28002_e(self: *Minecraft) void {
     if (field_28006_b.len > 0) self.gpa.free(field_28006_b);
     field_28006_b = &.{};
-    self.render_global.func_28137_f();
+    // Fails the second time, when the lists are gone.
+    self.render_global.func_28137_f() catch {};
     AxisAlignedBB.clearPoolStorage();
     Vec3D.clearPool();
     self.changeWorld1(null) catch {};
@@ -1099,7 +1133,7 @@ pub fn setIngameNotInFocus(self: *Minecraft) anyerror!void {
     if (self.in_game_has_focus) {
         if (self.the_player) |player| if (playerSp(player)) |sp| sp.resetPlayerKeyState();
         self.in_game_has_focus = false;
-        self.mouse_helper.ungrabMouseCursor();
+        try self.mouse_helper.ungrabMouseCursor();
     }
 }
 
@@ -1191,7 +1225,10 @@ pub fn toggleFullscreen(self: *Minecraft) void {
         std.log.err("{s}", .{@errorName(err)});
         return;
     };
-    lwjgl.setFullscreen(self.fullscreen);
+    lwjgl.setFullscreen(self.fullscreen) catch |err| {
+        std.log.err("{s}", .{@errorName(err)});
+        return;
+    };
     lwjgl.displayUpdate();
 }
 
@@ -1382,6 +1419,7 @@ fn forceReload(self: *Minecraft) anyerror!void {
     self.snd_manager.deinit();
     self.snd_manager.* = .init(self.gpa);
     self.snd_manager.loadSoundSettings(self.game_settings);
+    if (self.download_resources_thread == null) return error.NullPointer;
     self.download_resources_thread.?.reloadResources();
 }
 

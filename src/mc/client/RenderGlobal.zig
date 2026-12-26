@@ -1739,8 +1739,8 @@ pub fn updateAllRenderers(self: *RenderGlobal) void {
 pub fn doNothingWithTileEntity(_: *RenderGlobal, _: i32, _: i32, _: i32, _: *TileEntity) void {}
 
 /// java: RenderGlobal.func_28137_f()V
-pub fn func_28137_f(self: *RenderGlobal) void {
-    GLAllocation.func_28194_b(self.gl_render_list_base);
+pub fn func_28137_f(self: *RenderGlobal) !void {
+    try GLAllocation.func_28194_b(self.gl_render_list_base);
 }
 
 /// java: RenderGlobal.func_28136_a(LEntityPlayer;IIIII)V

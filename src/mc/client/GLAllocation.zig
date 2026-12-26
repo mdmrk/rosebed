@@ -61,9 +61,9 @@ pub fn generateTextureNames(gpa: std.mem.Allocator, names: *nio.IntBuffer) std.m
 }
 
 /// java: GLAllocation.func_28194_b(I)V
-pub fn func_28194_b(list: i32) void {
+pub fn func_28194_b(list: i32) error{IndexOutOfBounds}!void {
     // Finds the first equal value, which can be a count rather than a list name (b1.7.3 bug).
-    const i = std.mem.findScalar(i32, display_lists.items, list).?;
+    const i = std.mem.findScalar(i32, display_lists.items, list) orelse return error.IndexOutOfBounds;
     GL11.glDeleteLists(display_lists.items[i], display_lists.items[i + 1]);
     _ = display_lists.orderedRemove(i);
     _ = display_lists.orderedRemove(i);

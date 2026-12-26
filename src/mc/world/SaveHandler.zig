@@ -108,7 +108,8 @@ fn setSessionLock(self: *SaveHandler) !void {
     std.mem.writeInt(i64, &bytes, self.now, .big);
     std.Io.Dir.cwd().writeFile(self.io, .{ .sub_path = path, .data = &bytes }) catch |e| {
         std.log.warn("{s}", .{@errorName(e)});
-        return error.SessionLockFailed;
+        // A plain RuntimeException: the game breaks, it does not warn of a conflict.
+        return error.SessionLockNotWritten;
     };
 }
 

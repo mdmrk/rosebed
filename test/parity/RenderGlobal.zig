@@ -608,7 +608,7 @@ fn run(s: *Script) !void {
     _ = global.updateRenderers(viewer, false);
     try s.expect("updateRenderers");
 
-    global.func_28137_f();
+    try global.func_28137_f();
     print("lists [", .{});
     for (mc.GLAllocation.display_lists.items, 0..) |v, i| print("{s}{d}", .{ if (i == 0) "" else ", ", v });
     print("]\n", .{});
