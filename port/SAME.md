@@ -324,6 +324,19 @@ exits 0**; the script then plays everything again and has the last word.
   - Three mistakes put in on purpose were noticed: the reason of packet 70, a dead player who joins the world, and the warning of a list not saved.
   - Not compared: what follows "Failed to load ban list:". Here it is the name of the Zig error, in Java the text of the exception.
     Each new server prints it, so whoever runs one sees the difference.
+- The particles (2026-12-27): `EntitySnowShovelFX`, `EntityFootStepFX`, `EntityNoteFX`, `EntityHeartFX`, `EntityFX`, `EntityFlameFX`,
+  `EntityReddustFX` and `EntitySmokeFX`, from 33 gaps to 0. No difference in the port was found, and nothing in `src` changed. Nothing
+  went to `cover-except.tsv`. No game asks for a snow shovel or a footstep, so it is a fixture: `ParticleEdges`, all 17 classes,
+  checked by `Particles.zig` with the same `check` as the old one.
+  - The old fixture `Particles` does not repeat because each entity makes its own unseeded `rand`. The constructor of `Entity` calls
+    `entityInit` before anything is drawn from it, so a subclass that seeds `rand` there makes it repeat: **the way to a repeatable
+    fixture of any entity whose constructor draws numbers**.
+  - It draws at the limits of each fade (age below 0, the exact end, the numbers next to it), lands particles on the ground, and says
+    that a flame, which passes through blocks, is on it (`ground`): no game does that.
+  - Of four mistakes put in on purpose three were noticed (snow shovel, flame, footstep). The fourth, a limit of 1.001 for 1 in the
+    fade of the footstep, gives the same byte of colour, so nothing can notice it.
+    That of the footstep (1.03) only since the fixture draws at an age of 140: `cover.py` already gave no gap there before.
+  - Not tried: a scale below 1/8, whose lifetime can be 0. Java then divides by zero; no game gives such a scale to these.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -331,8 +344,10 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 623 (2.5%) in 220 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `EntitySnowShovelFX` (12), `GuiMainMenu` (12), `TexturePackCustom` (12), `NetServerHandler` (12), `BlockChest` (9).
+2. **The gaps of `cover.py`**: 588 (2.3%) in 212 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `GuiMainMenu` (12), `TexturePackCustom` (12), `NetServerHandler` (12), `BlockChest` (9), `BlockFluid` (9).
+   - `GuiMainMenu`: most are the dates of its special lines (`initGui`), so the clock of a session has to start on other days;
+     then a list of splashes with an empty line, and one without any (`<init>` 4 and 5: the exception is swallowed).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.

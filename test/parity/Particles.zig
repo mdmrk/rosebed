@@ -149,12 +149,22 @@ fn destroy(fx: *EntityFX) void {
 }
 
 test "particles are made, moved and drawn as in b1.7.3" {
+    try check(@embedFile("fixtures/Particles.tsv"));
+}
+
+// The same with seeded particles, so that it can be recorded again, and at the limits of each fade.
+test "particles at the limits of their fades, landing, and with nothing to save" {
+    try check(@embedFile("fixtures/ParticleEdges.tsv"));
+}
+
+fn check(tsv: []const u8) !void {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
-    defer log.deinit(gpa);
-    defer drawn.deinit(gpa);
-    defer spawns.deinit(gpa);
-    defer vertex_words.deinit(gpa);
+    spawns_read = 0;
+    defer log.clearAndFree(gpa);
+    defer drawn.clearAndFree(gpa);
+    defer spawns.clearAndFree(gpa);
+    defer vertex_words.clearAndFree(gpa);
 
     const Block = mc.Block;
     const saved = .{ Block.blocksList, Block.tickOnLoad, Block.opaqueCubeLookup, Block.isBlockContainer, Block.lightOpacity, Block.canBlockGrass, Block.lightValue, Block.requiresSelfNotify };
@@ -212,7 +222,7 @@ test "particles are made, moved and drawn as in b1.7.3" {
     // Stands in for the snowball and the slime ball: only the icon is read.
     var icon_item: mc.Item = .{ .kind = .plain };
 
-    var it = fixture.iter(@embedFile("fixtures/Particles.tsv"));
+    var it = fixture.iter(tsv);
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);
         const r = &rec;
@@ -300,6 +310,21 @@ test "particles are made, moved and drawn as in b1.7.3" {
             _ = current.?.func_407_b(r.arg(f32, 0));
         } else if (r.is("func_405_d")) {
             _ = current.?.func_405_d(r.arg(f32, 0));
+        } else if (r.is("motion")) {
+            const e = &current.?.base;
+            e.motion_x = r.arg(f64, 0);
+            e.motion_y = r.arg(f64, 1);
+            e.motion_z = r.arg(f64, 2);
+        } else if (r.is("ground")) {
+            current.?.base.on_ground = true;
+        } else if (r.is("brightness")) {
+            try r.expect(f32, 0, oop.virtual(Entity, "getEntityBrightness", &current.?.base, .{r.arg(f32, 0)}));
+        } else if (r.is("nbt")) {
+            const tag = try mc.NBTTagCompound.init(gpa);
+            defer tag.destroy();
+            oop.virtual(Entity, "writeEntityToNBT", &current.?.base, .{tag});
+            oop.virtual(Entity, "readEntityFromNBT", &current.?.base, .{tag});
+            try r.expect(i32, 0, @intCast(tag.entries.items.len));
         } else if (r.is("tick")) {
             try std.testing.expectEqual(spawns.items.len, spawns_read);
             oop.virtual(EntityFX, "onUpdate", current.?, .{});
