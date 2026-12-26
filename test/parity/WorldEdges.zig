@@ -642,6 +642,19 @@ const Harness = struct {
             const box: mc.AxisAlignedBB = .{ .min_x = r.arg(f64, 0), .min_y = r.arg(f64, 1), .min_z = r.arg(f64, 2), .max_x = r.arg(f64, 3), .max_y = r.arg(f64, 4), .max_z = r.arg(f64, 5) };
             try r.expect(bool, 0, w.func_27069_b(&box));
             try r.expect(bool, 1, w.getIsAnyLiquid(&box));
+        } else if (r.is("pistonElsewhere")) {
+            _ = w.setBlockAndMetadata(3, 60, 3, r.arg(i32, 0), r.arg(i32, 1));
+            h.log.clearRetainingCapacity();
+            const piston = mc.Block.blocksList[if (r.arg(bool, 2)) mc.Blocks.id.pistonStickyBase else mc.Blocks.id.pistonBase].?;
+            java.oop.virtual(mc.Block, "onNeighborBlockChange", piston, .{ w, 3, 60, 3, 0 });
+            try r.expect(i32, 0, w.getBlockId(3, 60, 3));
+            try r.expect(i32, 1, w.getBlockMetadata(3, 60, 3));
+            try h.expectLog(r, 2);
+            for ([_][3]i32{ .{ 3, 60, 3 }, .{ 2, 60, 3 }, .{ 4, 60, 3 }, .{ 3, 60, 2 }, .{ 3, 60, 4 }, .{ 3, 61, 3 } }) |at| _ = w.setBlock(at[0], at[1], at[2], 0);
+            _ = w.setBlock(3, 59, 3, 3);
+        } else if (r.is("movingEntity")) {
+            const moving = java.oop.cast(mc.BlockPistonMoving, mc.Block.blocksList[mc.Blocks.id.pistonMoving].?);
+            try r.expect(bool, 0, moving.getBlockEntity() == null);
         } else return error.UncheckedFixtureMethod;
     }
 };

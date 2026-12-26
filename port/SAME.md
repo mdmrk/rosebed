@@ -169,14 +169,28 @@ exits 0**; the script then plays everything again and has the last word.
     always undone, so two changes there (its conditions on the height) go unnoticed, rightly. One in the first pass is noticed.
   - Two lines went to `cover-except.tsv` (`setPositionAndRotation` compares a number less itself with 180). **A second session
     has yet to review them** too.
+- `BlockPistonBase` (2026-12-26): from 26 gaps to 0, and with it `BlockPistonMoving`, `BlockPistonExtension` and
+  `TileEntityPiston`. No difference in the port was found. New sessions `piston-1` to `6`, all the same: 1, alone on a flat
+  world (current from every place, every block pushed and pulled, 11 to 13 of them, pistons that push pistons, the floor and
+  the roof of the world); 2, on a small server that says what moves; from 3 on the number is a seed, with random contraptions.
+  - `old_world` in `worlds.py` takes `tiles` now: tile entities with any tags, in any block. A chunk 15 away is not loaded
+    until something is `put` in it: the way to meet a tile entity before its first tick.
+  - Packet 54 makes a client's piston move without asking whether it can: the way to what the server never says.
+  - `BlockPistonMoving` keeps the bounds of the last block it carried, so a click on one without a tile entity only hits
+    if no piston has moved before.
+  - After `login()` the player comes to rest with the feet at 63, not 64 (both games): count the `y` of `aim` from there.
+  - The records `pistonElsewhere` and `movingEntity` at the end of the client's `WorldEdges` are for what no game does.
+  - Four lines went to `cover-except.tsv`. **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None on 2026-12-26.
-2. **The gaps of `cover.py`**: 1051 (4.2%) in 251 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `BlockPistonBase` (26), `NetClientHandler` (26), `BlockBed` (24), `EntityPlayer` (24).
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). One came in on
+   2026-12-26 and nobody has looked at it yet: **`server-f221`**, where the server panics with `ReadFailed` in
+   `IUpdatePlayerListBox.update`, at frame 2503. Start here.
+2. **The gaps of `cover.py`**: 1007 (4.0%) in 247 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `NetClientHandler` (25), `BlockBed` (24), `EntityPlayer` (24), `WorldClient` (23).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Cheap ones beside what is done: `ChunkProviderGenerate` (5): `prepareChunk`, a value of the noise below 0 (line 249), and
      tops of -1 and 128 in `populate`.
@@ -195,7 +209,7 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
      nothing. The generator `WorldServer.server` stops at the field `weatherEffects`, which is the client's name (the
      server's is `lightningEntities`); `NetLoginHandler.server` was asked for in the same run and has not been
      tried alone. Put both right, and run them from `server.zig`.
-   Sessions still lack: pistons that move, dispensers, doors with redstone, ice and snow, screenshots,
+   Sessions still lack: dispensers, doors with redstone, ice and snow, screenshots,
    texture packs, the sky dimension. In `NetClientHandler`: other players who sleep, swing or collect, note
    blocks, a handshake that asks for the session check, packets about entities the client does not know. A
    `server-*` session whose first player sees those, and a `multi-*` that hears it, would reach most.
