@@ -2,6 +2,7 @@
 const ChunkProvider = @import("ChunkProvider.zig");
 const ChunkProviderSky = @import("ChunkProviderSky.zig");
 const Entity = @import("Entity.zig");
+const EntityFish = @import("EntityFish.zig");
 const MapStorage = @import("MapStorage.zig");
 const WorldEdges = @import("WorldEdges.zig");
 
@@ -15,6 +16,10 @@ test "ChunkProviderSky: the server generates and decorates the Sky like b1.7.3's
 
 test "Entity: the server's entities move, burn, ride and save as b1.7.3's" {
     try Entity.check(@embedFile("fixtures/EntityBase.server.tsv"), .server);
+}
+
+test "EntityFish: the server's fishing hooks fly, float and catch as b1.7.3's" {
+    try EntityFish.check(@embedFile("fixtures/EntityFish.server.tsv"));
 }
 
 test "MapStorage: the server keeps its maps as b1.7.3's" {

@@ -167,6 +167,10 @@ fn chooseUnseeded(seed: i64) void {
 }
 
 test "fishing hooks behave as in b1.7.3" {
+    try check(@embedFile("fixtures/EntityFish.tsv"));
+}
+
+pub fn check(records: []const u8) !void {
     const saved = .{ Block.blocksList, Block.tickOnLoad, Block.opaqueCubeLookup, Block.isBlockContainer, Block.lightOpacity, Block.canBlockGrass, Block.lightValue, Block.requiresSelfNotify };
     defer Block.blocksList, Block.tickOnLoad, Block.opaqueCubeLookup, Block.isBlockContainer, Block.lightOpacity, Block.canBlockGrass, Block.lightValue, Block.requiresSelfNotify = saved;
     Block.blocksList = @splat(null);
@@ -211,7 +215,7 @@ test "fishing hooks behave as in b1.7.3" {
 
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
-    var it = fixture.iter(@embedFile("fixtures/EntityFish.tsv"));
+    var it = fixture.iter(records);
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);
         const r = &rec;
@@ -276,6 +280,15 @@ test "fishing hooks behave as in b1.7.3" {
             try scene.state(r, 0);
         } else if (r.is("setVelocity")) {
             oop.virtual(Entity, "setVelocity", e, .{ r.arg(f64, 0), r.arg(f64, 1), r.arg(f64, 2) });
+            try scene.state(r, 0);
+        } else if (r.is("motion")) {
+            e.motion_x = r.arg(f64, 0);
+            e.motion_y = r.arg(f64, 1);
+            e.motion_z = r.arg(f64, 2);
+            try scene.state(r, 0);
+        } else if (r.is("turned")) {
+            e.rotation_yaw = r.arg(f32, 0);
+            e.rotation_pitch = r.arg(f32, 1);
             try scene.state(r, 0);
         } else if (r.is("setPositionAndRotation2")) {
             oop.virtual(Entity, "setPositionAndRotation2", e, .{ r.arg(f64, 0), r.arg(f64, 1), r.arg(f64, 2), r.arg(f32, 3), r.arg(f32, 4), r.arg(i32, 5) });

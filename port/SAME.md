@@ -280,6 +280,17 @@ exits 0**; the script then plays everything again and has the last word.
   - The last six gaps are new records at the end of the fixture `PlayerNBTManager.server`: the loaders (`SaveOldDir` has its own), a
     world saved without its players, and a lock on a full disk (`session.lock` as a link to `/dev/full`: the way to a write that fails).
   - Not played: a player's file with a place that is NaN or very far.
+- `EntityFish`, `EntityMinecart` and `EntityBoat` (2026-12-26): from 51 gaps to 0. No difference in the port was found, and nothing in `src`
+  changed. A new session, `vehicles-1`, the same: a small server that turns hooks right round (pitch -128 and 127, which no hook
+  reaches by itself), has a piston push a boat down onto a stone, and puts a pig in a boat that the player clicks.
+  - Wrong comparisons put in on purpose were noticed: two in the hook (session and fixtures) and one in the boat on the ground (session).
+  - A piston only pushes what its head overlaps **at the end** of its way, by 0.56: the boat had to hang between 0.4 and 0.56 over the stone.
+  - The fixture `EntityFish` has a twin in `fixtures/server`, checked by `server.zig`. It has the records `motion` and `turned`, since the
+    server's hook has no `setVelocity` nor `setPositionAndRotation2`. `EntityTracker` there names the game's hook in full now.
+  - Most gaps of the boat and the minecart were the server's copy of what only a client does, behind `singleplayerWorld` or a counter that
+    nothing sets there. Other entities may have the same: look for who writes the field before making a fixture.
+  - 31 lines went to `cover-except.tsv`. **A second session has yet to review them** too. A line there has no side: those that say "only the
+    server's" would also hide a client's gap of the same number, if the session that reaches it were lost.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -287,8 +298,8 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 733 (2.9%) in 228 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `EntityFish` (18), `EntityMinecart` (18), `SoundManager` (16), `EntityBoat` (15), `Tessellator` (15).
+2. **The gaps of `cover.py`**: 682 (2.7%) in 225 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `SoundManager` (16), `Tessellator` (15), `ServerConfigurationManager` (13), `EntitySnowShovelFX` (12), `GuiMainMenu` (12).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.
