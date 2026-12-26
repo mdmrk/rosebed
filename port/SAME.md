@@ -63,6 +63,8 @@ exits 0**; the script then plays everything again and has the last word.
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **Multiplayer client**. `Serve` writes what the server sent to the first player to
+   A session cut short on 2026-12-26 left work on this, unchecked: `git diff 6e03b7f^ 6e03b7f` here and
+   `git -C ../oracle diff 8f71d9f^ 8f71d9f`. It recorded `multi-1` to `multi-12` (out/game) with that harness. Take what is right.
    `out/game/<session>.wire` (tick, length, bytes). Feed it to the whole client in both games
    (a connection without a socket, as in `Serve` and `test/play/server.zig`) and compare as `game.sh` does.
 2. **The gaps of `cover.py`**. Take the class at the top of `--next` that nobody has marked here as stuck.
