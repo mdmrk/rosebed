@@ -11,6 +11,7 @@ const Packet = @import("../net/Packet.zig");
 const Packet131MapData = @import("../net/Packet131MapData.zig");
 const Chunk = @import("../world/Chunk.zig");
 const World = @import("../world/World.zig");
+const Items = @import("Items.zig");
 const ItemStack = @import("ItemStack.zig");
 const ItemMapBase = @import("ItemMapBase.zig");
 const int = @import("java").int;
@@ -236,14 +237,11 @@ pub fn func_28022_b(self: *ItemMap, stack: *ItemStack, world: *World, player: *E
     const data = self.func_28012_a(stack, world);
     const map_bytes = data.func_28154_a(stack, world, player);
     if (map_bytes) |bytes| {
-        const packet = Packet131MapData.initMap(data.gpa, int.i2s(item_map_shifted_index), int.i2s(stack.getItemDamage()), bytes) catch @panic("OutOfMemory");
+        const packet = Packet131MapData.initMap(data.gpa, Items.id.mapItem, int.i2s(stack.getItemDamage()), bytes) catch @panic("OutOfMemory");
         return &packet.base;
     }
     return null;
 }
-
-// b1.7.3 reads Item.map.shiftedIndex here; Item.map is not ported yet.
-pub var item_map_shifted_index: i32 = 0;
 
 fn java_int_idiv(a: i32, b: i32) i32 {
     return @import("java").int.idiv(a, b);

@@ -16,13 +16,76 @@ const end_of_list = 127;
 watched_objects: std.ArrayList(WatchableObject) = .empty,
 capacity: u32 = 16,
 object_changed: bool = false,
+live: ?*Live = null,
 
 /// java: DataWatcher.<init>()V
 pub const empty: DataWatcher = .{};
 
 pub fn deinit(self: *DataWatcher, gpa: std.mem.Allocator) void {
+    if (self.live) |live| live.release();
     for (self.watched_objects.items) |watchable| watchable.watched_object.deinit(gpa);
     self.watched_objects.deinit(gpa);
+}
+
+/// What `writeWatchableObjects` writes, kept up to date by the watcher. A packet in the queue holds it
+/// in place of Java's reference to the watcher: it outlives the entity, and other threads may read it.
+pub const Live = struct {
+    gpa: std.mem.Allocator,
+    refs: std.atomic.Value(u32) = .init(1),
+    lock: std.atomic.Mutex = .unlocked,
+    bytes: []u8,
+
+    fn acquire(self: *Live) void {
+        while (!self.lock.tryLock()) std.atomic.spinLoopHint();
+    }
+
+    pub fn release(self: *Live) void {
+        if (self.refs.fetchSub(1, .acq_rel) != 1) return;
+        const gpa = self.gpa;
+        gpa.free(self.bytes);
+        gpa.destroy(self);
+    }
+
+    pub fn write(self: *Live, w: *std.Io.Writer) !void {
+        // Copied first, so that the lock is not held while a socket blocks.
+        self.acquire();
+        const copy = self.gpa.dupe(u8, self.bytes);
+        self.lock.unlock();
+        const bytes = try copy;
+        defer self.gpa.free(bytes);
+        try w.writeAll(bytes);
+    }
+};
+
+fn encode(self: *DataWatcher, gpa: std.mem.Allocator) ![]u8 {
+    var bytes: std.Io.Writer.Allocating = .init(gpa);
+    defer bytes.deinit();
+    try self.writeWatchableObjects(&bytes.writer);
+    return bytes.toOwnedSlice();
+}
+
+/// The caller owns a reference to the result.
+pub fn share(self: *DataWatcher, gpa: std.mem.Allocator) !*Live {
+    const live = self.live orelse made: {
+        const bytes = try self.encode(gpa);
+        errdefer gpa.free(bytes);
+        const made = try gpa.create(Live);
+        made.* = .{ .gpa = gpa, .bytes = bytes };
+        self.live = made;
+        break :made made;
+    };
+    _ = live.refs.fetchAdd(1, .monotonic);
+    return live;
+}
+
+fn refreshLive(self: *DataWatcher) !void {
+    const live = self.live orelse return;
+    const bytes = try self.encode(live.gpa);
+    live.acquire();
+    const old = live.bytes;
+    live.bytes = bytes;
+    live.lock.unlock();
+    live.gpa.free(old);
 }
 
 pub fn deinitList(gpa: std.mem.Allocator, list: *List) void {
@@ -51,6 +114,7 @@ pub fn addObject(self: *DataWatcher, gpa: std.mem.Allocator, id: i32, object: Ob
         if (in_bucket >= 8 and self.capacity < 64) self.capacity *= 2;
         if (self.watched_objects.items.len > self.capacity / 4 * 3) self.capacity *= 2;
     }
+    try self.refreshLive();
 }
 
 /// java: DataWatcher.getWatchableObjectByte(I)B
@@ -77,6 +141,7 @@ pub fn updateObject(self: *DataWatcher, gpa: std.mem.Allocator, id: i32, object:
         old.deinit(gpa);
         watchable.setWatching(true);
         self.object_changed = true;
+        try self.refreshLive();
     }
 }
 
@@ -214,6 +279,7 @@ pub fn updateWatchedObjectsFromList(self: *DataWatcher, gpa: std.mem.Allocator, 
             old.deinit(gpa);
         }
     }
+    try self.refreshLive();
 }
 
 fn find(self: *DataWatcher, id: i32) ?*WatchableObject {

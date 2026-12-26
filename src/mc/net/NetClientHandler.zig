@@ -36,6 +36,7 @@ const IInventory = @import("../item/IInventory.zig");
 const InventoryBasic = @import("../item/InventoryBasic.zig");
 const Item = @import("../item/Item.zig");
 const ItemMap = @import("../item/ItemMap.zig");
+const Items = @import("../item/Items.zig");
 const ItemStack = @import("../item/ItemStack.zig");
 const MapStorage = @import("../mapdata/MapStorage.zig");
 const StatBase = @import("../stats/StatBase.zig");
@@ -915,8 +916,8 @@ pub fn func_25118_a(self: *NetClientHandler, packet: *Packet70Bed) !void {
 
 /// java: NetClientHandler.func_28116_a(LPacket131MapData;)V
 pub fn func_28116_a(self: *NetClientHandler, packet: *Packet131MapData) !void {
-    if (packet.map_id == ItemMap.item_map_shifted_index) {
-        const map = oop.cast(ItemMap, Item.itemsList[@intCast(ItemMap.item_map_shifted_index)].?);
+    if (packet.map_id == Items.id.mapItem) {
+        const map = oop.cast(ItemMap, Item.itemsList[@intCast(Items.id.mapItem)].?);
         try map.func_28013_a(packet.damage, self.mc.the_world.?).func_28171_a(@ptrCast(packet.data.?));
     } else {
         std.debug.print("Unknown itemid: {d}\n", .{packet.damage});

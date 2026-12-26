@@ -23,8 +23,8 @@ y_position: i32 = 0,
 z_position: i32 = 0,
 yaw: i8 = 0,
 pitch: i8 = 0,
-// Java keeps the live DataWatcher, which may outlive the mob: these are its bytes at construction.
-meta_data: ?[]u8 = null,
+// The live watcher: a sheep gets its colour after this packet is made and before it is written.
+meta_data: ?*DataWatcher.Live = null,
 received_metadata: ?DataWatcher.List = null,
 
 /// java: Packet24MobSpawn.<init>()V
@@ -42,17 +42,14 @@ pub fn initMob(gpa: std.mem.Allocator, mob: *EntityLiving) !*Packet24MobSpawn {
     value.z_position = MathHelper.floorDouble(entity.pos_z * 32.0);
     value.yaw = java.int.i2b(java.int.f2i(entity.rotation_yaw * 256.0 / 360.0));
     value.pitch = java.int.i2b(java.int.f2i(entity.rotation_pitch * 256.0 / 360.0));
-    var bytes: std.Io.Writer.Allocating = .init(gpa);
-    defer bytes.deinit();
-    try entity.getDataWatcher().writeWatchableObjects(&bytes.writer);
-    const meta_data = try bytes.toOwnedSlice();
-    errdefer gpa.free(meta_data);
+    const meta_data = try entity.getDataWatcher().share(gpa);
+    errdefer meta_data.release();
     value.meta_data = meta_data;
     return Packet.create(Packet24MobSpawn, gpa, value);
 }
 
 pub fn deinit(self: *Packet24MobSpawn, gpa: std.mem.Allocator) void {
-    if (self.meta_data) |bytes| gpa.free(bytes);
+    if (self.meta_data) |live| live.release();
     if (self.received_metadata) |*list| DataWatcher.deinitList(gpa, list);
 }
 
@@ -81,7 +78,7 @@ pub fn writePacketData(self: *Packet24MobSpawn, w: *std.Io.Writer) !void {
     try w.writeInt(i8, self.yaw, .big);
     try w.writeInt(i8, self.pitch, .big);
     // A received packet has no watcher: Java throws here.
-    try w.writeAll(self.meta_data orelse return error.NullPointer);
+    try (self.meta_data orelse return error.NullPointer).write(w);
 }
 
 /// java: Packet24MobSpawn.processPacket(LNetHandler;)V

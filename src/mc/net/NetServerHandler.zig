@@ -531,9 +531,11 @@ pub fn handlePlace(self: *Class, packet: *Packet15Place) !void {
     }
 
     self.player_entity.is_changing_quantity_only = true;
-    // Java puts a copy here, which differs from the original only in animationsToGo.
+    // A new stack: EntityPlayerMP.onUpdate sees by its identity that the equipment changed.
     if (inventory.main_inventory[@intCast(inventory.current_item)]) |held| {
-        held.* = ItemStack.copyItemStack(held).?;
+        const copy = try entityOf(self.player_entity).gpa.create(ItemStack);
+        copy.* = ItemStack.copyItemStack(held).?;
+        inventory.main_inventory[@intCast(inventory.current_item)] = copy;
     }
     const slot = player.crafting_inventory.?.func_20127_a(.from(InventoryPlayer, inventory), inventory.current_item);
     oop.virtual(Container, "updateCraftingResults", player.crafting_inventory.?, .{});
@@ -720,6 +722,10 @@ pub fn handleCraftingGuiClosedPacked(self: *Class, _: *Packet101CloseWindow) !vo
 pub fn func_20007_a(self: *Class, packet: *Packet102WindowClick) !void {
     const player = &self.player_entity.base;
     if (player.crafting_inventory.?.window_id == packet.window_id and player.crafting_inventory.?.getCanCraft(player)) {
+        // A slot the window does not have, before the click has changed anything.
+        const slots = player.crafting_inventory.?.slots.items.len;
+        const reads_slot = (packet.mouse_click == 0 or packet.mouse_click == 1) and packet.inventory_slot != -999;
+        if (reads_slot and (packet.inventory_slot < 0 or packet.inventory_slot >= slots)) return error.IndexOutOfBounds;
         const result = player.crafting_inventory.?.func_27280_a(packet.inventory_slot, packet.mouse_click, packet.field_27050_f, player);
         const sent: ?*const ItemStack = if (packet.item_stack) |*s| s else null;
         const got: ?*const ItemStack = if (result) |*s| s else null;

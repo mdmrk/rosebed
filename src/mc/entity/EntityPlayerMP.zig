@@ -255,7 +255,7 @@ pub fn onUpdateEntity(self: *Class, full: bool) !void {
         const found = self.base.inventory.getStackInSlot(slot);
         if (found) |stack| {
             const item = Item.itemsList[@intCast(stack.item_id)].?;
-            if (oop.virtual(Item, "shouldRotateAroundWhenRendering", item, .{}) and self.player_net_server_handler.getNumChunkDataPackets() <= 2) {
+            if (oop.virtual(Item, "func_28019_b", item, .{}) and self.player_net_server_handler.getNumChunkDataPackets() <= 2) {
                 const map = oop.cast(ItemMapBase, item);
                 if (oop.virtual(ItemMapBase, "func_28022_b", map, .{ stack, self.theWorld(), &self.base })) |packet| {
                     defer packet.release();

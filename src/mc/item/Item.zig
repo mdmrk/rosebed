@@ -243,9 +243,14 @@ pub fn isFull3D(self: *Item) bool {
     return self.b_full_3d;
 }
 
-// Server name: func_28019_b, which exists there only as this constant.
 /// java: Item.shouldRotateAroundWhenRendering()Z
 pub fn shouldRotateAroundWhenRendering(_: *Item) bool {
+    return false;
+}
+
+// The server's Item.func_28019_b, which the manifest pairs with the method above because both are
+// the constant false; the client's is overridden by the fishing rod, this one by the maps.
+pub fn func_28019_b(_: *Item) bool {
     return false;
 }
 

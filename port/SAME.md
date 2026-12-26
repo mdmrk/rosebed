@@ -46,35 +46,40 @@ exits 0**; the script then plays everything again and has the last word.
 - Found with them or by reading: maps never saw water as liquid; a texture pack without a second line drew one;
   `Math.random` and the randoms of dispensers, chests, furnaces and items always started at seed 0;
   the memory lines of F3 were empty.
+- Server (2026-12-26): server-1 to 12 the same (3, 6, 9 and 12 with the Nether): packets, log lines, worlds, saves.
+  Found with them:
+  - `handlePlace` must leave a **new** stack in the slot: its identity is what sends packet 5. Do not free the old
+    one there: a reused address would hide the change.
+  - A fishing rod in a server inventory panicked. The manifest pairs the server's `Item.func_28019_b` with the
+    client's `shouldRotateAroundWhenRendering` only because both bodies are `false`: they are two methods.
+    Other such pairs of constant bodies could hide the same mistake.
+  - Packet 24 keeps the live `DataWatcher` (`DataWatcher.Live`): a sheep is coloured after it is made.
+    Packet 40 still holds a copy (`DIVERGENCES.md`); no session has shown a difference.
+  - Packet 131 had item id 0 instead of 358, and the client compared with 0 too. The server half is proved by
+    server-4; the client half by nothing yet (item 1).
+  - A click on a slot the window lacks panicked the server; Java kicks the player.
+- `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
-Items 1 and 2 first, since what differs does not count as coverage. Then item 3, again and again until no gap is left.
-1. **Server sessions** (`server-<seed>`). They play in both, and the worlds match, but:
-   - server-1, tick 45: a packet 5 (what a player holds, slot 0, item 33) is not sent to player 0.
-   - server-4, tick 131: another packet 5 is missing, and packets 52 and 53 go out in another order
-     (see `PlayerManager`/`PlayerInstance`; perhaps the order of a HashSet or list).
-   - server-6 panicked with "reached unreachable code" in `EntityPlayerMP.onUpdateEntity`, near tick 1140.
-     Not looked at: perhaps a player whose handler is gone, or an item that is not in `itemsList`.
-   - server-2, 3 and 5 have not been compared yet. The logs are compared too.
-   A session cut short on 2026-12-26 left work on this, unchecked: `git diff 0702e44^ 0702e44` (four files). Take what is right.
-   Go on until several seeds with and without the Nether (`seed % 3 == 0`) are the same.
-2. **Multiplayer client**. `Serve` writes what the server sent to the first player to
+Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
+1. **Multiplayer client**. `Serve` writes what the server sent to the first player to
    `out/game/<session>.wire` (tick, length, bytes). Feed it to the whole client in both games
    (a connection without a socket, as in `Serve` and `test/play/server.zig`) and compare as `game.sh` does.
-3. **The gaps of `cover.py`**. Take the class at the top of `--next` that nobody has marked here as stuck.
+2. **The gaps of `cover.py`**. Take the class at the top of `--next` that nobody has marked here as stuck.
    Sessions still lack: pistons that move, dispensers, doors with redstone, ice and snow, screenshots,
    texture packs, the sky dimension.
-4. **Server log**: Java prints `2026-12-25 21:03:58 [INFO] …` and appends it to `server.log`; `src/app/server.zig`
+3. **Server log**: Java prints `2026-12-25 21:03:58 [INFO] …` and appends it to `server.log`; `src/app/server.zig`
    prints `[INFO] …`, writes no file, and does not set the loggers of `NetServerHandler`,
-   `NetLoginHandler`, `ServerConfigurationManager` and the other classes.
-5. **Speed of the server start**: a session of 2 to 3 thousand ticks takes 30 s here in a safe build;
+   `NetLoginHandler`, `ServerConfigurationManager` and the other classes. Then take the `server.log` line out of
+   `../oracle/compare_game.py`, or compare the file without its dates.
+4. **Speed of the server start**: a session of 2 to 3 thousand ticks takes 30 s here in a safe build;
    Java seems faster (four at once in 22 s). Measure it and find out why.
-6. **Statuses**: what a session proves could be `verified` in `status.tsv` (rules in `PORTING.md`); then `REPORT.md`.
-7. **Tidying**: boxes of phase 0 in `PLAN.md`, and whether the scripts of the finished port loop still
+5. **Statuses**: what a session proves could be `verified` in `status.tsv` (rules in `PORTING.md`); then `REPORT.md`.
+6. **Tidying**: boxes of phase 0 in `PLAN.md`, and whether the scripts of the finished port loop still
    have a use. Ask the owner before deleting them, and before clearing `.zig-cache` (118 GB).
-8. **Do the tests notice?** With no gaps left: change one thing at a time in `src/mc` (`<` to `<=`, `+ 1` to `- 1`, a
+7. **Do the tests notice?** With no gaps left: change one thing at a time in `src/mc` (`<` to `<=`, `+ 1` to `- 1`, a
    condition turned round), build, play and run parity. A change that nothing notices shows a missing check.
    Sample some of each layer, put every change back, and write the script for it in `../oracle`.
-9. **Seeds never used**: five new seeds of each kind of session and theme. Any difference reopens the list.
-10. Only the owner can check: sound by ear, playing with sdl3 0.2.8, the Nether portal (5c25067).
+8. **Seeds never used**: five new seeds of each kind of session and theme. Any difference reopens the list.
+9. Only the owner can check: sound by ear, playing with sdl3 0.2.8, the Nether portal (5c25067).
    Skins are not downloaded (`ThreadDownloadImageData` is `na`): the owner's decision.

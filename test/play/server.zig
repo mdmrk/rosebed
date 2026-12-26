@@ -105,7 +105,8 @@ fn hashBytes(start: i64, bytes: []const u8) i64 {
 
 fn log(level: MinecraftServer.Level, message: []const u8) void {
     // What an exception says is each language's own.
-    const end = if (std.mem.startsWith(u8, message, "Failed to")) std.mem.indexOfScalar(u8, message, ':') else null;
+    const failure = std.mem.startsWith(u8, message, "Failed to") or std.mem.startsWith(u8, message, "Unexpected exception");
+    const end = if (failure) std.mem.indexOfScalar(u8, message, ':') else null;
     out.print("log {s} {s}\n", .{ switch (level) {
         .info => "INFO",
         .warning => "WARNING",
