@@ -73,7 +73,7 @@ test "the game class answers as b1.7.3 does without a window" {
             Minecraft.os_name = text(r.args[0]);
             const dir = try Minecraft.getAppDir(gpa, io, "game");
             defer gpa.free(dir);
-            try std.testing.expectEqualStrings(text(r.rets[0]), dir[home.len + 1 ..]);
+            try fixture.expectPath(text(r.rets[0]), dir[home.len + 1 ..]);
             try std.Io.Dir.cwd().access(io, dir, .{});
         } else if (r.is("lineIsCommand")) {
             try r.expect(bool, 0, game.lineIsCommand(text(r.args[0])));

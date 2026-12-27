@@ -57,7 +57,7 @@ test "the server's player files are read as b1.7.3 does" {
             _ = try m.getChunkLoader(&provider);
             const made = m.base.loaders.items[m.base.loaders.items.len - 1];
             try std.testing.expectEqualStrings(r.ret([]const u8, 0), if (made.ptr == .chunk) "ChunkLoader" else "McRegionChunkLoader");
-            try std.testing.expectEqualStrings(r.ret([]const u8, 1), made.ptr.chunk.save_dir[m.base.save_directory.len..]);
+            try fixture.expectPath(r.ret([]const u8, 1), made.ptr.chunk.save_dir[m.base.save_directory.len..]);
             try r.expect(bool, 2, isFolder(try inWorld(&buf, m, "DIM-1")));
         } else if (r.is("folder")) {
             var inner: [64]u8 = undefined;
@@ -80,6 +80,7 @@ test "the server's player files are read as b1.7.3 does" {
                 try std.testing.expectEqualStrings(r.ret([]const u8, i), try look(&said, try inWorld(&buf, m, name)));
             }
         } else if (r.is("full")) {
+            if (@import("builtin").os.tag == .windows) continue;
             try cwd.createDirPath(io, try std.fmt.bufPrint(&buf, "{s}/full", .{root}));
             try cwd.symLink(io, "/dev/full", try std.fmt.bufPrint(&buf, "{s}/full/session.lock", .{root}), .{});
             try std.testing.expectEqualStrings("Failed to check session lock, aborting", r.ret([]const u8, 0));

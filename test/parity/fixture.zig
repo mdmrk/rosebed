@@ -35,7 +35,6 @@ pub const Record = struct {
     }
 
     pub fn expectHashDoubles(r: *const Record, i: usize, actual: []const f64) !void {
-        // x86 makes negative NaNs and ARM positive ones, and the fixtures were recorded on x86.
         if (!builtin.cpu.arch.isX86()) {
             var x86 = hashDoubles(actual, 0xfff8000000000000);
             if (std.mem.eql(u8, r.rets[i][2..], &std.fmt.bytesToHex(x86.finalResult(), .lower))) return;
@@ -71,6 +70,14 @@ pub const Record = struct {
         return error.ParityMismatch;
     }
 };
+
+pub fn expectPath(expected: []const u8, actual: []const u8) !void {
+    var buf: [512]u8 = undefined;
+    const path = buf[0..actual.len];
+    @memcpy(path, actual);
+    if (std.fs.path.sep != '/') std.mem.replaceScalar(u8, path, std.fs.path.sep, '/');
+    try std.testing.expectEqualStrings(expected, path);
+}
 
 fn same(comptime T: type, a: T, b: T) bool {
     switch (@typeInfo(T)) {

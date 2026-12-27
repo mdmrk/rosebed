@@ -359,8 +359,10 @@ test "the stat files rotate and the relocated ones are read back" {
     try writer.readStat(stat, 3);
     try writer.syncStats();
     try writer.syncStats();
-    try tmp.dir.access(io, "stats/stats_some_unsent.dat", .{});
-    try tmp.dir.access(io, "stats/stats_some_unsent.old", .{});
+    for ([_][]const u8{ "dat", "old" }) |extension| {
+        var path_buf: [256]u8 = undefined;
+        try std.Io.Dir.cwd().access(io, try std.fmt.bufPrint(&path_buf, "{s}/stats/stats_some_unsent.{s}", .{ dir, extension }), .{});
+    }
 
     const again = try Writer.init(gpa, io, &session, dir);
     defer again.deinit();

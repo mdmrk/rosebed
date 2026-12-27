@@ -188,7 +188,7 @@ test "chunk files are named, written and read as in b1.7.3" {
             const path = try paths.chunkFileForXZ(x, z);
             defer if (path) |p| gpa.free(p);
             const relative = if (path) |p| p[paths_dir.len + 1 ..] else "null";
-            try std.testing.expectEqualStrings(r.ret([]const u8, 0), relative);
+            try fixture.expectPath(r.ret([]const u8, 0), relative);
             var x_buf: [8]u8 = undefined;
             var z_buf: [8]u8 = undefined;
             const x_name = base36(&x_buf, x & 63);

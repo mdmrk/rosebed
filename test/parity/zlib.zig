@@ -13,8 +13,8 @@ fn expectSame(input: []const u8) !void {
     const room = input.len + input.len / 100 + 100;
     const expected = try gpa.alloc(u8, room);
     defer gpa.free(expected);
-    var len: c_ulong = room;
-    try std.testing.expectEqual(0, compress2(expected.ptr, &len, input.ptr, input.len, -1));
+    var len: c_ulong = @intCast(room);
+    try std.testing.expectEqual(0, compress2(expected.ptr, &len, input.ptr, @intCast(input.len), -1));
 
     const actual = try gpa.alloc(u8, room);
     defer gpa.free(actual);

@@ -124,7 +124,7 @@ test "save folders are made, locked, read and written as b1.7.3 does" {
         } else if (r.is("mapFile")) {
             const path = try oop.virtual(SaveHandler, "getMapFileFromName", handler, .{ gpa, r.arg([]const u8, 0) });
             defer gpa.free(path);
-            try std.testing.expectEqualStrings(r.ret([]const u8, 0), path[handler.save_directory.len..]);
+            try fixture.expectPath(r.ret([]const u8, 0), path[handler.save_directory.len..]);
         } else if (r.is("getChunkLoader")) {
             var provider: mc.WorldProvider = .{ .kind = if (r.arg(bool, 0)) .hell else .surface };
             _ = try oop.virtual(SaveHandler, "getChunkLoader", handler, .{&provider});
@@ -134,7 +134,7 @@ test "save folders are made, locked, read and written as b1.7.3 does" {
                 .region => |l| .{ "McRegionChunkLoader", l.world_dir },
             };
             try std.testing.expectEqualStrings(r.ret([]const u8, 0), class);
-            try std.testing.expectEqualStrings(r.ret([]const u8, 1), dir[handler.save_directory.len..]);
+            try fixture.expectPath(r.ret([]const u8, 1), dir[handler.save_directory.len..]);
         } else if (r.is("put") or r.is("mkdir") or r.is("rm")) {
             const path = try std.fmt.bufPrint(&buf, "{s}/{s}", .{ handler.save_directory, r.arg([]const u8, 0) });
             cwd.deleteTree(io, path) catch {};
