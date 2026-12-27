@@ -6,7 +6,23 @@
             name="viewport"
             content="width=device-width, initial-scale=1, user-scalable=no"
         />
-        <title>Rosebed</title>
+        <title>Rosebed: Minecraft Beta 1.7.3 in the browser</title>
+        <meta
+            name="description"
+            content="Minecraft Beta 1.7.3 ported to Zig, playable in the browser. Single player, with worlds saved on your device."
+        />
+        <meta property="og:title" content="Rosebed: Minecraft Beta 1.7.3 in the browser" />
+        <meta
+            property="og:description"
+            content="Minecraft Beta 1.7.3 ported to Zig, playable in the browser. Single player, with worlds saved on your device."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mdmrk.github.io/rosebed/" />
+        <meta
+            property="og:image"
+            content="https://mdmrk.github.io/rosebed/social.png"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
         <link
             rel="icon"
             type="image/png"
@@ -30,6 +46,7 @@
                 height: 100%;
                 overflow: hidden;
                 background: #000;
+                color: #fff;
             }
 
             canvas {
@@ -55,6 +72,7 @@
         ></canvas>
 
         <canvas id="loading"></canvas>
+        <noscript>Rosebed needs JavaScript and WebAssembly.</noscript>
 
         <script>
             var Module = (() => {
