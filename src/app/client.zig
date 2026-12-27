@@ -51,8 +51,7 @@ comptime {
 
 fn platformDir() ![]const u8 {
     if (web.active) return "/rosebed";
-    if (builtin.abi.isAndroid()) return std.mem.span(sdl3.c.SDL_GetAndroidInternalStoragePath() orelse return error.NoInternalStorage);
-    if (builtin.os.tag == .ios) return sdl3.filesystem.getPrefPath("mdmrk", "rosebed");
+    if (touch.phone) return sdl3.filesystem.getPrefPath("mdmrk", "rosebed");
     return sdl3.filesystem.getBasePath() catch ".";
 }
 

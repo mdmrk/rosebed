@@ -59,8 +59,6 @@ const winsock = struct {
     const close = closesocket;
 };
 
-// What ServerSocket does. With std.Io a second server starts on the port of the first: its reuse_address also sets
-// SO_REUSEPORT, and on Windows it always shares the port. Java's only passes over connections that linger.
 fn listen(io: std.Io, address: IpAddress) !std.Io.net.Server {
     if (builtin.os.tag == .emscripten) return address.listen(io, .{ .kernel_backlog = backlog });
     const posix = std.posix;
