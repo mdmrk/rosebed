@@ -57,11 +57,11 @@ difference on purpose, and say why and where it lives.
   `setTrafficClass(24)` is not set. The 30 s read timeout is checked by the writer thread.
   `NetworkMasterThread` has no counterpart: shutting the socket down ends both threads, which
   Java would stop after 5 s.
-- `Packet51MapChunk` (packets-2): the server compresses with `std.compress.flate`, whose bytes (and
-  so `chunkSize`) differ from Java's `Deflater`. When a small region does not fit its buffer, both
-  cut the stream off, but not necessarily after the same bytes of the region. In what a client
-  receives from a short stream, the bytes past the inflated data are zero; zlib may leave scratch
-  data there.
+- `Packet51MapChunk` (packets-2): the server compresses with `java.Deflater`, which gives the bytes of
+  the classic zlib, the one that Java brought in 2011. A Java that takes the zlib of its system gives
+  others where that is zlib-ng, and then a small region that does not fit its buffer is cut off
+  elsewhere. In what a client receives from a short stream, the bytes past the inflated data are
+  zero; zlib may leave scratch data there.
 - `PropertyManager` (server-1) writes the date comment of `server.properties` in UTC; Java uses
   the local time zone. A save that keeps failing returns `error.StackOverflow` after 64 retries
   where Java recurses until the stack overflows.

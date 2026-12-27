@@ -184,8 +184,7 @@ exits 0**; the script then plays everything again and has the last word.
 - `server-f221` (2026-12-26) was the harness, not the port. A small region that does not compress is cut off by the server
   (packet 51 has room for its plain size only). Java's `Inflater` gives what there is of such a stream, but
   `test/play/server.zig` read it with `std.compress.flate`, which fails. It uses `java.Inflater` now, as the port's client does.
-  - Where the stream is cut still hangs on the compressor (`DIVERGENCES.md`, `Packet51MapChunk`): here both sides gave the same
-    bytes. If another session differs only in a small packet 51, that is why, and only a `Deflater` like zlib's would cure it.
+  - Where the stream is cut hangs on the compressor: see `server-f232` below.
   - A panic loses what the trace had not yet written out, so the frame that `compare-game.sh` names is **before** the real
     one. `diff-game.sh` then shows no difference in that frame: read the panic in `out/game/<session>.zig.err` instead.
 - `NetClientHandler` (2026-12-26): from 25 gaps to 0. New sessions `packets-1` to `27`, all the same, where each number is a
@@ -365,14 +364,28 @@ exits 0**; the script then plays everything again and has the last word.
   - Read, not played: `getTexture` and `func_28149_a` still panic when a picture of the chosen pack is broken or too large and is first
     asked for while playing or at the start; so does a `foliagecolor.png` or `grasscolor.png` that is too small at the start (Java
     crashes there in `ColorizerFoliage`). In a `pack.txt` over 8 KB that breaks off, Java may read a line before the error; here none.
+- `server-f232` (2026-12-27): a small packet 51 that does not fit was cut off one byte apart. Both sides were to blame:
+  - The port compressed with `std.compress.flate`. It has `java.Deflater` now, which gives the very bytes of zlib at its default level.
+    `test/parity/zlib.zig` (part of `zig build parity`) compares it with zlib's own C code, a lazy dependency that sdl3 brings
+    anyway: 20240 inputs, up to 200000 bytes. A limit wrong by one, put in on purpose, was noticed.
+  - Java's `Deflater` calls the zlib of the system, and here that is **zlib-ng**: it finds other matches than the classic zlib that Java
+    brought in 2011, and not the same on every CPU. In the server, packet 51 now goes through `Serve.Zlib` (`Boot` puts it there), a
+    second port of the same code. It is in the sources of the harness so that the fuzzer gets it too.
+  - `diff-game.sh` shows the size and hash of each compressed stream (`stream`) now. That is the only check of `Serve.Zlib`: 2689 streams of
+    `server-f221`, `f232` and `server-trip-1` have the same bytes in both games. If one ever differs, look there first.
+  - `game.sh` records `fuzz-N` and `server-fN` again from the script in `out/game`. Only for a change of the harness, as here:
+    `server-f221` and `f232` are recorded again. All 144 server sessions were compared after the change, and are the same.
+  - Compare one batch of sessions at a time. With two or three at once some server sessions pass the 170 s of `compare-game.sh`,
+    and that looks like a difference in frame `(start)` with nothing on our side.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
-   first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 560 (2.2%) in 209 classes. Take the class at the top of `--next` that nobody has
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open: `server-f232`
+   is still listed there until the fuzzer plays it again with these commits (if it stays after that, its Java side does not use
+   `Serve.Zlib`). Look there first for new ones; if there are none, go on with item 2.
+2. **The gaps of `cover.py`**: 559 (2.2%) in 209 classes. Take the class at the top of `--next` that nobody has
    marked here as stuck; now `NetServerHandler` (12), `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9), `NetworkManager` (9).
    - `NetServerHandler`: its `std.debug.print` needs a scope (see `Tessellator`).
    - Cheap ones beside the texture packs, for a `packs-11`: `GuiTexturePacks.actionPerformed` 2, 3 and 6, the panics of `RenderEngine`
@@ -419,5 +432,8 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
    condition turned round), build, play and run parity. A change that nothing notices shows a missing check.
    Sample some of each layer, put every change back, and write the script for it in `../oracle`.
 8. **Seeds never used**: five new seeds of each kind of session and theme. Any difference reopens the list.
-9. Only the owner can check: sound by ear, playing with sdl3 0.2.8, the Nether portal (5c25067).
+9. **Saved files with the bytes of zlib**: `RegionFile` and `CompressedStreamTools` still write with `std.compress.flate`, so the sizes in a
+   region file and the size of the world in the list of worlds differ from Java's. `java.Deflater` could do it: gather what is written and
+   compress it on close (check that Java's `DeflaterOutputStream` gives the same in pieces; gzip needs its own header and no zlib one).
+10. Only the owner can check: sound by ear, playing with sdl3 0.2.8, the Nether portal (5c25067).
    Skins are not downloaded (`ThreadDownloadImageData` is `na`): the owner's decision.

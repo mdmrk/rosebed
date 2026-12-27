@@ -220,4 +220,18 @@ pub fn build(b: *std.Build) void {
     });
     const parity_server_test = b.addTest(.{ .name = "server", .root_module = parity_server_mod, .filters = filters.items });
     parity_step.dependOn(&b.addRunArtifact(parity_server_test).step);
+
+    // The compressor of `java`, against zlib's own.
+    if (b.lazyDependency("zlib", .{ .target = target, .optimize = optimize })) |zlib| {
+        const zlib_mod = b.createModule(.{
+            .root_source_file = b.path("test/parity/zlib.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "java", .module = modules.java_mod }},
+        });
+        zlib_mod.linkLibrary(zlib.artifact("z"));
+        const zlib_test = b.addTest(.{ .name = "zlib", .root_module = zlib_mod, .filters = filters.items });
+        parity_step.dependOn(&b.addRunArtifact(zlib_test).step);
+    }
 }

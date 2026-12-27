@@ -184,6 +184,7 @@ const Conn = struct {
             var packet = bytes[from..in.seek];
             var plain: [16 * 128 * 16 * 5 / 2 + 18]u8 = undefined;
             if (packet[0] == 0x33) {
+                if (full) try out.print("  stream {d} {x}\n", .{ packet.len, @as(u64, @bitCast(hashBytes(0, packet))) });
                 @memcpy(plain[0..14], packet[0..14]);
                 // A small region that does not compress is cut off, which is no error.
                 packet = plain[0 .. 14 + try java.Inflater.inflate(packet[18..], plain[14..])];

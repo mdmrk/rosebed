@@ -1,3 +1,4 @@
+pub const Deflater = @import("Deflater.zig");
 pub const FloatingDecimal = @import("FloatingDecimal.zig");
 pub const Format = @import("Format.zig");
 const hash_map = @import("HashMap.zig");
@@ -17,6 +18,7 @@ pub const StrictMath = @import("StrictMath.zig");
 pub const string = @import("string.zig");
 
 test {
+    _ = Deflater;
     _ = FloatingDecimal;
     _ = Format;
     _ = hash_map;
