@@ -79,7 +79,7 @@ for ((n = 1; n <= max; n++)); do
   verdict="$(grep -oE 'SAME: (DONE|FINISHED|STUCK)' "$log" | tail -1)"
   if [[ "$verdict" =~ DONE|FINISHED ]] && fixtures_kept && green; then
     subject="$(grep -oP '^`?COMMIT: \K[^`]+' "$log" | tail -1)"
-    git add -A src test port tools build.zig CLAUDE.md
+    git add -A src test port tools build.zig build.zig.zon CLAUDE.md
     git diff --cached --quiet || git commit -q -m "${subject:-fix: match the original}"
     git -C ../oracle add -A
     git -C ../oracle diff --cached --quiet || git -C ../oracle commit -q -m "${subject:-game: more sessions}"
