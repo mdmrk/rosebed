@@ -397,25 +397,34 @@ exits 0**; the script then plays everything again and has the last word.
   - Two mistakes put in on purpose (the world in `handleBlockDig`, the window in `func_20008_a`) were noticed.
   - Four lines went to `cover-except.tsv` (a counter that nothing sets, a sleeper past the return for sleepers). **A second session has yet
     to review them** too.
+- `BlockChest` and the inventories (2026-12-27): `BlockChest` from 9 gaps to 0, and with it `InventoryLargeChest`, `InventoryPlayer`,
+  `InventoryBasic`, `TileEntityFurnace`, `TileEntityChest` and `TileEntityDispenser`. No difference in the port was found, and nothing in `src`
+  changed. New sessions, both the same, where each number is a case: `chest-1`, double chests in each direction with every set of stones
+  beside them, placed beside one, two and a pair, opened under stone and glass, with either half taken away while open or out of reach,
+  and furnaces with no room for what they make; `chest-2`, the same clicks on a small server.
+  - The fixture `InventoryPlayer` has new records at its end: who may use it from exactly 8 blocks away, and the numbers next to 8.
+  - After `login()` the player stands a block deep in the ground: the top of the grass is at 64, the eyes at 64.62. `aim` at the
+    middle of a block of grass two away clicks a **nearer** one; aim at the block twice as far (`click` in `chest`).
+  - The hour of a `hear` counts from `net`: after `net` and `wait(20)` it is 20 (`craft` has 23 because it also presses a key).
+  - `chest-2` first came out the same and proved nothing, for both reasons. A mistake put in on purpose showed it, not `cover.py`, since
+    `chest-1` had reached the same outcomes. Look at the class in `out/game/<session>.cov` to see what one session reaches by itself.
+  - Three mistakes put in on purpose were noticed: the front of a pair, a stone over its other half, and a chest placed beside a pair.
+  - Nine lines went to `cover-except.tsv` (a list that nothing sets, slots that are a byte & 255, what `canSmelt` has just ruled out).
+    **A second session has yet to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open: `server-f233` is still listed
-   there until the fuzzer plays it again with its fix, but `compare-game.sh` gives it as the same (the fuzzer has closed `server-f232`).
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open: the fuzzer has closed all four.
    Look there first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 544 (2.1%) in 208 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9), `NetworkManager` (9), `RailLogic` (9), `NetLoginHandler` (9).
-   - `BlockChest`: all nine are the client's: double chests in each direction (their texture, one placed beside a pair) and a click on one
-     with a solid block over its other half. A session like `bed-1`, with `put` and clicks, should reach most.
+2. **The gaps of `cover.py`**: 523 (2.1%) in 201 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `BlockFluid` (9), `EntityRenderer` (9), `NetworkManager` (9), `RailLogic` (9), `NetLoginHandler` (9).
    - Cheap ones beside the texture packs, for a `packs-11`: `GuiTexturePacks.actionPerformed` 2, 3 and 6, the panics of `RenderEngine`
      named above (`getTexture` 11, `func_28149_a` 11), and `TexturePackList.updateAvaliableTexturePacks` 2, 4 and 15.
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.
-   - Left of the inventories: `TileEntityFurnace` (4), `InventoryBasic` (3), `InventoryPlayer` (2), and one each in `readFromNBT` of the
-     chest and the dispenser (a slot below 0, which may be impossible: it is a byte & 255).
    - Left of `McRegionChunkLoader`: the `catch` of `saveChunk` (1).
    - Try the two broken chunks that were not played (see `ChunkLoader` above): add them to a new session, not to `broken`,
      which `chunks-1` and `server-start-29` use as it is.
