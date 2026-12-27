@@ -43,7 +43,7 @@ The server is set up as the original: `server.properties` in the folder it is ru
 
 ## Build
 
-You need [Zig 0.17.0](https://ziglang.org/download/).
+You need [Zig 0.17.1](https://ziglang.org/download/).
 
 ```sh
 zig build fetch-assets      # once: downloads the game assets

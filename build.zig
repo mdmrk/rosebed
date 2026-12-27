@@ -485,7 +485,7 @@ fn buildAndroid(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.l
     const api = b.option(u32, "android-api", "Minimum Android API level (default: 21)") orelse android_min_api;
     const ndk = androidPath(b, "android-ndk", "Path to the Android NDK", &.{ "ANDROID_NDK_HOME", "ANDROID_NDK_ROOT" });
     const sdk = androidPath(b, "android-sdk", "Path to the Android SDK", &.{ "ANDROID_HOME", "ANDROID_SDK_ROOT" });
-    const build_tools_version = b.option([]const u8, "android-build-tools", "Android build-tools version (default: 35.0.0)") orelse "35.0.0";
+    const build_tools_version = b.option([]const u8, "android-build-tools", "Android build-tools version (default: 37.0.0)") orelse "37.0.0";
     const platform = b.option([]const u8, "android-platform", "Android platform to link against (default: android-35)") orelse b.fmt("android-{d}", .{android_target_api});
 
     const libc_file = androidLibC(b, ndk, arch, api);

@@ -2,7 +2,7 @@
     .name = .rosebed,
     .version = "0.0.0",
     .fingerprint = 0xb4b51b30f3a6f196,
-    .minimum_zig_version = "0.17.0",
+    .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .sdl3 = .{
             .url = "git+https://codeberg.org/7Games/zig-sdl3#2a2480585e76932c77b6680eedeedebfb2aa8b66",
