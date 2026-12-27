@@ -113,7 +113,7 @@ integrated server, so the client binary only ever needs the client side.
 
 ### 3.1 Faithfulness comes first
 - **Port bugs too.** Off-by-ones, odd constants, the `+ 0.5` that "looks wrong": keep them.
-  A comment `// b1.7.3 quirk: …` is welcome. Fixing them is a later and explicit decision,
+  Comment one only if it looks like a mistake. Fixing them is a later and explicit decision,
   recorded in `DIVERGENCES.md`.
 - **Same order of side effects.** The order of RNG calls, block updates, entity-list
   mutations and packet sends is behaviour. Never reorder, hoist or deduplicate them.
@@ -126,10 +126,9 @@ integrated server, so the client binary only ever needs the client side.
   comptime with `side`. Otherwise port once.
 
 ### 3.2 Style and naming (match the existing rosebed code)
-- Code is almost comment-free. No `//!` file headers and no `///` doc comments, except the
-  required `/// java:` markers. Explanations belong in `port/*.md`, not in the code.
-- A `//` comment only explains a non-obvious *why*, usually a b1.7.3 quirk kept on purpose
-  (`// Kept: vanilla multiplies by prevPosX here, so …`).
+- Comments only when indispensable: a trap that would make the next editor break something, or a b1.7.3 bug
+  that looks like a mistake (`// The capacity is compared with width * height: a b1.7.3 bug.`). No `//!` headers
+  and no `///` except the required `/// java:` markers. Explanations belong in `port/*.md`.
 - File layout: `const std = @import("std");`, a blank line, module imports (`java`, `math`, …,
   alphabetical), a blank line, relative imports, then `const Class = @This();`, constants in
   snake_case, fields, functions.
@@ -223,7 +222,7 @@ Naming:
 - **`HashMap`/`HashSet` iteration order is behaviour** whenever the code iterates them
   (EntityTracker, scheduled ticks, chunk unloading…). Use `java.HashMap`/`java.HashSet`, which
   reproduce Java 8's bucket order. Where the Java keys have identity hash codes the order was
-  already random, so any order is faithful; say so in a comment.
+  already random, so any order is faithful.
 - `TreeSet`/`TreeMap` → a sorted structure with the same comparator (`NextTickListEntry`).
 - `MCHash`/`PlayerHash` are the game's own hash tables: port them literally (their iteration
   order matters).
@@ -309,7 +308,7 @@ Fixtures are committed (they are data recorded from the game, not its code), so
 
 ---
 
-## 6. Unit workflow (what the loop does each time)
+## 6. Unit workflow (if a unit is ever ported again)
 
 1. `zig build port -- next` → unit `U`; `zig build port -- show U` → worklist.
 2. Read the Java for every class in U (client file; also the server file for `cs` classes
@@ -319,7 +318,7 @@ Fixtures are committed (they are data recorded from the game, not its code), so
    `// TODO(port: Unit)` and no marker, or pull that class into this unit when it is small.
 4. Fixture generator (if applicable) → `../oracle/fixture.sh <Class>` → parity test.
 5. `zig build`, `zig build test`, `zig build parity`, `zig build port -- check`.
-6. Fresh-context review against §5 (the `port-review` step of the loop). Fix the findings.
+6. Fresh-context review against §5. Fix the findings.
 7. `zig build port -- mark U ported` (or `verified --evidence fixture:<Class>`),
    `zig build port -- report`, then one commit: `port(U): …` with the trailer `Ported: U`.
 8. If stuck: `zig build port -- mark <key> blocked "<why>"`, commit what is sound, move on.

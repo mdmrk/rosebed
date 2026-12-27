@@ -8,7 +8,6 @@ zig build play -Doptimize=safe                  # play, play-game and play-serve
 ../oracle/game.sh server-1 items-3              # record sessions in the real game (kinds: session.py, server_session.py)
 ../oracle/compare-game.sh server-1 items-3      # play them here; the first frame that differs
 ../oracle/diff-game.sh server-1 45              # that frame in full, both sides
-python3 ../oracle/unreached.py                  # ported methods that no recorded session reaches
 ../oracle/cover.py                              # how much of the original's branches is compared
 ../oracle/cover.py --next 10                    # the classes with most gaps
 ../oracle/cover.py BlockLever                   # the gaps of a class: method, outcome, side, line of the Java
@@ -19,6 +18,22 @@ python3 ../oracle/unreached.py                  # ported methods that no recorde
 - Keep commands under a minute or two: a few sessions at a time (6 run in parallel).
 - No fixture is edited to pass. Nothing decompiled goes into this repo. `build-artifacts` is not touched.
 - After a fix run again the sessions of other kinds, then the four checks of `CLAUDE.md`.
+
+## The loop: paused on 2026-12-27, by the owner
+The game plays well, so the owner left the rest for later. At that point: no open difference, 523 gaps (2.1%).
+To resume, from the folder above this repo, with clean trees here and in `../oracle`:
+```sh
+./rosebed-auto.sh start "2027-01-10 08:00"      # the loop and the fuzzer; the time is when the fuzzer stops
+./rosebed-auto.sh status
+./rosebed-auto.sh stop
+```
+- `tools/same-loop.sh [--max N] [--model M]`: one fresh Claude session per open item below, then the four checks and
+  a commit here and in `../oracle`. It never pushes. A second session reviews new lines of `cover-except.tsv`. Work that fails goes to `git stash` in
+  both repos, and two failures in a row stop it. Logs: `port/logs/same-*.log`.
+- `tools/same-forever.sh` runs it again after each usage limit. It has no end time.
+- `../oracle/fuzz.py` is the fuzzer; it works in `../fuzz` (its clones, corpus and state), so start it by the script.
+- `../oracle/out` (recorded sessions, coverage, findings) and `../fuzz` are in no git: deleting them loses hours of
+  recordings, and the fuzzer's sessions exist nowhere else.
 
 ## Coverage: when this is finished
 The measure is taken in the **original** game: each entry of a method, each side of an `if`, each case of a
@@ -456,8 +471,7 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
 4. **Speed of the server start**: a session of 2 to 3 thousand ticks takes 30 s here in a safe build;
    Java seems faster (four at once in 22 s). Measure it and find out why.
 5. **Statuses**: what a session proves could be `verified` in `status.tsv` (rules in `PORTING.md`); then `REPORT.md`.
-6. **Tidying**: boxes of phase 0 in `PLAN.md`, and whether the scripts of the finished port loop still
-   have a use. Ask the owner before deleting them, and before clearing `.zig-cache` (118 GB).
+6. **Tidying**: done on 2026-12-27 (scripts of the finished port and comments).
 7. **Do the tests notice?** With no gaps left: change one thing at a time in `src/mc` (`<` to `<=`, `+ 1` to `- 1`, a
    condition turned round), build, play and run parity. A change that nothing notices shows a missing check.
    Sample some of each layer, put every change back, and write the script for it in `../oracle`.

@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
-# Loop that makes rosebed behave exactly like b1.7.3: each fresh Claude session takes the first open
-# item of port/SAME.md, plays sessions in both games, fixes what differs and updates the note; then
-# this script runs the four checks and commits. It never pushes.
-# It ends when a session says so AND ../oracle/cover-all.sh agrees: every scene and session the same, and
-# every branch of the original game reached by one of them, or by a fixture, or excused in
-# ../oracle/cover-except.tsv. A second session reviews the excuses a session adds.
-#
-#   tools/same-loop.sh [--max N] [--model M]
-#
-#   --max N    stop after N sessions (default 10)
-#   --model M  Claude model (default: opus)
-#
-# Requirements: main, clean trees here and in ../oracle. Logs go to port/logs/same-*.log (gitignored).
-# A failed session is kept in `git stash` (here and in ../oracle), and two failures in a row stop the loop.
+# tools/same-loop.sh [--max N] [--model M]    see "The loop" in port/SAME.md
 set -uo pipefail
 cd "$(dirname "$0")/.."
-source tools/port-lib.sh
+
+green() {
+  local step
+  for step in "" "test" "parity" "port -- check"; do
+    zig build $step >/dev/null 2>&1 || return 1
+  done
+}
+fixtures_kept() {
+  local lost
+  lost="$(git diff --numstat HEAD -- test/parity/fixtures | awk -F'\t' '$2 != 0 { print $3 }')"
+  [[ -z "$lost" ]] || { echo "   recorded fixtures were changed: $lost"; return 1; }
+}
+require_clean() {
+  if [[ -n "$(git status --porcelain)$(git -C ../oracle status --porcelain)" ]]; then
+    echo "uncommitted changes in rosebed or ../oracle; commit or stash them first" >&2; exit 1
+  fi
+}
 
 max=10 model=opus
 while [[ $# -gt 0 ]]; do
@@ -33,7 +36,7 @@ allowed=(
   "Read" "Edit" "Write" "Glob" "Grep"
   "Bash(zig build:*)" "Bash(zig fmt:*)" "Bash(zig test:*)"
   "Bash(../oracle/game.sh:*)" "Bash(../oracle/compare-game.sh:*)" "Bash(../oracle/diff-game.sh:*)"
-  "Bash(../oracle/play.sh:*)" "Bash(../oracle/compare.sh:*)" "Bash(python3 ../oracle/unreached.py:*)"
+  "Bash(../oracle/play.sh:*)" "Bash(../oracle/compare.sh:*)"
   "Bash(../oracle/cover.py:*)" "Bash(../oracle/cover-fixtures.sh:*)" "Bash(../oracle/fixture.sh:*)"
   "Bash(git diff:*)" "Bash(git status:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git -C ../oracle diff:*)"
   "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(sed -n:*)" "Bash(grep:*)"
@@ -51,7 +54,7 @@ claim that an outcome of the original game cannot be reached. Doubt each one: re
 ../build-artifacts. Hard to reach, rare, or not worth it is no reason; only impossible is, or something that hangs
 on the machine (a disk or driver error). Delete the lines that do not hold. Change nothing else. End with `REVIEW: DONE`.'
 
-keep() { # reason: puts the work aside
+keep() {
   echo "   $1; the work is in git stash"
   git stash push -qu -m "same-loop: $1"
   [[ -z "$(git -C ../oracle status --porcelain)" ]] || git -C ../oracle stash push -qu -m "same-loop: $1"
