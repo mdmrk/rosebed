@@ -47,36 +47,38 @@ const backlog = 50;
 // What ServerSocket does. The reuse_address of std.Io also sets SO_REUSEPORT, and with it a second server
 // starts on the port of the first; Java's only passes over connections that linger.
 fn listen(io: std.Io, address: IpAddress) !std.Io.net.Server {
-    if (builtin.os.tag != .linux) return address.listen(io, .{ .reuse_address = true, .kernel_backlog = backlog });
-    const linux = std.os.linux;
-    const fd: linux.fd_t = @intCast(try call(linux.socket(if (address == .ip4) linux.AF.INET else linux.AF.INET6, linux.SOCK.STREAM | linux.SOCK.CLOEXEC, 0)));
-    errdefer _ = linux.close(fd);
+    if (builtin.os.tag == .windows or builtin.os.tag == .emscripten) return address.listen(io, .{ .kernel_backlog = backlog });
+    const posix = std.posix;
+    const system = posix.system;
+    const cloexec = if (builtin.os.tag == .linux) posix.SOCK.CLOEXEC else 0;
+    const fd: posix.fd_t = @intCast(try call(system.socket(if (address == .ip4) posix.AF.INET else posix.AF.INET6, posix.SOCK.STREAM | cloexec, 0)));
+    errdefer _ = system.close(fd);
     const on: c_int = 1;
-    _ = try call(linux.setsockopt(fd, linux.SOL.SOCKET, linux.SO.REUSEADDR, @ptrCast(&on), @sizeOf(c_int)));
+    _ = try call(system.setsockopt(fd, posix.SOL.SOCKET, posix.SO.REUSEADDR, @ptrCast(&on), @sizeOf(c_int)));
     var bound = address;
     switch (bound) {
         .ip4 => |*a| {
-            var name: linux.sockaddr.in = .{ .port = std.mem.nativeToBig(u16, a.port), .addr = @bitCast(a.bytes) };
-            var len: linux.socklen_t = @sizeOf(linux.sockaddr.in);
-            _ = try call(linux.bind(fd, @ptrCast(&name), len));
-            _ = try call(linux.getsockname(fd, @ptrCast(&name), &len));
+            var name: posix.sockaddr.in = .{ .port = std.mem.nativeToBig(u16, a.port), .addr = @bitCast(a.bytes) };
+            var len: posix.socklen_t = @sizeOf(posix.sockaddr.in);
+            _ = try call(system.bind(fd, @ptrCast(&name), len));
+            _ = try call(system.getsockname(fd, @ptrCast(&name), &len));
             a.port = std.mem.bigToNative(u16, name.port);
         },
         .ip6 => |*a| {
-            var name: linux.sockaddr.in6 = .{ .port = std.mem.nativeToBig(u16, a.port), .flowinfo = a.flow, .addr = a.bytes, .scope_id = a.interface.index };
-            var len: linux.socklen_t = @sizeOf(linux.sockaddr.in6);
-            _ = try call(linux.bind(fd, @ptrCast(&name), len));
-            _ = try call(linux.getsockname(fd, @ptrCast(&name), &len));
+            var name: posix.sockaddr.in6 = .{ .port = std.mem.nativeToBig(u16, a.port), .flowinfo = a.flow, .addr = a.bytes, .scope_id = a.interface.index };
+            var len: posix.socklen_t = @sizeOf(posix.sockaddr.in6);
+            _ = try call(system.bind(fd, @ptrCast(&name), len));
+            _ = try call(system.getsockname(fd, @ptrCast(&name), &len));
             a.port = std.mem.bigToNative(u16, name.port);
         },
     }
-    _ = try call(linux.listen(fd, backlog));
+    _ = try call(system.listen(fd, backlog));
     return .{ .socket = .{ .handle = fd, .address = bound }, .options = {} };
 }
 
-fn call(result: usize) !usize {
-    return switch (std.os.linux.errno(result)) {
-        .SUCCESS => result,
+fn call(result: anytype) !usize {
+    return switch (std.posix.errno(result)) {
+        .SUCCESS => @intCast(result),
         .ADDRINUSE => error.AddressInUse,
         .ADDRNOTAVAIL => error.AddressUnavailable,
         .ACCES, .PERM => error.AccessDenied,
