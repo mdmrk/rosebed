@@ -19,7 +19,6 @@ base: GuiScreen,
 parent_screen: *GuiScreen,
 field_22111_h: ?GuiTextField = null,
 buttons: [2]GuiButton = undefined,
-// What GuiConnecting is built with.
 connect_host: []u8 = &.{},
 connect_port: i32 = 0,
 
@@ -69,7 +68,6 @@ pub fn onGuiClosed(_: *GuiMultiplayer) anyerror!void {
     Minecraft.lwjgl.enableRepeatEvents(false);
 }
 
-// String.trim: everything up to and including the space.
 fn trim(text: []const u8) []const u8 {
     var start: usize = 0;
     var end = text.len;
@@ -78,7 +76,6 @@ fn trim(text: []const u8) []const u8 {
     return text[start..end];
 }
 
-// String.split(":"): trailing empty strings are dropped, unless nothing matched.
 fn split(gpa: std.mem.Allocator, text: []const u8) !std.ArrayList([]const u8) {
     var parts: std.ArrayList([]const u8) = .empty;
     errdefer parts.deinit(gpa);
@@ -137,7 +134,6 @@ pub fn actionPerformed(self: *GuiMultiplayer, button: *GuiButton) anyerror!void 
                 count = 1;
             }
 
-            // A lone ":" splits to nothing and Java throws.
             if (count == 0) return error.ArrayIndexOutOfBounds;
             const host = try gpa.dupe(u8, var3[0]);
             gpa.free(self.connect_host);

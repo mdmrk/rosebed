@@ -16,7 +16,6 @@ const ChunkProvider = @This();
 const DroppedSet = java.HashSet(i32, java.IntegerContext);
 const ChunkMap = java.HashMap(i32, *Chunk, java.IntegerContext);
 
-// Stands in for the garbage collector: the provider owns its containers and its chunks.
 gpa: std.mem.Allocator,
 dropped_chunks_set: DroppedSet = .empty,
 field_28064_b: *Chunk,
@@ -110,7 +109,6 @@ fn loadChunkFromFile(self: *ChunkProvider, gpa: std.mem.Allocator, x: i32, z: i3
     return chunk;
 }
 
-// Java prints the stack trace and goes on; running out of memory is not an Exception there.
 fn report(err: anyerror) error{OutOfMemory}!void {
     if (err == error.OutOfMemory) return error.OutOfMemory;
     std.log.scoped(.stack_trace).warn("{t}", .{err});
@@ -127,7 +125,6 @@ fn func_28062_b(self: *ChunkProvider, chunk: *Chunk) !void {
     const loader = self.chunk_loader orelse return;
     chunk.last_save_time = self.field_28066_g.getWorldTime();
     loader.saveChunk(self.field_28066_g, chunk) catch |err| switch (err) {
-        // MinecraftException is not an IOException, so it gets past this catch.
         error.SessionLockFailed, error.SaveAccessedElsewhere => return err,
         else => try report(err),
     };

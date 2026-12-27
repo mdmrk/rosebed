@@ -22,7 +22,6 @@ fn put32(buf: *std.ArrayList(u8), v: u32) !void {
     try buf.append(gpa, @intCast(v >> 24));
 }
 
-// A STORED (method 0) zip with one pack.txt entry, mirroring the Java fixture's zips.
 fn writeStoredZip(path: []const u8, ents: []const ZipEnt) !void {
     var buf: std.ArrayList(u8) = .empty;
     defer buf.deinit(gpa);
@@ -95,8 +94,6 @@ fn collectUnits(s: []const u8, buf: []i32) []i32 {
     return buf[0..n];
 }
 
-// Java String.compareTo is UTF-16-unit lexicographic; every fixture name is ASCII,
-// so byte-wise comparison gives the same order.
 fn strLess(a: []const u8, b: []const u8) bool {
     const n = @min(a.len, b.len);
     var i: usize = 0;
@@ -215,7 +212,6 @@ test "texture pack list discovers, selects and refreshes packs" {
             const result = try list.setTexturePack(pack);
             try std.testing.expectEqual(expected, result);
             if (std.mem.eql(u8, name, "Default") and !expected) {
-                // Fixture step 2: the real packs appear on disk.
                 try makePackZip(packs_dir, "alpha.zip", "A\n");
                 try makePackZip(packs_dir, "beta.zip", "B\n");
                 try makePackZip(packs_dir, "GAMMA.ZIP", "G\n");
@@ -224,14 +220,12 @@ test "texture pack list discovers, selects and refreshes packs" {
                 try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = notes, .data = "not a pack" });
                 try list.updateAvaliableTexturePacks();
             } else if (std.mem.eql(u8, name, "alpha.zip") and !expected) {
-                // Fixture step 3: alpha.zip is rewritten with a longer description.
                 var a: [31]u8 = undefined;
                 @memset(a[0..30], 'A');
                 a[30] = '\n';
                 try makePackZip(packs_dir, "alpha.zip", a[0..]);
                 try list.updateAvaliableTexturePacks();
             } else if (std.mem.eql(u8, name, "Default") and expected) {
-                // Fixture step 4: the update that follows the skin record.
                 await_skin_update = true;
             }
         } else try cov.skip(gpa, &rec);

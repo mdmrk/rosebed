@@ -13,12 +13,10 @@ pub const ReadError = NBTBase.ReadError || error{IOException};
 pub fn func_1138_a(gpa: std.mem.Allocator, in: *std.Io.Reader) ReadError!*NBTTagCompound {
     try readGzipHeader(in);
     var window: [flate.max_window_len]u8 = undefined;
-    // The trailer (crc, size) is never read: Java closes the stream as soon as the compound is parsed.
     var gzip: flate.Decompress = .init(in, .raw, &window);
     return func_1141_a(gpa, &gzip.reader);
 }
 
-// GZIPInputStream.readHeader
 pub fn readGzipHeader(in: *std.Io.Reader) ReadError!void {
     var crc: std.hash.Crc32 = .init();
     const fixed = try in.takeArray(10);
@@ -53,7 +51,6 @@ fn skipZeroTerminated(in: *std.Io.Reader, crc: *std.hash.Crc32) ReadError!void {
 pub fn writeGzippedCompoundToOutputStream(tag: *NBTTagCompound, out: *std.Io.Writer) NBTBase.WriteError!void {
     var window: [flate.max_window_len]u8 = undefined;
     var gzip = try flate.Compress.init(out, &window, .gzip, .default);
-    // `finally { close() }`: the stream is finished even when the body failed.
     func_1139_a(tag, &gzip.writer) catch |e| {
         gzip.finish() catch {};
         return e;

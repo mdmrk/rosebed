@@ -9,7 +9,6 @@ const oop = java.oop;
 const Packet = mc.NetworkManager.Packet;
 const NetHandler = mc.NetworkManager.NetHandler;
 
-/// Java name, Zig name and packet class of every handler.
 const handlers = .{
     .{ "handleMapChunk", "handleMapChunk", mc.Packet51MapChunk },
     .{ "handleKickDisconnect", "handleKickDisconnect", mc.Packet255KickDisconnect },
@@ -87,7 +86,6 @@ fn expectFlags(m: *const Packet.Mappings, r: *const fixture.Record, at: usize, i
     try r.expect(bool, at + 1, m.server_ids[id]);
 }
 
-/// The WTF-8 form of UTF-16 units.
 fn string(gpa: std.mem.Allocator, units: []const i32) ![]u8 {
     var bytes: [256]u8 = undefined;
     var w: std.Io.Writer = .fixed(&bytes);
@@ -139,7 +137,6 @@ test "the packet registry, framing, strings and the base handler behave as in b1
             var got: i32 = 1;
             var id: i32 = -1;
             var size: i32 = -1;
-            // The counters are global and other tests read packets too.
             const counted: mc.PacketCounter = if (in.bufferedLen() == 0) .init() else Packet.packet_stats[in.buffered()[0]] orelse .init();
             if (Packet.readPacket(gpa, &in, r.arg(bool, 1))) |result| {
                 if (result) |p| {
@@ -155,7 +152,6 @@ test "the packet registry, framing, strings and the base handler behave as in b1
             try r.expect(i32, 0, got);
             try r.expect(i32, 1, id);
             try r.expect(i32, 2, size);
-            // How far a failed read got depends on the stream, and the connection is dropped.
             if (got == 0) try r.expect(i32, 3, @intCast(in.bufferedLen()));
             try r.expect(i32, 4, Packet.total_packets_count - total);
             if (got == 0) {

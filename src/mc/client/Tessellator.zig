@@ -20,7 +20,6 @@ pub const GL11 = struct {
     pub const GL_COLOR_ARRAY: i32 = 32886;
     pub const GL_TEXTURE_COORD_ARRAY: i32 = 32888;
 
-    // `data` starts where the Java buffer's position was when it was handed over.
     pub const Pointer = struct { size: i32, type: i32, stride: i32, data: []const u8 };
     pub const Call = union(enum) {
         tex_coord_pointer: Pointer,
@@ -34,7 +33,6 @@ pub const GL11 = struct {
         translatef: [3]f32,
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     pub fn glColor4f(r: f32, g: f32, b: f32, a: f32) void {

@@ -61,7 +61,6 @@ pub fn compareTo(self: *const SaveFormatComparator, other: *const SaveFormatComp
     return self.func_22160_a(other);
 }
 
-// String.compareTo, over UTF-16 units.
 fn compareStrings(a: []const u8, b: []const u8) i32 {
     var x: java.string.Utf16Iterator = .{ .bytes = a };
     var y: java.string.Utf16Iterator = .{ .bytes = b };

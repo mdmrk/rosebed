@@ -119,7 +119,6 @@ pub fn onNeighborBlockChange(self: *BlockRedstoneRepeater, world: *World, x: i32
     }
 }
 
-// Server name: func_22012_g.
 /// java: BlockRedstoneRepeater.func_22022_g(LWorld;IIII)Z
 fn isInputPowered(_: *BlockRedstoneRepeater, world: *World, x: i32, y: i32, z: i32, meta: i32) bool {
     return switch (meta & 3) {

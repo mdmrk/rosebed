@@ -7,7 +7,6 @@ const fixture = @import("fixture.zig");
 const Manager = mc.SoundManager;
 const System = Manager.SoundSystem;
 
-/// Checks each call on the sound system against the next record.
 const Checker = struct {
     records: *fixture.Iterator,
     cov: *fixture.Coverage,
@@ -214,7 +213,6 @@ test "sound pools and the calls on the sound system are those of b1.7.3" {
         } else if (r.is("closeMinecraft")) {
             try manager.closeMinecraft();
         } else if (r.is("loadSoundSettings")) {
-            // Without options: it fails, and is not tried again.
             Manager.loaded = r.arg(bool, 0);
             Manager.snd_system = null;
             manager.loadSoundSettings(null);

@@ -66,5 +66,5 @@ pub fn setGeneratorPosition(_: *WorldGenerator, _: f64, _: f64, _: f64) void {}
 
 /// java: WorldGenerator.generate(LWorld;Ljava/util/Random;III)Z
 pub fn generate(_: *WorldGenerator, _: *World, _: *java.Random, _: i32, _: i32, _: i32) bool {
-    unreachable; // abstract: every subclass overrides it
+    unreachable;
 }

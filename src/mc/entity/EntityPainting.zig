@@ -241,7 +241,6 @@ pub fn attackEntityFrom(self: *EntityPainting, _: ?*Entity, _: i32) bool {
     return true;
 }
 
-// The statement the Java repeats wherever a painting breaks.
 fn dropPainting(self: *EntityPainting) void {
     const e = &self.base;
     const world = e.world_obj.?;

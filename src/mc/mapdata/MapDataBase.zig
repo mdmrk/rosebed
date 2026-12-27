@@ -26,17 +26,14 @@ pub fn init(gpa: std.mem.Allocator, kind: Kind, name: []const u8) std.mem.Alloca
     return .{ .kind = kind, .name = try gpa.dupe(u8, name) };
 }
 
-// Releases the object; every subclass overrides it.
 pub fn destroy(_: *MapDataBase) void {
     unreachable;
 }
 
-// Abstract.
 pub fn readFromNBT(_: *MapDataBase, _: *NBTTagCompound) ReadError!void {
     unreachable;
 }
 
-// Abstract.
 pub fn writeToNBT(_: *MapDataBase, _: *NBTTagCompound) std.mem.Allocator.Error!void {
     unreachable;
 }

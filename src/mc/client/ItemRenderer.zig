@@ -37,7 +37,6 @@ pub const GL11 = struct {
     pub const GL_TEXTURE_2D: i32 = 3553;
     pub const GL_SRC_ALPHA: i32 = 770;
     pub const GL_ONE_MINUS_SRC_ALPHA: i32 = 771;
-    // GL12
     pub const GL_RESCALE_NORMAL: i32 = 32826;
 
     pub const GlCall = union(enum) {
@@ -54,7 +53,6 @@ pub const GL11 = struct {
         color4f: [4]f32,
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (GlCall) void = null;
 
     fn emit(call: GlCall) void {
@@ -100,7 +98,6 @@ pub const GL11 = struct {
     }
 };
 
-// Lets the EntityRenderer test record the calls instead of drawing.
 pub const Call = union(enum) {
     update_equipped_item,
     render_item_in_first_person: f32,
@@ -108,11 +105,8 @@ pub const Call = union(enum) {
 };
 pub var sink: ?*const fn (Call) void = null;
 
-// Lets a test stand in for RenderPlayer.drawFirstPersonHand.
 pub var draw_first_person_hand: ?*const fn (*EntityPlayer) void = null;
-// Lets the renderer tests record renderItem instead of drawing.
 pub var render_item_hook: ?*const fn (*EntityLiving, *ItemStack) void = null;
-// Replaces MapItemRenderer.func_28157_a, whose output its own fixture covers.
 pub var draw_map_hook: ?*const fn (*const MapData) void = null;
 
 mc: *Minecraft = undefined,
@@ -120,7 +114,7 @@ item_to_render: ?*ItemStack = null,
 equipped_progress: f32 = 0.0,
 prev_equipped_progress: f32 = 0.0,
 render_blocks_instance: RenderBlocks = RenderBlocks.initEmpty(),
-map_item_renderer: MapItemRenderer = undefined, // java: field_28131_f
+map_item_renderer: MapItemRenderer = undefined,
 field_20099_f: i32 = -1,
 
 /// java: ItemRenderer.<init>(LMinecraft;)V

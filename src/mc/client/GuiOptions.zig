@@ -29,7 +29,6 @@ options: *GameSettings,
 small_buttons: [field_22135_k.len]GuiSmallButton = undefined,
 sliders: [field_22135_k.len]GuiSlider = undefined,
 buttons: [3]GuiButton = undefined,
-// The small buttons' labels, by option ordinal.
 labels: [std.enums.values(EnumOptions).len][GuiSlider.label_len]u8 = undefined,
 
 /// java: GuiOptions.<init>(LGuiScreen;LGameSettings;)V

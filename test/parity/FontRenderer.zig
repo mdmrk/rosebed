@@ -5,7 +5,6 @@ const mc = @import("mc");
 const fixture = @import("fixture.zig");
 const gl = @import("gl_log.zig");
 
-// The UTF-16 chars of the fixture as the WTF-8 a Zig string holds.
 fn string(token: []const u8, buf: []u8) []const u8 {
     var chars: [8192]u16 = undefined;
     var numbers: [8192]i32 = undefined;
@@ -40,7 +39,6 @@ test "text is measured, wrapped and drawn as in b1.7.3" {
             var widths: [256]i32 = undefined;
             try std.testing.expectEqualSlices(i32, fixture.parseArray(i32, r.rets[0], &widths), &font.char_width);
             try r.expectHashBytes(1, gl.text.items);
-            // The fixture's engine names the font texture 7.
             font.font_texture_name = 7;
         } else if (r.is("getStringWidth")) {
             try r.expect(i32, 0, font.getStringWidth(string(r.args[0], &buf)));

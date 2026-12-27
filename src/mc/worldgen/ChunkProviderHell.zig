@@ -20,7 +20,6 @@ const WorldGenHellLava = @import("WorldGenHellLava.zig");
 
 const ChunkProviderHell = @This();
 
-// The only size of noise field the game asks for.
 const field_x = 5;
 const field_y = 17;
 const field_z = 5;

@@ -25,10 +25,8 @@ fn expectSame(input: []const u8) !void {
     }
 }
 
-/// Bytes such as those of a chunk, and others that lead to each kind of block.
 fn fill(random: std.Random, data: []u8, kind: u32) void {
     switch (kind) {
-        // Noise, in a few values or in all.
         0 => for (data) |*b| {
             b.* = random.int(u8);
         },
@@ -36,7 +34,6 @@ fn fill(random: std.Random, data: []u8, kind: u32) void {
             const values = random.intRangeAtMost(u8, 1, 40);
             for (data) |*b| b.* = random.uintLessThan(u8, values);
         },
-        // Runs, and copies of what came before from any distance.
         2, 3 => {
             var at: usize = 0;
             while (at < data.len) {
@@ -52,12 +49,10 @@ fn fill(random: std.Random, data: []u8, kind: u32) void {
                 at += n;
             }
         },
-        // The same again at about the longest distance that a match may have.
         4 => {
             const period = 32506 - 4 + random.uintLessThan(usize, 9);
             for (data, 0..) |*b, i| b.* = if (i < period) random.int(u8) else data[i - period];
         },
-        // Frequencies so uneven that the codes would be too long.
         else => for (data) |*b| {
             b.* = @intCast(@min(@clz(random.int(u32)) * 2 + random.uintLessThan(u32, 2), 255));
         },
@@ -70,13 +65,11 @@ test "Deflater: gives the very bytes of zlib's deflate" {
     const buffer = try gpa.alloc(u8, 200000);
     defer gpa.free(buffer);
 
-    // Small regions, where the stream is cut off.
     for (0..20000) |i| {
         const data = buffer[0 .. i % 400];
         fill(random, data, random.uintLessThan(u32, 6));
         try expectSame(data);
     }
-    // Up to a whole chunk (81920 bytes), and past where the window moves for the first time.
     for (0..240) |i| {
         const len = switch (i % 4) {
             0 => random.uintLessThan(usize, 20000),

@@ -21,7 +21,6 @@ fn noise(x: i32, y: i32, z: i32, salt: i32) i32 {
     return h;
 }
 
-// Java's doubleToLongBits: one NaN.
 fn bits(v: f64) u64 {
     return if (std.math.isNan(v)) 0x7ff8000000000000 else @bitCast(v);
 }
@@ -98,7 +97,6 @@ const FakeWorld = struct {
         std.debug.assert(!liquids);
         w.print("t {x:0>16} {x:0>16} {x:0>16} {x:0>16} {x:0>16} {x:0>16};", .{ bits(a.x_coord), bits(a.y_coord), bits(a.z_coord), bits(b.x_coord), bits(b.y_coord), bits(b.z_coord) });
         const h = noise(java.int.d2i(@floor(a.x_coord * 3)), java.int.d2i(@floor(a.y_coord * 3)), java.int.d2i(@floor(a.z_coord * 3)), w.salt);
-        // Only whether there is a hit matters to the caller.
         return if (@mod(h, 3) == 0) std.mem.zeroes(mc.MovingObjectPosition) else null;
     }
 

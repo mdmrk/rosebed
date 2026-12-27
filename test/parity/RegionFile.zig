@@ -34,7 +34,6 @@ const Harness = struct {
     fn lock(_: *World) anyerror!void {}
 };
 
-// java.util.Arrays.hashCode(byte[]) after the length, as the generator prints a stream.
 fn summary(buf: []u8, data: []const u8) []const u8 {
     var hash: i32 = 1;
     for (data) |b| hash = hash *% 31 +% @as(i8, @bitCast(b));
@@ -115,7 +114,6 @@ test "region files are laid out, cached and read as in b1.7.3" {
     defer h.info.deinit();
     h.attach();
     var loader: Loader = .init(gpa, io, loader_dir);
-    // Loaded chunks are left to the garbage collector: a mob spawner never frees its id.
     var world_heap: std.heap.ArenaAllocator = .init(gpa);
     defer world_heap.deinit();
     const heap = world_heap.allocator();

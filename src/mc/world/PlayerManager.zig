@@ -14,7 +14,6 @@ const EntityPlayerMP = ItemInWorldManager.EntityPlayerMP;
 
 const field_22089_e = [4][2]i32{ .{ 1, 0 }, .{ 0, 1 }, .{ -1, 0 }, .{ 0, -1 } };
 
-// Allocates the instances, the packets and the players' chunk containers.
 gpa: std.mem.Allocator,
 players: std.ArrayList(*EntityPlayerMP) = .empty,
 player_instances: PlayerHash,

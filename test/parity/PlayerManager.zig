@@ -124,7 +124,6 @@ fn state(out: *std.ArrayList(u8), manager: *Manager, players: []EntityPlayerMP, 
     try put(out, i32, @intCast(dropped.items.len));
     for (dropped.items) |k| try put(out, i32, k);
 
-    // The keys of every instance there has been, which is what was asked of loadChunk.
     for (manager.player_instances.hash_array) |head| {
         var e = head;
         while (e) |entry| : (e = entry.next_entry) {

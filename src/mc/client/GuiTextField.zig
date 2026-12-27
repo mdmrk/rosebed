@@ -20,7 +20,6 @@ x_pos: i32,
 y_pos: i32,
 width: i32,
 height: i32,
-// UTF-16, as a Java String counts it.
 text: std.ArrayList(u16) = .empty,
 max_string_length: i32 = 0,
 cursor_counter: i32 = 0,

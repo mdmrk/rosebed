@@ -19,7 +19,6 @@ fn noise(x: i32, y: i32, z: i32) i32 {
     return @mod(x *% 7 +% y *% 3 +% z *% 5 +% x *% y *% z, 16);
 }
 
-// What Java's Access answers.
 const Access = struct {
     ids: [width * width * width]i32 = @splat(0),
     metas: [width * width * width]i32 = @splat(0),
@@ -75,7 +74,6 @@ fn brightnessHook(_: *anyopaque, x: i32, y: i32, z: i32, min: i32) f32 {
     return @as(f32, @floatFromInt(@max(min, noise(x, y, z)))) / 15.0;
 }
 
-// The GL calls as Java's Gl writes them.
 var log: std.ArrayList(u8) = .empty;
 var vertices: []const u8 = &.{};
 var has_texture = false;

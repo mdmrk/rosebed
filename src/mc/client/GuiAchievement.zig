@@ -53,7 +53,6 @@ achievement_window_width: i32 = 0,
 achievement_window_height: i32 = 0,
 field_25085_d: []const u8 = "",
 field_25084_e: []const u8 = "",
-// The description, which a formatter builds.
 description: ?[]u8 = null,
 the_achievement: ?*Achievement = null,
 field_25083_f: i64 = 0,

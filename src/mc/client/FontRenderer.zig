@@ -32,7 +32,6 @@ pub const GL11 = struct {
         bind_texture: struct { target: i32, texture: i32 },
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
@@ -77,9 +76,7 @@ char_width: [256]i32 = @splat(0),
 font_texture_name: i32 = 0,
 font_display_lists: i32 = 0,
 buffer: nio.IntBuffer = .{ .data = &.{}, .limit = 0 },
-// Lets a test stand its own font in, as a Java subclass overriding getStringWidth would.
 measure: ?*const fn ([]const u8) i32 = null,
-// The same for renderString.
 draw: ?*const fn ([]const u8, i32, i32, i32, bool) void = null,
 
 /// java: FontRenderer.<init>(LGameSettings;Ljava/lang/String;LRenderEngine;)V
@@ -225,7 +222,6 @@ fn flushWhenFull(self: *FontRenderer) void {
 }
 
 fn put(self: *FontRenderer, list: i32) void {
-    // Never full: flushWhenFull runs after every put.
     self.buffer.put(list) catch unreachable;
 }
 
@@ -307,8 +303,6 @@ pub fn getStringWidth(self: *const FontRenderer, var1: []const u8) i32 {
     return var2;
 }
 
-// How many strings String.split gives for a one-char separator: trailing empty ones are dropped,
-// unless there is no separator at all.
 fn splitCount(text: []const u8, separator: u8) usize {
     if (std.mem.indexOfScalar(u8, text, separator) == null) return 1;
     var parts = std.mem.splitScalar(u8, text, separator);
@@ -321,7 +315,6 @@ fn splitCount(text: []const u8, separator: u8) usize {
     return count;
 }
 
-// String.trim().length() == 0
 fn blank(text: []const u8) bool {
     for (text) |c| {
         if (c > ' ') return false;
@@ -329,16 +322,12 @@ fn blank(text: []const u8) bool {
     return true;
 }
 
-// The end of the character starting at i. A surrogate pair has no width, so cutting only between
-// code points gives the lines Java's cutting between chars gives.
 fn charEnd(text: []const u8, i: usize) usize {
     return @min(text.len, i + (std.unicode.utf8ByteSequenceLength(text[i]) catch 1));
 }
 
-// The lines func_27278_a and func_27277_a wrap a paragraph into.
 const Lines = struct {
     font: *const FontRenderer,
-    // The paragraph and one space more: every line is then a slice of it.
     text: []const u8,
     words: std.mem.SplitIterator(u8, .scalar),
     count: usize,
@@ -425,7 +414,6 @@ pub fn func_27278_a(self: *FontRenderer, var1: []const u8, var2: i32, y: i32, va
     }
 }
 
-// The height of the text wrapped to a width.
 /// java: FontRenderer.func_27277_a(Ljava/lang/String;I)I
 pub fn func_27277_a(self: *const FontRenderer, var1: []const u8, var2: i32) i32 {
     const var3 = splitCount(var1, '\n');

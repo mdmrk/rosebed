@@ -18,7 +18,6 @@ const TileEntityMobSpawnerRenderer = @This();
 pub const Base = TileEntitySpecialRenderer;
 
 base: TileEntitySpecialRenderer = .{ .kind = .tile_entity_mob_spawner_renderer },
-// Owns the map and its keys; the entities live as long as the game does.
 gpa: std.mem.Allocator = std.heap.smp_allocator,
 entity_hash_map: std.StringHashMapUnmanaged(*Entity) = .empty,
 
@@ -33,7 +32,6 @@ pub fn renderTileEntityMobSpawner(self: *TileEntityMobSpawnerRenderer, var1: *Ti
     GL11.glTranslatef(@as(f32, @floatCast(var2)) + 0.5, @floatCast(var4), @as(f32, @floatCast(var6)) + 0.5);
     var var9 = self.entity_hash_map.get(var1.getMobID());
     if (var9 == null) {
-        // Java passes a null world; no constructor that survives that reads it, and setWorld follows.
         var9 = EntityList.createEntityInWorld(var1.getMobID(), var1.base.world_obj.?);
         if (var9) |made| {
             const key = self.gpa.dupe(u8, var1.getMobID()) catch @panic("OOM");

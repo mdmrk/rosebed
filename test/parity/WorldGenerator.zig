@@ -17,8 +17,6 @@ test "the base func_517_a is a no-op for every double the fixture throws at it" 
         if (r.is("init")) {
             try r.expect(bool, 0, true);
         } else if (r.is("setGeneratorPosition")) {
-            // The Java method is void, so the record carries no returns; calling it must
-            // leave the generator untouched, which the record has no observable to check.
             generator.setGeneratorPosition(r.arg(f64, 0), r.arg(f64, 1), r.arg(f64, 2));
         } else try cov.skip(gpa, &rec);
     }

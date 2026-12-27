@@ -7,8 +7,6 @@ pub const Arg = union(enum) {
 
 pub const Error = std.mem.Allocator.Error || error{ UnknownFormatConversion, MissingFormatArgument, IllegalFormatConversion };
 
-/// java.lang.String.format for `%s`, `%d`, `%%`, `%n` and explicit indices (`%2$s`).
-/// Flags, width and precision are not supported (b1.7.3 language files do not use them).
 pub fn format(gpa: std.mem.Allocator, fmt: []const u8, args: []const Arg) Error![]u8 {
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(gpa);

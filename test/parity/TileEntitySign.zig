@@ -7,7 +7,6 @@ const TileEntitySign = mc.TileEntitySign;
 
 const fixture = @import("fixture.zig");
 
-// The fixture gives strings as Java chars.
 fn string(arena: std.mem.Allocator, token: []const u8) ![]u8 {
     var buf: [64]i32 = undefined;
     const chars = fixture.parseArray(i32, token, &buf);

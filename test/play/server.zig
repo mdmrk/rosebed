@@ -1,7 +1,3 @@
-//! Plays a session (a script of packets and console lines) in the whole server, with connections and
-//! a clock of its own, and writes for each tick what it sent, its log, the worlds and the players.
-//! ../oracle/game.sh does the same with the real server, and ../oracle/compare-game.sh compares.
-//!
 //!     play-server <script> <server folder> <trace> [first tick to write out in full] [last]
 
 const std = @import("std");
@@ -31,7 +27,6 @@ var dump_to: i32 = -1;
 var out: *std.Io.Writer = undefined;
 var conns: std.ArrayList(*Conn) = .empty;
 
-// The clock.
 var nanos: i64 = 0;
 const epoch_ms = 1300000000000;
 
@@ -43,7 +38,7 @@ fn now(_: ?*anyopaque, clock: std.Io.Clock) std.Io.Timestamp {
     return .{ .nanoseconds = if (clock == .real) @as(i96, epoch_ms) * std.time.ns_per_ms + nanos else nanos + 1000000000 };
 }
 
-var interrupted = false; // the next sleep is broken off
+var interrupted = false;
 
 fn sleep(_: ?*anyopaque, timeout: std.Io.Timeout) std.Io.Cancelable!void {
     if (interrupted) {
@@ -53,27 +48,24 @@ fn sleep(_: ?*anyopaque, timeout: std.Io.Timeout) std.Io.Cancelable!void {
     switch (timeout) {
         .duration => |d| {
             nanos += @intCast(d.raw.nanoseconds);
-            // A server that cannot tick only reads its console, every 10 ms.
             if (d.raw.nanoseconds == 10 * std.time.ns_per_ms) idle() catch |e| std.debug.panic("{t}", .{e});
         },
         else => {},
     }
 }
 
-/// Before the server starts: the lines `boot ...` of server-start-*.
 const Boot = struct {
     const Option = enum { main, window, memory, clock, bind, busy, halt, print, file };
 
     var whole = false;
-    var args: ?[]const []const u8 = null; // the arguments of the program, if it is started by them
+    var args: ?[]const []const u8 = null;
     var no_window = false;
-    var drift: i64 = 0; // so many milliseconds the clock moves each time it is asked
-    var drifts: i32 = 0; // and how many more times it does
-    var halt: ?[]const u8 = null; // the line of the log at which somebody closes the window,
-    var halt_at: i32 = 1; // the first time it comes, the second...
+    var drift: i64 = 0;
+    var drifts: i32 = 0;
+    var halt: ?[]const u8 = null;
+    var halt_at: i32 = 1;
     var printing = false;
 
-    /// Does what the lines say and gives the rest of the script. The folder of the server is the current one.
     fn take(io: std.Io, text: []const u8) ![]const u8 {
         var rest: std.ArrayList(u8) = .empty;
         var it = std.mem.tokenizeScalar(u8, text, '\n');
@@ -97,8 +89,7 @@ const Boot = struct {
                     drift = try std.fmt.parseInt(i64, w.items[2], 10);
                     drifts = try std.fmt.parseInt(i32, w.items[3], 10);
                 },
-                .bind => {}, // here the server always listens
-                // Another rosebed has the port.
+                .bind => {},
                 .busy => {
                     const address: std.Io.net.IpAddress = .{ .ip4 = .loopback(try std.fmt.parseInt(u16, w.items[2], 10)) };
                     _ = try address.listen(io, .{ .reuse_address = true });
@@ -115,7 +106,6 @@ const Boot = struct {
         return rest.items;
     }
 
-    /// Writes the bytes, in hex, of a file in the folder of the server.
     fn file(io: std.Io, path: []const u8, hex: []const u8) !void {
         const data = try gpa.alloc(u8, hex.len / 2);
         defer gpa.free(data);
@@ -151,7 +141,6 @@ fn finish(made: ?*MinecraftServer) noreturn {
     std.process.exit(0);
 }
 
-/// A player's end of a connection.
 const Conn = struct {
     typed: std.Io.Writer.Allocating = .init(gpa),
     in: std.Io.Reader = .fixed(""),
@@ -175,7 +164,6 @@ const Conn = struct {
         c.sent.clearRetainingCapacity();
     }
 
-    /// Notes the packets of `bytes`, with the chunks uncompressed.
     fn note(c: *Conn, bytes: []const u8, full: bool) !void {
         var in: std.Io.Reader = .fixed(bytes);
         while (in.bufferedLen() > 0) {
@@ -186,7 +174,6 @@ const Conn = struct {
             if (packet[0] == 0x33) {
                 if (full) try out.print("  stream {d} {x}\n", .{ packet.len, @as(u64, @bitCast(hashBytes(0, packet))) });
                 @memcpy(plain[0..14], packet[0..14]);
-                // A small region that does not compress is cut off, which is no error.
                 packet = plain[0 .. 14 + try java.Inflater.inflate(packet[18..], plain[14..])];
             }
             c.hash = hashBytes(c.hash, packet);
@@ -200,7 +187,6 @@ const Conn = struct {
     }
 };
 
-// Java's bytes have a sign.
 fn hashBytes(start: i64, bytes: []const u8) i64 {
     var h = start;
     for (bytes) |b| h = h *% 31 +% @as(i8, @bitCast(b));
@@ -208,7 +194,6 @@ fn hashBytes(start: i64, bytes: []const u8) i64 {
 }
 
 fn log(level: MinecraftServer.Level, message: []const u8) void {
-    // What an exception says is each language's own.
     const failure = std.mem.startsWith(u8, message, "Failed to") or std.mem.startsWith(u8, message, "Unexpected exception");
     const end = if (failure) std.mem.indexOfScalar(u8, message, ':') else null;
     out.print("log {s} {s}\n", .{ switch (level) {
@@ -222,7 +207,6 @@ fn log(level: MinecraftServer.Level, message: []const u8) void {
     };
 }
 
-// The classes with a logger of their own write here unless told otherwise.
 pub const std_options: std.Options = .{ .logFn = logAny };
 
 fn logAny(comptime level: std.log.Level, comptime scope: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
@@ -233,7 +217,6 @@ fn logAny(comptime level: std.log.Level, comptime scope: @EnumLiteral(), comptim
         if (Boot.printing) out.print("print {s}\n", .{message}) catch {};
         return;
     }
-    // These the Java prints elsewhere.
     if (std.mem.startsWith(u8, message, "network: ") or std.mem.eql(u8, message, "Reached end of stream")) return;
     log(switch (level) {
         .info, .debug => .info,
@@ -296,7 +279,6 @@ fn playerLine(p: *EntityPlayerMP) !void {
     trace.log.clearAndFree(gpa);
 }
 
-/// The end of a tick: IUpdatePlayerListBox runs after everything but the console.
 const Observer = struct {
     pub fn update(_: *Observer) void {
         endOfTick() catch |e| std.debug.panic("{t}", .{e});
@@ -320,16 +302,14 @@ fn endOfTick() !void {
     try next();
 }
 
-/// What stands for a tick when the server cannot tick.
 fn idle() !void {
     try out.print("idle {d}\n", .{tick});
     tick += 1;
     try next();
 }
 
-/// The commands of the script whose time has come.
 fn next() !void {
-    Boot.drifts = 0; // only while it starts: the packets are dated by another clock
+    Boot.drifts = 0;
     if (left > 0) left -= 1;
     while (left == 0 and at < script.len) {
         const l = script[at];
@@ -355,7 +335,6 @@ fn command(l: []const u8) !void {
     switch (what) {
         .f => left = n[1],
         .hash => try chunks(),
-        // The clock of the system is set, the thread's next sleep is broken off, and the window is closed.
         .skip => nanos += @as(i64, n[1]) * std.time.ns_per_ms,
         .interrupt => interrupted = true,
         .close => server.initiateShutdown(),
@@ -368,7 +347,6 @@ fn command(l: []const u8) !void {
             login.* = .{ .gpa = gpa, .mc_server = server };
             c.net = try .initStreams(gpa, server.io, &c.in, &c.sent.writer, login.netHandler());
             c.net.remote_socket_address = .{ .ip4 = .loopback(@intCast(40000 + conns.items.len)) };
-            // Nothing closes the connection two seconds after a kick.
             c.net.close_thread = undefined;
             login.net_manager = c.net;
             try conns.append(gpa, c);
@@ -407,7 +385,6 @@ fn center(v: i32) f64 {
     return @as(f64, @floatFromInt(v)) + 0.5;
 }
 
-/// Writes a packet: a letter for the type of each field and its value, x y z from the player's place.
 fn typePacket(c: *Conn, p: ?*EntityPlayerMP, fields: []const []const u8) !void {
     const w = &c.typed.writer;
     const e = if (p) |v| oop.cast(Entity, v) else null;
@@ -470,7 +447,6 @@ pub fn main(init: std.process.Init) !void {
     var buffer: [1 << 16]u8 = undefined;
     var writer = (try std.Io.Dir.cwd().createFile(io, args[3], .{})).writerStreaming(io, &buffer);
     out = &writer.interface;
-    // As in Java, the server's folder is the current one: the log has the names of its files.
     try std.process.setCurrentPath(io, args[2]);
     const whole = try Boot.take(io, text);
     const start = if (std.mem.startsWith(u8, whole, "start\n")) 0 else std.mem.indexOf(u8, whole, "\nstart\n").? + 1;

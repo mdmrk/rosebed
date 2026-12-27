@@ -98,7 +98,6 @@ pub const GL11 = struct {
     pub const GL_SMOOTH: i32 = 7425;
     pub const GL_EQUAL: i32 = 514;
     pub const GL_LEQUAL: i32 = 515;
-    // GL12
     pub const GL_RESCALE_NORMAL: i32 = 32826;
 
     pub const Call = union(enum) {
@@ -120,7 +119,6 @@ pub const GL11 = struct {
         load_identity,
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
@@ -185,7 +183,6 @@ pub const RenderManager = @import("RenderManager.zig");
 
 kind: Kind = .plain,
 render_manager: *RenderManager = undefined,
-// Java also has a private `modelBase = new ModelBiped()` that nothing reads.
 render_blocks: RenderBlocks,
 shadow_size: f32 = 0.0,
 field_194_c: f32 = 1.0,

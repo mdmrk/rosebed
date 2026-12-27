@@ -84,7 +84,6 @@ pub fn actionPerformed(self: *GuiEditSign, button: *GuiButton) anyerror!void {
     }
 }
 
-// substring(0, length() - 1): one UTF-16 unit less, which may leave half of a surrogate pair.
 fn dropLastUnit(gpa: std.mem.Allocator, text: []const u8) std.mem.Allocator.Error![]const u8 {
     var start = text.len - 1;
     while (start > 0 and (text[start] & 0xC0) == 0x80) start -= 1;
@@ -105,7 +104,6 @@ pub fn keyTyped(self: *GuiEditSign, char: u16, key: i32) anyerror!void {
         self.edit_line = (self.edit_line +% 1) & 3;
     }
 
-    // The sign's allocator stands in for the garbage collector: old lines are not freed.
     const gpa = self.entity_sign.gpa;
     const line = &self.entity_sign.sign_text[@intCast(self.edit_line)];
     if (key == 14 and java.string.length(line.*) > 0) {

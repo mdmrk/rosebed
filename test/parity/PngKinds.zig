@@ -37,7 +37,6 @@ test "PNGs of every kind and broken ones are read as Java reads them" {
             std.debug.print("fixture line {d} is not read as in Java\n", .{r.line});
             wrong += 1;
         } else if (r.is("lastModified")) {
-            // TexturePackList keeps the milliseconds in its keys.
             try r.expect(i64, 0, r.arg(i64, 0));
         } else try cov.skip(gpa, r);
     }

@@ -5,7 +5,6 @@ const Tessellator = @import("Tessellator.zig");
 
 const TexturedQuad = @This();
 
-// Every quad of the game has four vertices.
 vertex_positions: [4]PositionTextureVertex,
 n_vertices: i32 = 0,
 invert_normal: bool = false,

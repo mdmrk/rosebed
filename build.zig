@@ -20,7 +20,6 @@ fn mcModule(
     assets_mod: *std.Build.Module,
     side: McSide,
 ) *std.Build.Module {
-    // The game draws with the fixed-function pipeline.
     const gl_mod = zigglgen.generateModule(b, .{ .api = .gl, .version = .@"2.1" });
     const options = b.addOptions();
     options.addOption(McSide, "side", side);
@@ -165,7 +164,6 @@ pub fn build(b: *std.Build) void {
         test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = module })).step);
     }
 
-    // Play again what the real game played (../oracle/play.sh and game.sh), and compare.
     const play_step = b.step("play", "Build the players that compare whole scenes and sessions with the real game's");
     for (
         [_][]const u8{ "play", "play-game", "play-server" },
@@ -188,7 +186,6 @@ pub fn build(b: *std.Build) void {
         play_step.dependOn(&b.addInstallArtifact(play, .{}).step);
     }
 
-    // Parity: fixtures recorded from the real b1.7.3 code (see port/PORTING.md).
     const parity_mod = b.createModule(.{
         .root_source_file = b.path("test/parity/root.zig"),
         .target = target,
@@ -208,7 +205,6 @@ pub fn build(b: *std.Build) void {
     const parity_step = b.step("parity", "Run parity tests against fixtures from the real game (-Dparity-filter=Name)");
     parity_step.dependOn(&b.addRunArtifact(parity_test).step);
 
-    // What the dedicated server does apart, over the port built for it.
     const parity_server_mod = b.createModule(.{
         .root_source_file = b.path("test/parity/server.zig"),
         .target = target,
@@ -221,7 +217,6 @@ pub fn build(b: *std.Build) void {
     const parity_server_test = b.addTest(.{ .name = "server", .root_module = parity_server_mod, .filters = filters.items });
     parity_step.dependOn(&b.addRunArtifact(parity_server_test).step);
 
-    // The compressor of `java`, against zlib's own.
     if (b.lazyDependency("zlib", .{ .target = target, .optimize = optimize })) |zlib| {
         const zlib_mod = b.createModule(.{
             .root_source_file = b.path("test/parity/zlib.zig"),

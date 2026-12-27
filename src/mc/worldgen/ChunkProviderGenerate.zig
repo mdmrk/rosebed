@@ -27,7 +27,6 @@ const ChunkProviderGenerate = @This();
 
 const BiomeGenBase = WorldChunkManager.BiomeGenBase;
 
-// The only size of noise field the game asks for.
 const field_x = 5;
 const field_y = 17;
 const field_z = 5;
@@ -47,7 +46,6 @@ sand_noise: [256]f64,
 gravel_noise: [256]f64,
 stone_noise: [256]f64,
 field_902_u: MapGenCaves,
-// This and generated_temperatures are allocated by the world's chunk manager.
 biomes_for_generation: ?[]*BiomeGenBase,
 field_4185_d: [field_x * field_y * field_z]f64,
 field_4184_e: [field_x * field_y * field_z]f64,
@@ -78,7 +76,6 @@ pub fn init(self: *ChunkProviderGenerate, world: *World, seed: i64) void {
     self.mob_spawner_noise = .init(&self.rand, 8);
 }
 
-/// Frees what the chunk manager allocated; `gpa` is the manager's.
 pub fn deinit(self: *ChunkProviderGenerate, gpa: std.mem.Allocator) void {
     if (self.biomes_for_generation) |biomes| gpa.free(biomes);
     if (self.generated_temperatures) |temperatures| gpa.free(temperatures);

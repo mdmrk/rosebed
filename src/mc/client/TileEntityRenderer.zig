@@ -19,10 +19,8 @@ const GL11 = Render.GL11;
 
 const TileEntityRenderer = @This();
 
-// A test listens here instead of the renderers drawing.
 pub var render_hook: ?*const fn (*TileEntitySpecialRenderer, *TileEntity, f64, f64, f64, f32) void = null;
 
-// Every TileEntity subclass extends TileEntity itself, which is what getSuperclass answers.
 comptime {
     for (std.enums.values(TileEntity.Kind)) |k| {
         const T = k.Type();

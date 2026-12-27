@@ -14,7 +14,6 @@ const WorldProvider = @import("WorldProvider.zig");
 
 const PlayerNBTManager = @This();
 
-// The server's SaveHandler: the same code under other names, plus the player files.
 pub const Base = SaveHandler;
 
 base: SaveHandler,
@@ -97,13 +96,11 @@ pub fn readPlayerData(self: *PlayerNBTManager, player: *EntityPlayer) anyerror!v
     const tag = try self.getPlayerData(player.username);
     if (tag) |t| {
         defer t.destroy();
-        // Java's exception goes on to the login, which turns the player away.
         try EntityPlayer.checkTags(t);
         oop.cast(Entity, player).readFromNBT(t);
     }
 }
 
-// The caller destroys the tag.
 /// java: PlayerNBTManager.getPlayerData(Ljava/lang/String;)LNBTTagCompound;
 pub fn getPlayerData(self: *PlayerNBTManager, name: []const u8) !?*NBTTagCompound {
     return self.readPlayerFile(name) catch |e| switch (e) {
@@ -134,7 +131,6 @@ pub fn getPlayerFileData(self: *PlayerNBTManager) ?IPlayerFileData {
 /// java: PlayerNBTManager.func_22093_e()V
 pub fn flush(_: *PlayerNBTManager) void {}
 
-// The caller frees the path.
 /// java: PlayerNBTManager.func_28111_b(Ljava/lang/String;)Ljava/io/File;
 pub fn getMapFileFromName(self: *PlayerNBTManager, gpa: std.mem.Allocator, name: []const u8) anyerror![]u8 {
     return self.base.getMapFileFromName(gpa, name);

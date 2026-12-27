@@ -1,5 +1,3 @@
-//! The GL calls of the ported renderers written as ModelsGL writes those of the game.
-
 const std = @import("std");
 
 const java = @import("java");
@@ -91,7 +89,6 @@ fn getTexture(_: *mc.RenderEngine, _: []const u8) i32 {
 }
 fn subTexture(_: *mc.RenderEngine, _: []const i32, _: i32, _: i32, _: i32) void {}
 
-// The engine of the fixtures, which override these methods and upload nothing.
 pub const engine_hooks: mc.RenderEngine.Hooks = .{
     .allocateAndSetupTexture = allocateTexture,
     .bindTexture = bindTexture,
@@ -121,7 +118,6 @@ pub fn stop() void {
     mc.MapItemRenderer.GL11.sink = null;
     Tessellator.GL11.sink = null;
     mc.GLAllocation.GL11.gen_lists = null;
-    // The list names GLAllocation keeps are the game's to free.
     mc.GLAllocation.display_lists.shrinkRetainingCapacity(kept);
     if (kept == 0) mc.GLAllocation.display_lists.clearAndFree(std.testing.allocator);
     text.clearAndFree(std.testing.allocator);

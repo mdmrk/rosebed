@@ -37,7 +37,6 @@ test "the chat screen edits and sends as in b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // This draws (no GL yet), but must compile.
     _ = &Chat.drawScreen;
 
     const old_repeat = mc.Minecraft.lwjgl.enableRepeatEvents;

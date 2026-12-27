@@ -57,7 +57,6 @@ pub fn onUpdate(self: *EntityGhast) void {
     self.base.base.texture = if (state == 1) "/mob/ghast_fire.png" else "/mob/ghast.png";
 }
 
-// (nextFloat() * 2 - 1) * 16
 fn wander(e: *Entity) f64 {
     return @as(f64, (e.rand.nextFloat() * 2.0 - 1.0) * 16.0);
 }

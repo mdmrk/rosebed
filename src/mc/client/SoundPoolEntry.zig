@@ -3,7 +3,6 @@ const std = @import("std");
 const SoundPoolEntry = @This();
 
 sound_name: []const u8,
-// The java.net.URL of a local file; only the sound library reads it, so the file path stands in.
 sound_url: []const u8,
 
 /// java: SoundPoolEntry.<init>(Ljava/lang/String;Ljava/net/URL;)V

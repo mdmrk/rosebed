@@ -17,7 +17,6 @@ const WorldInfo = @import("WorldInfo.zig");
 
 const SaveFormatOld = @This();
 
-// Where Java prints the stack trace of an exception and goes on.
 const stack_trace = std.log.scoped(.stack_trace);
 
 pub const Kind = enum {
@@ -32,14 +31,12 @@ pub const Kind = enum {
     }
 };
 
-// Java leaves the handlers it hands out to the garbage collector; here the format owns them.
 const Handler = union(enum) { plain: *SaveHandler, manager: *PlayerNBTManager, old_dir: *SaveOldDir };
 
 kind: Kind = .save_format_old,
 gpa: std.mem.Allocator,
 io: std.Io,
 field_22180_a: []u8,
-// The dedicated server's class hands out another handler.
 is_server: bool = false,
 handlers: std.ArrayList(Handler) = .empty,
 
@@ -72,7 +69,6 @@ pub fn isDirectory(io: std.Io, path: []const u8) bool {
     return stat.kind == .directory;
 }
 
-// File.listFiles: full paths in the order the file system gives, null for what cannot be listed.
 pub fn listFiles(arena: std.mem.Allocator, io: std.Io, path: []const u8) std.mem.Allocator.Error!?[]const []const u8 {
     var dir = std.Io.Dir.cwd().openDir(io, path, .{ .iterate = true }) catch return null;
     defer dir.close(io);
@@ -89,7 +85,6 @@ pub fn getFormatName(_: *SaveFormatOld) []const u8 {
     return "Old Format";
 }
 
-// The caller frees the list with `freeSaveList`.
 /// java: SaveFormatOld.func_22176_b()Ljava/util/List;
 pub fn getSaveList(self: *SaveFormatOld, gpa: std.mem.Allocator) anyerror![]*SaveFormatComparator {
     var list: std.ArrayList(*SaveFormatComparator) = .empty;
@@ -121,7 +116,6 @@ pub fn freeSaveList(gpa: std.mem.Allocator, list: []*SaveFormatComparator) void 
 /// java: SaveFormatOld.flushCache()V
 pub fn flushCache(_: *SaveFormatOld) void {}
 
-// The caller deinits the info.
 /// java: SaveFormatOld.func_22173_b(Ljava/lang/String;)LWorldInfo;
 pub fn getWorldInfo(self: *SaveFormatOld, name: []const u8) anyerror!?WorldInfo {
     const world = try std.fs.path.join(self.gpa, &.{ self.field_22180_a, name });
@@ -157,7 +151,6 @@ pub fn renameWorld(self: *SaveFormatOld, name: []const u8, new_name: []const u8)
     }
 }
 
-// The body of the `try` in func_22170_a.
 fn writeLevelName(self: *SaveFormatOld, path: []const u8, new_name: []const u8) !void {
     const data = try std.Io.Dir.cwd().readFileAlloc(self.io, path, self.gpa, .unlimited);
     defer self.gpa.free(data);
@@ -195,7 +188,6 @@ pub fn func_22179_a(arena: std.mem.Allocator, io: std.Io, files: []const []const
     }
 }
 
-// The handler is the format's: it lasts until `deinit`.
 /// java: SaveFormatOld.getSaveLoader(Ljava/lang/String;Z)LISaveHandler;
 pub fn getSaveLoader(self: *SaveFormatOld, name: []const u8, create_players: bool) anyerror!ISaveHandler {
     if (self.is_server) return self.newHandler(PlayerNBTManager, .manager, name, create_players);

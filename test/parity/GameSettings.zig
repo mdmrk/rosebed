@@ -47,7 +47,6 @@ fn option(r: *const fixture.Record) EnumOptions {
     return EnumOptions.getEnumOptions(r.arg(i32, 0)).?;
 }
 
-// The string token `i` of a record, with its escapes undone.
 fn expectText(r: *const fixture.Record, i: usize, actual: []const u8) !void {
     var expected: std.ArrayList(u8) = .empty;
     defer expected.deinit(gpa);
@@ -155,7 +154,6 @@ test "options are read, written, shown and changed as in b1.7.3" {
         } else if (r.is("parseFloat")) {
             var buf: [256]u8 = undefined;
             const text = bytes(r, &buf);
-            // parseFloat is private: it is reached through the line it parses.
             if (std.mem.indexOfAny(u8, text, ":\r\n") != null) {
                 if (java.FloatingDecimal.parseFloat(text)) |v| {
                     try r.expect(bool, 0, true);
@@ -166,7 +164,6 @@ test "options are read, written, shown and changed as in b1.7.3" {
             const line = try std.mem.concat(gpa, u8, &.{ "music:", text });
             defer gpa.free(line);
             try tmp.dir.writeFile(io, .{ .sub_path = "options.txt", .data = line });
-            // A rejected value leaves the marker; an empty one has no second part either.
             var s: Settings = .initEmpty();
             s.gpa = gpa;
             s.io = io;

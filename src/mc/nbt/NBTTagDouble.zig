@@ -32,7 +32,6 @@ pub fn destroy(self: *NBTTagDouble) void {
 
 /// java: NBTTagDouble.writeTagContents(Ljava/io/DataOutput;)V
 pub fn writeTagContents(self: *NBTTagDouble, w: *std.Io.Writer) NBTBase.WriteError!void {
-    // Double.doubleToLongBits collapses every NaN to the canonical one.
     const bits: u64 = if (std.math.isNan(self.double_value)) 0x7ff8000000000000 else @bitCast(self.double_value);
     try w.writeInt(u64, bits, .big);
 }

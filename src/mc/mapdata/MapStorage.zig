@@ -20,7 +20,6 @@ io: std.Io,
 save_handler: ?ISaveHandler,
 loaded_data_map: java.HashMap([]const u8, *MapDataBase, java.StringContext) = .empty,
 loaded_data_list: std.ArrayList(*MapDataBase) = .empty,
-// Objects setData replaced. Callers may still hold them, so they live as long as the storage.
 replaced: std.ArrayList(*MapDataBase) = .empty,
 id_counts: java.HashMap([]const u8, i16, java.StringContext) = .empty,
 
@@ -50,7 +49,6 @@ fn clearIdCounts(self: *MapStorage) void {
     self.id_counts.clear(self.gpa);
 }
 
-// The key of a new entry is copied; an existing one keeps its own.
 fn putData(self: *MapStorage, name: []const u8, data: *MapDataBase) std.mem.Allocator.Error!void {
     try self.loaded_data_list.ensureUnusedCapacity(self.gpa, 1);
     if (self.loaded_data_map.getPtr(name)) |value| {
@@ -79,7 +77,6 @@ pub fn loadData(self: *MapStorage, comptime T: type, name: []const u8) std.mem.A
 
     var found: ?*MapDataBase = null;
     if (self.save_handler) |handler| {
-        // An object that fails to read is kept, with whatever it had read.
         self.readData(T, handler, name, &found) catch |e| stack_trace.warn("{t}", .{e});
     }
 

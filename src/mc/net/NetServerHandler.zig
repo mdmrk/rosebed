@@ -53,7 +53,6 @@ fn logMinecraft(level: MinecraftServer.Level, message: []const u8) void {
 /// java: NetServerHandler.<clinit>()V
 pub var logger: *const fn (MinecraftServer.Level, []const u8) void = logMinecraft;
 
-/// System.out, which a test captures.
 pub var print_line: *const fn ([]const u8) void = printDefault;
 
 fn printDefault(line: []const u8) void {
@@ -74,7 +73,6 @@ last_pos_y: f64 = 0,
 last_pos_z: f64 = 0,
 has_moved: bool = true,
 field_10_k: java.HashMap(i32, i16, java.IntegerContext) = .empty,
-// Java's exception from a packet handler leaves processReadPackets and reaches the caller of handlePackets.
 handler_error: ?anyerror = null,
 
 /// java: NetServerHandler.<init>(LMinecraftServer;LNetworkManager;LEntityPlayerMP;)V
@@ -86,14 +84,12 @@ pub fn init(gpa: std.mem.Allocator, mc_server: *MinecraftServer, net_manager: *N
     return self;
 }
 
-/// Also frees the connection, which this handler took over from the login.
 pub fn deinit(self: *Class) void {
     self.net_manager.deinit();
     self.field_10_k.deinit(self.gpa);
     self.gpa.destroy(self);
 }
 
-/// The reference the world's classes keep to this handler.
 pub fn handle(self: *Class) ItemInWorldManager.NetServerHandler {
     const gen = struct {
         fn from(p: *anyopaque) *Class {
@@ -120,7 +116,6 @@ pub fn netHandler(self: *Class) NetHandler {
         fn from(p: *anyopaque) *Class {
             return @ptrCast(@alignCast(p));
         }
-        // After an exception Java reads no further packet of this player.
         fn on(comptime name: []const u8, comptime P: type) *const fn (*anyopaque, *P) void {
             return struct {
                 fn call(p: *anyopaque, packet: *P) void {
@@ -186,14 +181,12 @@ fn printf(self: *Class, comptime fmt: []const u8, args: anytype) !void {
     print_line(message);
 }
 
-// Takes over the reference of a new packet.
 fn sendNew(self: *Class, packet: anytype) !void {
     const base = oop.cast(Packet, packet);
     defer base.release();
     try self.sendPacket(base);
 }
 
-// `playerEntity.playerNetServerHandler.sendPacket(...)`
 fn sendToPlayer(self: *Class, packet: anytype) !void {
     const base = oop.cast(Packet, packet);
     defer base.release();
@@ -406,7 +399,6 @@ fn placeRider(mount: *Entity) !void {
     oop.virtual(Entity, "updateRiderPosition", mount, .{});
 }
 
-// func_22057_E
 fn isSleeping(player: *EntityPlayerMP) bool {
     return oop.virtual(EntityLiving, "isPlayerSleeping", &player.base.base, .{});
 }
@@ -486,7 +478,6 @@ pub fn handleBlockDig(self: *Class, packet: *Packet14BlockDig) !void {
     }
 }
 
-// From the player to the middle of a block.
 fn distanceSq(entity: *const Entity, x: i32, y: i32, z: i32) f64 {
     const dx = entity.pos_x - (@as(f64, @floatFromInt(x)) + 0.5);
     const dy = entity.pos_y - (@as(f64, @floatFromInt(y)) + 0.5);
@@ -573,7 +564,6 @@ pub fn registerPacket(self: *Class, packet: *Packet) !void {
 }
 
 /// java: NetServerHandler.sendPacket(LPacket;)V
-/// The queue takes its own reference; the caller keeps theirs.
 pub fn sendPacket(self: *Class, packet: *Packet) !void {
     try self.net_manager.addToSendQueue(packet);
     self.field_22004_g = self.field_15_f;
@@ -729,7 +719,6 @@ pub fn handleCraftingGuiClosedPacked(self: *Class, _: *Packet101CloseWindow) !vo
 pub fn func_20007_a(self: *Class, packet: *Packet102WindowClick) !void {
     const player = &self.player_entity.base;
     if (player.crafting_inventory.?.window_id == packet.window_id and player.crafting_inventory.?.getCanCraft(player)) {
-        // A slot the window does not have, before the click has changed anything.
         const slots = player.crafting_inventory.?.slots.items.len;
         const reads_slot = (packet.mouse_click == 0 or packet.mouse_click == 1) and packet.inventory_slot != -999;
         if (reads_slot and (packet.inventory_slot < 0 or packet.inventory_slot >= slots)) return error.IndexOutOfBounds;
@@ -805,7 +794,6 @@ pub fn handleUpdateSign(self: *Class, packet: *Packet130UpdateSign) !void {
             const y = packet.y_position;
             const z = packet.z_position;
 
-            // The packet's lines die with it; the sign's own are never freed.
             for (&s.sign_text, lines) |*text, line| {
                 text.* = try s.gpa.dupe(u8, line.?);
             }

@@ -156,7 +156,6 @@ const Fake = struct {
     fn chunkExists(_: *anyopaque, _: i32, _: i32) bool {
         return true;
     }
-    // Only the wolf's chunk lists the entities, and every query box holds the wolf.
     fn provideChunk(p: *anyopaque, _: std.mem.Allocator, x: i32, z: i32) anyerror!*mc.Chunk {
         const w = from(p);
         const e = oop.cast(Entity, w.scene.?.wolf);
@@ -370,7 +369,6 @@ test "wolves behave as in b1.7.3" {
             const player = oop.cast(Entity, &s.player);
             player.world_obj = world;
             s.player.username = names[0];
-            // Invulnerable to weak hits, as the Java probe player is to all.
             player.hearts_life = 1000;
             oop.cast(Living, &s.player).field_9346_af = 1000;
             world.player_entities.clearRetainingCapacity();
@@ -520,7 +518,6 @@ test "wolves behave as in b1.7.3" {
             living.current_target = null;
             oop.cast(Creature, wolf).setPathToEntity(null);
             try fake.state(r, 0);
-            // The records that follow are the updates of a wolf healed and, every seventh, sat.
             var k: usize = 0;
             while (k < 60) : (k += 1) {
                 var next = it.next().?;

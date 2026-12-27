@@ -233,7 +233,6 @@ pub fn removeFromTrackedPlayers(self: *EntityTrackerEntry, var1: *EntityPlayerMP
     }
 }
 
-// Takes over the reference of a new packet.
 fn send(player: *EntityPlayerMP, packet: *Packet) !void {
     defer packet.release();
     try player.player_net_server_handler.sendPacket(packet);

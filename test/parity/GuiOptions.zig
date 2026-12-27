@@ -67,7 +67,6 @@ test "the options, video and controls screens behave as in b1.7.3" {
     var path_buf: [std.fs.max_path_bytes]u8 = undefined;
     const path = try std.fmt.bufPrint(&path_buf, ".zig-cache/tmp/{s}/options.txt", .{tmp.sub_path});
 
-    // Changing a video setting reloads the renderers, which the Java fixture's stand-in ignores.
     const Renderers = struct {
         fn ignore(_: mc.Minecraft.RenderGlobal.Call) i32 {
             return 0;

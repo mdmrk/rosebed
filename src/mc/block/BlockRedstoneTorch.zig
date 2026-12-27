@@ -102,7 +102,6 @@ pub fn isPoweringTo(self: *BlockRedstoneTorch, access: IBlockAccess, x: i32, y: 
     }
 }
 
-// Server name: func_30003_g.
 /// java: BlockRedstoneTorch.func_30002_h(LWorld;III)Z
 fn isAttachedBlockPowered(_: *BlockRedstoneTorch, world: *World, x: i32, y: i32, z: i32) bool {
     const meta = world.getBlockMetadata(x, y, z);

@@ -12,11 +12,9 @@ const TileEntitySign = @This();
 pub const Base = TileEntity;
 
 base: TileEntity,
-// Stands in for the garbage collector: lines read from NBT are copied with it and never freed.
 gpa: std.mem.Allocator,
 sign_text: [4][]const u8 = .{ "", "", "", "" },
 line_being_edited: i32 = -1,
-// The client calls it field_25062_c.
 is_editable: bool = true,
 
 /// java: TileEntitySign.<init>()V
@@ -51,7 +49,6 @@ pub fn readFromNBT(self: *TileEntitySign, var1: *NBTTagCompound) void {
     }
 }
 
-// substring(0, 15) counts UTF-16 units, so it may leave half of a surrogate pair.
 fn substring15(gpa: std.mem.Allocator, text: []const u8) []const u8 {
     var units: [15]u16 = undefined;
     var it: java.string.Utf16Iterator = .{ .bytes = text };

@@ -20,7 +20,6 @@ pub fn clinit() void {
 
 /// java: ItemAxe.<init>(ILEnumToolMaterial;)V
 pub fn init(self: *ItemAxe, id: i32, material: EnumToolMaterial) void {
-    // Java runs <clinit> on first use; the block instances never change after Block.<clinit>.
     clinit();
     self.base.init(.axe, id, 3, material, &blocks_effective_against);
 }

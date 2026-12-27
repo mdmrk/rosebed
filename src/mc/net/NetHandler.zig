@@ -58,7 +58,6 @@ const NetHandler = @This();
 ptr: *anyopaque,
 vtable: *const VTable,
 
-/// A null entry is the method of the Java base class.
 pub const VTable = struct {
     isServerHandler: *const fn (ptr: *anyopaque) bool,
     registerPacket: ?*const fn (ptr: *anyopaque, packet: *Packet) void = null,

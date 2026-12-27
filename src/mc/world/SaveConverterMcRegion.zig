@@ -20,9 +20,7 @@ const SaveConverterMcRegion = @This();
 
 const flate = std.compress.flate;
 
-// System.out: the server's own log does not have these.
 const stdout = std.log.scoped(.stdout);
-// Where Java prints the stack trace of an exception and goes on.
 const stack_trace = std.log.scoped(.stack_trace);
 
 pub const Base = SaveFormatOld;
@@ -45,7 +43,6 @@ pub fn getFormatName(_: *SaveConverterMcRegion) []const u8 {
     return "Scaevolus' McRegion";
 }
 
-// The caller frees the list with `SaveFormatOld.freeSaveList`.
 /// java: SaveConverterMcRegion.func_22176_b()Ljava/util/List;
 pub fn getSaveList(self: *SaveConverterMcRegion, gpa: std.mem.Allocator) anyerror![]*SaveFormatComparator {
     var heap: std.heap.ArenaAllocator = .init(self.base.gpa);
@@ -130,7 +127,6 @@ pub fn convertMapFormat(self: *SaveConverterMcRegion, name: []const u8, progress
     return true;
 }
 
-// File.listFiles with one of the two filters.
 fn listMatching(self: *SaveConverterMcRegion, arena: std.mem.Allocator, path: []const u8, comptime filter: enum { folders, chunks }) ![]const []const u8 {
     const all = try SaveFormatOld.listFiles(arena, self.base.io, path) orelse return error.NullPointerException;
     var matching: std.ArrayList([]const u8) = .empty;
@@ -178,7 +174,6 @@ fn func_22181_a(self: *SaveConverterMcRegion, dir: []const u8, chunks: []ChunkFi
         const region = try RegionFileCache.func_22193_a(gpa, io, dir, x, z);
         if (!region.func_22202_c(x & 31, z & 31)) {
             copy: {
-                // A GZIPInputStream that fails anywhere leaves the chunk unwritten.
                 const data = readGzipped(gpa, io, chunk.func_22324_a()) catch |e| switch (e) {
                     error.OutOfMemory => return error.OutOfMemory,
                     else => {
@@ -204,7 +199,6 @@ fn func_22181_a(self: *SaveConverterMcRegion, dir: []const u8, chunks: []ChunkFi
     RegionFileCache.func_22192_a(io);
 }
 
-// Everything a GZIPInputStream over the file reads, further members included.
 fn readGzipped(gpa: std.mem.Allocator, io: std.Io, path: []const u8) ![]u8 {
     const file = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
     defer gpa.free(file);

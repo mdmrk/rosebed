@@ -32,7 +32,6 @@ pub fn destroy(self: *NBTTagFloat) void {
 
 /// java: NBTTagFloat.writeTagContents(Ljava/io/DataOutput;)V
 pub fn writeTagContents(self: *NBTTagFloat, w: *std.Io.Writer) NBTBase.WriteError!void {
-    // Float.floatToIntBits collapses every NaN to the canonical one.
     const bits: u32 = if (std.math.isNan(self.float_value)) 0x7fc00000 else @bitCast(self.float_value);
     try w.writeInt(u32, bits, .big);
 }

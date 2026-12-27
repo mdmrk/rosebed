@@ -24,7 +24,6 @@ options: *GameSettings,
 button_id: i32 = -1,
 buttons: [binding_count]GuiSmallButton = undefined,
 done: GuiButton = undefined,
-// Only the button waiting for a key has a label of its own.
 waiting_label: [64]u8 = undefined,
 
 /// java: GuiControls.<init>(LGuiScreen;LGameSettings;)V

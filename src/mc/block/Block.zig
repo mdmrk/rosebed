@@ -173,7 +173,6 @@ pub const Kind = enum {
 
 pub const name_buf_len = 96;
 
-// These sound statics are the first part of Block.<clinit>; the block instances follow it (blocked).
 pub const soundPowderFootstep: *StepSound = &powder_storage;
 pub const soundWoodFootstep: *StepSound = &wood_storage;
 pub const soundGravelFootstep: *StepSound = &gravel_storage;
@@ -201,7 +200,6 @@ pub var isBlockContainer: [256]bool = @splat(false);
 pub var lightOpacity: [256]i32 = @splat(0);
 pub var canBlockGrass: [256]bool = @splat(false);
 pub var lightValue: [256]i32 = @splat(0);
-// client name field_28032_t, server name requiresSelfNotify
 pub var requiresSelfNotify: [256]bool = @splat(false);
 
 kind: Kind,
@@ -223,7 +221,6 @@ block_material: *Material = undefined,
 slipperiness: f32 = 0,
 block_name: ?[]const u8 = null,
 
-// Blocks have identity (blocksList holds them), so the constructor initialises storage the caller pinned.
 /// java: Block.<init>(ILMaterial;)V
 pub fn init(self: *Block, kind: Kind, id: i32, material: *Material) void {
     self.* = .{ .kind = kind };
@@ -252,14 +249,12 @@ pub fn initWithTexture(self: *Block, kind: Kind, id: i32, texture: i32, material
     self.block_index_in_texture = texture;
 }
 
-// Server name: setRequiresSelfNotify.
 /// java: Block.disableNeighborNotifyOnMetadataChange()LBlock;
 pub fn disableNeighborNotifyOnMetadataChange(self: *Block) *Block {
     requiresSelfNotify[@intCast(self.block_id)] = true;
     return self;
 }
 
-// Server name: setFireBurnRates.
 /// java: Block.initializeBlock()V
 pub fn initializeBlock(_: *Block) void {}
 
@@ -287,7 +282,6 @@ pub fn setResistance(self: *Block, resistance: f32) *Block {
     return self;
 }
 
-// Server name: isACube.
 /// java: Block.renderAsNormalBlock()Z
 pub fn renderAsNormalBlock(_: *Block) bool {
     return true;
@@ -371,7 +365,6 @@ pub fn getSelectedBoundingBoxFromPool(self: *Block, _: *World, x: i32, y: i32, z
     return AxisAlignedBB.getBoundingBoxFromPool(@as(f64, @floatFromInt(x)) + self.min_x, @as(f64, @floatFromInt(y)) + self.min_y, @as(f64, @floatFromInt(z)) + self.min_z, @as(f64, @floatFromInt(x)) + self.max_x, @as(f64, @floatFromInt(y)) + self.max_y, @as(f64, @floatFromInt(z)) + self.max_z);
 }
 
-// The ArrayList is an explicit list plus the allocator its add() would use.
 /// java: Block.getCollidingBoundingBoxes(LWorld;IIILAxisAlignedBB;Ljava/util/ArrayList;)V
 pub fn getCollidingBoundingBoxes(self: *Block, gpa: std.mem.Allocator, world: *World, x: i32, y: i32, z: i32, mask: *AxisAlignedBB, list: *std.ArrayList(*AxisAlignedBB)) void {
     const box = oop.virtual(Block, "getCollisionBoundingBoxFromPool", self, .{ world, x, y, z });
@@ -520,8 +513,6 @@ pub fn collisionRayTrace(self: *Block, world: *World, x: i32, y: i32, z: i32, fr
         hit_z_max = null;
     }
 
-    // Java compares the chosen vector to each candidate by reference; each candidate is its
-    // own object, so the face is the one of the candidate that was chosen last.
     const candidates = [_]?Vec3D{ hit_x_min, hit_x_max, hit_y_min, hit_y_max, hit_z_min, hit_z_max };
     const faces = [_]i8{ 4, 5, 0, 1, 2, 3 };
     var best: ?Vec3D = null;
@@ -640,15 +631,12 @@ pub fn canBlockStay(_: *Block, _: *World, _: i32, _: i32, _: i32) bool {
 /// java: Block.onBlockPlacedBy(LWorld;IIILEntityLiving;)V
 pub fn onBlockPlacedBy(_: *Block, _: *World, _: i32, _: i32, _: i32, _: *EntityLiving) void {}
 
-// The name is always a literal, so "tile." + name is joined at compile time.
 /// java: Block.setBlockName(Ljava/lang/String;)LBlock;
 pub fn setBlockName(self: *Block, comptime name: []const u8) *Block {
     self.block_name = "tile." ++ name;
     return self;
 }
 
-// The concatenation is built in the caller's buffer instead of a new String.
-// Server name: getNameLocalizedForStats.
 /// java: Block.translateBlockName()Ljava/lang/String;
 pub fn translateBlockName(self: *Block, buf: *[name_buf_len]u8) []const u8 {
     const key = std.fmt.bufPrint(buf, "{s}.name", .{self.getBlockName() orelse "null"}) catch unreachable;

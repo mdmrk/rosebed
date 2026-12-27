@@ -73,11 +73,9 @@ pub fn removePlayer(self: *PlayerInstance, player: *EntityPlayerMP) !void {
     const index = self.indexOf(player) orelse return;
     _ = self.players.orderedRemove(index);
     const empty = self.players.items.len == 0;
-    // The garbage collector's part: the instance outlives its last use below.
     defer if (empty) self.deinit();
     const gpa = self.player_manager.gpa;
     if (empty) {
-        // PlayerHash.remove would drop the entry without freeing it.
         if (self.player_manager.getPlayerInstances().removeKey(PlayerManager.instanceKey(self.chunk_x, self.chunk_z))) |entry| gpa.destroy(entry);
         if (self.num_blocks_to_update > 0) {
             const to_update = self.player_manager.getPlayerInstancesToUpdate();

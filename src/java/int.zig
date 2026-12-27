@@ -71,10 +71,8 @@ pub fn lushr(a: i64, s: i32) i64 {
     return @bitCast(@as(u64, @bitCast(a)) >> @intCast(s & 63));
 }
 
-// The zero of every BMP block of decimal digits, as of Java 8 (Unicode 6.2).
 const decimal_zeros = [_]u21{ 0x30, 0x660, 0x6f0, 0x7c0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0xe50, 0xed0, 0xf20, 0x1040, 0x1090, 0x17e0, 0x1810, 0x1946, 0x19d0, 0x1a80, 0x1a90, 0x1b50, 0x1bb0, 0x1c40, 0x1c50, 0xa620, 0xa8d0, 0xa900, 0xa9d0, 0xaa50, 0xabf0, 0xff10 };
 
-/// Long.parseLong(String), with the digits parseInt takes.
 pub fn parseLong(s: []const u8) error{NumberFormat}!i64 {
     const negative = s.len > 0 and s[0] == '-';
     const body = if (s.len > 0 and (s[0] == '-' or s[0] == '+')) s[1..] else s;
@@ -92,7 +90,6 @@ pub fn parseLong(s: []const u8) error{NumberFormat}!i64 {
     return std.math.cast(i64, value) orelse error.NumberFormat;
 }
 
-/// Integer.parseInt(String): an optional sign, then decimal digits of any script in the BMP.
 pub fn parseInt(s: []const u8) error{NumberFormat}!i32 {
     const negative = s.len > 0 and s[0] == '-';
     const body = if (s.len > 0 and (s[0] == '-' or s[0] == '+')) s[1..] else s;

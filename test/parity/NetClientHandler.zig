@@ -41,7 +41,6 @@ const Harness = struct {
         self.player = &own.base.base;
         oop.cast(Entity, self.player).entity_id = player_id;
         self.game.the_player = self.player;
-        // Java's constructor of the player has had its first health.
         return self;
     }
 
@@ -124,7 +123,6 @@ test "the client handler applies packets as b1.7.3 does" {
     mc.BiomeGenBase.clinit();
 
     const stacks = [_]i32{ -1, 1, 3, 20, 50 };
-    // Java's Block makes an ItemBlock for every block.
     const saved_items = mc.Item.itemsList;
     defer mc.Item.itemsList = saved_items;
     mc.Item.itemsList = @splat(null);

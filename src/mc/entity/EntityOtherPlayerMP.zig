@@ -42,7 +42,6 @@ pub fn init(world: *World, name: []const u8) std.mem.Allocator.Error!*EntityOthe
     return self;
 }
 
-// The garbage collector's part.
 pub fn deinit(self: *EntityOtherPlayerMP) void {
     const e = oop.cast(Entity, self);
     const gpa = e.gpa;

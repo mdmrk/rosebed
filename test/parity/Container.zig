@@ -132,7 +132,6 @@ test "containers move stacks like b1.7.3" {
             item.max_stack_size = r.arg(i32, 1);
             item.has_subtypes = r.arg(bool, 2);
             item.max_damage = r.arg(i32, 3);
-            // Container items have lower ids than what holds them, so they exist already.
             const holder = r.arg(i32, 5);
             if (holder >= 0) item.container_item = Item.itemsList[@intCast(holder)].?;
         } else if (r.is("new")) {
@@ -216,7 +215,6 @@ test "containers move stacks like b1.7.3" {
             try r.expect(i32, 1, if (furnace) |f| f.furnace_burn_time else 0);
             try r.expect(i32, 2, if (furnace) |f| f.current_item_burn_time else 0);
         } else if (r.is("matrix")) {
-            // Only the base method reads nothing of the argument, as do both overrides.
             oop.virtual(Container, "onCraftMatrixChanged", container, .{IInventory.from(mc.InventoryPlayer, &player.inventory)});
             try expectState(r, 0, container, player);
             try expectEvents(r, 1);

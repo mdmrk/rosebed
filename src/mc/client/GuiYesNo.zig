@@ -15,7 +15,6 @@ pub const Base = GuiScreen;
 
 base: GuiScreen,
 parent_screen: *GuiScreen,
-// The strings are borrowed from the caller.
 message1: []const u8,
 message2: []const u8,
 field_22106_k: []const u8,

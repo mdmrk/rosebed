@@ -6,7 +6,6 @@ const PropertyManager = @This();
 
 const Table = java.Properties.Table;
 
-// Java recurses until StackOverflowError, which its `catch Exception` does not stop.
 const max_save_depth = 64;
 
 gpa: std.mem.Allocator,
@@ -56,7 +55,6 @@ pub fn generateNewProperties(self: *PropertyManager) Error!void {
 /// java: PropertyManager.saveProperties()V
 pub fn saveProperties(self: *PropertyManager) Error!void {
     self.store() catch |e| switch (e) {
-        // A full allocating writer reports WriteFailed.
         error.WriteFailed => return error.OutOfMemory,
         else => {
             std.log.warn("Failed to save {s}: {t}", .{ self.server_properties_file, e });
@@ -77,7 +75,6 @@ fn store(self: *PropertyManager) !void {
     try std.Io.Dir.cwd().writeFile(self.io, .{ .sub_path = self.server_properties_file, .data = out.written() });
 }
 
-/// java.util.Date.toString() in UTC.
 fn dateText(buf: *[40]u8, seconds: i64) []const u8 {
     const epoch: std.time.epoch.EpochSeconds = .{ .secs = @intCast(@max(seconds, 0)) };
     const day = epoch.getEpochDay();

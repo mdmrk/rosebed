@@ -37,7 +37,6 @@ test "the container screen finds and clicks slots as in b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // This draws (no GL yet), but must compile.
     _ = &mc.GuiContainer.drawScreen;
 
     const old_down = mc.Minecraft.lwjgl.isKeyDown;
@@ -55,7 +54,6 @@ test "the container screen finds and clicks slots as in b1.7.3" {
 
     var slots: Container = .init(gpa);
     defer slots.deinit();
-    // What closeScreen puts back.
     var own: Container = .init(gpa);
     defer own.deinit();
     var screen: mc.GuiContainer = .init(&slots);

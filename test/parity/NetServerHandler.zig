@@ -30,7 +30,6 @@ fn note(comptime fmt: []const u8, args: anytype) void {
     events.writer.print(fmt ++ "\n", args) catch @panic("OOM");
 }
 
-// The connection is told to close before anyone else hears of it.
 fn noteShutdown() void {
     if (!shutdown_noted and net.is_server_terminating.load(.acquire)) {
         shutdown_noted = true;
@@ -373,7 +372,6 @@ test "a player's packets are handled as on the b1.7.3 server" {
         const player = &scene.player.base;
         const e = oop.cast(Entity, player);
         const handler = scene.handler.?;
-        // The records that only set the stage.
         if (r.is("sleeping")) {
             player.sleeping = true;
         } else if (r.is("ride")) {

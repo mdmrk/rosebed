@@ -19,7 +19,6 @@ pub const Utf16Iterator = struct {
             it.i = it.bytes.len;
             return 0xFFFD;
         }
-        // WTF-8, because a Java String may hold a lone surrogate.
         const cp = std.unicode.wtf8Decode(it.bytes[it.i..][0..len]) catch {
             it.i += 1;
             return 0xFFFD;
@@ -46,7 +45,6 @@ pub fn length(s: []const u8) i32 {
     return n;
 }
 
-// Character.toLowerCase for ASCII, Latin-1 and the Kelvin sign (port/DIVERGENCES.md).
 pub fn lowerChar(c: u21) u21 {
     return switch (c) {
         'A'...'Z', 0xc0...0xd6, 0xd8...0xde => c + 32,
@@ -68,7 +66,6 @@ pub fn toLowerCase(arena: std.mem.Allocator, s: []const u8) std.mem.Allocator.Er
             try out.appendSlice(arena, s[start..i]);
             continue;
         };
-        // The one char whose lower case is two chars.
         if (cp == 0x130) {
             try out.appendSlice(arena, "i\u{307}");
             continue;
@@ -156,7 +153,6 @@ pub fn readUTF(gpa: std.mem.Allocator, r: *std.Io.Reader) ReadUtfError![]u8 {
     return out.toOwnedSlice(gpa);
 }
 
-// Lone surrogates are kept as WTF-8 so no char is lost on the way in.
 fn appendCodepoint(gpa: std.mem.Allocator, text: *std.ArrayList(u8), cp: u21) !void {
     var buf: [4]u8 = undefined;
     const n: usize = if (cp < 0x80) 1 else if (cp < 0x800) 2 else if (cp < 0x10000) 3 else 4;

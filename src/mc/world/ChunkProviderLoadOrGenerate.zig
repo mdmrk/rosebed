@@ -16,7 +16,6 @@ const ChunkProviderLoadOrGenerate = @This();
 // every chunk taken in lives as long as the provider.
 gpa: std.mem.Allocator,
 owned: std.ArrayList(*Chunk) = .empty,
-// Java's constructor sets nothing: whoever makes one fills these in.
 blank_chunk: ?*Chunk = null,
 chunk_provider: ?IChunkProvider = null,
 chunk_loader: ?IChunkLoader = null,
@@ -34,7 +33,6 @@ pub fn init(gpa: std.mem.Allocator) ChunkProviderLoadOrGenerate {
     return .{ .gpa = gpa };
 }
 
-// `chunks` and `blank_chunk` belong to whoever set them.
 pub fn deinit(self: *ChunkProviderLoadOrGenerate) void {
     for (self.owned.items) |chunk| chunk.deinit();
     self.owned.deinit(self.gpa);
@@ -101,7 +99,6 @@ pub fn provideChunk(self: *ChunkProviderLoadOrGenerate, gpa: std.mem.Allocator, 
         }
         const chunk = loaded.?;
         if (chunk != self.blank_chunk and std.mem.findScalar(*Chunk, self.owned.items, chunk) == null) {
-            // The generator may have filled the list since the reservation.
             try self.owned.append(self.gpa, chunk);
         }
 
@@ -143,7 +140,6 @@ fn func_542_c(self: *ChunkProviderLoadOrGenerate, gpa: std.mem.Allocator, x: i32
     return chunk;
 }
 
-// Java prints the stack trace and goes on; running out of memory is not an Exception there.
 fn report(err: anyerror) error{OutOfMemory}!void {
     if (err == error.OutOfMemory) return error.OutOfMemory;
     std.log.warn("{t}", .{err});

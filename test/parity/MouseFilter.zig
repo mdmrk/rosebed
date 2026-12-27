@@ -4,7 +4,6 @@ const mc = @import("mc");
 
 const fixture = @import("fixture.zig");
 
-// The GL, input and image classes of this unit have no fixture; this makes them compile.
 comptime {
     for (.{ "init", "func_27100_a", "func_27099_b", "drawRect", "drawGradientRect", "drawCenteredString", "drawString", "drawTexturedModalRect" }) |name| _ = &@field(mc.Gui, name);
     for (.{ "init", "grabMouseCursor", "ungrabMouseCursor", "mouseXYChange" }) |name| _ = &@field(mc.MouseHelper, name);

@@ -19,7 +19,6 @@ pub fn init() TexturePackDefault {
         .texture_pack_file_name = "Default",
         .first_description_line = "The default look of Minecraft",
     } };
-    // Java catches only IOException; ImageIO.read returns null for an unreadable image.
     if (TexturePackBase.resource("/pack.png")) |bytes| {
         self.texture_pack_thumbnail = TexturePackBase.readThumbnail(bytes);
     }
@@ -36,7 +35,6 @@ pub fn func_6484_b(self: *TexturePackDefault, mc: *Minecraft) void {
 /// java: TexturePackDefault.bindThumbnailTexture(LMinecraft;)V
 pub fn bindThumbnailTexture(self: *TexturePackDefault, mc: *Minecraft) !void {
     if (self.texture_pack_thumbnail != null and self.texture_pack_name < 0) {
-        // The jar's own pack.png always decodes.
         const image = self.texture_pack_thumbnail.?.decode(mc.render_engine.gpa) catch |err| std.debug.panic("pack.png: {s}", .{@errorName(err)});
         defer image.deinit(mc.render_engine.gpa);
         self.texture_pack_name = try mc.render_engine.allocateAndSetupTexture(image);

@@ -71,7 +71,6 @@ test "save folders are made, locked, read and written as b1.7.3 does" {
     var root_buf: [128]u8 = undefined;
     const root = try std.fmt.bufPrint(&root_buf, ".zig-cache/tmp/{s}", .{tmp.sub_path});
 
-    // A SaveOldDir when the record says so, seen through the SaveHandler at its root.
     var plain: ?SaveHandler = null;
     var old: ?mc.SaveOldDir = null;
     defer if (plain) |*h| h.deinit();

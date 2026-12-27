@@ -1,5 +1,3 @@
-//! What both players write: Java's names of things, and the state of a world tick by tick.
-
 const std = @import("std");
 
 const java = @import("java");
@@ -17,7 +15,6 @@ const gpa = std.heap.smp_allocator;
 
 pub var log: std.ArrayList(u8) = .empty;
 
-// Java's names, where the port's differ or have none.
 fn className(comptime T: type) []const u8 {
     const full = @typeName(T);
     return full[if (std.mem.lastIndexOfScalar(u8, full, '.')) |dot| dot + 1 else 0..];
@@ -114,7 +111,6 @@ pub fn contents(slots: IInventory) void {
     text("]", .{});
 }
 
-/// `state` as the whole client and server write it.
 pub fn worldState(world: *World) void {
     header(world);
     for (world.loaded_entity_list.items) |e| entity(e);

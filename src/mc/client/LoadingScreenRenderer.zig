@@ -49,8 +49,6 @@ fn currentTimeMillis(io: std.Io) i64 {
     return @intCast(@divFloor(std.Io.Clock.now(.real, io).nanoseconds, std.time.ns_per_ms));
 }
 
-// The MinecraftError that Java's methods here throw once the game is stopping. The ones behind
-// IProgressUpdate cannot return it, so whoever calls them directly asks first.
 pub fn checkRunning(self: *const LoadingScreenRenderer) error{MinecraftError}!void {
     if (!self.mc.running and !self.field_1005_e) return error.MinecraftError;
 }
@@ -70,7 +68,6 @@ pub fn displayLoadingString(self: *LoadingScreenRenderer, message: []const u8) v
 /// java: LoadingScreenRenderer.func_594_b(Ljava/lang/String;)V
 pub fn resetProgressAndMessage(self: *LoadingScreenRenderer, _: []const u8) void {
     self.field_1005_e = true;
-    // Cannot throw: field_1005_e was just set.
     self.func_597_c(self.field_1007_c) catch unreachable;
 }
 

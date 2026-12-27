@@ -270,7 +270,6 @@ test "the server's packet constructors" {
         } else if (r.is("map")) {
             const p = try mc.Packet51MapChunk.initRegion(gpa, r.arg(i32, 0), r.arg(i32, 1), r.arg(i32, 2), r.arg(i32, 3), r.arg(i32, 4), r.arg(i32, 5), &world);
             defer p.base.release();
-            // Read it back: the compressed bytes themselves differ from Java's.
             var bytes: [65536]u8 = undefined;
             var w: std.Io.Writer = .fixed(&bytes);
             try p.writePacketData(&w);

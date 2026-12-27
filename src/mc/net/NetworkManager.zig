@@ -13,7 +13,6 @@ pub var numWriteThreads: std.atomic.Value(i32) = .init(0);
 pub var field_28145_d: [256]i32 = @splat(0);
 pub var field_28144_e: [256]i32 = @splat(0);
 
-// Java's Socket.setSoTimeout.
 const read_timeout_millis = 30000;
 
 gpa: std.mem.Allocator,
@@ -40,7 +39,6 @@ destroyed: std.Io.Event = .unset,
 is_terminating: std.atomic.Value(bool) = .init(false),
 termination_reason: []const u8 = "",
 field_20101_t: []const []const u8 = &.{},
-// Every shutdown in b1.7.3 has at most one argument.
 argument: [1][]const u8 = undefined,
 time_since_last_read: i32 = 0,
 send_queue_byte_length: i32 = 0,
@@ -52,7 +50,6 @@ stream_writer: std.Io.net.Stream.Writer = undefined,
 read_buffer: [4096]u8 = undefined,
 write_buffer: [5120]u8 = undefined,
 
-/// A manager over two streams, with no socket and no threads.
 pub fn initStreams(gpa: std.mem.Allocator, io: std.Io, in: *std.Io.Reader, out: *std.Io.Writer, handler: NetHandler) !*NetworkManager {
     const self = try gpa.create(NetworkManager);
     self.* = .{
@@ -73,7 +70,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, socket: std.Io.net.Stream, handl
         .gpa = gpa,
         .io = io,
         .network_socket = socket,
-        // The peer for an accepted socket, which is the only side that asks.
         .remote_socket_address = socket.socket.address,
         .socket_input_stream = .init(null),
         .socket_output_stream = .init(null),
@@ -238,7 +234,6 @@ pub fn networkShutdown(self: *NetworkManager, reason: []const u8, args: []const 
         self.is_running.store(false, .release);
         self.socket_input_stream.store(null, .release);
         self.socket_output_stream.store(null, .release);
-        // Unblocks both threads; the handle is closed once they are joined.
         if (self.network_socket) |s| s.shutdown(self.io, .both) catch {};
     }
 }
@@ -357,13 +352,11 @@ fn millis(ms: i64) std.Io.Timeout {
     return .{ .duration = .{ .raw = .fromMilliseconds(ms), .clock = .awake } };
 }
 
-// Thread.sleep that wakeThreads interrupts, also when it was called before the sleep.
 fn sleep(self: *NetworkManager, interrupt: *std.Io.Event) void {
     interrupt.waitTimeout(self.io, millis(100)) catch return;
     interrupt.reset();
 }
 
-// NetworkReaderThread.run
 fn readLoop(self: *NetworkManager) void {
     _ = numReadThreads.fetchAdd(1, .monotonic);
     defer _ = numReadThreads.fetchSub(1, .monotonic);
@@ -373,7 +366,6 @@ fn readLoop(self: *NetworkManager) void {
     }
 }
 
-// NetworkWriterThread.run
 fn writeLoop(self: *NetworkManager) void {
     _ = numWriteThreads.fetchAdd(1, .monotonic);
     defer _ = numWriteThreads.fetchSub(1, .monotonic);
@@ -390,7 +382,6 @@ fn writeLoop(self: *NetworkManager) void {
     }
 }
 
-// ThreadCloseConnection.run, ThreadMonitorConnection.run on the server
 fn closeConnection(self: *NetworkManager) void {
     if (self.destroyed.waitTimeout(self.io, millis(2000))) return else |_| {}
     if (self.isRunning()) {

@@ -13,7 +13,6 @@ pub const Base = EntityMob;
 
 base: EntityMob = .{},
 
-// Java's `super(world)` of EntityPigZombie.
 pub fn initSuper(self: *EntityZombie, kind: Entity.Kind, world: ?*World) void {
     self.base.initSuper(kind, world);
     const living = &self.base.base.base;

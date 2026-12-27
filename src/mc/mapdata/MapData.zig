@@ -22,11 +22,9 @@ center_x: i32 = 0,
 center_z: i32 = 0,
 world_type: i8 = 0,
 scale: i8 = 0,
-// A slice: a saved map may carry an array of any length.
 colors: []i8,
 update_count: i32 = 0,
 infos: std.ArrayList(*MapInfo) = .empty,
-// Java keys this by the player, whose equals and hashCode are the entity id.
 by_player: java.HashMap(i32, *MapInfo, java.IntegerContext) = .empty,
 coords: std.ArrayList(MapCoord) = .empty,
 
@@ -59,7 +57,6 @@ fn destroyInfo(self: *MapData, info: *MapInfo) void {
 
 /// java: MapData.readFromNBT(LNBTTagCompound;)V
 pub fn readFromNBT(self: *MapData, tag: *NBTTagCompound) MapDataBase.ReadError!void {
-    // What was read before a tag of another type stays.
     try ChunkLoader.checkType(tag, "dimension", .byte);
     self.world_type = tag.getByte("dimension");
     try ChunkLoader.checkType(tag, "xCenter", .int);
@@ -222,7 +219,6 @@ pub fn func_28171_a(self: *MapData, data: []const u8) MapDataBase.ReadError!void
     }
 }
 
-// The caller frees the bytes.
 /// java: MapData.func_28154_a(LItemStack;LWorld;LEntityPlayer;)[B
 pub fn func_28154_a(self: *MapData, stack: *ItemStack, _: *World, player: *EntityPlayer) ?[]u8 {
     const info = self.by_player.get(player.base.base.entity_id) orelse return null;

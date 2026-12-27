@@ -49,7 +49,6 @@ test "tile entity NBT, ids, loading and accessors match b1.7.3" {
             te.func_31004_j();
             try r.expect(bool, 0, te.func_31006_g());
         } else if (r.is("writeToNBT")) {
-            // The base method alone: the subclasses that add their own data are other units.
             var sub: TileEntity = .{
                 .kind = @fromBackingInt(@intCast(r.arg(i32, 0))),
                 .x_coord = r.arg(i32, 1),

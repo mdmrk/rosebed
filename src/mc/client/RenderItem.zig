@@ -26,7 +26,6 @@ pub const Base = Render;
 
 base: Render,
 render_blocks: RenderBlocks,
-// Reseeded before every use, so the seed of Java's `new Random()` is never seen.
 random: java.Random = .init(0),
 field_27004_a: bool = true,
 

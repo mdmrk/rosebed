@@ -29,7 +29,6 @@ const ChunkPositionContext = struct {
 
 base: Block,
 wires_provide_power: bool,
-// The blocks to notify, in the iteration order of Java's HashSet.
 pending_notifications: java.HashSet(ChunkPosition, ChunkPositionContext),
 
 /// java: BlockRedstoneWire.<init>(II)V
@@ -92,7 +91,6 @@ fn updateAndPropagateCurrentStrength(self: *BlockRedstoneWire, world: *World, x:
     }
 }
 
-// Server name: func_21031_a.
 /// java: BlockRedstoneWire.func_21030_a(LWorld;IIIIII)V
 fn calculateCurrentChanges(self: *BlockRedstoneWire, world: *World, x: i32, y: i32, z: i32, from_x: i32, from_y: i32, from_z: i32) void {
     const old_strength = world.getBlockMetadata(x, y, z);
@@ -256,7 +254,6 @@ pub fn onBlockRemoval(self: *BlockRedstoneWire, world: *World, x: i32, y: i32, z
     }
 }
 
-// The tail that onBlockAdded and onBlockRemoval repeat in Java.
 fn notifySteppedWireNeighbors(self: *BlockRedstoneWire, world: *World, x: i32, y: i32, z: i32) void {
     if (world.isBlockNormalCube(x -% 1, y, z)) {
         self.notifyWireNeighborsOfNeighborChange(world, x -% 1, y +% 1, z);

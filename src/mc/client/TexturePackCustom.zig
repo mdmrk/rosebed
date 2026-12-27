@@ -13,7 +13,6 @@ pub const Zip = struct {
     pub const Entry = struct {
         name: []const u8,
         method: u16,
-        // Of its data in the file, and where its local header is.
         size: usize,
         offset: usize,
     };
@@ -33,7 +32,6 @@ pub const Zip = struct {
         return std.mem.readInt(u32, &b, .little);
     }
 
-    // The end record: its comment closes the file, or it leads to a directory and a first file.
     fn isEnd(bytes: []const u8, i: usize) bool {
         if (!std.mem.eql(u8, bytes[i..][0..4], "PK\x05\x06")) return false;
         if (i + 22 + u16Le(bytes, i + 20) == bytes.len) return true;
@@ -61,8 +59,6 @@ pub const Zip = struct {
                 i -= 1;
             }
         }
-        // As zip_util.c of Java 8 reads it: the directory ends where the end record begins, and what
-        // comes before the first file, if anything, moves every offset.
         const end = eocd orelse return error.NotZip;
         const directory_size = u32Le(bytes, end + 12);
         if (directory_size > end) return error.NotZip;
@@ -72,7 +68,7 @@ pub const Zip = struct {
         const before = pos - directory_offset;
         while (pos + 46 <= end) {
             if (!std.mem.eql(u8, bytes[pos..][0..4], "PK\x01\x02")) return error.NotZip;
-            if (u16Le(bytes, pos + 8) & 1 != 0) return error.NotZip; // encrypted
+            if (u16Le(bytes, pos + 8) & 1 != 0) return error.NotZip;
             const method = u16Le(bytes, pos + 10);
             if (method != 0 and method != 8) return error.NotZip;
             const name_len = u16Le(bytes, pos + 28);
@@ -91,7 +87,6 @@ pub const Zip = struct {
         return .{ .bytes = bytes, .gpa = gpa, .entries = entries };
     }
 
-    /// Of two entries with a name the last one counts, and a folder answers without its slash.
     pub fn entry(self: *Zip, name: []const u8) ?Entry {
         if (self.closed) return null;
         var folder: ?Entry = null;
@@ -105,8 +100,6 @@ pub const Zip = struct {
         return folder;
     }
 
-    /// An entry that cannot be read has a stream all the same, with what comes before the error: only
-    /// reading further fails.
     pub fn stream(self: *Zip, e: Entry) error{OutOfMemory}!TexturePackBase.InputStream {
         const data = self.contents(e) orelse return .{ .bytes = &.{}, .broken = true };
         if (e.method == 0) return .{ .bytes = try self.gpa.dupe(u8, data), .gpa = self.gpa };
@@ -203,7 +196,6 @@ fn appendCodepoint(out: *std.ArrayList(u8), gpa: std.mem.Allocator, cp: u32) !vo
     try out.append(gpa, @truncate(0x80 | (cp & 0x3F)));
 }
 
-// substring(0, units) in UTF-16 code units; a pair straddling the cut is halved.
 fn substringUnits(gpa: std.mem.Allocator, s: []const u8, units: i32) ![]u8 {
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(gpa);
@@ -321,7 +313,6 @@ pub fn bindThumbnailTexture(self: *TexturePackCustom, mc: *Minecraft) !void {
 
 /// java: TexturePackCustom.func_6482_a()V
 pub fn func_6482_a(self: *TexturePackCustom) void {
-    // The empty catch keeps the old ZipFile when the new one fails to open.
     const z = Zip.open(self.gpa, self.io, self.texture_pack_file) catch return;
     if (self.texture_pack_zip_file) |*old| old.deinit();
     self.texture_pack_zip_file = z;
@@ -339,7 +330,6 @@ pub fn closeTexturePackFile(self: *TexturePackCustom) void {
 /// java: TexturePackCustom.getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStream;
 pub fn getResourceAsStream(self: *TexturePackCustom, path: []const u8) ?TexturePackBase.InputStream {
     if (self.texture_pack_zip_file) |*z| {
-        // Java's substring(1) throws on an empty path; the empty catch falls through to the base.
         if (path.len > 0) {
             if (z.entry(path[1..])) |e| {
                 if (z.stream(e) catch null) |st| return st;

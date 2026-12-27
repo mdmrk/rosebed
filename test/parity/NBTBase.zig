@@ -157,7 +157,6 @@ test "tags are built, queried, ordered, written and read back like b1.7.3" {
             const c = comps.items[@intCast(r.arg(i32, 0))].tag;
             var buf: [64]i8 = undefined;
             const v = fixture.parseArray(i8, r.args[2], &buf);
-            // The tag borrows the array (Java shares it), so it must outlive the compound.
             const owned = try gpa.dupe(i8, v);
             try arrays.append(gpa, owned);
             try c.setByteArray(r.arg([]const u8, 1), owned);

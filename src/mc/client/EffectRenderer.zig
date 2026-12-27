@@ -13,7 +13,6 @@ const Tessellator = @import("Tessellator.zig");
 
 const EffectRenderer = @This();
 
-// A particle of a layer: an EntityFX, or what a test stands in for one.
 pub const Fx = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
@@ -23,12 +22,10 @@ pub const Fx = struct {
         onUpdate: *const fn (*anyopaque) void,
         isDead: *const fn (*anyopaque) bool,
         renderParticle: *const fn (*anyopaque, *Tessellator, f32, f32, f32, f32, f32, f32) void,
-        // Stands in for the garbage collector.
         destroy: *const fn (*anyopaque) void,
     };
 };
 
-// What `new EntityDiggingFX(...)` and the calls chained on it take.
 pub const DiggingFX = struct {
     world: ?*World,
     x: f64,
@@ -47,7 +44,6 @@ pub const DiggingFX = struct {
     size_scale: ?f32 = null,
 };
 
-// Lets a test stand in for EntityDiggingFX.
 pub var new_digging_fx: ?*const fn (DiggingFX) Fx = null;
 
 fn newDiggingFX(a: DiggingFX) Fx {
@@ -58,7 +54,6 @@ fn newDiggingFX(a: DiggingFX) Fx {
     return fx.base.handle();
 }
 
-// Lets a test stand in for the renderer, as a Java subclass would.
 pub const Hooks = struct {
     addBlockHitEffects: ?*const fn (*EffectRenderer, i32, i32, i32, i32) void = null,
     renderParticles: ?*const fn (*EffectRenderer, *Entity, f32) void = null,
@@ -72,7 +67,6 @@ fx_layers: [4]std.ArrayList(Fx) = @splat(.empty),
 renderer: ?*RenderEngine = null,
 rand: java.Random = .init(0),
 hooks: ?*const Hooks = null,
-// Particles dropped while updateEffects may still be looking at them.
 updating: bool = false,
 retired: std.ArrayList(Fx) = .empty,
 statistics_buf: [16]u8 = undefined,

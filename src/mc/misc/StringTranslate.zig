@@ -14,7 +14,6 @@ translateTable: Table,
 
 /// java: StringTranslate.<init>()V
 fn init() StringTranslate {
-    // Properties.load twice: the second file overrides the first on equal keys.
     const entries = comptime java.Properties.parse(assets.lang.en_US_lang.bytes ++ "\n" ++ assets.lang.stats_US_lang.bytes);
     comptime var kvs: [entries.len]struct { []const u8, []const u8 } = undefined;
     inline for (entries, 0..) |e, i| kvs[i] = .{ e.key, e.value };

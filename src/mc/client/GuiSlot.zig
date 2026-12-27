@@ -34,7 +34,6 @@ pub const GL11 = struct {
 
 pub const Tessellator = @import("Tessellator.zig");
 
-// org.lwjgl.input.Mouse
 pub const Mouse = struct {
     pub fn isButtonDown(button: i32) bool {
         return Minecraft.lwjgl.isButtonDown(button);

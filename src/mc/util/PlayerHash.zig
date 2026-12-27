@@ -113,7 +113,6 @@ pub fn remove(self: *PlayerHash, key: i64) Value {
     return if (entry) |e| e.value else null;
 }
 
-// The removed entry is handed back to the caller, who owns it (Java leaves it to the GC).
 /// java: PlayerHash.removeKey(J)LPlayerHashEntry;
 pub fn removeKey(self: *PlayerHash, key: i64) ?*PlayerHashEntry {
     const h = getHashedKey(key);

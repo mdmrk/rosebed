@@ -15,7 +15,6 @@ var smelting_base: ?FurnaceRecipes = null;
 smelting_list: Map = .empty,
 gpa: std.mem.Allocator,
 
-// Java initialises the class on first use; the singleton lives for the whole process.
 /// java: FurnaceRecipes.<clinit>()V
 fn clinit() void {
     smelting_base = init(std.heap.smp_allocator) catch @panic("OOM");

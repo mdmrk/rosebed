@@ -45,7 +45,6 @@ pub const Kind = enum {
     }
 };
 
-// What getRandomWorldGenForTrees hands out, by value where Java allocates.
 pub const Trees = union(enum) {
     big: WorldGenBigTree,
     trees: WorldGenTrees,
@@ -79,7 +78,6 @@ pub const default_creatures = [_]SpawnListEntry{
     .init(.chicken, 10),
     .init(.cow, 8),
 };
-// The creature list of the forest and the taiga.
 pub const wolf_creatures = default_creatures ++ [_]SpawnListEntry{.init(.wolf, 2)};
 pub const default_water_creatures = [_]SpawnListEntry{.init(.squid, 10)};
 
@@ -240,7 +238,6 @@ pub fn getSkyColorByTemp(_: *BiomeGenBase, temperature: f32) i32 {
     return hsbColor(@as(f32, 224.0) / 360.0 - t * 0.05, 0.5 + t * 0.1, 1.0);
 }
 
-// java.awt.Color.getHSBColor(h, s, b).getRGB() for a saturation that is not zero.
 fn hsbColor(hue: f32, s: f32, b: f32) i32 {
     const h = (hue - @floor(hue)) * 6.0;
     const f = h - @floor(h);

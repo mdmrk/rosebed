@@ -55,7 +55,6 @@ pub var num_recorded_frame_times: i32 = 0;
 pub var has_paid_check_time: i64 = 0;
 pub var minecraft_dir: ?[]const u8 = null;
 
-// What Java reads from System.getProperty and System.getenv. The entry point sets them.
 pub var os_name: []const u8 = switch (builtin.os.tag) {
     .windows => "Windows",
     .macos => "Mac OS X",
@@ -63,7 +62,6 @@ pub var os_name: []const u8 = switch (builtin.os.tag) {
 };
 pub var user_home: []const u8 = ".";
 pub var app_data: ?[]const u8 = null;
-// What Calendar.getInstance() gets from the time zone.
 pub var utc_offset_seconds: i64 = 0;
 
 pub var lwjgl: Lwjgl = .{};
@@ -91,7 +89,6 @@ render_engine: RenderEngine = .{},
 texture_effects: ?*TextureEffects = null,
 font_renderer: FontRenderer = .{},
 current_screen: ?*GuiScreen = null,
-// One instance of each screen that is not ported, so that no one has to free them.
 stub_screens: std.EnumArray(GuiScreen.Screen, GuiScreen) = .initFill(.{}),
 loading_screen: *LoadingScreenRenderer = undefined,
 entity_renderer: EntityRenderer = .{},
@@ -126,10 +123,8 @@ mouse_ticks_ran: i32 = 0,
 is_raining: bool = false,
 system_time: i64 = 0,
 join_player_counter: i32 = 0,
-// The abstract displayUnexpectedThrowable, which MinecraftImpl provides.
 /// java: MinecraftImpl.displayUnexpectedThrowable(LUnexpectedThrowable;)V
 display_unexpected_throwable: ?*const fn (*Minecraft, UnexpectedThrowable) void = null,
-/// What a Java subclass's displayGuiScreen does instead (a test's).
 display_gui_screen_override: ?*const fn (*Minecraft, ?*GuiScreen) anyerror!void = null,
 download_terrain: ?GuiDownloadTerrain = null,
 error_screen: ?GuiErrorScreen = null,
@@ -147,19 +142,15 @@ options_screen: ?GuiOptions = null,
 chat: ?GuiChat = null,
 sleep_mp: ?GuiSleepMP = null,
 player_screens: [2]?PlayerScreen = @splat(null),
-// The connecting thread holds it, so it has its own memory.
 connecting: ?*GuiConnecting = null,
 create_world: ?GuiCreateWorld = null,
 select_world: ?GuiSelectWorld = null,
 rename_world: ?GuiRenameWorld = null,
 yes_no: ?GuiYesNo = null,
 game_over: ?GuiGameOver = null,
-/// What a Java subclass's changeWorld does instead (a test's).
 change_world_override: ?*const fn (*Minecraft, ?*World, []const u8, ?*EntityPlayer) anyerror!void = null,
-/// What a Java subclass's startWorld does instead (a test's).
 start_world_override: ?*const fn (*Minecraft, []const u8, []const u8, i64) anyerror!void = null,
 
-/// The LWJGL calls this class and MouseHelper make, which the window backend provides.
 pub const Lwjgl = struct {
     keyboardCreate: *const fn () void = Silent.nothing,
     enableRepeatEvents: *const fn (bool) void = Silent.flag,
@@ -175,16 +166,13 @@ pub const Lwjgl = struct {
     getEventX: *const fn () i32 = Silent.zero,
     getEventY: *const fn () i32 = Silent.zero,
     getEventCharacter: *const fn () u16 = Silent.character,
-    // AWT's clipboard, as UTF-8.
     getClipboardString: *const fn () ?[]const u8 = Silent.clipboard,
     getEventButton: *const fn () i32 = Silent.zero,
     getEventButtonState: *const fn () bool = Silent.no,
     isButtonDown: *const fn (i32) bool = Silent.noKey,
     setGrabbed: *const fn (bool) void = Silent.flag,
     setCursorPosition: *const fn (i32, i32) void = Silent.position,
-    // org.lwjgl.Sys.openURL
     openURL: *const fn ([]const u8) void = Silent.title,
-    // Mouse.getX/getY
     getMouseX: *const fn () i32 = Silent.zero,
     getMouseY: *const fn () i32 = Silent.zero,
     getDX: *const fn () i32 = Silent.zero,
@@ -201,7 +189,6 @@ pub const Lwjgl = struct {
     getDisplayMode: *const fn () DisplayMode = Silent.desktop,
     getDesktopDisplayMode: *const fn () DisplayMode = Silent.desktop,
     setTitle: *const fn ([]const u8) void = Silent.title,
-    // Java first paints the canvas black.
     setParent: *const fn (*MouseHelper.Component, i32, i32) void = Silent.parent,
 
     pub const DisplayMode = struct { width: i32, height: i32 };
@@ -316,7 +303,6 @@ pub const RenderGlobal = @import("RenderGlobal.zig");
 
 pub const RenderEngine = @import("RenderEngine.zig");
 
-// The nine TextureFX instances of startGame, which Java leaves to its collector.
 pub const TextureEffects = struct {
     lava: @import("TextureLavaFX.zig"),
     water: @import("TextureWaterFX.zig"),
@@ -334,10 +320,8 @@ pub const EntityRenderer = @import("EntityRenderer.zig");
 
 pub const FontRenderer = @import("Gui.zig").FontRenderer;
 
-// OpenGL extension probing, the renderer's own business.
 pub const OpenGlCapsChecker = struct {};
 
-// MinecraftApplet is na: only what this class asks of it.
 pub const MinecraftApplet = struct {
     stand_alone: ?[]const u8 = null,
     active: bool = true,
@@ -349,11 +333,9 @@ pub const MinecraftApplet = struct {
     }
 };
 
-// minecraft.net no longer serves the resources: the application hands them over with installResource.
 pub const ThreadDownloadResources = struct {
     pub var install: ?*const fn (*Minecraft) void = null;
 
-    // Java makes the folder of the resources, and has no such thread if it cannot.
     fn init(gpa: std.mem.Allocator, io: std.Io, dir: []const u8) anyerror!ThreadDownloadResources {
         const folder = try std.fs.path.join(gpa, &.{ dir, "resources" });
         defer gpa.free(folder);
@@ -388,7 +370,6 @@ fn isControllerTest(controller: ?*PlayerController) bool {
     return if (controller) |c| c.kind == .controller_test else false;
 }
 
-// thePlayer is an EntityPlayerSP in Java; a test's may be a plain player.
 fn playerSp(player: *EntityPlayer) ?*EntityPlayerSP {
     return if (oop.instanceOf(EntityPlayerSP, player)) oop.cast(EntityPlayerSP, player) else null;
 }
@@ -410,7 +391,6 @@ pub fn clinit(gpa: std.mem.Allocator) std.mem.Allocator.Error!void {
     field_28006_b = try gpa.alloc(u8, 10485760);
 }
 
-// Java also starts a sleeping thread so that Windows keeps a fine timer.
 /// java: Minecraft.<init>(Ljava/awt/Component;Ljava/awt/Canvas;LMinecraftApplet;IIZ)V
 pub fn init(gpa: std.mem.Allocator, io: std.Io, canvas: ?*MouseHelper.Component, applet: ?*MinecraftApplet, width: i32, height: i32, fullscreen: bool) !*Minecraft {
     const self = try gpa.create(Minecraft);
@@ -608,7 +588,6 @@ fn texCoord(v: i32, scale: f32) f64 {
     return @as(f32, @floatFromInt(v)) * scale;
 }
 
-// The caller does not own the string: it lives as long as the program.
 /// java: Minecraft.getMinecraftDir()Ljava/io/File;
 pub fn getMinecraftDir(gpa: std.mem.Allocator, io: std.Io) anyerror![]const u8 {
     if (minecraft_dir == null) minecraft_dir = try getAppDir(gpa, io, "minecraft");
@@ -650,7 +629,6 @@ pub fn getSaveLoader(self: *Minecraft) ?ISaveFormat {
     return self.save_loader;
 }
 
-// Java's new of a screen that is not ported.
 pub fn newScreen(self: *Minecraft, which: GuiScreen.Screen) *GuiScreen {
     const screen = self.stub_screens.getPtr(which);
     screen.deinit(self.gpa);
@@ -659,7 +637,6 @@ pub fn newScreen(self: *Minecraft, which: GuiScreen.Screen) *GuiScreen {
     return screen;
 }
 
-// Java's new of the screens. Each has one place, which the next one of its class takes over.
 pub fn newChat(self: *Minecraft) *GuiScreen {
     if (self.chat) |*old| old.deinit(self.gpa);
     self.chat = .init();
@@ -668,7 +645,6 @@ pub fn newChat(self: *Minecraft) *GuiScreen {
 
 pub fn newConnecting(self: *Minecraft, host: []const u8, port: i32) anyerror!*GuiScreen {
     const screen = try GuiConnecting.init(self, host, port);
-    // One whose thread still runs is left to it.
     if (self.connecting) |old| {
         if (old.finished.load(.acquire) and self.current_screen != &old.base) old.destroy();
     }
@@ -855,7 +831,6 @@ fn checkGLError(_: *Minecraft, where: []const u8) void {
     }
 }
 
-// org.lwjgl.util.glu.GLU.gluErrorString, with Java's text for its null.
 fn gluErrorString(code: i32) []const u8 {
     return switch (code) {
         1280 => "Invalid enum",
@@ -895,7 +870,6 @@ pub fn run(self: *Minecraft) void {
     self.running = true;
     self.startGame() catch |err| {
         std.log.err("{s}", .{@errorName(err)});
-        // Java only catches an Exception here: an Error ends the thread without a word on the screen.
         if (err == error.StackOverflow) return;
         self.onMinecraftCrash(.{ .description = "Failed to start game", .cause = err });
         return;
@@ -911,7 +885,6 @@ pub fn run(self: *Minecraft) void {
     };
 }
 
-// The body of run's try block.
 fn runLoop(self: *Minecraft) anyerror!void {
     var loop: Loop = .{ .last_second = currentTimeMillis(self.io) };
     while (self.running) {
@@ -933,7 +906,6 @@ fn runLoop(self: *Minecraft) anyerror!void {
     }
 }
 
-// The catch of MinecraftException, which run has twice.
 fn onSaveConflict(self: *Minecraft) anyerror!void {
     self.the_world = null;
     try self.changeWorld1(null);
@@ -942,7 +914,6 @@ fn onSaveConflict(self: *Minecraft) anyerror!void {
     try self.displayGuiScreen(&self.conflict_warning.?.base);
 }
 
-// One iteration of run's loop; false is its break.
 fn runFrame(self: *Minecraft, loop: *Loop) anyerror!bool {
     if (self.mc_applet != null and !self.mc_applet.?.active) return false;
     AxisAlignedBB.clearBoundingBoxPool();
@@ -1016,7 +987,6 @@ fn runFrame(self: *Minecraft, loop: *Loop) anyerror!bool {
 pub fn func_28002_e(self: *Minecraft) void {
     if (field_28006_b.len > 0) self.gpa.free(field_28006_b);
     field_28006_b = &.{};
-    // Fails the second time, when the lists are gone.
     self.render_global.func_28137_f() catch {};
     AxisAlignedBB.clearPoolStorage();
     Vec3D.clearPool();
@@ -1222,7 +1192,6 @@ pub fn toggleFullscreen(self: *Minecraft) void {
         if (self.display_width <= 0) self.display_width = 1;
         if (self.display_height <= 0) self.display_height = 1;
     }
-    // Java prints what fails in here and gives up on the rest.
     if (self.current_screen != null) self.resize(self.display_width, self.display_height) catch |err| {
         std.log.err("{s}", .{@errorName(err)});
         return;
@@ -1261,11 +1230,9 @@ pub fn clickMiddleMouseButton(self: *Minecraft) void {
     }
 }
 
-// The paid-account check against minecraft.net, which is gone.
 /// java: Minecraft.func_28001_B()V
 fn func_28001_B(_: *Minecraft) void {}
 
-// The player's chunk, as the two loaded-chunk windows compute it.
 fn centreChunks(self: *Minecraft, provider: ?IChunkProvider) void {
     const chunks = loadOrGenerate(provider) orelse return;
     const x = MathHelper.floorFloat(@floatFromInt(int.d2i(asEntity(self.the_player.?).pos_x))) >> 4;
@@ -1273,7 +1240,6 @@ fn centreChunks(self: *Minecraft, provider: ?IChunkProvider) void {
     chunks.setCurrentChunkOver(x, z);
 }
 
-// `instanceof ChunkProviderLoadOrGenerate`: only its own interface table makes chunkExists of it.
 fn loadOrGenerate(provider: ?IChunkProvider) ?*ChunkProviderLoadOrGenerate {
     const found = provider orelse return null;
     var probe: ChunkProviderLoadOrGenerate = undefined;
@@ -1342,7 +1308,6 @@ pub fn runTick(self: *Minecraft) anyerror!void {
     self.system_time = currentTimeMillis(self.io);
 }
 
-// The mouse and keyboard loops of runTick, its labelled block `label301`.
 fn handleInputEvents(self: *Minecraft) anyerror!void {
     while (lwjgl.mouseNext()) {
         if (currentTimeMillis(self.io) -% self.system_time > 200) continue;
@@ -1624,7 +1589,6 @@ pub fn func_21002_o(self: *Minecraft) []const u8 {
     return self.the_world.?.func_21119_g();
 }
 
-// The caller frees the string.
 /// java: Minecraft.func_6245_o()Ljava/lang/String;
 pub fn func_6245_o(self: *Minecraft, gpa: std.mem.Allocator) std.mem.Allocator.Error![]u8 {
     const world = try self.the_world.?.func_687_d(gpa);
@@ -1682,8 +1646,6 @@ pub fn func_6269_a(gpa: std.mem.Allocator, io: std.Io, username: ?[]const u8, se
     return startMainThread(gpa, io, username, session_id, null);
 }
 
-// The AWT frame, the game thread and the window listener belong to the entry point, which calls
-// `run` on the result. The strings must outlive it.
 /// java: Minecraft.startMainThread(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 /// java: MinecraftImpl.<init>(Ljava/awt/Component;Ljava/awt/Canvas;LMinecraftApplet;IIZLjava/awt/Frame;)V
 pub fn startMainThread(gpa: std.mem.Allocator, io: std.Io, username: ?[]const u8, session_id: ?[]const u8, server: ?[]const u8) anyerror!*Minecraft {
@@ -1709,7 +1671,6 @@ fn playerName(gpa: std.mem.Allocator, io: std.Io) std.mem.Allocator.Error![]u8 {
     return std.fmt.allocPrint(gpa, "Player{d}", .{int.lrem(currentTimeMillis(io), 1000)});
 }
 
-// String.split(":") drops trailing empty strings; the first two parts are the host and the port.
 fn splitServer(address: []const u8) !struct { []const u8, i32 } {
     var parts = std.mem.splitScalar(u8, std.mem.trimEnd(u8, address, ":"), ':');
     const host = parts.first();

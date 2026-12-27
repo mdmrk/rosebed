@@ -23,10 +23,8 @@ fn logInfo(message: []const u8) void {
 
 /// java: NetLoginHandler.<clinit>()V
 pub var logger: *const fn ([]const u8) void = logInfo;
-// Seeded on first use.
 pub var rand: ?java.Random = null;
 
-/// What ThreadLoginVerifier does; without one, online logins are refused (see DIVERGENCES.md).
 pub var verify_login: ?*const fn (*NetLoginHandler, *Packet1Login) void = null;
 
 gpa: std.mem.Allocator,
@@ -35,17 +33,13 @@ finished_processing: bool = false,
 mc_server: *MinecraftServer,
 login_timer: i32 = 0,
 username: ?[]u8 = null,
-// Written by the verifier's thread.
 packet1login: std.atomic.Value(?*Packet1Login) = .init(null),
 server_id_buffer: [16]u8 = undefined,
 server_id_length: usize = 0,
-// Java's exception from doLogin leaves processReadPackets and reaches the caller of tryLogin.
 login_error: ?anyerror = null,
-// The connection now belongs to a NetServerHandler.
 handed_over: bool = false,
 
 /// java: NetLoginHandler.<init>(LMinecraftServer;Ljava/net/Socket;Ljava/lang/String;)V
-/// The name only labels Java's threads.
 pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, socket: std.Io.net.Stream, _: []const u8) !*NetLoginHandler {
     const self = try gpa.create(NetLoginHandler);
     errdefer gpa.destroy(self);
@@ -70,7 +64,6 @@ pub fn netHandler(self: *NetLoginHandler) NetHandler {
         fn isServer(p: *anyopaque) bool {
             return from(p).isServerHandler();
         }
-        // After login_error, Java's exception has already left the loop that reads the packets.
         fn register(p: *anyopaque, packet: *Packet) void {
             if (from(p).login_error == null) from(p).registerPacket(packet);
         }
@@ -216,7 +209,6 @@ pub fn doLogin(self: *NetLoginHandler, packet: *Packet1Login) !void {
     self.finished_processing = true;
 }
 
-// Takes over the reference of a new packet.
 fn sendTo(net: anytype, packet: anytype) !void {
     defer packet.base.release();
     try net.sendPacket(&packet.base);
@@ -234,7 +226,6 @@ pub fn registerPacket(self: *NetLoginHandler, _: *Packet) void {
     self.kickUser("Protocol error");
 }
 
-// `netManager.getRemoteAddress().toString()` of an accepted socket, whose host name is unresolved.
 pub fn getRemoteAddressText(self: *const NetLoginHandler, buf: *[64]u8) []const u8 {
     var w: std.Io.Writer = .fixed(buf);
     switch (self.net_manager.getRemoteAddress().?) {
@@ -250,7 +241,6 @@ pub fn getRemoteAddressText(self: *const NetLoginHandler, buf: *[64]u8) []const 
 }
 
 /// java: NetLoginHandler.getUserAndIPString()Ljava/lang/String;
-/// A name too long for `buf` is cut.
 pub fn getUserAndIPString(self: *const NetLoginHandler, buf: *[128]u8) []const u8 {
     var address_buf: [64]u8 = undefined;
     const address = self.getRemoteAddressText(&address_buf);
@@ -280,7 +270,6 @@ pub fn setLoginPacket(self: *NetLoginHandler, packet: *Packet1Login) *Packet1Log
     return packet;
 }
 
-// Nothing runs a server yet, so this is what makes the compiler see its parts.
 test "the parts that need a running server compile" {
     _ = &init;
     _ = &doLogin;

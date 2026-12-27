@@ -10,7 +10,6 @@ const StatsSyncher = @import("StatsSyncher.zig");
 
 const StatFileWriter = @This();
 
-// Java hashes stats by identity, so its iteration order differs from run to run.
 const StatContext = struct {
     pub fn hashCode(stat: *StatBase) i32 {
         return stat.stat_id;
@@ -142,13 +141,11 @@ fn stringOf(value: std.json.Value) error{BadStats}![]const u8 {
     };
 }
 
-// Integer.parseInt: unlike Zig, no digit separators.
 fn parseJavaInt(text: []const u8) error{BadStats}!i32 {
     if (std.mem.indexOfScalar(u8, text, '_') != null) return error.BadStats;
     return std.fmt.parseInt(i32, text, 10) catch error.BadStats;
 }
 
-// MD5String.func_27369_a: as many bytes as the string has chars, printed as a BigInteger.
 fn md5String(gpa: std.mem.Allocator, salt: []const u8, text: []const u8) std.mem.Allocator.Error![]u8 {
     const joined = try std.mem.concat(gpa, u8, &.{ salt, text });
     defer gpa.free(joined);
@@ -176,7 +173,6 @@ fn overflowsStack(gpa: std.mem.Allocator, text: []const u8) std.mem.Allocator.Er
 }
 
 /// java: StatFileWriter.func_27177_a(Ljava/lang/String;)Ljava/util/Map;
-/// The caller owns the map. `error.BadStats` stands for the exceptions Java lets through.
 pub fn func_27177_a(gpa: std.mem.Allocator, text: []const u8) ReadError!?Map {
     var result: Map = .empty;
     errdefer result.deinit(gpa);
@@ -184,7 +180,6 @@ pub fn func_27177_a(gpa: std.mem.Allocator, text: []const u8) ReadError!?Map {
     if (try overflowsStack(gpa, text)) return error.StackOverflow;
     const parsed = std.json.parseFromSlice(std.json.Value, gpa, text, .{ .parse_numbers = false }) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
-        // J_InvalidSyntaxException is printed and the empty map returned.
         else => return result,
     };
     defer parsed.deinit();
@@ -226,7 +221,6 @@ pub fn func_27177_a(gpa: std.mem.Allocator, text: []const u8) ReadError!?Map {
 }
 
 /// java: StatFileWriter.func_27185_a(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;
-/// `map` is anything whose `iterator()` yields nodes with a `key` and a `value`.
 pub fn func_27185_a(gpa: std.mem.Allocator, user: ?[]const u8, session_id: ?[]const u8, map: anytype) std.mem.Allocator.Error![]u8 {
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(gpa);

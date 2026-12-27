@@ -16,7 +16,6 @@ const Fake = mob.Fake;
 
 const gpa = std.testing.allocator;
 
-// The entities that are not items which join the world.
 var joined_others: std.ArrayList(*Entity) = .empty;
 var new_arrow: ?*mc.EntityArrow = null;
 var arrow_seed: i64 = 0;
@@ -49,7 +48,6 @@ fn path(world: *World, _: *Entity, target: ?*Entity, x: i32, y: i32, z: i32, ran
     return null;
 }
 
-// The port passes a null sound name as an empty one.
 fn playSound(p: *anyopaque, e: *Entity, name: []const u8, volume: f32, pitch: f32) void {
     Fake.playSoundAtEntity(p, e, if (name.len == 0) "null" else name, volume, pitch);
 }
@@ -236,7 +234,6 @@ test "the creeper, skeleton, spider, squid, pig and zombies behave as in b1.7.3"
                 fake.near_len += 1;
             }
             player = .{};
-            // The fixture's player has no health, so a monster drops it on the next tick.
             player.base.health = 0;
             player.base.base.world_obj = world;
             player.base.base.width = 0.0;

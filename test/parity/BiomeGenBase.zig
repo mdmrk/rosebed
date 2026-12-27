@@ -8,7 +8,6 @@ const fixture = @import("fixture.zig");
 const oop = java.oop;
 const Biome = mc.BiomeGenBase;
 
-// The order the fixture numbers the biomes in.
 fn biomes() [13]*Biome {
     return .{ Biome.rainforest, Biome.swampland, Biome.seasonalForest, Biome.forest, Biome.savanna, Biome.shrubland, Biome.taiga, Biome.desert, Biome.plains, Biome.iceDesert, Biome.tundra, Biome.hell, Biome.sky };
 }

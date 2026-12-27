@@ -25,7 +25,6 @@ fn print(comptime fmt: []const u8, args: anytype) void {
     log.print(gpa, fmt, args) catch @panic("OOM");
 }
 
-// One value followed by a space, floats as their Java bits.
 fn value(v: anytype) void {
     const T = @TypeOf(v);
     switch (@typeInfo(T)) {
@@ -98,7 +97,6 @@ fn entityIndex(e: ?*const Entity) i32 {
     return -1;
 }
 
-// The same text as the Java `hit`, without the trailing space.
 fn hit(h: MovingObjectPosition) void {
     const v = h.hit_vec;
     if (h.type_of_hit == .entity) {
@@ -209,7 +207,6 @@ fn engineSink(call: Minecraft.RenderEngine.GL11.Call) void {
     }
 }
 
-// The draw uploads the raw buffer: eight words a vertex, of which the first five are set here.
 fn tessSink(call: mc.Tessellator.GL11.Call) void {
     switch (call) {
         .vertex_pointer => |p| {
@@ -275,7 +272,6 @@ fn isActive() bool {
     return scene.active;
 }
 
-/// What the Java generator's World0 and statics hold.
 const Scene = struct {
     salt: i32 = 0,
     ids: []const i32 = &.{0},
@@ -689,7 +685,6 @@ test "the renderer makes the calls of b1.7.3" {
         const r = &rec;
         if (r.is("new")) {
             scene = .{ .millis = 4242 };
-            // The fixture's ItemRenderer is a stand-in; the real one makes the map texture.
             const item_hooks: Minecraft.RenderEngine.Hooks = .{ .allocateAndSetupTexture = noTexture };
             const scene_hooks = game.render_engine.hooks;
             game.render_engine.hooks = &item_hooks;

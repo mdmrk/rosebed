@@ -207,7 +207,6 @@ test "minecarts behave as in b1.7.3" {
     var chunks: mc.IChunkProvider.VTable = undefined;
     chunks.chunkExists = Fake.chunkExists;
 
-    // Stands in for the garbage collector: the stacks and entities of one scene.
     var arena: std.heap.ArenaAllocator = .init(gpa);
     defer arena.deinit();
 

@@ -135,7 +135,6 @@ test "slots and inventories behave like b1.7.3" {
         } else if (r.is("achievements")) {
             const vars = [_]*?*mc.Achievement{ &AchievementList.buildWorkBench, &AchievementList.buildPickaxe, &AchievementList.buildFurnace, &AchievementList.buildHoe, &AchievementList.makeBread, &AchievementList.bakeCake, &AchievementList.buildBetterPickaxe, &AchievementList.buildSword, &AchievementList.acquireIron, &AchievementList.cookFish };
             for (vars, 0..) |v, i| {
-                // Only the id of the stat is read.
                 const achievement = try a.create(mc.Achievement);
                 achievement.base = .init(.achievement, r.arg(i32, i), "achievement");
                 v.* = achievement;

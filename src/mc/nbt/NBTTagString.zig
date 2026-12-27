@@ -9,7 +9,6 @@ const NBTTagString = @This();
 pub const Base = NBTBase;
 
 base: NBTBase,
-// Java holds the caller's String. The tag keeps its own copy. null only exists until readTagContents.
 string_value: ?[]u8 = null,
 
 /// java: NBTTagString.<init>()V
@@ -20,7 +19,6 @@ pub fn init(gpa: std.mem.Allocator) std.mem.Allocator.Error!*NBTTagString {
 }
 
 /// java: NBTTagString.<init>(Ljava/lang/String;)V
-// The IllegalArgumentException for a null string cannot happen: a Zig slice is never null.
 pub fn initValue(gpa: std.mem.Allocator, value: []const u8) std.mem.Allocator.Error!*NBTTagString {
     const self = try init(gpa);
     errdefer self.base.deinit();

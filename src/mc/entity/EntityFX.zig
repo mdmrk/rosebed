@@ -140,7 +140,6 @@ pub fn writeEntityToNBT(_: *EntityFX, _: *NBTTagCompound) void {}
 /// java: EntityFX.readEntityFromNBT(LNBTTagCompound;)V
 pub fn readEntityFromNBT(_: *EntityFX, _: *NBTTagCompound) void {}
 
-// What EffectRenderer keeps in its layers.
 pub fn handle(self: *EntityFX) EffectRenderer.Fx {
     return .{ .ptr = self, .vtable = &handle_vtable };
 }

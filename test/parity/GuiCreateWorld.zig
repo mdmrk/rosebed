@@ -49,7 +49,6 @@ const Saves = struct {
     }
 };
 
-// What Out.s escapes.
 fn unescape(text: []const u8, buf: []u8) []const u8 {
     var n: usize = 0;
     var i: usize = 0;
@@ -78,7 +77,6 @@ fn expectText(expected: []const u8, actual: []const u8) !void {
 fn expectStarted(r: *const fixture.Record) !void {
     try std.testing.expectEqualStrings(r.ret([]const u8, 0), shown_buf[0..shown_len]);
     try expectText(r.ret([]const u8, 1), started);
-    // A random seed cannot be compared.
     if (!r.ret(bool, 3) and !std.mem.eql(u8, started, "-")) try r.expect(i64, 2, seed);
 }
 
@@ -86,7 +84,6 @@ test "the new world screen behaves as in b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // This draws (no GL yet), but must compile.
     _ = &CreateWorld.drawScreen;
 
     const old_repeat = mc.Minecraft.lwjgl.enableRepeatEvents;

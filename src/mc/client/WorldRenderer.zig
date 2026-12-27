@@ -37,7 +37,6 @@ pub const GL11 = struct {
         scalef: [3]f32,
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
@@ -82,7 +81,6 @@ gl_occlusion_query: i32 = 0,
 is_chunk_lit: bool = false,
 is_initialized: bool = false,
 tile_entity_renderers: std.ArrayList(*TileEntity) = .empty,
-// The list RenderGlobal shares between all its renderers.
 tile_entities: ?*std.ArrayList(*TileEntity) = null,
 
 /// java: WorldRenderer.<init>(LWorld;Ljava/util/List;IIIII)V
@@ -130,12 +128,10 @@ pub fn setPosition(self: *WorldRenderer, x: i32, y: i32, z: i32) void {
     }
 }
 
-// `(double)((float)v - margin)`
 fn below(v: i32, margin: f32) f64 {
     return @as(f32, @floatFromInt(v)) - margin;
 }
 
-// `(double)((float)(v + size) + margin)`
 fn above(v: i32, size: i32, margin: f32) f64 {
     return @as(f32, @floatFromInt(v +% size)) + margin;
 }

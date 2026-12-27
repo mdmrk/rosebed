@@ -50,7 +50,6 @@ const Handler = struct {
     };
 };
 
-/// The classes by packet id.
 const classes = [_]type{
     mc.Packet0KeepAlive,        mc.Packet1Login,           mc.Packet2Handshake,     mc.Packet3Chat,
     mc.Packet4UpdateTime,       mc.Packet5PlayerInventory, mc.Packet6SpawnPosition, mc.Packet7UseEntity,
@@ -66,13 +65,11 @@ fn newPacket(gpa: std.mem.Allocator, id: i32) !*Packet {
     }
 }
 
-/// The fields below the Packet part, formatted like the Java side does.
 fn dump(w: *std.Io.Writer, value: anytype) !void {
     const info = @typeInfo(@TypeOf(value.*)).@"struct";
     inline for (info.field_names, info.field_types) |name, F| {
         if (comptime std.mem.eql(u8, name, "base")) {
             if (F != Packet) try dump(w, &value.base);
-            // Packet15Place.held: Java's one field is `item_stack` here.
         } else if (F != ?*const ItemStack) {
             const v = @field(value, name);
             if (F == f32) {
@@ -123,7 +120,6 @@ fn expectState(r: *const fixture.Record, at: usize, p: *Packet) !void {
     try std.testing.expectEqualStrings(r.ret([]const u8, at + 3), handler.called);
 }
 
-/// The WTF-8 form of the UTF-16 units of argument `i`.
 fn text(gpa: std.mem.Allocator, r: *const fixture.Record, i: usize) ![]u8 {
     var units: [256]i32 = undefined;
     const u = fixture.parseArray(i32, r.args[i], &units);

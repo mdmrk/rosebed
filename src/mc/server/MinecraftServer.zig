@@ -31,7 +31,6 @@ const ServerConfigurationManager = @import("ServerConfigurationManager.zig");
 
 const Class = @This();
 
-/// What the classes that are not ported yet do for the server, and what a test overrides.
 pub const Hooks = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
@@ -53,32 +52,24 @@ fn logDefault(level: Level, message: []const u8) void {
     }
 }
 
-// Where Java prints the stack trace of an exception and goes on.
 const stack_trace = std.log.scoped(.stack_trace);
 
-/// Runtime.maxMemory(): Java's answer when there is no limit, unless the platform has one.
 pub var max_memory: i64 = std.math.maxInt(i64);
-/// Opens ServerGUI's window. Null where Java would be headless.
 pub var init_gui: ?*const fn (*Class) anyerror!void = null;
-/// Starts ThreadServerApplication.
 pub var start: *const fn (*Class) anyerror!void = startThread;
-/// System.exit.
 pub var exit: *const fn (u8) noreturn = std.process.exit;
 
 /// java: MinecraftServer.<clinit>()V
 pub var logger: *const fn (Level, []const u8) void = logDefault;
 pub var field_6037_b: java.HashMap([]const u8, i32, java.StringContext) = .empty;
 
-// Owns the command strings and everything that startServer makes.
 gpa: std.mem.Allocator = std.heap.smp_allocator,
 io: std.Io = undefined,
-/// Where the game's relative paths resolve.
 directory: []const u8 = ".",
 hooks: ?Hooks = null,
 network_server: ?*NetworkListenThread = null,
 property_manager_obj: *PropertyManager = undefined,
 world_mngr: []const *WorldServer = &.{},
-/// The length of Java's worldMngr, which holds nulls for the worlds not made yet; null before the array itself.
 world_slots: ?usize = null,
 config_manager: ?*ServerConfigurationManager = null,
 command_handler: ?ConsoleCommandHandler = null,
@@ -97,7 +88,6 @@ pvp_on: bool = false,
 allow_flight: bool = false,
 world_storage: [2]*WorldServer = undefined,
 world_managers: [2]WorldManager = undefined,
-// The worlds of world_storage that startServer made.
 owned_worlds: usize = 0,
 save_format: ?SaveConverterMcRegion = null,
 save_old_dir: ?SaveOldDir = null,
@@ -105,16 +95,13 @@ owned_property_manager: ?PropertyManager = null,
 
 /// java: MinecraftServer.<init>()V
 pub fn init(gpa: std.mem.Allocator, io: std.Io) Class {
-    // ThreadSleepForever only works around the Windows timer resolution.
     return .{ .gpa = gpa, .io = io };
 }
 
-/// Frees what the server made; worlds that a test put there stay with it.
 pub fn deinit(self: *Class) void {
     if (self.network_server) |n| n.deinit();
     for (self.entity_tracker) |tracker| if (tracker) |t| t.deinit();
     if (self.config_manager) |m| m.deinit();
-    // The second world borrows from the first.
     while (self.owned_worlds > 0) {
         self.owned_worlds -= 1;
         const world = self.world_storage[self.owned_worlds];
@@ -148,7 +135,6 @@ pub fn startServer(self: *Class) !bool {
     const arena = arena_state.allocator();
 
     self.command_handler = .init(self.gpa, self);
-    // ThreadCommandReader and ConsoleLogManager belong to the application, which feeds addCommand.
     logger(.info, "Starting minecraft server version Beta 1.7.3");
     if (@divTrunc(@divTrunc(max_memory, 1024), 1024) < 512) {
         logger(.warning, "**** NOT ENOUGH RAM!");
@@ -206,7 +192,6 @@ pub fn startServer(self: *Class) !bool {
     return true;
 }
 
-// InetAddress.getByName: an address, or the first one of a host, IPv4 before IPv6.
 fn getByName(io: std.Io, host: []const u8) !std.Io.net.IpAddress {
     const net = std.Io.net;
     if (net.IpAddress.parse(host, 0)) |address| return address else |_| {}
@@ -225,7 +210,6 @@ fn getByName(io: std.Io, host: []const u8) !std.Io.net.IpAddress {
     return error.UnknownHostName;
 }
 
-// The toString() of what ServerSocket throws, as Java 8 has it on Linux.
 fn bindFailure(e: anyerror) []const u8 {
     return switch (e) {
         error.AddressInUse => "java.net.BindException: Address already in use (Bind failed)",
@@ -235,7 +219,6 @@ fn bindFailure(e: anyerror) []const u8 {
     };
 }
 
-// The try block of startServer around level-seed.
 pub fn parseSeed(text: []const u8) i64 {
     return java.int.parseLong(text) catch java.string.hashCode(text);
 }
@@ -334,13 +317,11 @@ pub fn saveServerWorld(self: *Class) !void {
     try self.checkWorlds();
 }
 
-/// What a loop over worldMngr ends in when the array is not there, or has a world missing.
 pub fn checkWorlds(self: *const Class) error{NullPointer}!void {
     const made = self.world_mngr.len;
     if (made < self.world_slots orelse @max(made, 1)) return error.NullPointer;
 }
 
-// A test may stand in for the call.
 fn func_30006_w(self: *Class, world: *WorldServer) void {
     if (self.hooks) |h| if (h.vtable.func_30006_w) |f| return f(h.ptr, world);
     world.func_30006_w();
@@ -359,7 +340,6 @@ pub fn stopServer(self: *Class) !void {
 
     // Java's array is null until initWorld: the NullPointerException leaves serverStopped false.
     if (self.world_mngr.len == 0 and self.world_slots == null) return error.NullPointer;
-    // A world that is null is passed over here, but not in saveServerWorld.
     var var1: usize = 0;
     while (var1 < self.world_mngr.len) : (var1 += 1) {
         try self.saveServerWorld();
@@ -377,7 +357,6 @@ pub fn run(self: *Class) void {
     self.runServer() catch |e| {
         logf(.severe, "Unexpected exception: {t}", .{e});
         if (@errorReturnTrace()) |trace| std.debug.dumpErrorReturnTrace(trace);
-        // Java never gets to print a second one: the process ends first.
         self.idle() catch {};
     };
 
@@ -389,7 +368,6 @@ pub fn run(self: *Class) void {
     exit(0);
 }
 
-// The try block of run.
 fn runServer(self: *Class) !void {
     if (try self.startServer()) {
         var var1 = self.currentTimeMillis();
@@ -426,7 +404,6 @@ fn runServer(self: *Class) !void {
     }
 }
 
-// The loop run repeats where the server cannot tick.
 fn idle(self: *Class) !void {
     while (self.server_running) {
         try self.commandLineParser();
@@ -522,7 +499,6 @@ pub fn func_6022_a(self: *Class, var1: IUpdatePlayerListBox) !void {
 }
 
 /// java: MinecraftServer.main([Ljava/lang/String;)V
-/// The window the Java opens without `nogui` is not ported: see `init_gui`.
 pub fn main(gpa: std.mem.Allocator, io: std.Io, var0: []const []const u8) void {
     StatList.init();
 
@@ -530,7 +506,6 @@ pub fn main(gpa: std.mem.Allocator, io: std.Io, var0: []const []const u8) void {
     var1.openAndStart(var0) catch |e| logf(.severe, "Failed to start the minecraft server: {t}", .{e});
 }
 
-// The try block of main.
 fn openAndStart(self: *Class, var0: []const []const u8) !void {
     if (init_gui) |initGui| {
         if (var0.len == 0 or !std.mem.eql(u8, var0[0], "nogui")) try initGui(self);
@@ -540,12 +515,10 @@ fn openAndStart(self: *Class, var0: []const []const u8) !void {
 
 fn startThread(self: *Class) anyerror!void {
     const thread = try std.Thread.spawn(.{}, run, .{self});
-    // run ends the process.
     thread.join();
 }
 
 /// java: MinecraftServer.getFile(Ljava/lang/String;)Ljava/io/File;
-/// The caller frees the path.
 pub fn getFile(self: *const Class, gpa: std.mem.Allocator, var1: []const u8) ![]u8 {
     if (std.mem.eql(u8, self.directory, ".")) return gpa.dupe(u8, var1);
     return std.fs.path.join(gpa, &.{ self.directory, var1 });

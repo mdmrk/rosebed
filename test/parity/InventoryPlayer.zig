@@ -153,7 +153,6 @@ test "the player inventory behaves like b1.7.3" {
         } else if (r.is("armorItem")) {
             try expectInts(r, 0, &triple(inv.armorItemInSlot(r.arg(i32, 0))));
         } else if (r.is("block")) {
-            // Java wraps the current item before asking.
             inv.current_item = @mod(inv.current_item, 9);
             const block = mc.Block.blocksList[@intCast(r.arg(i32, 0))].?;
             try r.expect(f32, 0, inv.getStrVsBlock(block));

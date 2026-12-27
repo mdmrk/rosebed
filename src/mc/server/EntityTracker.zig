@@ -76,13 +76,11 @@ pub fn deinit(self: *EntityTracker) void {
     gpa.destroy(self);
 }
 
-// The classes that implement IAnimals, directly or through IMob.
 pub fn isAnimals(entity: *Entity) bool {
     return oop.instanceOf(EntityAnimal, entity) or oop.instanceOf(EntityWaterMob, entity) or
         oop.instanceOf(EntityMob, entity) or oop.instanceOf(EntityGhast, entity) or oop.instanceOf(EntitySlime, entity);
 }
 
-// Every EntityPlayer of a server world is an EntityPlayerMP.
 pub fn playerMP(player: *EntityPlayer) *EntityPlayerMP {
     return @alignCast(@fieldParentPtr("base", player));
 }
@@ -165,7 +163,6 @@ pub fn untrackEntity(self: *EntityTracker, var1: *Entity) !void {
         }
     }
 
-    // removeObject, but the MCHash entry has to be freed here.
     if (self.tracked_entity_hash_table.removeEntry(var1.entity_id)) |removed| {
         const value = removed.value_entry;
         self.gpa.destroy(removed);

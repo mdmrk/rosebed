@@ -17,7 +17,6 @@ const WorldChunkManager = IBlockAccess.WorldChunkManager;
 
 chunk_x: i32,
 chunk_z: i32,
-// `chunkArray.length` and the length of each of its rows.
 size_x: i32,
 size_z: i32,
 chunk_array: []?*Chunk,
@@ -49,7 +48,6 @@ pub fn deinit(self: *ChunkCache, gpa: std.mem.Allocator) void {
     gpa.free(self.chunk_array);
 }
 
-// `chunkArray[i][k]`, with both of Java's bounds checks.
 fn slot(self: *ChunkCache, i: i32, k: i32) *?*Chunk {
     std.debug.assert(i >= 0 and i < self.size_x and k >= 0 and k < self.size_z);
     return &self.chunk_array[@intCast(i * self.size_z + k)];

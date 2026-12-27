@@ -39,7 +39,6 @@ pub fn clinit() void {
 
 /// java: ItemPickaxe.<init>(ILEnumToolMaterial;)V
 pub fn init(self: *ItemPickaxe, id: i32, material: EnumToolMaterial) void {
-    // Java runs <clinit> on first use; the block instances never change after Block.<clinit>.
     clinit();
     self.base.init(.pickaxe, id, 2, material, &blocks_effective_against);
 }

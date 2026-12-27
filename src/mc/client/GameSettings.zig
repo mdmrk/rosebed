@@ -41,7 +41,6 @@ key_bind_chat: KeyBinding = .init("key.chat", 20),
 key_bind_toggle_fog: KeyBinding = .init("key.fog", 33),
 key_bind_sneak: KeyBinding = .init("key.sneak", 42),
 mc: ?*Minecraft = null,
-/// null is Java's `optionsFile` left unset by the no-argument constructor.
 options_file: ?[]const u8 = null,
 difficulty: i32 = 2,
 hide_gui: bool = false,
@@ -56,7 +55,6 @@ field_22271_g: f32 = 1.0,
 gui_scale: i32 = 0,
 gpa: std.mem.Allocator = undefined,
 io: std.Io = undefined,
-/// The strings read from options.txt, which `skin` and `last_server` may point into.
 loaded_strings: std.ArrayList([]u8) = .empty,
 
 /// java: GameSettings.<init>(LMinecraft;Ljava/io/File;)V
@@ -79,7 +77,6 @@ pub fn deinit(self: *GameSettings) void {
     self.loaded_strings.deinit(self.gpa);
 }
 
-/// Java's `keyBindings` array, in its order.
 pub fn keyBindings(self: *GameSettings) [10]*KeyBinding {
     return .{ &self.key_bind_forward, &self.key_bind_left, &self.key_bind_back, &self.key_bind_right, &self.key_bind_jump, &self.key_bind_sneak, &self.key_bind_drop, &self.key_bind_inventory, &self.key_bind_chat, &self.key_bind_toggle_fog };
 }
@@ -184,7 +181,6 @@ pub fn getOptionOrdinalValue(self: *const GameSettings, option: EnumOptions) boo
     };
 }
 
-// An index read from options.txt may be outside the table: Java throws there.
 fn entry(table: []const []const u8, index: i32) error{ArrayIndexOutOfBounds}![]const u8 {
     if (index < 0 or index >= table.len) return error.ArrayIndexOutOfBounds;
     return table[@intCast(index)];
@@ -234,7 +230,6 @@ pub fn loadOptions(self: *GameSettings) void {
     };
     defer self.gpa.free(text);
 
-    // BufferedReader.readLine: \n, \r or \r\n ends a line, and the last one needs no end.
     var rest: []const u8 = text;
     while (rest.len > 0) {
         const end = std.mem.indexOfAny(u8, rest, "\r\n") orelse rest.len;
@@ -247,9 +242,7 @@ pub fn loadOptions(self: *GameSettings) void {
     }
 }
 
-// The body of the inner try block of loadOptions.
 fn loadLine(self: *GameSettings, line: []const u8) !void {
-    // String.split(":") drops the trailing empty strings, but keeps the input when nothing matches.
     var parts: [3][]const u8 = undefined;
     var count: usize = 0;
     var length: usize = 0;

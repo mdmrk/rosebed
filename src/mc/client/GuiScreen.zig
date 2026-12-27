@@ -35,15 +35,12 @@ screen: ?Screen = null,
 mc: *Minecraft = undefined,
 width: i32 = 0,
 height: i32 = 0,
-// Whoever adds a button owns it.
 control_list: std.ArrayList(*GuiButton) = .empty,
 field_948_f: bool = false,
 font_renderer: *Gui.FontRenderer = undefined,
 field_25091_h: ?GuiParticle = null,
 selected_button: ?*GuiButton = null,
-/// What a Java subclass's deleteWorld does (a test's).
 delete_world_override: ?*const fn (*GuiScreen, bool, i32) anyerror!void = null,
-// Lets a test stand in for drawScreen, as a Java subclass would.
 draw_screen_override: ?*const fn (*GuiScreen, i32, i32, f32) void = null,
 
 /// java: GuiScreen.<init>()V
@@ -73,7 +70,6 @@ pub fn keyTyped(self: *GuiScreen, _: u16, key: i32) anyerror!void {
     }
 }
 
-// AWT's clipboard, which the window backend provides.
 /// java: GuiScreen.getClipboardString()Ljava/lang/String;
 pub fn getClipboardString() ?[]const u8 {
     return Minecraft.lwjgl.getClipboardString();
@@ -148,7 +144,6 @@ pub fn handleMouseInput(self: *GuiScreen) anyerror!void {
 pub fn handleKeyboardInput(self: *GuiScreen) anyerror!void {
     const lwjgl = &Minecraft.lwjgl;
     if (lwjgl.getEventKeyState()) {
-        // Keyboard.KEY_F11
         if (lwjgl.getEventKey() == 87) {
             self.mc.toggleFullscreen();
             return;

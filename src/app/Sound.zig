@@ -1,5 +1,3 @@
-//! The paulscode SoundSystem that SoundManager drives, on SDL_mixer.
-
 const std = @import("std");
 
 const assets = @import("assets");
@@ -18,7 +16,6 @@ const Voice = struct {
     name: [16]u8 = undefined,
     name_len: usize = 0,
     priority: bool = false,
-    // null: the sound does not depend on the listener (ATTENUATION_NONE).
     at: ?Vec = null,
     fade: f32 = 0,
     volume: f32 = 1,
@@ -32,7 +29,6 @@ const Voice = struct {
     }
 };
 
-// paulscode mixes 28 normal channels and 4 streaming ones; the game streams two.
 const normal_voices = 28;
 
 device: mixer.Mixer,
@@ -94,8 +90,6 @@ fn collect(comptime namespace: type) []const Embedded {
     }
 }
 
-/// Tells the game about its sounds, as ThreadDownloadResources does: the embedded ones and the
-/// music and records that `zig build fetch-assets` puts in the resources folder.
 pub fn installResources(minecraft: *mc.Minecraft) !void {
     const gpa = minecraft.gpa;
     const io = minecraft.io;
@@ -135,7 +129,6 @@ fn find(s: *Sound, name: []const u8) ?*Voice {
     return null;
 }
 
-// A sound that is still playing gives way only when no channel is free, and never if it is a priority one.
 fn claim(s: *Sound) ?*Voice {
     for ([_]bool{ true, false }) |only_free| {
         for (0..normal_voices) |offset| {
@@ -174,7 +167,6 @@ fn dot(a: Vec, b: Vec) f32 {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
-// Linear fade, with the direction seen from the listener (SDL: +x right, +y up, -z ahead).
 fn place(s: *const Sound, voice: *Voice) void {
     const at = voice.at orelse {
         voice.track.set3dPosition(null) catch {};
@@ -250,7 +242,6 @@ fn setVolume(ptr: *anyopaque, name: []const u8, value: f32) void {
 
 fn setPitch(ptr: *anyopaque, name: []const u8, value: f32) void {
     const voice = of(ptr).find(name) orelse return;
-    // paulscode clamps it so.
     voice.track.setFrequencyRatio(std.math.clamp(value, 0.5, 2.0)) catch {};
 }
 

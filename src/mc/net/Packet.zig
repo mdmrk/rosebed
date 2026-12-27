@@ -11,7 +11,6 @@ const Packet = @This();
 vtable: *const VTable,
 creation_time_millis: i64,
 is_chunk_data_packet: bool = false,
-// Java shares one instance between connections and leaves it to the GC.
 refs: std.atomic.Value(u32) = .init(1),
 gpa: std.mem.Allocator = std.heap.smp_allocator,
 
@@ -25,7 +24,6 @@ pub const VTable = struct {
 };
 
 /// java: Packet.<init>()V
-/// Allocates a subclass `T` of Packet and fills in its Packet part; the other fields are `value`'s.
 pub fn create(comptime T: type, gpa: std.mem.Allocator, value: T) std.mem.Allocator.Error!*T {
     const self = try gpa.create(T);
     self.* = value;
@@ -77,9 +75,7 @@ fn vtableOf(comptime T: type) *const VTable {
     return &adapter.vtable;
 }
 
-/// The parts of java.io.DataInputStream and DataOutputStream the packets need beyond `std.Io`.
 pub const stream = struct {
-    /// InputStream.read: -1 at the end of the stream instead of an error.
     pub fn read(r: *std.Io.Reader) !i32 {
         return r.takeByte() catch |e| if (e == error.EndOfStream) -1 else e;
     }
@@ -92,7 +88,6 @@ pub const stream = struct {
         try w.writeInt(i16, java.int.i2s(v), .big);
     }
 
-    // DataOutputStream collapses every NaN to the canonical one.
     pub fn writeFloat(w: *std.Io.Writer, v: f32) !void {
         try w.writeInt(u32, if (std.math.isNan(v)) 0x7fc00000 else @bitCast(v), .big);
     }
@@ -110,7 +105,6 @@ pub const stream = struct {
     }
 };
 
-/// One entry of the two class maps of Java.
 pub const Class = struct {
     name: []const u8,
     new: ?*const fn (gpa: std.mem.Allocator) std.mem.Allocator.Error!*Packet = null,
@@ -212,7 +206,6 @@ pub const mappings: Mappings = clinit() catch |e| @compileError(@errorName(e));
 
 pub var packet_stats: [256]?PacketCounter = @splat(null);
 pub var total_packets_count: i32 = 0;
-// Every connection's read thread counts into these.
 var stats_lock: std.atomic.Mutex = .unlocked;
 
 /// java: Packet.getNewPacket(I)LPacket;
@@ -320,7 +313,6 @@ pub fn readString(gpa: std.mem.Allocator, r: *std.Io.Reader, max_length: i32) ![
     return text.toOwnedSlice(gpa);
 }
 
-// Lone surrogates are kept as WTF-8 so no char is lost on the way in.
 fn appendCodepoint(gpa: std.mem.Allocator, text: *std.ArrayList(u8), cp: u21) !void {
     var buf: [4]u8 = undefined;
     const n: usize = if (cp < 0x80) 1 else if (cp < 0x800) 2 else if (cp < 0x10000) 3 else 4;

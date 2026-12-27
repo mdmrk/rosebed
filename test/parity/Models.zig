@@ -12,10 +12,8 @@ const Tessellator = mc.Tessellator;
 const Quad = mc.TexturedQuad;
 const Vertex = mc.PositionTextureVertex;
 
-// The text the Java side builds: the GL calls, poses and geometry.
 var log: std.ArrayList(u8) = .empty;
 var lists: i32 = 0;
-// The vertex data of the draw in progress.
 var vertices: []const u8 = &.{};
 
 fn print(comptime format: []const u8, args: anytype) void {
@@ -104,7 +102,6 @@ fn pose(r: *const Renderer) void {
     print("\n", .{});
 }
 
-// The renderers of a model in the order of the Java fields, superclass first.
 fn each(model: anytype, comptime f: fn (*const Renderer) void) usize {
     const T = std.meta.Child(@TypeOf(model));
     var count: usize = 0;
@@ -206,7 +203,6 @@ fn expectLog(r: *const fixture.Record, i: usize) !void {
 }
 
 fn expectPosesAndCalls(r: *const fixture.Record, model: *Model) !void {
-    // The calls are in the log already; the poses go after them and are compared first.
     const calls = log.items.len;
     _ = model.visit(pose);
     try r.expectHashBytes(0, log.items[calls..]);
@@ -240,7 +236,6 @@ test "models pose and draw as in b1.7.3" {
     mc.GLAllocation.GL11.gen_lists = genLists;
     defer mc.GLAllocation.GL11.gen_lists = null;
     lists = 0;
-    // The list names GLAllocation keeps are the game's to free.
     const kept = mc.GLAllocation.display_lists.items.len;
     defer {
         mc.GLAllocation.display_lists.shrinkRetainingCapacity(kept);

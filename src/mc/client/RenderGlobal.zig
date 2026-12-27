@@ -101,16 +101,13 @@ pub const GL11 = struct {
         bind_texture: [2]i32,
         polygon_offset: [2]f32,
         line_width: f32,
-        // ARBOcclusionQuery
         gen_queries: *nio.IntBuffer,
         get_query_object: [2]i32,
         begin_query: [2]i32,
         end_query: i32,
     };
 
-    // Receives the calls in place of the GL context; get_query_object is answered by it.
     pub var sink: ?*const fn (GlCall) i32 = null;
-    // OpenGlCapsChecker.checkARBOcclusion
     pub var arb_occlusion: bool = false;
 
     fn emit(call: GlCall) i32 {
@@ -204,7 +201,6 @@ fn renderManager(call: RenderManager.ManagerCall) void {
     }
 }
 
-// What the `new Entity...FX(...)` of spawnParticle takes.
 pub const Particle = struct {
     class: Class,
     engine: ?*RenderEngine = null,
@@ -220,7 +216,6 @@ pub const Particle = struct {
 
     pub const Class = enum { bubble, smoke, note, portal, explode, flame, lava, footstep, splash, reddust, slime, snow_shovel, heart };
 };
-// Lets a test stand in for the particle classes.
 pub var new_particle: ?*const fn (Particle) EffectRenderer.Fx = null;
 
 fn newParticle(p: Particle) EffectRenderer.Fx {
@@ -244,7 +239,6 @@ fn newParticle(p: Particle) EffectRenderer.Fx {
     return fx.handle();
 }
 
-// Lets a test stand in for the class, as a Java subclass would.
 pub const Call = union(enum) {
     func_27307_a: struct { x: f64, y: f64, z: f64, partial: f32 },
     render_sky: f32,
@@ -260,7 +254,6 @@ pub const Call = union(enum) {
 };
 pub const Highlight = struct { player: *EntityPlayer, hit: MovingObjectPosition, pass: i32, stack: ?*ItemStack, partial: f32 };
 
-// What it returns answers the three methods that return something.
 pub var sink: ?*const fn (Call) i32 = null;
 
 gpa: std.mem.Allocator = std.heap.smp_allocator,
@@ -270,7 +263,6 @@ render_engine: *RenderEngine = undefined,
 world_renderers_to_update: std.ArrayList(?*WorldRenderer) = .empty,
 sorted_world_renderers: []*WorldRenderer = &.{},
 world_renderers: []*WorldRenderer = &.{},
-// The objects behind the two arrays, which Java leaves to its collector.
 renderer_storage: []WorldRenderer = &.{},
 render_chunks_wide: i32 = 0,
 render_chunks_tall: i32 = 0,
@@ -565,7 +557,6 @@ pub fn loadRenderers(self: *RenderGlobal) void {
     self.render_entities_startup_counter = 2;
 }
 
-// `Arrays.sort(sortedWorldRenderers, new EntitySorter(entity))`, a stable sort.
 fn sortByDistance(self: *RenderGlobal, entity: *const Entity) void {
     const sorter: EntitySorter = .init(entity);
     std.mem.sort(*WorldRenderer, self.sorted_world_renderers, &sorter, struct {
@@ -1300,7 +1291,6 @@ pub fn renderCloudsFancy(self: *RenderGlobal, var1: f32) void {
 /// java: RenderGlobal.updateRenderers(LEntityLiving;Z)Z
 pub fn updateRenderers(self: *RenderGlobal, var1: *EntityLiving, var2: bool) bool {
     if (sink) |s| return s(.{ .update_renderers = .{ .viewer = var1, .all = var2 } }) != 0;
-    // Java also has a branch behind a local that is always false.
     const gpa = self.gpa;
     const list = &self.world_renderers_to_update;
     const e = &var1.base;
@@ -1468,14 +1458,12 @@ pub fn drawBlockBreaking(self: *RenderGlobal, var1: *EntityPlayer, var2: MovingO
         GL11.glColor4f(var16, var16, var16, MathHelper.sin(self.millisFloat() / 200.0) * 0.2 + 0.5);
         const var8 = self.render_engine.getTexture("/terrain.png");
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, var8);
-        // Java then works out the block next to the hit side and does nothing with it.
     }
 
     GL11.glDisable(GL11.GL_BLEND);
     GL11.glDisable(GL11.GL_ALPHA_TEST);
 }
 
-// `(float)System.currentTimeMillis()`
 fn millisFloat(self: *RenderGlobal) f32 {
     if (EntityRenderer.clock) |c| return @floatFromInt(c.millis());
     const millis: i64 = @intCast(@divFloor(std.Io.Clock.now(.real, self.mc.io).nanoseconds, std.time.ns_per_ms));
@@ -1680,14 +1668,12 @@ pub fn spawnParticle(self: *RenderGlobal, var1: []const u8, var2: f64, var4: f64
         self.addParticle(p, .reddust);
     } else if (eql(u8, var1, "snowballpoof")) {
         var p = still;
-        // Item.snowball, shifted index 256 + 76.
         p.item = Item.itemsList[332];
         self.addParticle(p, .slime);
     } else if (eql(u8, var1, "snowshovel")) {
         self.addParticle(moving, .snow_shovel);
     } else if (eql(u8, var1, "slime")) {
         var p = still;
-        // Item.slimeBall, shifted index 256 + 85.
         p.item = Item.itemsList[341];
         self.addParticle(p, .slime);
     } else if (eql(u8, var1, "heart")) {
@@ -1704,7 +1690,6 @@ fn addParticle(self: *RenderGlobal, particle: Particle, class: Particle.Class) v
 /// java: RenderGlobal.obtainEntitySkin(LEntity;)V
 pub fn obtainEntitySkin(self: *RenderGlobal, var1: *Entity) void {
     oop.virtual(Entity, "updateCloak", var1, .{});
-    // ImageBufferDownload is na: the engine takes no buffer.
     if (var1.skin_url) |url| {
         _ = self.render_engine.obtainImageData(url, null);
     }

@@ -31,7 +31,6 @@ fn permutation(self: *const NoiseGeneratorPerlin, i: i32) i32 {
     return self.permutations[@intCast(i)];
 }
 
-// One axis: the lattice cell (kept to 0..255), the place inside it and the fade curve of that.
 const Axis = struct { cell: i32, at: f64, fade: f64 };
 
 fn axis(value: f64) Axis {

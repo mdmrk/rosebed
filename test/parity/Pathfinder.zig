@@ -10,7 +10,6 @@ const Path = mc.Path;
 const PathEntity = mc.PathEntity;
 const PathPoint = mc.PathPoint;
 
-// The world of the generator.
 const Blocks = struct {
     mode: i32 = 0,
     seed: i32 = 0,
@@ -52,7 +51,6 @@ fn entity(x: f64, y: f64, z: f64, width: f32, height: f32) mc.Entity {
     };
 }
 
-// The coordinates, the length, the end, then the positions of a walk along the path.
 fn expectPath(r: *const fixture.Record, path: ?*PathEntity, e: *const mc.Entity) !void {
     var expected: [4096]i32 = undefined;
     const coords = fixture.parseArray(i32, r.rets[0], &expected);
@@ -127,7 +125,6 @@ test "paths, the open heap and path points are those of b1.7.3" {
             var a: PathPoint = .init(x, y, z);
             const b: PathPoint = .init(r.arg(i32, 3), r.arg(i32, 4), r.arg(i32, 5));
             const c: PathPoint = .init(x, y, z);
-            // The last record is the pair whose hashes collide.
             const collision = x == 0 and r.arg(i32, 3) == 32768;
             try r.expect(i32, 0, if (collision) a.hashCode() else PathPoint.func_22329_a(x, y, z));
             try r.expect(i32, 1, a.hashCode());

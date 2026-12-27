@@ -9,13 +9,11 @@ const World = @import("World.zig");
 
 const McRegionChunkLoader = @This();
 
-// Java's System.out and printStackTrace.
 const stdout = std.log.scoped(.stdout);
 const stack_trace = std.log.scoped(.stack_trace);
 
 gpa: std.mem.Allocator,
 io: std.Io,
-// Borrowed.
 world_dir: []const u8,
 
 /// java: McRegionChunkLoader.<init>(Ljava/io/File;)V
@@ -67,7 +65,6 @@ pub fn saveChunk(self: *McRegionChunkLoader, world: *World, chunk: *Chunk) !void
     };
 }
 
-// The body of the `try` in saveChunk.
 fn writeChunk(self: *McRegionChunkLoader, world: *World, chunk: *Chunk) !void {
     const gpa = self.gpa;
     const out = (try RegionFileCache.getChunkOutputStream(gpa, self.io, self.world_dir, chunk.x_position, chunk.z_position)) orelse return error.NullPointerException;

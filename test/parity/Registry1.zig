@@ -43,7 +43,7 @@ test "map colors and every static material answer like b1.7.3" {
             try r.expect(bool, 7, m.getIsTranslucent());
             try r.expect(bool, 8, m.getIsHarvestable());
             try r.expect(i32, 9, m.getMaterialMobility());
-        } else if (!r.is("StepSound")) try cov.skip(gpa, &rec); // the next test's
+        } else if (!r.is("StepSound")) try cov.skip(gpa, &rec);
     }
     try cov.finish();
 }
@@ -75,7 +75,7 @@ test "step sounds build their directories like b1.7.3" {
             try r.expect(f32, 1, s.getPitch());
             try r.expect([]const u8, 2, oop.virtual(mc.StepSound, "stepSoundDir", s, .{&buf}));
             try r.expect([]const u8, 3, s.placeSoundDir(&buf2));
-        } else if (!r.is("MapColor") and !r.is("Material")) try cov.skip(gpa, &rec); // the last test's
+        } else if (!r.is("MapColor") and !r.is("Material")) try cov.skip(gpa, &rec);
     }
     try cov.finish();
 }

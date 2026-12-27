@@ -57,7 +57,6 @@ const RenderHelper = @import("RenderHelper.zig");
 
 const RenderItem = @import("RenderItem.zig");
 
-// The JVM heap figures of the debug screen; there is no JVM, so the platform fills them in.
 pub const Runtime = struct {
     max_memory: i64 = 1,
     total_memory: i64 = 0,
@@ -65,7 +64,6 @@ pub const Runtime = struct {
 };
 
 pub var runtime: Runtime = .{};
-// Lets a test stand in for the overlay, as a Java subclass would.
 pub var render_override: ?*const fn (f32, bool, i32, i32) void = null;
 
 /// java: GuiIngame.<clinit>()V
@@ -95,7 +93,6 @@ pub fn deinit(self: *GuiIngame) void {
     self.record_playing = &.{};
 }
 
-// java.awt.Color.HSBtoRGB
 pub fn hsbToRgb(hue: f32, saturation: f32, brightness: f32) i32 {
     var r: i32 = 0;
     var g: i32 = 0;
@@ -371,7 +368,6 @@ pub fn renderGameOverlay(self: *GuiIngame, partial: f32, screen_open: bool, mous
     GL11.glDisable(GL11.GL_BLEND);
 }
 
-// The showDebugInfo block of renderGameOverlay.
 fn renderDebugInfo(self: *GuiIngame, width: i32) !void {
     const mc = self.mc;
     const gpa = mc.gpa;
@@ -529,8 +525,6 @@ pub fn clearChatMessages(self: *GuiIngame) void {
     self.chat_message_list.clearRetainingCapacity();
 }
 
-// The end of the character starting at i. A surrogate pair is never split by Java either: its
-// halves have no width.
 fn charEnd(text: []const u8, i: usize) usize {
     var end = i + 1;
     while (end < text.len and (text[end] & 0xc0) == 0x80) end += 1;

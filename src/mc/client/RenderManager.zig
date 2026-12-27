@@ -57,7 +57,6 @@ const RenderWolf = @import("RenderWolf.zig");
 
 const RenderManager = @This();
 
-// Lets the RenderGlobal test record its calls instead of drawing.
 pub const ManagerCall = union(enum) {
     func_852_a: ?*World,
     cache_active_render_info: struct { world: ?*World, engine: *RenderEngine, font: *FontRenderer, viewer: *EntityLiving, settings: *const GameSettings, partial: f32 },
@@ -71,7 +70,6 @@ pub var render_pos_x: f64 = 0;
 pub var render_pos_y: f64 = 0;
 pub var render_pos_z: f64 = 0;
 
-// Owns the renderers and their models.
 arena: ?std.heap.ArenaAllocator = null,
 entity_render_map: std.EnumArray(Entity.Kind, ?*Render) = .initFill(null),
 font_renderer: ?*FontRenderer = null,
@@ -156,7 +154,6 @@ pub fn deinit(self: *RenderManager) void {
     self.* = .{};
 }
 
-// The nearest superclass that has a kind; the ones without have no renderer of their own.
 fn superKind(comptime T: type) Entity.Kind {
     @setEvalBranchQuota(10_000);
     const B = T.Base;

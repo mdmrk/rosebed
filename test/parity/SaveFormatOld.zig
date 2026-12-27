@@ -201,9 +201,7 @@ test "world folders are listed, renamed, deleted and converted as b1.7.3 does" {
                 else => return e,
             };
             try std.testing.expectEqualStrings(r.ret([]const u8, 0), result);
-        } else if (r.is("want")) {
-            // The coordinates the chunk records ask about.
-        } else if (r.is("chunk")) {
+        } else if (r.is("want")) {} else if (r.is("chunk")) {
             const dir = try std.fs.path.join(gpa, &.{ format.field_22180_a, r.arg([]const u8, 0) });
             defer gpa.free(dir);
             const input = try mc.RegionFileCache.getChunkInputStream(gpa, io, dir, r.arg(i32, 1), r.arg(i32, 2));

@@ -8,7 +8,6 @@ const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 
 const WorldInfo = @This();
 
-// Stands in for the garbage collector: the info owns its name and its player tag.
 gpa: std.mem.Allocator,
 random_seed: i64 = 0,
 spawn_x: i32 = 0,
@@ -70,7 +69,6 @@ pub fn deinit(self: *WorldInfo) void {
     if (self.player_tag) |tag| tag.destroy();
 }
 
-// Java shares the player tag between the info and the compounds it writes; here each owns a copy.
 fn duplicate(gpa: std.mem.Allocator, tag: *NBTTagCompound) !*NBTTagCompound {
     var bytes: std.Io.Writer.Allocating = .init(gpa);
     defer bytes.deinit();
@@ -108,7 +106,6 @@ pub fn getNBTTagCompoundWithPlayer(self: *WorldInfo, gpa: std.mem.Allocator, io:
     return tag;
 }
 
-// Takes over `player`.
 /// java: WorldInfo.updateTagCompound(LNBTTagCompound;LNBTTagCompound;)V
 fn updateTagCompound(self: *WorldInfo, io: std.Io, tag: *NBTTagCompound, player: ?*NBTTagCompound) !void {
     errdefer if (player) |p| p.destroy();
@@ -193,7 +190,6 @@ pub fn setSizeOnDisk(self: *WorldInfo, size: i64) void {
     self.size_on_disk = size;
 }
 
-// Takes over `tag`.
 /// java: WorldInfo.setPlayerNBTTagCompound(LNBTTagCompound;)V
 pub fn setPlayerNBTTagCompound(self: *WorldInfo, tag: ?*NBTTagCompound) void {
     if (self.player_tag) |old| {

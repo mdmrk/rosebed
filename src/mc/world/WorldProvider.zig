@@ -35,7 +35,6 @@ pub const Kind = enum {
     }
 };
 
-// What `getChunkProvider` made, which the garbage collector would take.
 pub const Generator = union(enum) {
     surface: *ChunkProviderGenerate,
     hell: *ChunkProviderHell,
@@ -45,15 +44,14 @@ pub const Generator = union(enum) {
 kind: Kind = .surface,
 gpa: std.mem.Allocator = std.heap.smp_allocator,
 world_obj: ?*World = null,
-world_chunk_mgr: ?*WorldChunkManager = null, // java: worldChunkMgr
+world_chunk_mgr: ?*WorldChunkManager = null,
 is_nether: bool = false,
 is_hell_world: bool = false,
 has_no_sky: bool = false,
-light_brightness_table: [16]f32 = @splat(0), // java: lightBrightnessTable
+light_brightness_table: [16]f32 = @splat(0),
 world_type: i32 = 0,
 colors_sunrise_sunset: [4]f32 = @splat(0),
 generators: std.ArrayList(Generator) = .empty,
-// What a test's subclass overrides `calculateCelestialAngle` with.
 celestial_angle: ?*const fn (i64, f32) f32 = null,
 
 /// java: WorldProvider.<init>()V
@@ -61,7 +59,6 @@ pub fn init(gpa: std.mem.Allocator, kind: Kind) WorldProvider {
     return .{ .gpa = gpa, .kind = kind };
 }
 
-// Frees what the provider made, not the provider.
 pub fn deinit(self: *WorldProvider) void {
     for (self.generators.items) |generator| switch (generator) {
         .surface => |g| {
@@ -97,7 +94,6 @@ pub fn freeChunkManager(self: *WorldProvider) void {
     self.world_chunk_mgr = null;
 }
 
-// The field `worldChunkMgr`.
 pub fn worldChunkMgr(self: *WorldProvider) *WorldChunkManager {
     return self.world_chunk_mgr.?;
 }
@@ -201,7 +197,6 @@ pub fn func_4096_a(_: *WorldProvider, angle: f32, _: f32) Vec3D {
     return .createVector(r, g, b);
 }
 
-// The server calls it func_28108_d.
 /// java: WorldProvider.canRespawnHere()Z
 /// java: WorldProvider.func_28108_d()Z
 pub fn canRespawnHere(_: *WorldProvider) bool {

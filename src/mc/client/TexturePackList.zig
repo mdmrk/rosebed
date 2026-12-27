@@ -12,7 +12,6 @@ const TexturePackList = @This();
 const oop = java.oop;
 const Map = java.HashMap([]const u8, *TexturePackBase, java.StringContext);
 
-// Java: name.toLowerCase().endsWith(".zip"); only the tail matters, ASCII lowering.
 fn endsWithZip(name: []const u8) bool {
     const suffix = ".zip";
     if (name.len < suffix.len) return false;
@@ -129,7 +128,6 @@ pub fn updateAvaliableTexturePacks(self: *TexturePackList) !void {
                 if (!endsWithZip(name)) continue;
                 const path = try std.fs.path.join(self.gpa, &.{ self.texture_pack_dir, name });
                 defer self.gpa.free(path);
-                // File.isFile looks through links.
                 const stat = std.Io.Dir.cwd().statFile(self.io, path, .{}) catch continue;
                 if (stat.kind != .file) continue;
                 try self.addPack(path, name, @intCast(stat.size), @intCast(@divTrunc(stat.mtime.nanoseconds, std.time.ns_per_ms)), &found);

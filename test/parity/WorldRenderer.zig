@@ -18,7 +18,6 @@ const gpa = std.testing.allocator;
 const palettes = [_][]const i8{ &.{0}, &.{ 1, 3, 20, 44, 53, 50, 8, 79, 4 }, &.{ 1, 3, 20, 44 }, &.{ 8, 79 }, &.{63} };
 const containers = [_]i8{ 52, 54, 63 };
 
-// The GL calls as Java's Gl writes them.
 var log: std.ArrayList(u8) = .empty;
 var vertices: []const u8 = &.{};
 var has_texture = false;
@@ -262,7 +261,6 @@ test "a world renderer compiles its chunk section as b1.7.3 does" {
             w.updateInFrustrum(mc.ICamera.from(Camera, &camera));
             try r.expect(i32, 0, w.getGLCallListForPass(r.arg(i32, 0)));
         } else if (r.is("callOcclusionQueryList")) {
-            // The update Java ran just before, on a renderer that is no longer dirty.
             log.clearRetainingCapacity();
             try w.updateRenderer(gpa);
             w.callOcclusionQueryList();

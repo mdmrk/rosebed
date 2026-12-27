@@ -24,7 +24,7 @@ fn noteTile(world: *World, x: i32, y: i32, z: i32) *TileEntityNote {
 pub fn init(self: *BlockNote, kind: Block.Kind, id: i32) void {
     self.base.init(kind, id, Material.wood);
     self.base.base.block_index_in_texture = 74;
-    Block.isBlockContainer[@intCast(id)] = true; // set by BlockContainer.<init>
+    Block.isBlockContainer[@intCast(id)] = true;
 }
 
 /// java: BlockNote.getBlockTextureFromSide(I)I

@@ -36,7 +36,6 @@ pub fn init(gpa: std.mem.Allocator, mc: *Minecraft) std.mem.Allocator.Error!Text
     return self;
 }
 
-// The body of the constructor's `try`.
 fn load(self: *TextureWatchFX, gpa: std.mem.Allocator) error{ IOException, OutOfMemory }!void {
     const var3 = int.irem(self.base.icon_index, 16) *% 16;
     const var4 = int.idiv(self.base.icon_index, 16) *% 16;

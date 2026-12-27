@@ -44,7 +44,6 @@ pub fn init(mc: *Minecraft, net_client_handler: *NetClientHandler) PlayerControl
     return .{ .base = base, .net_client_handler = net_client_handler };
 }
 
-// Java's addToSendQueue of a `new` packet.
 fn send(self: *PlayerControllerMP, made: anytype) void {
     const packet = made catch @panic("OOM");
     self.net_client_handler.addToSendQueue(&packet.base);

@@ -79,7 +79,6 @@ pub fn damageDropped(_: *BlockStep, meta: i32) i32 {
     return meta;
 }
 
-// Server name: isACube.
 /// java: BlockStep.renderAsNormalBlock()Z
 pub fn renderAsNormalBlock(self: *BlockStep) bool {
     return self.block_type;

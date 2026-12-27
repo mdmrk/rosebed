@@ -24,7 +24,6 @@ const addresses = [_]std.Io.net.IpAddress{
     .{ .ip6 = .{ .bytes = .{ 0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 1, 0x0a, 0xbc, 0xff, 0xff, 0, 0 }, .port = 5555 } },
 };
 
-// A handler over a connection with no socket, whose queue is what was sent.
 const Connection = struct {
     server: mc.MinecraftServer,
     reader: std.Io.Reader = .fixed(""),
@@ -67,7 +66,6 @@ fn text(tok: []const u8, buf: []u8) []const u8 {
     return @ptrCast(fixture.parseArray(i8, tok, @ptrCast(buf)));
 }
 
-// What the server hands the login handler, so that the compiler sees it all.
 test "the parts of a login that need a running server compile" {
     _ = &Handler.init;
     _ = &Handler.doLogin;
@@ -143,7 +141,6 @@ test "NetLoginHandler greets, refuses and times out as b1.7.3 does" {
                 const queued = c.handler.net_manager.data_packets.items.len;
                 try c.handler.tryLogin();
                 if (c.handler.net_manager.time_since_last_read != reads) note("process", .{});
-                // Only the first kick of a tick is new.
                 if (c.handler.net_manager.data_packets.items.len != queued and !terminating) try c.sent();
             }
             try c.check(r);

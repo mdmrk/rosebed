@@ -18,7 +18,6 @@ test "maps are coloured and drawn as in b1.7.3" {
     var font: mc.FontRenderer = try .init(gpa, &settings, "/font/default.png", &engine);
     defer font.deinit();
     var renderer: mc.MapItemRenderer = .init(&font, &settings, &engine);
-    // The names the fixture's engine gives out.
     font.font_texture_name = 7;
     renderer.field_28158_b = 7;
 

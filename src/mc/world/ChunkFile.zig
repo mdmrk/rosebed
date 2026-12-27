@@ -4,7 +4,6 @@ const ChunkFilePattern = @import("ChunkFilePattern.zig");
 
 const ChunkFile = @This();
 
-// Borrowed.
 path: []const u8,
 x: i32,
 z: i32,

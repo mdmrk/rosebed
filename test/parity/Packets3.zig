@@ -121,14 +121,12 @@ fn expectState(r: *const fixture.Record, at: usize, p: *Packet) !void {
         written = w.buffered();
     } else |e| try std.testing.expectEqual(error.NullPointer, e);
     try r.expectHashBytes(at + 1, written);
-    // -1 is Java's NullPointerException.
     if (r.ret(i32, at + 2) != -1) try r.expect(i32, at + 2, p.getPacketSize());
     var handler: Handler = .{};
     p.processPacket(.{ .ptr = &handler, .vtable = &Handler.vtable });
     try std.testing.expectEqualStrings(r.ret([]const u8, at + 3), handler.called);
 }
 
-/// The WTF-8 form of the UTF-16 units in argument `i`.
 fn string(gpa: std.mem.Allocator, r: *const fixture.Record, i: usize) ![]u8 {
     var units: [128]i32 = undefined;
     const all = fixture.parseArray(i32, r.args[i], &units);

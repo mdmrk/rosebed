@@ -46,7 +46,6 @@ pub fn init(player: *EntityPlayer) GuiInventory {
     return .{ .base = base };
 }
 
-// The container is the player's.
 pub fn deinit(self: *GuiInventory, gpa: std.mem.Allocator) void {
     self.base.deinit(gpa);
 }

@@ -18,7 +18,6 @@ const WorldProviderHell = @import("WorldProviderHell.zig");
 
 const SaveHandler = @This();
 
-// Where Java prints the stack trace of an exception and goes on.
 const stack_trace = std.log.scoped(.stack_trace);
 
 pub const Kind = enum {
@@ -35,7 +34,6 @@ pub const Kind = enum {
     }
 };
 
-// Java leaves the loaders it hands out to the garbage collector; here the handler owns them.
 const Loader = struct {
     ptr: union(enum) { chunk: *ChunkLoader, region: *McRegionChunkLoader },
     dir: ?[]u8,
@@ -90,13 +88,11 @@ fn exists(self: *const SaveHandler, path: []const u8) bool {
     return true;
 }
 
-// File.delete: a file or an empty directory.
 pub fn delete(io: std.Io, path: []const u8) void {
     const cwd = std.Io.Dir.cwd();
     cwd.deleteFile(io, path) catch cwd.deleteDir(io, path) catch {};
 }
 
-// File.renameTo
 pub fn renameTo(io: std.Io, from: []const u8, to: []const u8) void {
     const cwd = std.Io.Dir.cwd();
     cwd.rename(from, cwd, to, io) catch {};
@@ -111,7 +107,6 @@ fn setSessionLock(self: *SaveHandler) !void {
     std.mem.writeInt(i64, &bytes, self.now, .big);
     std.Io.Dir.cwd().writeFile(self.io, .{ .sub_path = path, .data = &bytes }) catch |e| {
         stack_trace.warn("{s}", .{@errorName(e)});
-        // A plain RuntimeException: the game breaks, it does not warn of a conflict.
         return error.SessionLockNotWritten;
     };
 }
@@ -121,7 +116,6 @@ pub fn getSaveDirectory(self: *SaveHandler) []const u8 {
     return self.save_directory;
 }
 
-// Both errors are Java's MinecraftException, with its two messages.
 /// java: SaveHandler.func_22150_b()V
 pub fn checkSessionLock(self: *SaveHandler) anyerror!void {
     const path = try std.fs.path.join(self.gpa, &.{ self.save_directory, "session.lock" });
@@ -189,7 +183,6 @@ pub fn readWorldInfo(gpa: std.mem.Allocator, io: std.Io, path: []const u8) !Worl
     return .init(gpa, tag);
 }
 
-// The casts of WorldInfo's constructor, which make Java fall back to the old file.
 fn checkInfoTypes(tag: *NBTTagCompound) !void {
     const keys = [_]struct { []const u8, NBTBase.Kind }{
         .{ "RandomSeed", .long }, .{ "SpawnX", .int },       .{ "SpawnY", .int },
@@ -214,7 +207,6 @@ pub fn saveWorldInfo(self: *SaveHandler, info: *WorldInfo) anyerror!void {
     try self.writeLevel(data);
 }
 
-// The second half of both saves. Takes over `data`.
 fn writeLevel(self: *SaveHandler, data: *NBTTagCompound) !void {
     const root = blk: {
         errdefer data.destroy();
@@ -249,7 +241,6 @@ fn writeLevel(self: *SaveHandler, data: *NBTTagCompound) !void {
     if (self.exists(new_path)) delete(self.io, new_path);
 }
 
-// A compound that cannot be written still leaves what was written before the failure.
 pub fn writeCompressed(self: *SaveHandler, path: []const u8, tag: *NBTTagCompound) !void {
     return writeCompressedFile(self.gpa, self.io, path, tag);
 }
@@ -265,7 +256,6 @@ pub fn writeCompressedFile(gpa: std.mem.Allocator, io: std.Io, path: []const u8,
     };
 }
 
-// The caller frees the path.
 /// java: SaveHandler.func_28113_a(Ljava/lang/String;)Ljava/io/File;
 pub fn getMapFileFromName(self: *SaveHandler, gpa: std.mem.Allocator, name: []const u8) anyerror![]u8 {
     const file = try std.mem.concat(gpa, u8, &.{ name, ".dat" });
@@ -273,7 +263,6 @@ pub fn getMapFileFromName(self: *SaveHandler, gpa: std.mem.Allocator, name: []co
     return std.fs.path.join(gpa, &.{ self.data_directory, file });
 }
 
-// The server's half of ISaveHandler, which the client's classes lack.
 pub fn getPlayerFileData(_: *SaveHandler) ?IPlayerFileData {
     return null;
 }

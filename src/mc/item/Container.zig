@@ -35,16 +35,13 @@ pub const Kind = enum {
 };
 
 kind: Kind = .plain,
-// Stands in for the garbage collector: slots and stacks made here come from it.
 gpa: std.mem.Allocator,
-// The copies are owned by the list.
 field_20123_d: std.ArrayList(?*ItemStack) = .empty,
 slots: std.ArrayList(*Slot) = .empty,
 window_id: i32 = 0,
 field_20917_a: i16 = 0,
 field_20121_g: std.ArrayList(ICrafting) = .empty,
 field_20918_b: std.ArrayList(*EntityPlayer) = .empty,
-// Stands for the anonymous subclasses of the parity tests.
 matrix_changed_hook: ?*const fn (*Container, IInventory) void = null,
 
 /// java: Container.<init>()V
@@ -73,7 +70,6 @@ pub fn newStack(self: *Container, value: ItemStack) *ItemStack {
     return stack;
 }
 
-// Stands for the `new Slot...` argument of addSlot.
 pub fn addNewSlot(self: *Container, value: anytype) void {
     const slot = self.gpa.create(@TypeOf(value)) catch @panic("OOM");
     slot.* = value;
@@ -140,7 +136,6 @@ pub fn getSlot(self: *Container, index: i32) *Slot {
     return self.slots.items[@intCast(index)];
 }
 
-// The shift click in the subclasses: they return a copy, which the callers only read.
 /// java: Container.getStackInSlot(I)LItemStack;
 pub fn getStackInSlot(self: *Container, index: i32) ?ItemStack {
     const slot = self.slots.items[@intCast(index)];
@@ -296,7 +291,7 @@ pub fn func_20110_b(_: *Container, _: i16) void {}
 
 /// java: Container.isUsableByPlayer(LEntityPlayer;)Z
 pub fn isUsableByPlayer(_: *Container, _: *EntityPlayer) bool {
-    unreachable; // abstract
+    unreachable;
 }
 
 /// java: Container.func_28125_a(LItemStack;IIZ)V
@@ -371,7 +366,6 @@ pub fn setCanCraft(self: *Container, player: *EntityPlayer, can: bool) void {
     }
 }
 
-// Entity.equals compares the entity ids.
 fn indexOfCraftBan(self: *Container, player: *EntityPlayer) ?usize {
     const id = oop.cast(Entity, player).entity_id;
     for (self.field_20918_b.items, 0..) |other, i| {

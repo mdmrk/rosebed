@@ -1,5 +1,3 @@
-//! LWJGL's Display, Keyboard and Mouse on SDL3, as Minecraft.lwjgl asks for them.
-
 const std = @import("std");
 
 const gl = @import("gl");
@@ -106,7 +104,6 @@ fn displayCreate() anyerror!void {
     if (!c.SDL_Init(c.SDL_INIT_VIDEO)) return sdlError("SDL_Init");
     const version = c.SDL_GetVersion();
     std.log.info("SDL {d}.{d}.{d}", .{ @divTrunc(version, 1000000), @mod(@divTrunc(version, 1000), 1000), @mod(version, 1000) });
-    // Fixed-function drawing: a compatibility context, or whatever 2.1 gives.
     _ = c.SDL_GL_SetAttribute(c.SDL_GL_CONTEXT_MAJOR_VERSION, 2);
     _ = c.SDL_GL_SetAttribute(c.SDL_GL_CONTEXT_MINOR_VERSION, 1);
     _ = c.SDL_GL_SetAttribute(c.SDL_GL_CONTEXT_PROFILE_MASK, 0);
@@ -144,7 +141,6 @@ fn displayDestroy() void {
     c.SDL_Quit();
 }
 
-// The canvas is measured in pixels, and so is the mouse.
 fn resized() void {
     var w: c_int = 0;
     var h: c_int = 0;
@@ -161,7 +157,6 @@ fn height() f32 {
     return @floatFromInt(minecraft.mc_canvas.?.height);
 }
 
-// The memory lines of the debug screen: the launcher gave the JVM 1024 MB.
 fn memory() void {
     mc.GuiIngame.runtime.max_memory = 1024 << 20;
     if (@import("builtin").os.tag != .linux) return;
@@ -188,7 +183,6 @@ fn pump() void {
     while (c.SDL_PollEvent(&event)) switch (event.type) {
         c.SDL_EVENT_QUIT, c.SDL_EVENT_WINDOW_CLOSE_REQUESTED => {
             close_requested = true;
-            // The window listener of the Java's frame.
             minecraft.shutdown();
         },
         c.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED => resized(),
@@ -352,7 +346,6 @@ fn setFullscreen(on: bool) anyerror!void {
     fullscreen = on;
     _ = c.SDL_SyncWindow(window);
     resized();
-    // Java shows the canvas at the size of the mode it set.
     if (on) {
         minecraft.display_width = minecraft.mc_canvas.?.width;
         minecraft.display_height = minecraft.mc_canvas.?.height;
@@ -370,7 +363,6 @@ fn setTitle(title: []const u8) void {
     if (window) |w| _ = c.SDL_SetWindowTitle(w, std.fmt.bufPrintSentinel(&buffer, "{s}", .{title}, 0) catch return);
 }
 
-// org.lwjgl.input.Keyboard's codes, which are those of the PC's set 1.
 fn lwjglKey(scancode: c.SDL_Scancode) i32 {
     return switch (scancode) {
         c.SDL_SCANCODE_ESCAPE => 1,

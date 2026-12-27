@@ -15,7 +15,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, sav
     const self = try gpa.create(WorldServerMulti);
     errdefer gpa.destroy(self);
     try self.base.construct(.server_multi, gpa, io, mc_server, save_handler, name, dimension, seed);
-    // The garbage collector would take the storage that the constructor made.
     if (self.base.base.map_storage) |storage| {
         storage.deinit();
         gpa.destroy(storage);
@@ -26,7 +25,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, sav
 
 pub fn destroy(self: *WorldServerMulti) void {
     const gpa = self.base.base.gpa;
-    // The first world owns the storage.
     self.base.base.map_storage = null;
     self.base.deinitContents();
     gpa.destroy(self);

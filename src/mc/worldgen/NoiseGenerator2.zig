@@ -51,7 +51,6 @@ fn grad(table: [3]i32, x: f64, z: f64) f64 {
     return @as(f64, @floatFromInt(table[0])) * x + @as(f64, @floatFromInt(table[1])) * z;
 }
 
-// One lattice corner: its gradient index, the place inside it and the falloff of that.
 const Corner = struct { gi: usize, at: f64, other: f64 };
 
 fn corner(gi: usize, at: f64, other: f64) Corner {
@@ -104,7 +103,6 @@ pub fn populateNoiseArray(self: *const NoiseGenerator2, out: []f64, x: f64, z: f
     }
 }
 
-// var56/var58/var60 of Java: 0.5 - x*x - z*z, squared twice when it stays positive.
 fn falloff(c: Corner) f64 {
     var t = 0.5 - c.at * c.at - c.other * c.other;
     if (t < 0.0) return 0.0;

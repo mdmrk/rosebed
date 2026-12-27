@@ -70,7 +70,6 @@ field_27122_w: i32 = 0,
 field_27120_x: *StatFileWriter,
 done_button: GuiSmallButton = undefined,
 
-// Run by every init: the achievement bounds it reads never change.
 /// java: GuiAchievements.<clinit>()V
 fn clinit() void {
     AchievementList.func_27374_a();
@@ -131,7 +130,6 @@ pub fn keyTyped(self: *GuiAchievements, character: u16, key: i32) anyerror!void 
     }
 }
 
-// The dragging that opens drawScreen, apart from the drawing so that it can be tested.
 pub fn dragMap(self: *GuiAchievements, var1: i32, var2: i32) void {
     if (Minecraft.lwjgl.isButtonDown(0)) {
         const var4 = int.idiv(self.base.width -% self.field_27121_a, 2);

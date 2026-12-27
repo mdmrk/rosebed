@@ -178,7 +178,6 @@ const Fake = struct {
 
 var fake: Fake = undefined;
 
-// What the overrides of the Java probe creature answer.
 var config: struct { find: i32 = -1, ceased: bool = false, sets: bool = false, accept: bool = false } = .{};
 
 const hooks: Creature.TestHooks = .{
@@ -409,7 +408,6 @@ test "creatures, flying mobs, slimes, primed TNT and lightning behave as in b1.7
             switch (scene.kind) {
                 0 => {
                     scene.creature.init(.creature, &fake.world);
-                    // Some creatures keep the methods of the class itself.
                     scene.creature.test_hooks = if (r.arg(bool, 16)) null else &hooks;
                 },
                 1 => scene.flying.init(.flying, &fake.world),
@@ -529,7 +527,6 @@ test "creatures, flying mobs, slimes, primed TNT and lightning behave as in b1.7
             p.pos_y = r.arg(f64, 1);
             p.pos_z = r.arg(f64, 2);
             config.accept = r.arg(bool, 3);
-            // The Java probe overrides `attackEntityFrom` and `getEyeHeight`; a plain entity has both.
             p.kind = .plain;
             p.attack_hook = playerAttacked;
             oop.virtual(Entity, "onCollideWithPlayer", e, .{&scene.player});

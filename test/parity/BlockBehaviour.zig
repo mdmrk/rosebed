@@ -15,7 +15,6 @@ const log_limit = 600;
 const plain = [_]i32{ 4, 5, 7, 22, 45, 48 };
 const support = [_]i32{ 1, 2, 3, 8, 9, 10, 11, 12, 51, 55, 60, 75, 76, 18, 79, 17 };
 
-// Java's FakeWorld: the same world from the same seed, and the same log of the calls it gets.
 const FakeWorld = struct {
     world: World,
     ox: i32,
@@ -180,12 +179,9 @@ fn className(comptime T: type) []const u8 {
     return name[(std.mem.lastIndexOfScalar(u8, name, '.') orelse unreachable) + 1 ..];
 }
 
-// Logs the calls Java's FakeWorld logs and forwards the ones FakeWorld implements.
-// Fake is the world: its `from`, `record` and the methods it has.
 pub fn Thunk(comptime Fake: type, comptime name: []const u8, comptime Fn: type) type {
     const info = @typeInfo(Fn).@"fn";
     const R = info.return_type.?;
-    // playSoundAtEntity only reaches the world accesses, and Java's FakeWorld has none.
     const logged = (std.mem.startsWith(u8, name, "set") or R == void) and !std.mem.eql(u8, name, "playSoundAtEntity");
     const S = struct {
         fn run(p: *anyopaque, args: anytype) R {
@@ -454,7 +450,6 @@ test "every ported block behaves like the real game's" {
             const seed = r.arg(i64, 1);
             w.init(gpa, @intCast(id), seed);
             defer w.log.deinit(gpa);
-            // A world with a block that is not ported yet: the record waits for it.
             for (w.palette) |p| if (!ported(p)) continue :records;
             var a: Args = .init(w, seed);
             const before = .{ b.min_x, b.min_y, b.min_z, b.max_x, b.max_y, b.max_z };

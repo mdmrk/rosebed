@@ -30,15 +30,12 @@ pub fn seedFromClock(io: std.Io) void {
     Math.random_source = initUnseeded();
 }
 
-// A `new Random()` whose sequence the recorded tests expect to start at seed 0. In a running
-// program it is as any other.
 pub fn initUnseededOrZero() Random {
     return if (clock_seeded) initUnseeded() else .init(0);
 }
 
 var clock_seeded = false;
 
-// Public so that a parity test can choose the seed of the next `new Random()`.
 pub var unseeded_count: std.atomic.Value(u64) = .init(1);
 
 pub fn setSeed(self: *Random, seed: i64) void {

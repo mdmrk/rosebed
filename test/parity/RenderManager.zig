@@ -150,7 +150,6 @@ fn checkChunksExist(_: *anyopaque, a: i32, b: i32, c: i32, d: i32, e: i32, g: i3
     return (mix(a, b, c) & 3) != 0;
 }
 
-// The order the fixtures number the entity classes in.
 const classes = [_]Entity.Kind{ .plain, .item, .falling_sand, .tnt_primed, .player, .player_sp, .player_client_mp, .other_player_mp, .boat, .fish, .living, .fireball, .arrow, .snowball, .egg, .minecart, .painting, .creature, .flying, .slime, .lightning_bolt, .mob, .giant_zombie, .ghast, .chicken, .cow, .sheep, .wolf, .creeper, .skeleton, .spider, .squid, .pig, .pig_zombie, .zombie };
 
 const drawn = [_]Entity.Kind{ .plain, .arrow, .boat, .falling_sand, .lightning_bolt, .fireball, .fish, .minecart, .tnt_primed };

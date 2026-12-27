@@ -82,7 +82,6 @@ test "the world list screen is that of b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // This draws (no GL yet), but must compile.
     _ = &SelectWorld.drawScreen;
 
     const old_offset = mc.Minecraft.utc_offset_seconds;

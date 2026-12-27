@@ -31,8 +31,6 @@ pub const IntegerContext = struct {
     }
 };
 
-// java.util.HashMap of JDK 8: same iteration order, including treeified bins. `Context` has
-// `hashCode(K) i32`, `equals(K, K) bool` and, when the Java key is Comparable, `compareTo`.
 // Keys are not copied. In a treeified bin, distinct keys with the same hash that are not
 // Comparable are ordered by identity hash in Java (arbitrary); here the newer goes left.
 pub fn HashMap(comptime K: type, comptime V: type, comptime Context: type) type {
@@ -77,7 +75,6 @@ pub fn HashMap(comptime K: type, comptime V: type, comptime Context: type) type 
             self.* = undefined;
         }
 
-        // Keeps the table, as Java does.
         pub fn clear(self: *Self, gpa: Allocator) void {
             for (self.table) |*bin| {
                 var it = bin.*;
@@ -145,7 +142,6 @@ pub fn HashMap(comptime K: type, comptime V: type, comptime Context: type) type 
             return self.getNode(spread(key), key) != null;
         }
 
-        // Returns the previous value. The key already in the map stays.
         pub fn put(self: *Self, gpa: Allocator, key: K, value: V) Allocator.Error!?V {
             const hash = spread(key);
             if (self.getNode(hash, key)) |n| {
@@ -153,7 +149,6 @@ pub fn HashMap(comptime K: type, comptime V: type, comptime Context: type) type 
                 return n.value;
             }
             if (self.table.len == 0) try self.resize(gpa);
-            // Grow first, so that a failed allocation leaves the map as it was.
             const node = try gpa.create(Node);
             errdefer gpa.destroy(node);
             node.* = .{ .hash = hash, .key = key, .value = value };
@@ -370,7 +365,6 @@ pub fn HashMap(comptime K: type, comptime V: type, comptime Context: type) type 
             if (movable) self.moveRootToFront(r);
         }
 
-        // rotateLeft for dir 0, rotateRight for dir 1.
         fn rotate(root: *Node, p: *Node, dir: u1) *Node {
             var new_root = root;
             const r = p.child[1 - dir] orelse return root;
@@ -484,7 +478,6 @@ pub fn HashMap(comptime K: type, comptime V: type, comptime Context: type) type 
                 return n;
             }
 
-            // Iterator.remove(): drops the entry `next` returned last.
             pub fn remove(it: *Iterator, gpa: Allocator) void {
                 const n = it.current.?;
                 it.current = null;
@@ -493,7 +486,6 @@ pub fn HashMap(comptime K: type, comptime V: type, comptime Context: type) type 
             }
         };
 
-        // No other change to the map is allowed while iterating (Java throws).
         pub fn iterator(self: *Self) Iterator {
             var it: Iterator = .{ .map = self };
             it.advance();

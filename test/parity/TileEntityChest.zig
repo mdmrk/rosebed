@@ -29,7 +29,6 @@ fn expectDump(r: *const fixture.Record, i: usize, te: anytype) !void {
     try expectInts(r, i, out[0 .. te.length * 3]);
 }
 
-// The records the three inventories share. Returns false for any other record.
 pub fn inventory(comptime T: type, arena: std.mem.Allocator, te: **T, r: *const fixture.Record) !bool {
     const furnace = @hasField(T, "furnace_burn_time");
     if (r.is("new")) {

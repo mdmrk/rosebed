@@ -9,7 +9,6 @@ const pi_f: f32 = @floatCast(std.math.pi);
 pub const Base = ModelBase;
 
 base: ModelBase,
-// Java's array has a seventh slot that stays null and is never read.
 side_models: [6]ModelRenderer,
 
 /// java: ModelMinecart.<init>()V

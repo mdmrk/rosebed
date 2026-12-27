@@ -9,13 +9,10 @@ const StatsSyncher = @This();
 
 const Map = StatFileWriter.Map;
 
-/// Java's Errors, which its `catch (Exception)` lets through.
 pub const Error = error{ StackOverflow, OutOfMemory };
 
-// What Java prints with printStackTrace, which is not among the lines of the game.
 const log = std.log.scoped(.stack_trace);
 
-/// What the two threads do: ThreadStatSyncherReceive, and ThreadStatSyncherSend with its own map.
 pub const Work = union(enum) {
     receive,
     send: Map,
@@ -28,7 +25,6 @@ pub const Work = union(enum) {
     }
 };
 
-// Starts one of them. A test starts no thread.
 pub var launch: *const fn (*StatsSyncher, Work) anyerror!void = startThread;
 
 fn startThread(self: *StatsSyncher, work: Work) anyerror!void {
@@ -111,7 +107,6 @@ pub fn deinit(self: *StatsSyncher) void {
     self.gpa.destroy(self);
 }
 
-/// Waits for the running thread, if any.
 pub fn join(self: *StatsSyncher) void {
     if (self.thread) |t| t.join();
     self.thread = null;
@@ -159,7 +154,6 @@ fn func_27408_a(self: *StatsSyncher, path: []const u8) Error!?Map {
 fn read(self: *StatsSyncher, path: []const u8) !?Map {
     const data = try std.Io.Dir.cwd().readFileAlloc(self.io, path, self.gpa, .unlimited);
     defer self.gpa.free(data);
-    // readLine strips the terminators.
     var len: usize = 0;
     for (data) |c| {
         if (c == '\n' or c == '\r') continue;
@@ -188,7 +182,6 @@ pub fn func_27418_a(self: *StatsSyncher) !void {
     try launch(self, .receive);
 }
 
-// ThreadStatSyncherReceive.run
 fn receive(self: *StatsSyncher) void {
     defer _ = func_27416_a(self, false);
     if (func_27422_a(self)) |map| {
@@ -209,7 +202,6 @@ fn receive(self: *StatsSyncher) void {
 }
 
 /// java: StatsSyncher.func_27424_a(Ljava/util/Map;)V
-/// Takes ownership of `map`.
 pub fn func_27424_a(self: *StatsSyncher, map: Map) !void {
     var owned = map;
     errdefer owned.deinit(self.gpa);
@@ -222,7 +214,6 @@ pub fn func_27424_a(self: *StatsSyncher, map: Map) !void {
     };
 }
 
-// ThreadStatSyncherSend.run
 fn send(self: *StatsSyncher, map: Map) void {
     var owned = map;
     defer _ = func_27416_a(self, false);

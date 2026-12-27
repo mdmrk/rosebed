@@ -16,7 +16,6 @@ fn installResources(minecraft: *Minecraft) void {
     Sound.installResources(minecraft) catch |err| std.log.warn("sounds: {t}", .{err});
 }
 
-// Without a device paulscode does not fail: it goes on in silence.
 fn createSoundSystem() anyerror!mc.SoundManager.SoundSystem {
     return Sound.create() catch |err| {
         std.log.warn("no sound: {t}", .{err});
@@ -31,7 +30,6 @@ fn utcOffset() i64 {
     return date.utc_offset;
 }
 
-// rosebed [username [session id]]; the game's folder is the program's own.
 pub fn main(init: std.process.Init) !void {
     const gpa = init.gpa;
     const io = init.io;

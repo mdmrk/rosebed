@@ -90,7 +90,6 @@ var vertices_logged = false;
 
 var vertex_words: std.ArrayList(i32) = .empty;
 
-// Position, texture and colour: the other two words of a vertex keep what was there before.
 fn vertexBytes() []const u8 {
     const t = &Tessellator.instance;
     vertex_words.clearRetainingCapacity();
@@ -99,7 +98,6 @@ fn vertexBytes() []const u8 {
     return std.mem.sliceAsBytes(vertex_words.items);
 }
 
-// The footstep draws itself; the vertices are still there at the first GL call of `draw`.
 fn tessellatorSink(call: Tessellator.GL11.Call) void {
     switch (call) {
         .color4f => |c| print("c{x} {x} {x} {x};", .{ f(c[0]), f(c[1]), f(c[2]), f(c[3]) }),
@@ -134,7 +132,6 @@ fn readEntity(r: *const fixture.Record) Entity {
     };
 }
 
-// Makes the next `new Random()` start in the given state.
 fn seedNext(state: i64) void {
     const k: u64 = 1181783497276652981;
     var inverse: u64 = 1;
@@ -152,7 +149,6 @@ test "particles are made, moved and drawn as in b1.7.3" {
     try check(@embedFile("fixtures/Particles.tsv"));
 }
 
-// The same with seeded particles, so that it can be recorded again, and at the limits of each fade.
 test "particles at the limits of their fades, landing, and with nothing to save" {
     try check(@embedFile("fixtures/ParticleEdges.tsv"));
 }
@@ -219,7 +215,6 @@ fn check(tsv: []const u8) !void {
     defer if (current) |fx| destroy(fx);
     var footstep = false;
     var digging: ?*mc.EntityDiggingFX = null;
-    // Stands in for the snowball and the slime ball: only the icon is read.
     var icon_item: mc.Item = .{ .kind = .plain };
 
     var it = fixture.iter(tsv);

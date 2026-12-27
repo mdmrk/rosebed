@@ -12,7 +12,6 @@ const WorldProviderHell = @import("WorldProviderHell.zig");
 
 const SaveOldDir = @This();
 
-// The client extends SaveHandler, the server PlayerNBTManager; this is both.
 pub const Base = PlayerNBTManager;
 
 base: PlayerNBTManager,

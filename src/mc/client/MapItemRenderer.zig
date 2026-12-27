@@ -28,7 +28,6 @@ pub const GL11 = struct {
         bind_texture: struct { target: i32, texture: i32 },
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
@@ -72,7 +71,6 @@ field_28160_d: *FontRenderer,
 
 /// java: MapItemRenderer.<init>(LFontRenderer;LGameSettings;LRenderEngine;)V
 pub fn init(font: *FontRenderer, settings: *const GameSettings, engine: *RenderEngine) MapItemRenderer {
-    // new BufferedImage(128, 128, 2), which the engine only reads and copies
     var blank: [128 * 128]i32 = @splat(0);
     return .{
         .field_28161_c = settings,

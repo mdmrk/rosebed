@@ -61,7 +61,6 @@ pub const ChunkContext = struct {
     }
 };
 
-/// What a test answers in place of the player's own methods.
 pub const Hooks = struct {
     func_20057_k: ?*const fn (*Class) anyerror!void = null,
     func_22068_s: ?*const fn (*Class) anyerror!void = null,
@@ -81,7 +80,6 @@ loaded_chunks: std.ArrayList(ChunkCoordIntPair) = .empty,
 field_420_ah: java.HashSet(ChunkCoordIntPair, ChunkContext) = .empty,
 last_health: i32 = -99999999,
 ticks_of_invuln: i32 = 60,
-/// What was last sent as equipment; compared by identity.
 player_inventory: [5]?*ItemStack = @splat(null),
 current_window_id: i32 = 0,
 is_changing_quantity_only: bool = false,
@@ -123,7 +121,6 @@ pub fn init(gpa: std.mem.Allocator, mc_server: *MinecraftServer, world: *World, 
     return self;
 }
 
-// The garbage collector's part, for a player made by init.
 pub fn destroy(self: *Class, gpa: std.mem.Allocator) void {
     self.loaded_chunks.deinit(gpa);
     self.field_420_ah.deinit(gpa);
@@ -132,7 +129,6 @@ pub fn destroy(self: *Class, gpa: std.mem.Allocator) void {
     gpa.destroy(self);
 }
 
-// Takes over the reference of a new packet.
 fn send(self: *Class, packet: anytype) void {
     defer packet.base.release();
     self.sendShared(&packet.base);
@@ -142,7 +138,6 @@ fn sendShared(self: *Class, packet: *Packet) void {
     self.player_net_server_handler.sendPacket(packet) catch @panic("OOM");
 }
 
-// Takes over the reference of a new packet.
 fn sendToTracked(self: *Class, entity: *Entity, packet: anytype) void {
     defer packet.base.release();
     const tracker = self.mc_server.getEntityTracker(self.base.dimension);
@@ -432,7 +427,6 @@ fn sendOpenWindow(self: *Class, inventory_type: i32, title: []const u8, slots: i
 fn showContainer(self: *Class, container: *Container) void {
     self.base.crafting_inventory = container;
     container.window_id = self.current_window_id;
-    // A container made just now has no listeners.
     self.openListener() catch unreachable;
 }
 

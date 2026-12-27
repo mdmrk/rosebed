@@ -25,7 +25,6 @@ const Fake = struct {
     world: World,
     salt: i32 = 0,
     density: i32 = 0,
-    // A hit throws the probe off what it rides.
     thrown: bool = false,
     log: std.ArrayList(u8) = .empty,
 
@@ -237,7 +236,6 @@ pub fn check(text: []const u8, recorded: @TypeOf(mc.side)) !void {
             for (answers, 0..) |yes, i| {
                 if (yes) mask |= java.int.ishl(1, @intCast(i));
             }
-            // The server's entities have no isBurning, isRiding nor distance to be drawn.
             if (recorded == .server) mask &= ~@as(i32, 64 | 128 | 1024 | 2048);
             try r.expect(i32, 0, mask);
             try r.expect(f32, 1, e.getEntityBrightness(1.0));
@@ -269,7 +267,6 @@ pub fn check(text: []const u8, recorded: @TypeOf(mc.side)) !void {
             o.is_dead = how == 0;
             e.updateRidden();
             try fake.state(r, 0, &e);
-            // The `dismount` record that follows.
             o.is_dead = false;
             if (e.riding_entity != null) e.mountEntity(if (how == 1) &o else null);
             o.ridden_by_entity = null;
@@ -336,7 +333,6 @@ pub fn check(text: []const u8, recorded: @TypeOf(mc.side)) !void {
             try r.expect(bool, 0, texture == null);
             try fake.state(r, 1, &e);
         } else if (r.is("moveFlying")) {
-            // The server turns nobody with a mouse, so its `fly` is only this.
             e.moveFlying(r.arg(f32, 0), r.arg(f32, 1), r.arg(f32, 2));
             try fake.state(r, 0, &e);
         } else try cov.skip(gpa, &rec);

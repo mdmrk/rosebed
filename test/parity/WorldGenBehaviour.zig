@@ -30,7 +30,6 @@ fn scene(comptime T: []const u8, args: []const i32, mode: @FieldType(Scene, "mod
     return .{ .type = T, .args = args, .mode = mode, .holes = holes, .fill = fill, .top = top, .extra = extra };
 }
 
-// The table of ../oracle's WorldGenBehaviour.java.
 const scenes = [_]Scene{
     scene("WorldGenFire", &.{}, .ground, 30, &.{87}, &.{ 87, 87, 88 }, &.{87}),
     scene("WorldGenFlowers", &.{37}, .ground, 20, &.{3}, &.{ 2, 2, 3, 12 }, &.{18}),
@@ -66,7 +65,6 @@ fn pick(from: []const i32, s: *java.Random) i32 {
     return from[@intCast(s.nextIntBound(@intCast(from.len)))];
 }
 
-// Java's FakeWorld: the same world from the same seed, and the same log of the calls it gets.
 const FakeWorld = struct {
     world: World,
     ox: i32,
@@ -121,7 +119,6 @@ const FakeWorld = struct {
         return @ptrCast(@alignCast(p));
     }
 
-    // Java's log has the name of some calls only, and a mark while updates are immediate.
     pub fn record(w: *FakeWorld, name: []const u8, args: anytype) void {
         const eql = std.mem.eql;
         const shown = if (eql(u8, name, "playSoundEffect")) "sound" else if (eql(u8, name, "spawnParticle")) "particle" else name;
@@ -237,7 +234,6 @@ const FakeWorld = struct {
     }
 };
 
-/// The starting point, and for caves the space around it.
 fn start(w: *FakeWorld, sc: Scene, s: *java.Random) [3]i32 {
     const x = w.ox;
     var y = w.oy;
@@ -273,7 +269,6 @@ fn start(w: *FakeWorld, sc: Scene, s: *java.Random) [3]i32 {
     return .{ x, y, z };
 }
 
-/// Makes the generator as Java's constructor call would and runs it.
 fn run(comptime T: type, args: []const i32, scale: [3]f64, w: *FakeWorld, rand: *java.Random, at: [3]i32) bool {
     var g: T = undefined;
     switch (@typeInfo(@TypeOf(T.init)).@"fn".param_types.len) {
@@ -323,7 +318,6 @@ test "every ported WorldGen* generates what the real game's does" {
             var s: java.Random = .init(seed + 2);
             const at = start(w, sc, &s);
             try std.testing.expectEqual([3]i32{ r.arg(i32, 2), r.arg(i32, 3), r.arg(i32, 4) }, at);
-            // Java's Arrays.hashCode: a different scene would make every other difference meaningless.
             var scenery: i32 = 1;
             for (w.ids) |id| scenery = scenery *% 31 +% id;
             try std.testing.expectEqual(r.arg(i32, 8), scenery);

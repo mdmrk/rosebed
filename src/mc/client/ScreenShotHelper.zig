@@ -13,14 +13,11 @@ const GL11 = struct {
     const glReadPixels = gl11.glReadPixels;
 };
 
-// The local time zone's offset from UTC in seconds, which the platform provides.
 pub var utc_offset_seconds: i64 = 0;
 
-// SimpleDateFormat("yyyy-MM-dd_HH.mm.ss") on the current date.
 const DateFormat = struct {
     fn formatNow(_: DateFormat, io: std.Io, out: *[32]u8) []const u8 {
         const now: i64 = @intCast(@divFloor(std.Io.Clock.now(.real, io).nanoseconds, std.time.ns_per_s));
-        // The calendar repeats every 400 years: a clock before 1970 is read in the next round.
         const round = 146097 * std.time.s_per_day;
         const local = now + utc_offset_seconds;
         const seconds: std.time.epoch.EpochSeconds = .{ .secs = @intCast(@mod(local, round)) };
@@ -50,7 +47,6 @@ pub fn init() ScreenShotHelper {
     return .{};
 }
 
-// The static buffers come from `gpa`, which must be the same on every call. The caller owns the result.
 /// java: ScreenShotHelper.saveScreenshot(Ljava/io/File;II)Ljava/lang/String;
 pub fn saveScreenshot(gpa: std.mem.Allocator, io: std.Io, dir: []const u8, width: i32, height: i32) std.mem.Allocator.Error![]u8 {
     return save(gpa, io, dir, width, height) catch |err| switch (err) {
@@ -63,7 +59,6 @@ fn save(gpa: std.mem.Allocator, io: std.Io, dir: []const u8, width: i32, height:
     var arena: std.heap.ArenaAllocator = .init(gpa);
     defer arena.deinit();
     const var3 = try std.fs.path.join(arena.allocator(), &.{ dir, "screenshots" });
-    // mkdir only answers false on failure.
     std.Io.Dir.cwd().createDir(io, var3, .default_dir) catch {};
     const pixels = width *% height;
     const bytes = pixels *% 3;
@@ -91,7 +86,6 @@ fn save(gpa: std.mem.Allocator, io: std.Io, dir: []const u8, width: i32, height:
 
     GL11.glPixelStorei(3333, 1);
     GL11.glPixelStorei(3317, 1);
-    // LWJGL refuses a buffer too small for the read.
     if (@as(i64, @intCast(buffer.?.len)) < bytes) return error.IllegalArgumentException;
     GL11.glReadPixels(0, 0, width, height, 6407, 5121, buffer.?);
     var date_buf: [32]u8 = undefined;
@@ -119,7 +113,6 @@ fn save(gpa: std.mem.Allocator, io: std.Io, dir: []const u8, width: i32, height:
     }
 }
 
-// Turns the bottom-up RGB rows of glReadPixels into top-down opaque ARGB.
 fn flip(data: []const u8, image: []i32, width: i32, height: i32) void {
     var var7: i32 = 0;
     while (var7 < width) : (var7 += 1) {

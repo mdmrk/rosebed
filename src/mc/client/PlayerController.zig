@@ -34,7 +34,6 @@ pub const Kind = enum {
 kind: Kind = .plain,
 mc: *Minecraft,
 field_1064_b: bool = false,
-/// What a Java subclass does with a container screen's calls (a test's).
 window_override: ?*const WindowOverride = null,
 
 pub const WindowOverride = struct {

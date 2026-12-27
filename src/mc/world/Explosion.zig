@@ -41,7 +41,6 @@ pub fn deinit(self: *Explosion, gpa: std.mem.Allocator) void {
     self.destroyed_block_positions.deinit(gpa);
 }
 
-// `new ArrayList(); addAll(destroyedBlockPositions)`.
 fn destroyedList(self: *Explosion, gpa: std.mem.Allocator) !std.ArrayList(ChunkPosition) {
     var list: std.ArrayList(ChunkPosition) = .empty;
     errdefer list.deinit(gpa);

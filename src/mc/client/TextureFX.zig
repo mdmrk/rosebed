@@ -58,7 +58,6 @@ pub fn bindImage(self: *TextureFX, engine: *RenderEngine) void {
     }
 }
 
-// The grey mix every subclass repeats inline when anaglyph is on.
 pub fn anaglyph(r: i32, g: i32, b: i32) [3]i32 {
     return .{
         int.idiv(r *% 30 +% g *% 59 +% b *% 11, 100),
@@ -67,7 +66,6 @@ pub fn anaglyph(r: i32, g: i32, b: i32) [3]i32 {
     };
 }
 
-// The four `(byte)` stores of one pixel.
 pub fn setPixel(self: *TextureFX, pixel: i32, r: i32, g: i32, b: i32, a: i32) void {
     const at: usize = @intCast(pixel *% 4);
     for (self.image_data[at..][0..4], [4]i32{ r, g, b, a }) |*byte, value| byte.* = @bitCast(int.i2b(value));

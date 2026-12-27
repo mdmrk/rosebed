@@ -26,7 +26,6 @@ pub fn init(gpa: std.mem.Allocator, world: *World, x: i32, z: i32) !*EmptyChunk 
     return self;
 }
 
-// As Chunk.initBlocks: takes over `blocks`; on error the caller still owns it.
 /// java: EmptyChunk.<init>(LWorld;[BII)V
 pub fn initBlocks(gpa: std.mem.Allocator, world: *World, blocks: []i8, x: i32, z: i32) !*EmptyChunk {
     const self = try gpa.create(EmptyChunk);
@@ -150,14 +149,11 @@ fn dataLength(x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32) i32 {
     return volume +% int.idiv(volume, 2) *% 3;
 }
 
-// The client's: reads nothing and only reports the length.
 /// java: EmptyChunk.setChunkData([BIIIIIII)I (client only)
 pub fn setChunkData(_: *EmptyChunk, _: []const i8, x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32, _: i32) i32 {
     return dataLength(x0, y0, z0, x1, y1, z1);
 }
 
-// The server's, which the client calls setChunkData: fills the range with zeros. It returns the
-// length, not the new offset.
 pub fn getChunkData(_: *EmptyChunk, out: []i8, x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32, offset: i32) i32 {
     const length = dataLength(x0, y0, z0, x1, y1, z1);
     @memset(out[@intCast(offset)..@intCast(offset +% length)], 0);

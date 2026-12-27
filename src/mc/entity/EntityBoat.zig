@@ -113,7 +113,6 @@ pub fn attackEntityFrom(self: *EntityBoat, _: ?*Entity, damage: i32) bool {
     }
 }
 
-// The two drop loops that attackEntityFrom and onUpdate both spell out.
 fn dropPieces(self: *EntityBoat) void {
     var i: i32 = 0;
     while (i < 3) : (i += 1) {

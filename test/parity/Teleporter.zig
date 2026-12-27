@@ -32,7 +32,6 @@ const FakeWorld = struct {
         return switch (w.mode) {
             0 => @intFromBool(y < 60 + @mod((x >> 3) * 5 + (z >> 3) * 3, 9)),
             1 => 1,
-            // 1-wide corridors: only the second, narrower search finds room in them.
             2 => @intFromBool(!(z == w.cz + 3 and y > 40 and y < 45)),
             3 => @intFromBool(!(x == w.cx - 5 and y > 90 and y < 95)),
             4 => if (y < 50) 9 else 0,

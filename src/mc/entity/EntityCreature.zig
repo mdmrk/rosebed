@@ -18,7 +18,6 @@ base: EntityLiving = .{},
 path_to_entity: ?*PathEntity = null,
 player_to_attack: ?*Entity = null,
 has_attacked: bool = false,
-// Stands for the overrides of the parity tests.
 test_hooks: ?*const TestHooks = null,
 
 pub const TestHooks = struct {
@@ -42,7 +41,6 @@ pub fn deinit(self: *EntityCreature) void {
     self.base.base.deinit();
 }
 
-// The creature owns its path, which Java leaves to the collector.
 fn replacePath(self: *EntityCreature, path: ?*PathEntity) void {
     if (self.path_to_entity) |old| {
         if (old != path) old.destroy();

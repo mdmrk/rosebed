@@ -18,12 +18,10 @@ const GuiSelectWorld = @This();
 
 pub const Base = GuiScreen;
 
-// new SimpleDateFormat() of the en_US locale: "M/d/yy h:mm a".
 pub const DateFormat = struct {
     pub fn format(_: DateFormat, out: *[32]u8, millis: i64) []const u8 {
         const seconds = @divFloor(millis, 1000) + Minecraft.utc_offset_seconds;
         const of_day = @mod(seconds, 86400);
-        // Days since 1970 to the proleptic Gregorian date.
         const z = @divFloor(seconds, 86400) + 719468;
         const era = @divFloor(z, 146097);
         const doe = z - era * 146097;
@@ -52,7 +50,6 @@ screen_title: []const u8 = "Select world",
 selected: bool = false,
 selected_world: i32 = 0,
 save_list: []const *SaveFormatComparator = &.{},
-// The list loadSaves allocated, which the next one frees.
 loaded: []*SaveFormatComparator = &.{},
 world_slot_container: ?GuiWorldSlot = null,
 field_22098_o: []const u8 = "",
@@ -62,9 +59,7 @@ button_rename: *GuiButton = undefined,
 button_select: *GuiButton = undefined,
 button_delete: *GuiButton = undefined,
 buttons: [5]GuiButton = undefined,
-// What the confirmation screen borrows.
 delete_warning: []u8 = &.{},
-/// What a Java subclass's selectWorld does (a test's).
 select_world_override: ?*const fn (*GuiSelectWorld, i32) anyerror!void = null,
 
 /// java: GuiSelectWorld.<init>(LGuiScreen;)V
@@ -121,7 +116,6 @@ pub fn getSaveFileName(self: *GuiSelectWorld, index: i32) []const u8 {
 }
 
 /// java: GuiSelectWorld.getSaveName(I)Ljava/lang/String;
-// The caller owns the result.
 pub fn getSaveName(self: *GuiSelectWorld, gpa: std.mem.Allocator, index: i32) std.mem.Allocator.Error![]u8 {
     const var2 = self.save_list[@intCast(index)].getDisplayName();
     if (MathHelper.stringNullOrLengthZero(var2)) {
@@ -196,7 +190,6 @@ pub fn selectWorld(self: *GuiSelectWorld, index: i32) anyerror!void {
         const controller = try mc.gpa.create(PlayerControllerSP);
         controller.* = .init(mc);
         mc.player_controller = &controller.base;
-        // Java's "World" + index stands in for a null folder, which no save has.
         const var2 = self.getSaveFileName(index);
         const name = try self.getSaveName(mc.gpa, index);
         defer mc.gpa.free(name);

@@ -21,7 +21,6 @@ fn camel(comptime name: []const u8) []const u8 {
     return out;
 }
 
-/// The value of the Java field `name` in `self`, or in a superclass below Item.
 fn extraField(comptime T: type, self: *const T, name: []const u8) ?i32 {
     if (T == Item) return null;
     inline for (comptime std.meta.fieldNames(T)) |f| {

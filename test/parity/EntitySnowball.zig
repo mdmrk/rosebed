@@ -250,7 +250,6 @@ test "snowballs and eggs behave as in b1.7.3" {
                     else => Snowball.init(&fake.world, shooter),
                 };
             }
-            // The Java probe seeds in `setSize`.
             if (kind < 2) scene.entity().rand = .init(seed);
 
             var at_buf: [6]f64 = undefined;

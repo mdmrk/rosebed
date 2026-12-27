@@ -23,7 +23,6 @@ fn onStat(_: *mc.EntityPlayer, stat: ?*mc.StatBase, count: i32) void {
     print("t {d} {d};", .{ if (stat) |s| s.stat_id else -1, count });
 }
 
-/// Two rows of six blocks, and the cell at the player's eyes.
 const Scene = struct {
     cells: [13][2]i32 = @splat(.{ 0, 0 }),
 
@@ -103,7 +102,6 @@ test "digging and using items go as on the b1.7.3 server" {
     const saved_items = Item.itemsList;
     defer Item.itemsList = saved_items;
     Item.itemsList = @splat(null);
-    // The items the scenes hold, as Item.<clinit> makes them.
     var items: std.heap.ArenaAllocator = .init(gpa);
     defer items.deinit();
     const spade = try items.allocator().create(mc.ItemSpade);
@@ -159,7 +157,6 @@ test "digging and using items go as on the b1.7.3 server" {
             if (r.arg(bool, 2)) scene.cells[12] = .{ 9, 0 };
             world = .{ .rand = .init(r.arg(i64, 0)), .gpa = arena.allocator() };
             world.hooks = .{ .ptr = &scene, .vtable = &vtable };
-            // Only the spawn point is asked for.
             var info: mc.WorldInfo = undefined;
             info.spawn_x = 0;
             info.spawn_y = 64;
@@ -174,7 +171,6 @@ test "digging and using items go as on the b1.7.3 server" {
             entity.pos_z = 0.5;
             entity.y_offset = 0.0;
             entity.on_ground = r.arg(bool, 1);
-            // As the unconstructed Java player has it.
             player.base.health = 0;
             if (r.arg(i32, 3) != 0) {
                 held = .init(r.arg(i32, 3), r.arg(i32, 4), r.arg(i32, 5));

@@ -21,7 +21,6 @@ pub fn init(self: *EntityFlying, kind: Entity.Kind, world: ?*World) void {
 /// java: EntityFlying.fall(F)V
 pub fn fall(_: *EntityFlying, _: f32) void {}
 
-// The friction of the block under the feet, or that of air.
 fn friction(e: *Entity) f32 {
     var result: f32 = 0.91;
     if (e.on_ground) {

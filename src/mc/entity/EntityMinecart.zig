@@ -25,9 +25,7 @@ const EntityMinecart = @This();
 pub const Base = Entity;
 
 base: Entity,
-// Stacks made here come from the world's allocator and are never freed, as for TileEntityChest.
 cargo_items: [36]?*ItemStack = @splat(null),
-// The length of the Java array, 36 until readEntityFromNBT replaces it.
 length: usize = 36,
 minecart_current_damage: i32 = 0,
 minecart_time_since_hit: i32 = 0,

@@ -42,7 +42,6 @@ test "crafting and smelting recipes are those of b1.7.3" {
         const r = &rec;
         if (r.is("getRecipeList")) {
             try r.expect(i32, 0, @intCast(recipes.items.len));
-            // The process-wide instances, built on first use.
             try r.expect(i32, 0, @intCast(Manager.getInstance().getRecipeList().items.len));
             try std.testing.expectEqual(furnace.getSmeltingList().count(), mc.FurnaceRecipes.smelting().getSmeltingList().count());
         } else if (r.is("shaped")) {
@@ -88,7 +87,6 @@ test "crafting and smelting recipes are those of b1.7.3" {
                 stacks[i] = .init(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]);
                 list[i] = &stacks[i];
             }
-            // Matching reads only the stacks and the width.
             var grid: Grid = .{ .stack_list = list[0 .. flat.len / 3], .width = r.arg(i32, 0), .gpa = gpa, .event_handler = undefined };
             try expectInts(r, 0, &triple(manager.findMatchingRecipe(&grid)));
             var which: [256]i32 = undefined;

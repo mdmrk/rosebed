@@ -43,7 +43,6 @@ const RenderItem = @import("RenderItem.zig");
 /// java: GuiContainer.<clinit>()V
 var item_renderer: RenderItem = .init();
 
-// What String.trim strips.
 const trim_chars = blk: {
     var chars: [33]u8 = undefined;
     for (&chars, 0..) |*c, i| c.* = i;
@@ -139,7 +138,6 @@ pub fn drawScreen(self: *GuiContainer, var1: i32, var2: i32, var3: f32) anyerror
 /// java: GuiContainer.drawGuiContainerForegroundLayer()V
 pub fn drawGuiContainerForegroundLayer(_: *GuiContainer) void {}
 
-// Abstract: every screen of a container overrides it.
 pub fn drawGuiContainerBackgroundLayer(_: *GuiContainer, _: f32) void {
     unreachable;
 }
@@ -206,7 +204,6 @@ pub fn mouseClicked(self: *GuiContainer, var1: i32, var2: i32, var3: i32) anyerr
         }
 
         if (var8 != -1) {
-            // Keyboard.KEY_LSHIFT, KEY_RSHIFT
             const var9 = var8 != -999 and (Minecraft.lwjgl.isKeyDown(42) or Minecraft.lwjgl.isKeyDown(54));
             _ = oop.virtual(PlayerController, "func_27174_a", mc.player_controller.?, .{ self.inventory_slots.window_id, var8, var3, var9, mc.the_player.? });
         }

@@ -22,7 +22,6 @@ pub const GL11 = struct {
         blend_func: [2]i32,
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {

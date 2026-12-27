@@ -10,7 +10,6 @@ const PathPoint = mc.PathPoint;
 const PlayerHash = mc.PlayerHash;
 const PlayerHashEntry = mc.PlayerHashEntry;
 
-// Values are small non-zero integers disguised as pointers; 0 stands for Java's null.
 fn val(v: i32) ?*anyopaque {
     return if (v == 0) null else @ptrFromInt(@as(usize, @intCast(v)));
 }
@@ -97,7 +96,6 @@ fn point(kind: i32) ?PathPoint {
     };
 }
 
-// Two entries on their own. The second value is -1 when it is the very object of the first.
 fn checkEntries(comptime Entry: type, comptime Key: type, r: *const fixture.Record) !void {
     const gpa = std.testing.allocator;
     const same = r.arg(i32, 3) == -1;
@@ -117,7 +115,6 @@ fn checkEntries(comptime Entry: type, comptime Key: type, r: *const fixture.Reco
     try r.expect(bool, 4, a.equals(PathPoint, &b));
     try r.expect(bool, 5, b.equals(PathPoint, &a));
     try r.expect(bool, 6, a.equals(PathPoint, &a));
-    // Java's null, and an object of another class.
     try r.expect(bool, 7, a.equals(PathPoint, null));
     try r.expect(bool, 8, a.equals(PathPoint, null));
 }

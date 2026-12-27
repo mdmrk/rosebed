@@ -5,10 +5,6 @@ const oop = @import("java").oop;
 const Block = @import("Block.zig");
 const Material = @import("Material.zig");
 
-// The block instances of Block.<clinit>, in its order. A class counts once `Block.Kind` has its
-// tag, so the table fills up as the classes are ported; <clinit> is done when all of them are.
-// Every block class has `init(self, kind, <the Java arguments>)`; a BlockSign takes no TileEntity class.
-
 pub const id = struct {
     pub const stone: i32 = 1;
     pub const grass: i32 = 2;
@@ -120,7 +116,6 @@ fn plain(block_id: i32, texture: i32, material: *Material) *Block {
 
 var plain_storage: [256]Block = undefined;
 
-// The field initializers of the class and its ancestors; Block.init sets its own.
 fn defaults(comptime T: type, block: *T) void {
     if (T == Block) return;
     defaults(T.Base, &block.base);
@@ -245,7 +240,6 @@ pub fn clinit() void {
 
     for (Block.blocksList, 0..) |maybe, n| {
         const block = maybe orelse continue;
-        // These have an item of their own (ItemCloth, ItemLog…), so Java skips them.
         switch (n) {
             id.cloth, id.wood, id.stairSingle, id.sapling, id.leaves, id.pistonBase, id.pistonStickyBase => {},
             else => oop.virtual(Block, "initializeBlock", block, .{}),

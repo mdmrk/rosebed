@@ -9,7 +9,6 @@ const PathPoint = @import("PathPoint.zig");
 const PathEntity = @This();
 
 gpa: std.mem.Allocator,
-// Copies: the path outlives the finder that owns the originals, and only coordinates are read.
 points: []PathPoint,
 path_length: i32,
 path_index: i32 = 0,

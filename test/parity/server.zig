@@ -1,4 +1,3 @@
-//! Parity tests over the port built for the dedicated server.
 const ChunkProvider = @import("ChunkProvider.zig");
 const ChunkProviderSky = @import("ChunkProviderSky.zig");
 const Entity = @import("Entity.zig");

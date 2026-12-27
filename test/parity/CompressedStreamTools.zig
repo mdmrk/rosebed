@@ -40,7 +40,6 @@ test "gzipped and raw compounds match b1.7.3" {
             defer gpa.free(raw);
             try r.expectHashBytes(0, raw);
 
-            // The Zig deflater writes other bytes than Java's: only the content has to survive.
             var packed_buf: [32768]u8 = undefined;
             var sink: std.Io.Writer = .fixed(&packed_buf);
             try CompressedStreamTools.writeGzippedCompoundToOutputStream(tag, &sink);

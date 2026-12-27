@@ -16,7 +16,6 @@ pub const Base = GuiSlot;
 
 pub const GuiStats = @import("GuiStats.zig");
 
-/// `java.util.Comparator` over the rows.
 pub const Comparator = struct {
     ptr: *anyopaque,
     compare: *const fn (*anyopaque, *StatCrafting, *StatCrafting) i32,
@@ -149,7 +148,6 @@ pub fn func_27265_a(self: *GuiSlotStats, var1: ?*StatCrafting, var2: i32, var3: 
     }
 }
 
-// String.trim: everything up to and including the space.
 fn trim(text: []const u8) []const u8 {
     var start: usize = 0;
     var end = text.len;
@@ -226,6 +224,5 @@ pub fn func_27266_c(self: *GuiSlotStats, column: i32) void {
         self.field_27270_f = 0;
     }
 
-    // Stable, as Collections.sort is.
     std.mem.sort(*StatCrafting, self.field_27273_c.items, self.field_27272_d, Comparator.lessThan);
 }

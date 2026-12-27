@@ -14,7 +14,6 @@ pub const GL11 = struct {
     pub const GL_MODELVIEW_MATRIX: i32 = 2982;
     pub const GL_PROJECTION_MATRIX: i32 = 2983;
 
-    // Answers the queries in place of the GL context.
     pub var sink: ?*const fn (i32, *nio.FloatBuffer) void = null;
 
     fn glGetFloat(name: i32, buffer: *nio.FloatBuffer) void {
@@ -24,7 +23,6 @@ pub const GL11 = struct {
 };
 
 base: ClippingHelper,
-// The direct float buffers live inside the object; the third one is never read.
 buffers: [3][16]f32 = @splat(@splat(0)),
 
 var instance: ClippingHelperImpl = .{ .base = .{ .kind = .clipping_helper_impl } };

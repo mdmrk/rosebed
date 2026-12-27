@@ -83,7 +83,6 @@ pub fn isOpaqueCube(_: *BlockSign) bool {
     return false;
 }
 
-// Both signs are built with TileEntitySign.class.
 /// java: BlockSign.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockSign) ?*BlockContainer.TileEntity {
     const tile = TileEntitySign.init(std.heap.smp_allocator) catch @panic("OOM");

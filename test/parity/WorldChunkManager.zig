@@ -9,7 +9,6 @@ const oop = java.oop;
 const Manager = mc.WorldChunkManager;
 const Biome = Manager.BiomeGenBase;
 
-// The order the fixtures number the biomes in.
 pub fn biomeAt(i: i32) *Biome {
     const all = [_]*Biome{ Biome.rainforest, Biome.swampland, Biome.seasonalForest, Biome.forest, Biome.savanna, Biome.shrubland, Biome.taiga, Biome.desert, Biome.plains, Biome.iceDesert, Biome.tundra, Biome.hell, Biome.sky };
     return all[@intCast(i)];
@@ -45,7 +44,6 @@ test "climate and biomes are those of b1.7.3" {
             for (&lookup, 0..) |*id, i| {
                 const t = (@as(f64, @floatFromInt(i % 64)) + 0.5) / 63.0;
                 const h = (@as(f64, @floatFromInt(i / 64)) + 0.5) / 63.0;
-                // The last row and column are past 1.0 and still truncate to 63.
                 id.* = @intCast(biomeId(Biome.getBiomeFromLookup(t, h)));
             }
             try r.expectHashBytes(0, &lookup);

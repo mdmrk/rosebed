@@ -14,7 +14,6 @@ const ItemSlab = @This();
 pub const Base = ItemBlock;
 
 base: ItemBlock,
-// getItemNameIS builds its string here instead of allocating one.
 name_buf: [Item.name_buf_len]u8 = undefined,
 
 /// java: ItemSlab.<init>(I)V

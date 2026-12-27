@@ -50,7 +50,6 @@ const Net = struct {
     const overrides: Handler.Overrides = .{ .processReadPackets = read, .func_28117_a = refused, .addToSendQueue = add };
 };
 
-/// Records what reaches the sound system: a source with its pitch and volume, or the music check.
 const Speaker = struct {
     var source: SoundManager.SoundSystem.Source = undefined;
     var pitch: f32 = 0;
@@ -62,7 +61,6 @@ const Speaker = struct {
         pitch = value;
     }
     fn setVolume(_: *anyopaque, _: []const u8, value: f32) void {
-        // "step/stone.ogg" was asked for as "step.stone".
         const id = source.identifier;
         print("o step.{s} {d} {d} {d} {d} {d};", .{ id[5 .. id.len - 4], bits(source.x), bits(source.y), bits(source.z), bits(value), bits(pitch) });
     }
@@ -73,7 +71,6 @@ const Speaker = struct {
     }
 };
 
-/// A row of six blocks, and the cell at the player's eyes.
 const Scene = struct {
     cells: [7][2]i32 = @splat(.{ 0, 0 }),
 
@@ -157,7 +154,6 @@ test "the multiplayer controller digs, uses and reports as in b1.7.3" {
     const saved_items = Item.itemsList;
     defer Item.itemsList = saved_items;
     Item.itemsList = @splat(null);
-    // The items the scenes hold, as Item.<clinit> makes them.
     var items: std.heap.ArenaAllocator = .init(gpa);
     defer items.deinit();
     const spade = try items.allocator().create(mc.ItemSpade);
@@ -246,7 +242,6 @@ test "the multiplayer controller digs, uses and reports as in b1.7.3" {
             if (r.arg(bool, 2)) scene.cells[6] = .{ 9, 0 };
             world = .{ .rand = .init(r.arg(i64, 0)), .gpa = arena.allocator() };
             world.hooks = .{ .ptr = &scene, .vtable = &vtable };
-            // Only the spawn point is asked for.
             var info: mc.WorldInfo = undefined;
             info.spawn_x = 0;
             info.spawn_y = 64;
@@ -262,7 +257,6 @@ test "the multiplayer controller digs, uses and reports as in b1.7.3" {
             entity.pos_z = 0.5;
             entity.y_offset = 0.0;
             entity.on_ground = r.arg(bool, 1);
-            // As the unconstructed Java player has it.
             player.base.health = 0;
             var buf: [12]i32 = undefined;
             const hotbar = fixture.parseArray(i32, r.args[3], &buf);

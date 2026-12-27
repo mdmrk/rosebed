@@ -32,7 +32,6 @@ const Digits = struct {
     }
 };
 
-// Bits of 5^n, the way JDK 8 estimates them (0 for n = 0, 3n past the table).
 fn bitsOfPow5(n: i32) i32 {
     if (n == 0) return 0;
     if (n >= pow5.len) return n * 3;
@@ -102,7 +101,6 @@ fn generate(comptime Int: type, fract_bits: u64, sc: Scales, dec_exp_in: i32) Di
         if (first) {
             first = false;
             if (q == 0 and !high) dec_exp -= 1 else d.append(q);
-            // E-form always gets a second digit.
             if (dec_exp < -3 or dec_exp >= 8) {
                 high = false;
                 low = false;
@@ -111,7 +109,6 @@ fn generate(comptime Int: type, fract_bits: u64, sc: Scales, dec_exp_in: i32) Di
     }
     d.dec_exponent = dec_exp + 1;
     if (high) {
-        // Wraps back for a `b` whose double does not fit, as in Java.
         const order = if (big) std.math.order(b << 1, tens) else std.math.order((b << 1) -% tens, 0);
         if (!low or order == .gt or (order == .eq and d.buf[d.n - 1] & 1 != 0)) d.roundup();
     }
@@ -176,7 +173,6 @@ fn digitsOf(value: anytype) Digits {
     return dtoa(bin_exp - std.math.floatExponentMax(F), fract << (exp_shift - mantissa_bits), n_significant_bits);
 }
 
-// Float.parseFloat(String): the grammar of JDK 8, rounded once to f32.
 pub fn parseFloat(s: []const u8) error{NumberFormat}!f32 {
     var start: usize = 0;
     var end = s.len;
@@ -216,7 +212,6 @@ pub fn parseFloat(s: []const u8) error{NumberFormat}!f32 {
     return std.fmt.parseFloat(f32, number) catch error.NumberFormat;
 }
 
-// Double.toString and Float.toString of JDK 8, digit for digit.
 pub fn toString(gpa: std.mem.Allocator, value: anytype) std.mem.Allocator.Error![]u8 {
     if (std.math.isNan(value)) return gpa.dupe(u8, "NaN");
     var out: std.ArrayList(u8) = .empty;

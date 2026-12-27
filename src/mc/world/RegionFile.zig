@@ -15,9 +15,7 @@ const empty_sector: [4096]u8 = @splat(0);
 gpa: std.mem.Allocator,
 io: std.Io,
 file_name: []u8,
-// null: never opened, or closed.
 data_file: ?std.Io.File = null,
-// The file pointer of RandomAccessFile.
 pointer: u64 = 0,
 offsets: [1024]i32 = @splat(0),
 field_22217_e: [1024]i32 = @splat(0),
@@ -25,7 +23,6 @@ sector_free: ?std.ArrayList(bool) = null,
 size_delta: i32 = 0,
 field_22214_h: i64 = 0,
 mutex: std.Io.Mutex = .init,
-// Stands in for the garbage collector: the cache and every open output stream hold one.
 refs: u32 = 1,
 
 /// java: RegionFile.<init>(Ljava/io/File;)V
@@ -44,7 +41,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, path: []const u8) !*RegionFile {
     return self;
 }
 
-// The body of the `try` in the constructor.
 fn load(self: *RegionFile) !void {
     const io = self.io;
     const cwd = std.Io.Dir.cwd();
@@ -111,13 +107,11 @@ fn dispose(self: *RegionFile) void {
     self.gpa.free(self.file_name);
 }
 
-// ArrayList.set
 fn setSector(free: *std.ArrayList(bool), index: i32, value: bool) error{IndexOutOfBounds}!void {
     if (index < 0 or index >= free.items.len) return error.IndexOutOfBounds;
     free.items[@intCast(index)] = value;
 }
 
-// RandomAccessFile, whose failures are all IOExceptions.
 fn handle(self: *const RegionFile) error{IOException}!std.Io.File {
     return self.data_file orelse error.IOException;
 }
@@ -196,7 +190,6 @@ fn debuglnChunk(self: *RegionFile, action: []const u8, x: i32, z: i32, message: 
     self.func_22199_a(action, x, z, message);
 }
 
-/// What getChunkDataInputStream returns: a DataInputStream over an inflating stream.
 pub const DataInput = struct {
     gpa: std.mem.Allocator,
     data: []u8,
@@ -214,7 +207,6 @@ pub const DataInput = struct {
         gpa.destroy(self);
     }
 
-    // Takes `data`. GZIPInputStream reads its header at once, InflaterInputStream on the first read.
     fn create(gpa: std.mem.Allocator, data: []u8, gzip: bool) !*DataInput {
         errdefer gpa.free(data);
         const self = try gpa.create(DataInput);
@@ -228,7 +220,6 @@ pub const DataInput = struct {
     }
 };
 
-// The caller destroys the stream.
 /// java: RegionFile.getChunkDataInputStream(II)Ljava/io/DataInputStream;
 pub fn getChunkDataInputStream(self: *RegionFile, x: i32, z: i32) !?*DataInput {
     self.mutex.lockUncancelable(self.io);
@@ -246,7 +237,6 @@ pub fn getChunkDataInputStream(self: *RegionFile, x: i32, z: i32) !?*DataInput {
     };
 }
 
-// The body of the `try` in getChunkDataInputStream.
 fn readStream(self: *RegionFile, x: i32, z: i32) !?*DataInput {
     const offset = self.getOffset(x, z);
     if (offset == 0) return null;
@@ -270,7 +260,6 @@ fn readStream(self: *RegionFile, x: i32, z: i32) !?*DataInput {
     if (version == 1 or version == 2) {
         const size = len -% 1;
         if (size < 0) return error.NegativeArraySize;
-        // A length of Integer.MIN_VALUE asks Java for more than it can allocate.
         if (size == std.math.maxInt(i32)) return error.OutOfMemory;
         const data = try self.gpa.alloc(u8, @intCast(size));
         @memset(data, 0);
@@ -285,8 +274,6 @@ fn readStream(self: *RegionFile, x: i32, z: i32) !?*DataInput {
     return null;
 }
 
-/// What getChunkDataOutputStream returns: a DataOutputStream over a deflating stream over the
-/// chunk buffer.
 pub const DataOutput = struct {
     gpa: std.mem.Allocator,
     buffer: RegionFileChunkBuffer,
@@ -302,7 +289,6 @@ pub const DataOutput = struct {
         try self.buffer.close();
     }
 
-    // Without a close nothing reaches the file.
     pub fn destroy(self: *DataOutput) void {
         const gpa = self.gpa;
         self.buffer.deinit();
@@ -310,7 +296,6 @@ pub const DataOutput = struct {
     }
 };
 
-// The caller destroys the stream.
 /// java: RegionFile.getChunkDataOutputStream(II)Ljava/io/DataOutputStream;
 pub fn getChunkDataOutputStream(self: *RegionFile, x: i32, z: i32) !?*DataOutput {
     if (self.outOfBounds(x, z)) return null;
@@ -323,7 +308,6 @@ pub fn getChunkDataOutputStream(self: *RegionFile, x: i32, z: i32) !?*DataOutput
     return out;
 }
 
-// `count` is the length of `data`, as ByteArrayOutputStream passes its buffer and size.
 /// java: RegionFile.write(II[BI)V
 pub fn write(self: *RegionFile, x: i32, z: i32, data: []const u8, count: i32) !void {
     self.mutex.lockUncancelable(self.io);
@@ -334,7 +318,6 @@ pub fn write(self: *RegionFile, x: i32, z: i32, data: []const u8, count: i32) !v
     };
 }
 
-// The body of the `try` in write.
 fn writeChunk(self: *RegionFile, x: i32, z: i32, data: []const u8, count: i32) !void {
     const offset = self.getOffset(x, z);
     var sector = offset >> 8;
@@ -414,7 +397,6 @@ fn outOfBounds(_: *const RegionFile, x: i32, z: i32) bool {
     return x < 0 or x >= 32 or z < 0 or z >= 32;
 }
 
-// Every caller has checked the bounds, or masked them.
 fn slot(x: i32, z: i32) usize {
     return @intCast(x +% z *% 32);
 }

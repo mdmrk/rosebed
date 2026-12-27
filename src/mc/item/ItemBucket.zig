@@ -126,7 +126,6 @@ pub fn onItemRightClick(self: *ItemBucket, stack: *ItemStack, world: *World, pla
     }
 }
 
-// Java's `new ItemStack(item)`: the caller tells it apart from the used stack by identity.
 fn newStack(item_id: i32) *ItemStack {
     const stack = std.heap.smp_allocator.create(ItemStack) catch @panic("OOM");
     stack.* = .init(item_id, 1, 0);

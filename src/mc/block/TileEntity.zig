@@ -45,7 +45,6 @@ pub const Kind = enum {
 
 const Mapping = struct { kind: Kind, name: []const u8 };
 
-// nameToClassMap and classToNameMap, both filled once by the static initializer.
 const mappings = clinit();
 
 kind: Kind,
@@ -71,7 +70,6 @@ fn clinit() []const Mapping {
 
 /// java: TileEntity.addMapping(Ljava/lang/Class;Ljava/lang/String;)V
 fn addMapping(comptime map: []const Mapping, comptime kind: Kind, comptime name: []const u8) []const Mapping {
-    // Java's duplicate check looks a name up in the class-keyed map, so it never throws.
     return map ++ [_]Mapping{.{ .kind = kind, .name = name }};
 }
 
@@ -80,7 +78,6 @@ pub fn init() TileEntity {
     return .{ .kind = .tile_entity };
 }
 
-// Stands in for the garbage collector.
 pub fn destroy(self: *TileEntity, gpa: std.mem.Allocator) void {
     switch (self.kind) {
         inline else => |k| gpa.destroy(oop.cast(k.Type(), self)),
@@ -112,10 +109,9 @@ pub fn writeToNBT(self: *TileEntity, var1: *NBTTagCompound) void {
 /// java: TileEntity.updateEntity()V
 pub fn updateEntity(_: *TileEntity) void {}
 
-// Class.newInstance() of a mapped class.
 fn newInstance(gpa: std.mem.Allocator, kind: Kind) std.mem.Allocator.Error!*TileEntity {
     switch (kind) {
-        .tile_entity => unreachable, // not in the maps
+        .tile_entity => unreachable,
         .piston => {
             const piston = try gpa.create(TileEntityPiston);
             piston.* = .init();

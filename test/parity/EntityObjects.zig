@@ -269,7 +269,6 @@ test "items, falling sand and boats behave as in b1.7.3" {
             oop.virtual(Entity, "dealFireDamage", e, .{r.arg(i32, 0)});
             try fake.state(r, 0, e);
         } else if (r.is("longFall")) {
-            // The generator records the fall time after the update.
             const sand = oop.cast(Sand, e);
             sand.fall_time = if (sand.block_id == 0) r.arg(i32, 0) else r.arg(i32, 0) - 1;
             sand.onUpdate();

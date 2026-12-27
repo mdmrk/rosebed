@@ -96,12 +96,9 @@ const Packet9Respawn = @import("Packet9Respawn.zig");
 
 const NetClientHandler = @This();
 
-/// What a Java subclass overrides (a test's).
 pub const Overrides = struct {
     processReadPackets: *const fn (*NetClientHandler) anyerror!void,
-    // Takes the reference to the packet.
     func_28117_a: *const fn (*NetClientHandler, *Packet) void,
-    // Takes the reference to the packet.
     addToSendQueue: ?*const fn (*NetClientHandler, *Packet) void = null,
 };
 
@@ -116,9 +113,7 @@ field_1210_g: bool = false,
 field_28118_b: *MapStorage,
 rand: java.Random,
 overrides: ?*const Overrides = null,
-/// The session check of minecraft.net, which is gone: returns the line it answered, or null if it said nothing.
 join_server: *const fn (*NetClientHandler, []const u8) anyerror!?[]const u8 = joinServerGone,
-// Java's exception from a packet handler leaves processReadPackets.
 handler_error: ?anyerror = null,
 
 pub fn joinServerGone(_: *NetClientHandler, _: []const u8) anyerror!?[]const u8 {
@@ -155,7 +150,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, mc: *Minecraft, host: []const u8
     return self;
 }
 
-/// A handler over two streams, with no socket and no threads.
 pub fn initStreams(gpa: std.mem.Allocator, io: std.Io, mc: *Minecraft, in: *std.Io.Reader, out: *std.Io.Writer) !*NetClientHandler {
     const self = try create(gpa, io, mc);
     errdefer self.destroyUnconnected();
@@ -173,10 +167,7 @@ pub fn netHandler(self: *NetClientHandler) NetHandler {
         fn from(p: *anyopaque) *NetClientHandler {
             return @ptrCast(@alignCast(p));
         }
-        // What a packet cannot do without. A server can speak before the login, or go on after a goodbye:
-        // Java then stops at a NullPointerException.
         const Needs = enum { nothing, client, player };
-        // After an exception Java reads no further packet.
         fn on(comptime name: []const u8, comptime P: type, comptime needs: Needs) *const fn (*anyopaque, *P) void {
             return struct {
                 fn call(p: *anyopaque, packet: *P) void {
@@ -256,7 +247,6 @@ fn player(self: *NetClientHandler) *EntityPlayer {
     return self.mc.the_player.?;
 }
 
-// For what needs the player only on some of its ways: see `Needs`.
 fn needPlayer(self: *NetClientHandler) error{NullPointer}!void {
     if (self.mc.the_player == null) return error.NullPointer;
 }
@@ -273,12 +263,10 @@ fn asEntity(value: anytype) *Entity {
     return oop.cast(Entity, value);
 }
 
-// `(double)pixels / 32.0D`.
 fn fromPixels(value: i32) f64 {
     return @as(f64, @floatFromInt(value)) / 32.0;
 }
 
-// `(float)(angle * 360) / 256.0F`.
 fn fromAngle(value: i8) f32 {
     return @as(f32, @floatFromInt(@as(i32, value) *% 360)) / 256.0;
 }
@@ -312,7 +300,6 @@ pub fn processReadPackets(self: *NetClientHandler) anyerror!void {
     }
 }
 
-// Java's `new GuiDownloadTerrain(this)`, which the game keeps.
 fn showDownloadTerrain(self: *NetClientHandler) !void {
     if (self.mc.download_terrain) |*old| old.deinit(self.mc.gpa);
     self.mc.download_terrain = .init(self);
@@ -601,7 +588,6 @@ pub fn handleErrorMessage(self: *NetClientHandler, reason: []const u8, args: []c
 }
 
 /// java: NetClientHandler.func_28117_a(LPacket;)V
-/// Takes the reference to the packet.
 pub fn func_28117_a(self: *NetClientHandler, packet: *Packet) void {
     if (self.overrides) |o| return o.func_28117_a(self, packet);
     defer packet.release();
@@ -612,7 +598,6 @@ pub fn func_28117_a(self: *NetClientHandler, packet: *Packet) void {
 }
 
 /// java: NetClientHandler.addToSendQueue(LPacket;)V
-/// Takes the reference to the packet.
 pub fn addToSendQueue(self: *NetClientHandler, packet: *Packet) void {
     if (self.overrides) |o| if (o.addToSendQueue) |add| return add(self, packet);
     defer packet.release();
@@ -656,7 +641,6 @@ pub fn handleArmAnimation(self: *NetClientHandler, packet: *Packet18Animation) !
     } else if (packet.animate == 3) {
         oop.virtual(EntityPlayer, "wakeUpPlayer", try castPlayer(entity), .{ false, false, false });
     } else if (packet.animate == 4) {
-        // func_6420_o is empty in every client player class.
         _ = try castPlayer(entity);
     }
 }
@@ -690,7 +674,6 @@ pub fn handleHandshake(self: *NetClientHandler, packet: *Packet2Handshake) !void
     }
 }
 
-// The body of the `try` of handleHandshake.
 fn joinServer(self: *NetClientHandler, server_id: []const u8) !void {
     const answer = try self.join_server(self, server_id) orelse return error.NullPointer;
     if (std.ascii.eqlIgnoreCase(answer, "ok")) {
@@ -715,7 +698,6 @@ pub fn handleMobSpawn(self: *NetClientHandler, packet: *Packet24MobSpawn) !void 
     const z = fromPixels(packet.z_position);
     const yaw = fromAngle(packet.yaw);
     const pitch = fromAngle(packet.pitch);
-    // After a goodbye Java makes it without a world and leaves it in the old one, where nothing ticks.
     const made = EntityList.createEntity(packet.type, self.mc.the_world orelse &self.client().base);
     if (made) |entity| {
         if (!oop.instanceOf(EntityLiving, entity)) return error.ClassCast;
@@ -790,7 +772,6 @@ pub fn func_9448_a(self: *NetClientHandler, packet: *Packet9Respawn) !void {
 /// java: NetClientHandler.func_12245_a(LPacket60Explosion;)V
 pub fn func_12245_a(self: *NetClientHandler, packet: *Packet60Explosion) !void {
     var explosion: Explosion = .init(self.mc.the_world.?, null, packet.explosion_x, packet.explosion_y, packet.explosion_z, packet.explosion_size);
-    // Borrowed: the packet frees it.
     explosion.destroyed_block_positions = packet.destroyed_block_positions.?;
     try explosion.doExplosionB(self.gpa, true);
 }
@@ -885,7 +866,6 @@ pub fn handleSignUpdate(self: *NetClientHandler, packet: *Packet130UpdateSign) !
         if (oop.instanceOf(TileEntitySign, tile)) {
             const sign = oop.cast(TileEntitySign, tile);
 
-            // The packet's lines die with it; the sign's own are never freed.
             for (&sign.sign_text, packet.sign_lines.?) |*text, line| {
                 text.* = try sign.gpa.dupe(u8, line.?);
             }
@@ -908,7 +888,6 @@ pub fn func_20090_a(self: *NetClientHandler, packet: *Packet105UpdateProgressbar
 /// java: NetClientHandler.handlePlayerInventory(LPacket5PlayerInventory;)V
 pub fn handlePlayerInventory(self: *NetClientHandler, packet: *Packet5PlayerInventory) !void {
     if (self.getEntityByID(packet.entity_id)) |entity| {
-        // Another player has a hand and four pieces of armour. The other entities take no notice of the packet.
         if (oop.instanceOf(EntityOtherPlayerMP, entity) and (packet.slot < 0 or packet.slot > 4)) return error.ArrayIndexOutOfBounds;
         oop.virtual(Entity, "outfitWithItem", entity, .{ packet.slot, packet.item_id, packet.item_damage });
     }

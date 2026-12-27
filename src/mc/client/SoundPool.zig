@@ -35,7 +35,6 @@ pub fn deinit(self: *SoundPool) void {
 pub fn addSound(self: *SoundPool, file_name: []const u8, file: []const u8) !*SoundPoolEntry {
     var name = file_name[0 .. std.mem.indexOfScalar(u8, file_name, '.') orelse return error.StringIndexOutOfBounds];
     if (self.field_1657_b) {
-        // Resource names are ASCII, so the other Unicode digits Java accepts cannot occur.
         while (true) {
             if (name.len == 0) return error.StringIndexOutOfBounds;
             if (!std.ascii.isDigit(name[name.len - 1])) break;

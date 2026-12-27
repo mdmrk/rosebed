@@ -19,7 +19,6 @@ const Harness = struct {
     world: *WorldClient = undefined,
     entities: [entity_count]Entity = @splat(.{}),
     log: std.Io.Writer.Allocating,
-    /// The provider's own table, but no chunk exists.
     missing: mc.IChunkProvider.VTable = undefined,
 
     fn create(seed: i64, dimension: i32) !*Harness {
@@ -188,7 +187,6 @@ fn check(records: []const u8) !void {
 
         const h = harness.?;
         const w = h.world;
-        // Calls through World, as the rest of the game makes them.
         const world = &w.base;
         if (r.is("access")) {
             for (&h.entities, 0..) |*e, k| {

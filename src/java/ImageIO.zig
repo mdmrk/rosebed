@@ -1,17 +1,12 @@
-//! `javax.imageio.ImageIO.read` of Java 8 followed by `getRGB`, for PNGs of every kind.
-
 const std = @import("std");
 
 const Inflater = @import("Inflater.zig");
 
-/// `NoReader` is the null that Java gives for a file that is no picture; `IllegalArgument`, like the
-/// `NullPointerException` that such a null leads to, is not caught where an `IOException` is.
 pub const Error = error{ IOException, NoReader, IllegalArgument, OutOfMemory };
 
 pub const Image = struct {
     width: i32,
     height: i32,
-    // ARGB, row after row.
     rgb: []i32,
 
     pub fn deinit(self: Image, gpa: std.mem.Allocator) void {
@@ -21,7 +16,6 @@ pub const Image = struct {
 
 pub fn read(gpa: std.mem.Allocator, bytes: []const u8) Error!Image {
     if (!std.mem.startsWith(u8, bytes, "\x89PNG\r\n\x1a\n")) {
-        // Java reads these kinds too; here they only fail as a broken picture does (port/DIVERGENCES.md).
         for ([_][]const u8{ "\xff\xd8", "GIF87a", "GIF89a", "BM" }) |magic| {
             if (std.mem.startsWith(u8, bytes, magic)) return error.IOException;
         }
@@ -47,8 +41,6 @@ pub fn read(gpa: std.mem.Allocator, bytes: []const u8) Error!Image {
     defer data.deinit(gpa);
     var palette: ?[]const u8 = null;
     var transparency: []const u8 = &.{};
-    // The chunks up to the pixels, and then those of the pixels, which have to come together. What
-    // follows is never read, so it may be broken or missing.
     var at: usize = 33;
     while (true) {
         if (at + 8 > bytes.len) {
@@ -69,7 +61,6 @@ pub fn read(gpa: std.mem.Allocator, bytes: []const u8) Error!Image {
         at += 12 + @as(usize, len);
     }
     if (kind == .palette and palette == null) return error.IOException;
-    // Java has no image for a size below 0. A huge one is wrong too: it would lack most of its pixels.
     if (width > std.math.maxInt(i32) or height > std.math.maxInt(i32)) return error.IllegalArgument;
     if (width > max_size or height > max_size) return error.IOException;
 
@@ -88,7 +79,6 @@ pub fn read(gpa: std.mem.Allocator, bytes: []const u8) Error!Image {
     const colors: Colors = .{ .kind = kind, .depth = depth, .palette = palette orelse &.{}, .transparency = transparency };
     const rgb = try gpa.alloc(i32, @as(usize, width) * height);
     errdefer gpa.free(rgb);
-    // The bytes a filter looks back over; one for pixels that are smaller.
     const back = @max(1, channels * depth / 8);
     var from: usize = 0;
     for (passes) |p| {
@@ -167,7 +157,6 @@ fn unfilter(filter: u8, line: []u8, above: []const u8, back: usize) error{IOExce
     }
 }
 
-/// `BufferedImage.getRGB` over the image that Java makes for each kind.
 const Colors = struct {
     kind: Kind,
     depth: u32,
@@ -182,7 +171,6 @@ const Colors = struct {
         return (@as(u32, line[i / per_byte]) >> @intCast(8 - c.depth * (i % per_byte + 1))) & mask;
     }
 
-    // A sample as eight bits.
     fn byte(c: Colors, line: []const u8, i: usize) u32 {
         const v = c.sample(line, i);
         if (c.depth == 8) return v;
@@ -208,8 +196,6 @@ const Colors = struct {
         };
     }
 
-    // Java fills a short palette up with black, to 2, 4, 16 or 256 colours, and takes the last of
-    // them for any index past it.
     fn entry(c: Colors, wanted: u32) i32 {
         const count = c.palette.len / 3;
         const padded: u32 = if (count > 16) 256 else if (count > 4) 16 else if (count > 2) 4 else 2;
@@ -223,7 +209,6 @@ const Colors = struct {
     }
 };
 
-/// `ImageIO.write(image, "png", file)` for a TYPE_INT_RGB image of `rgb` pixels.
 pub fn writePng(gpa: std.mem.Allocator, io: std.Io, path: []const u8, width: i32, height: i32, rgb: []const i32) !void {
     const w: usize = @intCast(width);
     const h: usize = @intCast(height);

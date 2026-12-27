@@ -32,13 +32,11 @@ pub const Base = EntityPlayer;
 
 base: EntityPlayer = .{},
 movement_input: ?*MovementInput = null,
-// Where Java's new MovementInputFromOptions lives.
 options_input: ?MovementInputFromOptions = null,
 mc: *Minecraft = undefined,
 field_21903_bj: MouseFilter = .{},
 field_21904_bk: MouseFilter = .{},
 field_21902_bl: MouseFilter = .{},
-// Stands for the override of the probe player of a parity test.
 chat_hook: ?*const fn (*EntityPlayerSP, []const u8) void = null,
 
 fn asEntity(self: *EntityPlayerSP) *Entity {
@@ -67,7 +65,6 @@ pub fn init(self: *EntityPlayerSP, kind: Entity.Kind, mc: *Minecraft, world: *Wo
     self.base.username = session.username;
 }
 
-// The garbage collector's part.
 pub fn deinit(self: *EntityPlayerSP) void {
     const e = self.asEntity();
     if (e.skin_url) |url| e.gpa.free(url);
@@ -75,7 +72,6 @@ pub fn deinit(self: *EntityPlayerSP) void {
     self.base.deinit();
 }
 
-// Java's `movementInput = new MovementInputFromOptions(...)`.
 pub fn setMovementInput(self: *EntityPlayerSP, input: MovementInputFromOptions) void {
     self.options_input = input;
     self.movement_input = &self.options_input.?.base;
@@ -156,7 +152,6 @@ pub fn onLivingUpdate(self: *EntityPlayerSP) void {
     oop.super(EntityPlayerSP, "onLivingUpdate", self, .{});
 }
 
-// One of the four corner calls of onLivingUpdate; the position and box are read anew for each.
 fn pushOut(self: *EntityPlayerSP, side_x: f64, side_z: f64) void {
     const e = self.asEntity();
     const x = e.pos_x + side_x * (@as(f64, e.width) * 0.35);

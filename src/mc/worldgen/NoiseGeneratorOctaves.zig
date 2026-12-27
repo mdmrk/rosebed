@@ -4,7 +4,7 @@ const NoiseGeneratorPerlin = @import("NoiseGeneratorPerlin.zig");
 
 const NoiseGeneratorOctaves = @This();
 
-generators: [16]NoiseGeneratorPerlin, // the game never asks for more
+generators: [16]NoiseGeneratorPerlin,
 count: usize,
 
 /// java: NoiseGeneratorOctaves.<init>(Ljava/util/Random;I)V

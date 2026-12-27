@@ -72,7 +72,6 @@ test "the overworld is generated and decorated like b1.7.3" {
                 try r.expectHashBytes(0, @ptrCast(&blocks));
             }
         } else if (r.is("replaceBlocksForBiome")) {
-            // `blocks` still holds the terrain of the record before.
             const seed = r.arg(i64, 2);
             if (r.arg(bool, 3)) {
                 var s: java.Random = .init(seed +% 1);

@@ -16,9 +16,7 @@ pub fn createVectorHelper(x: f64, y: f64, z: f64) Vec3D {
 }
 
 /// java: Vec3D.func_28215_a()V
-pub fn clearPool() void {
-    // Vec3D is a value here (PORTING.md §3.7); the pool only recycled storage.
-}
+pub fn clearPool() void {}
 
 /// java: Vec3D.initialize()V
 pub fn initialize() void {}

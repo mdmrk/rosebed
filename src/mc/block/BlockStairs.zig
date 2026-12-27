@@ -45,7 +45,6 @@ pub fn isOpaqueCube(_: *BlockStairs) bool {
     return false;
 }
 
-// Server name: isACube.
 /// java: BlockStairs.renderAsNormalBlock()Z
 pub fn renderAsNormalBlock(_: *BlockStairs) bool {
     return false;

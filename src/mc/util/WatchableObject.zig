@@ -25,7 +25,6 @@ pub const Object = union(enum(i32)) {
             .byte => |v| v == other.byte,
             .short => |v| v == other.short,
             .int => |v| v == other.int,
-            // Float.equals compares floatToIntBits: every NaN is equal, 0.0 and -0.0 are not.
             .float => |v| floatToIntBits(v) == floatToIntBits(other.float),
             .string => |v| std.mem.eql(u8, v, other.string),
             // ItemStack has no equals in b1.7.3, so Java compares identity. A value here has

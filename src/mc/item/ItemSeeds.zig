@@ -9,7 +9,7 @@ const ItemSeeds = @This();
 pub const Base = Item;
 
 base: Item,
-crop_id: i32, // java: field_318_a
+crop_id: i32,
 
 /// java: ItemSeeds.<init>(II)V
 pub fn init(self: *ItemSeeds, id: i32, crop_id: i32) void {

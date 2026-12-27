@@ -4,13 +4,11 @@ const RegionFile = @import("RegionFile.zig");
 
 const RegionFileCache = @This();
 
-// Keys are the paths, which each entry's RegionFile owns. Soft references are never cleared here.
 /// java: RegionFileCache.<clinit>()V
 var cache: std.StringHashMapUnmanaged(*RegionFile) = .empty;
 var cache_gpa: std.mem.Allocator = undefined;
 var mutex: std.Io.Mutex = .init;
 
-// The result is the cache's: it lasts until the cache is cleared.
 /// java: RegionFileCache.func_22193_a(Ljava/io/File;II)LRegionFile;
 pub fn func_22193_a(gpa: std.mem.Allocator, io: std.Io, world_dir: []const u8, x: i32, z: i32) !*RegionFile {
     mutex.lockUncancelable(io);

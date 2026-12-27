@@ -36,7 +36,6 @@ const TileEntityMap = java.HashMap(ChunkPosition, *TileEntity, ChunkPosition);
 pub var is_lit: bool = false;
 
 kind: Kind = .chunk,
-// Stands in for the garbage collector.
 gpa: std.mem.Allocator,
 blocks: []i8 = &.{},
 is_chunk_loaded: bool = false,
@@ -64,14 +63,12 @@ pub fn init(gpa: std.mem.Allocator, world: *World, x: i32, z: i32) !*Chunk {
     return self;
 }
 
-// The constructor body, for a subclass that embeds the chunk.
 pub fn initValue(gpa: std.mem.Allocator, world: *World, x: i32, z: i32) !Chunk {
     const height_map = try gpa.alloc(i8, 256);
     @memset(height_map, 0);
     return .{ .gpa = gpa, .world_obj = world, .x_position = x, .z_position = z, .height_map = height_map };
 }
 
-// The chunk takes over `blocks`, which must come from `gpa`; on error the caller still owns it.
 /// java: Chunk.<init>(LWorld;[BII)V
 pub fn initBlocks(gpa: std.mem.Allocator, world: *World, blocks: []i8, x: i32, z: i32) !*Chunk {
     const self = try gpa.create(Chunk);
@@ -91,7 +88,6 @@ pub fn initBlocksValue(gpa: std.mem.Allocator, world: *World, blocks: []i8, x: i
     return self;
 }
 
-// Entities and tile entities belong to the world.
 pub fn deinit(self: *Chunk) void {
     const gpa = self.gpa;
     self.release();
@@ -408,7 +404,6 @@ pub fn addEntity(self: *Chunk, entity: *Entity) std.mem.Allocator.Error!void {
     const x = MathHelper.floorDouble(entity.pos_x / 16.0);
     const z = MathHelper.floorDouble(entity.pos_z / 16.0);
     if (x != self.x_position or z != self.z_position) {
-        // Java's default toString (hashCode is the id), and then a stack dump.
         const class = switch (entity.kind) {
             inline else => |k| comptime name: {
                 const path = @typeName(k.Type());
@@ -440,7 +435,6 @@ pub fn removeEntityAtIndex(self: *Chunk, entity: *Entity, index: i32) void {
     if (i < 0) i = 0;
     if (i >= self.entities.len) i = self.entities.len - 1;
 
-    // ArrayList.remove(Object): the first element equal to it, and Entity.equals compares ids.
     const list = &self.entities[@intCast(i)];
     for (list.items, 0..) |other, at| {
         if (other.entity_id == entity.entity_id) {

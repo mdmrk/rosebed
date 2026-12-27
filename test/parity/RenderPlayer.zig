@@ -139,7 +139,6 @@ fn renderItem(_: *EntityLiving, stack: *ItemStack) void {
     print("I{d} {d};", .{ stack.item_id, stack.item_damage });
 }
 
-// Gives every model part the display list name the generator gave it.
 fn walk(p: anytype) void {
     const T = @TypeOf(p.*);
     if (T == ModelRenderer) {
@@ -175,7 +174,6 @@ fn numberRender(render: *Render) void {
     }
 }
 
-// The entity classes in the order the fixtures number them.
 const Entities = struct {
     spider: mc.EntitySpider = .{},
     pig: mc.EntityPig = .{},

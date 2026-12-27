@@ -32,10 +32,8 @@ const GL11 = struct {
 
 const Tessellator = @import("Tessellator.zig");
 
-// Null until the class is first used.
 pub var rand: ?java.Random = null;
 
-// The list the splash is taken from; a test can give another.
 pub var splashes: []const u8 = assets.title.splashes_txt.bytes;
 
 base: GuiScreen,
@@ -61,7 +59,6 @@ pub fn init() GuiMainMenu {
     while (lines.next()) |line| {
         if (trim(line).len > 0) count += 1;
     }
-    // Java swallows the exception nextInt throws for an empty file.
     if (count > 0) {
         var chosen = rand.?.nextIntBound(count);
         lines.reset();
@@ -82,7 +79,6 @@ pub fn deinit(self: *GuiMainMenu, gpa: std.mem.Allocator) void {
     self.base.deinit(gpa);
 }
 
-// String.trim: everything up to and including the space.
 fn trim(text: []const u8) []const u8 {
     var start: usize = 0;
     var end = text.len;
@@ -99,7 +95,6 @@ pub fn updateScreen(self: *GuiMainMenu) anyerror!void {
 /// java: GuiMainMenu.keyTyped(CI)V
 pub fn keyTyped(_: *GuiMainMenu, _: u16, _: i32) anyerror!void {}
 
-// The dates initGui greets; month and day are those of Calendar, the month counted from 1.
 pub fn dateSplash(month: i32, day: i32) ?[]const u8 {
     if (month == 11 and day == 9) return "Happy birthday, ez!";
     if (month == 6 and day == 1) return "Happy birthday, Notch!";
@@ -118,7 +113,6 @@ pub fn initGui(self: *GuiMainMenu) anyerror!void {
     const mc = self.base.mc;
     const now = std.Io.Clock.now(.real, mc.io).nanoseconds;
     const seconds = @divFloor(now, std.time.ns_per_s) + Minecraft.utc_offset_seconds;
-    // The calendar repeats every 400 years, so a clock before 1970 finds its day in the next round.
     const epoch: std.time.epoch.EpochSeconds = .{ .secs = @intCast(@mod(seconds, 146097 * std.time.s_per_day)) };
     const month_day = epoch.getEpochDay().calculateYearDay().calculateMonthDay();
     if (dateSplash(month_day.month.numeric(), @as(i32, month_day.day_index) + 1)) |text| {

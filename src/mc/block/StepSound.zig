@@ -22,9 +22,9 @@ pub const Kind = enum {
 pub const dir_buf_len = 64;
 
 kind: Kind,
-name: []const u8, // java: field_1678_a (client), field_1029_a (server)
-volume: f32, // java: field_1677_b (client), field_1028_b (server)
-pitch: f32, // java: field_1679_c (client), field_1030_c (server)
+name: []const u8,
+volume: f32,
+pitch: f32,
 
 /// java: StepSound.<init>(Ljava/lang/String;FF)V
 pub fn init(kind: Kind, name: []const u8, volume: f32, pitch: f32) StepSound {
@@ -41,7 +41,6 @@ pub fn getPitch(self: *StepSound) f32 {
     return self.pitch;
 }
 
-// "step." + name is built in the caller's buffer instead of a new String.
 /// java: StepSound.stepSoundDir()Ljava/lang/String; (client only)
 pub fn stepSoundDir(self: *StepSound, buf: *[dir_buf_len]u8) []const u8 {
     return std.fmt.bufPrint(buf, "step.{s}", .{self.name}) catch unreachable;

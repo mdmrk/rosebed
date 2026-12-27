@@ -1,6 +1,5 @@
 const std = @import("std");
 
-// The regex `[0-9a-z]|([0-9a-z][0-9a-z])`.
 fn matches(name: []const u8) bool {
     if (name.len < 1 or name.len > 2) return false;
     for (name) |c| {

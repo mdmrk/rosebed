@@ -29,7 +29,6 @@ const GL11 = struct {
     const glLightModel = gl11.glLightModel;
 };
 
-// Stands in for both lighting calls until there is a GL context; the argument is "enable".
 pub var hook: ?*const fn (bool) void = null;
 
 var field_1695_a_storage: [16]f32 = @splat(0);

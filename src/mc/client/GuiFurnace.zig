@@ -31,7 +31,6 @@ pub fn init(gpa: std.mem.Allocator, inventory: *InventoryPlayer, furnace: *TileE
     return .{ .base = base, .furnace_inventory = furnace };
 }
 
-// The garbage collector's part.
 pub fn deinit(self: *GuiFurnace, gpa: std.mem.Allocator) void {
     const slots = self.base.inventory_slots;
     const container = oop.cast(ContainerFurnace, slots);

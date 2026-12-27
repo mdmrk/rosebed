@@ -123,7 +123,6 @@ pub fn updatePlayerActionState(self: *EntitySlime) void {
         living.faceEntity(oop.cast(Entity, p), 10.0, 20.0);
     }
 
-    // The delay only counts down on the ground.
     var jump = false;
     if (e.on_ground) {
         const delay = self.slime_jump_delay;

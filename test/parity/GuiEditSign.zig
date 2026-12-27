@@ -17,7 +17,6 @@ fn enableRepeatEvents(on: bool) void {
     repeat = on;
 }
 
-// Java's chars as WTF-8, pairs joined.
 fn fromChars(arena: std.mem.Allocator, token: []const u8) ![]const u8 {
     var ints: [64]i32 = undefined;
     const values = fixture.parseArray(i32, token, &ints);

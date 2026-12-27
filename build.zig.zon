@@ -8,7 +8,6 @@
             .url = "git+https://codeberg.org/mdmrk/zig-sdl3#9cd0f627488d2794e7de0b1f02993234e1aa06a6",
             .hash = "sdl3-0.2.8-NmT1Q3vLNwDKBRwWjjPw-fmBFU6niigmo7HC46N9Ygt5",
         },
-        // Only for `zig build parity`. The same package that sdl3 brings.
         .zlib = .{
             .url = "git+https://github.com/allyourcodebase/zlib?ref=1.3.2#d3b5519d3b73616a6bfece0712f080029d2a9244",
             .hash = "zlib-1.3.2-ZZQ7lc8NAAAHm9MDfplvwoesXvk4tVm6VCsiI8KnIbT0",

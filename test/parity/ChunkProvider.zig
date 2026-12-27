@@ -146,7 +146,6 @@ pub fn check(text: []const u8) !void {
             provider = null;
             harness.time = 0;
             const chunk_loader: ?IChunkLoader = if (r.arg(bool, 0)) .from(Loader, &loader) else null;
-            // Without a generator, what the loader lacks is the provider's one blank chunk.
             const chunk_generator: ?IChunkProvider = if (r.is("new")) .from(Generator, &generator) else null;
             provider = try .init(gpa, &harness.world, chunk_loader, chunk_generator);
             log.clearRetainingCapacity();

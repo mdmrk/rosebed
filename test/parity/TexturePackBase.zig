@@ -17,9 +17,7 @@ test "texture pack base: empty hooks and classpath resources" {
     while (it.next()) |rec| {
         try cov.handled(gpa, &rec);
         const r = &rec;
-        if (r.is("baseInit")) {
-            // The implicit constructor of the abstract base: nothing to assert.
-        } else if (r.is("emptyMethods")) {
+        if (r.is("baseInit")) {} else if (r.is("emptyMethods")) {
             plain.func_6482_a();
             plain.closeTexturePackFile();
             try plain.func_6485_a(&mcs);

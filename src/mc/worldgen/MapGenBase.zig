@@ -25,7 +25,7 @@ rand: java.Random,
 
 /// java: MapGenBase.<init>()V
 pub fn init(self: *MapGenBase) void {
-    self.* = .{ .rand = .init(0) }; // Java's seed is arbitrary: generate always sets its own
+    self.* = .{ .rand = .init(0) };
 }
 
 /// java: MapGenBase.func_867_a(LIChunkProvider;LWorld;II[B)V

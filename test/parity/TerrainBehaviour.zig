@@ -10,8 +10,6 @@ const Record = fixture.Record;
 
 const recorded = @embedFile("fixtures/TerrainBehaviour.tsv");
 
-// Calls `method` with the record's arguments from `at` on. An array argument is copied and passed as
-// a slice; the values left in it are the result.
 fn call(comptime name: []const u8, r: *const Record, self: anytype, at: usize) !void {
     const T = @TypeOf(self.*);
     const params = @typeInfo(@TypeOf(@field(T, name))).@"fn".param_types;

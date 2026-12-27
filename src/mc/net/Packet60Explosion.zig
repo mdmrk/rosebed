@@ -94,7 +94,6 @@ pub fn processPacket(self: *Packet60Explosion, handler: NetHandler) void {
 
 /// java: Packet60Explosion.getPacketSize()I
 pub fn getPacketSize(self: *Packet60Explosion) i32 {
-    // Java throws without a set.
     const set = self.destroyed_block_positions orelse return -1;
     return 32 +% @as(i32, @intCast(set.count())) *% 3;
 }

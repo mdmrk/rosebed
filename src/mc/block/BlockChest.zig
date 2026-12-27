@@ -27,7 +27,6 @@ random: java.Random,
 /// java: BlockChest.<init>(I)V
 pub fn init(self: *BlockChest, kind: Block.Kind, id: i32) void {
     self.base.init(kind, id, Material.wood);
-    // Java seeds this from the clock, so there is no particular sequence to match.
     self.random = .initUnseededOrZero();
     self.base.base.block_index_in_texture = 26;
 }
@@ -228,13 +227,11 @@ pub fn blockActivated(self: *BlockChest, world: *World, x: i32, y: i32, z: i32, 
     }
 }
 
-// Null like Java's cast of a missing tile entity, which only fails once it is used.
 fn chestAt(world: *World, x: i32, y: i32, z: i32) ?IInventory {
     const tile = world.getBlockTileEntity(x, y, z) orelse return null;
     return IInventory.from(TileEntityChest, oop.cast(TileEntityChest, tile));
 }
 
-// Java leaves the large chest to the garbage collector; here it lives as long as the world's allocator.
 fn largeChest(gpa: std.mem.Allocator, name: []const u8, upper: ?IInventory, lower: ?IInventory) ?IInventory {
     const chest = gpa.create(InventoryLargeChest) catch @panic("OOM");
     chest.* = .init(name, upper, lower);

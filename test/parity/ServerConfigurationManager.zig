@@ -196,7 +196,6 @@ test "the lists, the refused logins and the packets are those of b1.7.3" {
                 const data = text(r.args[i], &a);
                 if (!std.mem.eql(u8, data, "-")) try setup.write(name, data);
             }
-            // The first set is the only one with a white list.
             const first = std.mem.startsWith(u8, text(r.args[0], &a), "Zed");
             const manager = try setup.open(first, 20);
             note("distance|{d}", .{manager.getMaxTrackingDistance()});
@@ -318,7 +317,6 @@ test "the lists, the refused logins and the packets are those of b1.7.3" {
     try cov.finish();
 }
 
-// Zig only checks what is referenced; no fixture reaches these yet.
 test "the methods that need a running server compile" {
     _ = &Manager.setPlayerManager;
     _ = &Manager.func_28172_a;

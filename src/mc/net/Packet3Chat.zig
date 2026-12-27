@@ -25,12 +25,10 @@ pub fn initMessage(gpa: std.mem.Allocator, message: []const u8) !*Packet3Chat {
     return Packet.create(Packet3Chat, gpa, .{ .message = text });
 }
 
-// String.substring(0, end) counts UTF-16 units, so it can leave half of a surrogate pair.
 fn substring(gpa: std.mem.Allocator, text: []const u8, end: usize) ![]u8 {
     var it: java.string.Utf16Iterator = .{ .bytes = text };
     for (0..end) |_| _ = it.next();
     if (it.pending_low == null) return gpa.dupe(u8, text[0..it.i]);
-    // The cut falls inside a 4-byte sequence: keep its high surrogate as WTF-8.
     const whole = it.i - 4;
     const cp = std.unicode.wtf8Decode(text[whole..it.i]) catch unreachable;
     var high: [3]u8 = undefined;

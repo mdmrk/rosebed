@@ -37,7 +37,6 @@ pub fn getStackInSlot(self: *InventoryCrafting, slot: i32) ?*ItemStack {
     return if (slot >= self.getSizeInventory()) null else self.stack_list[@intCast(slot)];
 }
 
-// Server name: func_21084_a.
 /// java: InventoryCrafting.func_21103_b(II)LItemStack;
 pub fn func_21103_b(self: *InventoryCrafting, x: i32, y: i32) ?*ItemStack {
     if (x >= 0 and x < self.width) {

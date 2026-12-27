@@ -22,8 +22,6 @@ fn put32(buf: *std.ArrayList(u8), v: u32) !void {
     try buf.append(gpa, @intCast(v >> 24));
 }
 
-// A stored (method 0) zip; the port's reader takes sizes from the central directory and
-// never checks the CRC, so zeroed headers are enough.
 fn writeStoredZip(path: []const u8, ents: []const ZipEnt) !void {
     var buf: std.ArrayList(u8) = .empty;
     defer buf.deinit(gpa);
@@ -99,7 +97,6 @@ fn collectUnits(s: []const u8, buf: []i32) []i32 {
     return buf[0..n];
 }
 
-// WTF-8, the inverse of the iterator: a lone surrogate round-trips as its 3-byte form.
 fn bytesFromUnits(units: []const i32) ![]u8 {
     var buf: std.ArrayList(u8) = .empty;
     errdefer buf.deinit(gpa);
@@ -163,8 +160,6 @@ test "texture pack custom: zip reading, truncation and fallback resources" {
                     ents[n] = .{ .name = "pack.txt", .data = "" };
                     n += 1;
                 } else if (std.mem.eql(u8, name, "long.zip")) {
-                    // 40 a's, \n, 33 b's, U+1F400 (\uD83D\uDC00), "tail", \n — a stack array
-                    // so the bytes outlive the branch that fills them.
                     var txt: [83]u8 = undefined;
                     @memset(txt[0..40], 'a');
                     txt[40] = '\n';
@@ -180,9 +175,7 @@ test "texture pack custom: zip reading, truncation and fallback resources" {
                     txt[82] = '\n';
                     ents[n] = .{ .name = "pack.txt", .data = &txt };
                     n += 1;
-                } else if (std.mem.eql(u8, name, "bare.zip")) {
-                    // no entries at all
-                } else if (std.mem.eql(u8, name, "crlf.zip")) {
+                } else if (std.mem.eql(u8, name, "bare.zip")) {} else if (std.mem.eql(u8, name, "crlf.zip")) {
                     ents[n] = .{ .name = "pack.txt", .data = "x\r\ny\r" };
                     n += 1;
                 } else if (std.mem.eql(u8, name, "garbagepng.zip")) {

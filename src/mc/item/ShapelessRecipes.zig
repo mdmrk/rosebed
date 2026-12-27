@@ -20,7 +20,6 @@ pub fn getRecipeOutput(self: *ShapelessRecipes) *ItemStack {
 
 /// java: ShapelessRecipes.matches(LInventoryCrafting;)Z
 pub fn matches(self: *ShapelessRecipes, crafting: *InventoryCrafting) bool {
-    // The grid removes at most 9 entries, so a longer list never empties.
     if (self.recipe_items.len > 9) return false;
     var buf: [9]ItemStack = undefined;
     @memcpy(buf[0..self.recipe_items.len], self.recipe_items);

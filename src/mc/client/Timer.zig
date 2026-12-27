@@ -40,7 +40,6 @@ pub fn updateTimer(self: *Timer, io: std.Io) void {
     self.updateTimerAt(var1, var5);
 }
 
-// The body of updateTimer for given readings of the two clocks, so that a test can replay it.
 pub fn updateTimerAt(self: *Timer, var1: i64, var5: i64) void {
     const var3 = var1 -% self.last_sync_sys_clock;
     const var7 = @as(f64, @floatFromInt(var5)) / 1000.0;

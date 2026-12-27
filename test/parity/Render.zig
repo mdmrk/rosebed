@@ -125,7 +125,6 @@ fn tileHook(r: *Special, tile: *TileEntity, x: f64, y: f64, z: f64, p: f32) void
     print("R{d} {d} {x} {x} {x} {x};", .{ rendererId(r), tile.x_coord, d(x), d(y), d(z), f(p) });
 }
 
-// The order the fixtures number the tile entity classes in.
 const tile_kinds = [_]TileEntity.Kind{ .tile_entity, .furnace, .chest, .record_player, .dispenser, .sign, .mob_spawner, .note, .piston };
 
 fn takeLog(r: *const fixture.Record, i: usize) !void {

@@ -12,7 +12,6 @@ const EntityClass = mc.SpawnListEntry.EntityClass;
 const EnumCreatureType = mc.EnumCreatureType;
 const CreatureClass = @TypeOf(EnumCreatureType.getCreatureClass(.monster));
 
-// The fake world and the fake classes of the generator.
 const Fake = struct {
     gpa: std.mem.Allocator,
     world: World,
@@ -162,7 +161,6 @@ const Fake = struct {
         const self = of(p);
         const e = self.gpa.create(Mob) catch @panic("oom");
         e.* = .{ .class = class };
-        // The sizes of the night spawns, which the path finder reads.
         if (class == .spider) {
             e.living.base.width = 1.4;
             e.living.base.height = 0.9;

@@ -49,7 +49,6 @@ pub const Kind = enum {
 kind: Kind,
 on_ground: f32 = 0,
 is_riding: bool = false,
-// Lets a test record what a renderer asks of a model.
 hooks: ?*const Hooks = null,
 
 pub const Hooks = struct {

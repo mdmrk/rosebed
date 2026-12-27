@@ -4,7 +4,6 @@ const RegionFile = @import("RegionFile.zig");
 
 const RegionFileChunkBuffer = @This();
 
-// The ByteArrayOutputStream it extends.
 buf: std.Io.Writer.Allocating,
 region: *RegionFile,
 field_22283_b: i32,

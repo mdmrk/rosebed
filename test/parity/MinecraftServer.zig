@@ -28,7 +28,6 @@ fn serverLogger(level: Server.Level, message: []const u8) void {
     note("logger|{s}|{s}", .{ levelName(level), message });
 }
 
-// The Java logger is one object for both classes.
 fn handlerLogger(message: []const u8) void {
     note("logger|INFO|{s}", .{message});
 }
@@ -102,7 +101,6 @@ test "the server's console queue, accessors, saving and tick behave as b1.7.3's"
 
     var server: Server = .init(gpa, std.testing.io);
     defer {
-        // The trackers, the manager and the network thread are the test's to free.
         server.entity_tracker = .{ null, null };
         server.config_manager = null;
         server.network_server = null;
@@ -212,7 +210,6 @@ test "the server's console queue, accessors, saving and tick behave as b1.7.3's"
             }
             try server.addCommand("?", .from(Listener, &listener));
             try server.doTick();
-            // TreeMap order.
             for ([_][]const u8{ "Aa", "BB", "a", "b", "c", "d" }) |name| {
                 if (Server.field_6037_b.get(name)) |left| note("timer|{s}|{d}", .{ name, left });
             }

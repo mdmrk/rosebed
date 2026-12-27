@@ -48,7 +48,6 @@ pub fn initChanges(gpa: std.mem.Allocator, x: i32, z: i32, coordinates: []const 
     return self;
 }
 
-// The three arrays, of `size` zeros each.
 fn allocate(self: *Packet52MultiBlockChange, gpa: std.mem.Allocator) !void {
     const len: usize = @intCast(self.size);
     const coordinates = try gpa.alloc(i16, len);

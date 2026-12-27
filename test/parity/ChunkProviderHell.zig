@@ -7,7 +7,6 @@ const World = mc.World;
 
 const fixture = @import("fixture.zig");
 
-// Java's FakeWorld in the generator of this fixture.
 const Ground = struct {
     gpa: std.mem.Allocator,
     salt: i32 = 0,
@@ -89,7 +88,6 @@ test "the Nether is generated and decorated like b1.7.3" {
             provider.generateTerrain(r.arg(i32, 0), r.arg(i32, 1), &blocks);
             try r.expectHashBytes(0, @ptrCast(&blocks));
         } else if (r.is("replaceSurface")) {
-            // `blocks` still holds the terrain of the record before.
             const seed = r.arg(i64, 2);
             if (r.arg(bool, 3)) {
                 var s: java.Random = .init(seed +% 1);

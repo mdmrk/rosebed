@@ -29,7 +29,6 @@ pub var flyPig: ?*Achievement = null;
 
 var initialised = false;
 
-// `new ItemStack(item)` and `new ItemStack(block)`, by id: the registries need not exist.
 fn new(id: i32, name: []const u8, column: i32, row: i32, stack_id: i32, parent: ?*Achievement) *Achievement {
     return Achievement.init(id, name, column, row, ItemStack.init(stack_id, 1, 0), parent);
 }
@@ -67,7 +66,6 @@ pub fn func_27374_a() void {
     clinit();
 }
 
-/// Forgets the class initialisation, for `StatList.reset`.
 pub fn reset() void {
     initialised = false;
     achievementList = .empty;

@@ -83,19 +83,17 @@ const ChunkContext = struct {
 /// java: World.<clinit>()V
 pub var lighting_updates_scheduled: i32 = 0;
 
-// Stands in for the garbage collector: the world owns its lists and what its constructor makes.
 gpa: std.mem.Allocator = std.heap.smp_allocator,
 kind: Kind = .plain,
-multiplayer_world: bool = false, // client name
-singleplayer_world: bool = false, // server name
-finding_spawn_point: bool = false, // server name: worldChunkLoadOverride
+multiplayer_world: bool = false,
+singleplayer_world: bool = false,
+finding_spawn_point: bool = false,
 rand: java.Random,
 editing_blocks: bool = false,
 scheduled_updates_are_immediate: bool = false,
 lighting_to_update: std.ArrayList(MetadataChunkBlock) = .empty,
 loaded_entity_list: std.ArrayList(*Entity) = .empty,
 unloaded_entity_list: std.ArrayList(*Entity) = .empty,
-// The TreeSet, sorted with its first element last.
 scheduled_tick_tree_set: std.ArrayList(*NextTickListEntry) = .empty,
 scheduled_tick_set: java.HashSet(*NextTickListEntry, TickContext) = .empty,
 loaded_tile_entity_list: std.ArrayList(*TileEntity) = .empty,
@@ -118,9 +116,7 @@ is_new_world: bool = false,
 provider: ?*WorldProvider = null,
 world_accesses: std.ArrayList(IWorldAccess) = .empty,
 chunk_provider: ?IChunkProvider = null,
-// The provider `getChunkProvider` made, for `deinit`.
 owned_chunk_provider: ?*ChunkProvider = null,
-// Set by the constructors, which take the provider over.
 owns_provider: bool = false,
 save_handler: ?ISaveHandler = null,
 world_info: ?*WorldInfo = null,
@@ -134,9 +130,7 @@ spawn_peaceful_mobs: bool = true,
 positions_to_update: java.HashSet(ChunkCoordIntPair, ChunkContext) = .empty,
 sound_counter: i32 = 0,
 field_1012_m: std.ArrayList(*Entity) = .empty,
-// Stands in for the world info's seed while there is none (tests only).
 random_seed: i64 = 0,
-// The hooks and overrides below answer in place of the real methods (tests only).
 hooks: ?Hooks = null,
 access: ?IBlockAccess = null,
 hell_world: ?bool = null,
@@ -145,11 +139,9 @@ chunk_hooks: ?ChunkHooks = null,
 light_hooks: ?LightHooks = null,
 spawn_hooks: ?SpawnHooks = null,
 session_lock: ?*const fn (*World) anyerror!void = null,
-// Stands for the path finding overrides of the parity tests; a null target means a block.
 path_hook: ?*const fn (*World, *Entity, ?*Entity, i32, i32, i32, f32) ?*PathEntity = null,
 explosion_hook: ?*const fn (*World, ?*Entity, f64, f64, f64, f32, bool) void = null,
 
-// What ChunkCache and MetadataChunkBlock call, apart from `Hooks` (tests only).
 pub const LightHooks = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
@@ -162,7 +154,6 @@ pub const LightHooks = struct {
     };
 };
 
-// What Chunk calls, apart from `Hooks` (tests only).
 pub const ChunkHooks = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
@@ -179,7 +170,6 @@ pub const ChunkHooks = struct {
     };
 };
 
-// What SpawnerAnimals asks, apart from `Hooks` (tests only).
 pub const SpawnHooks = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
@@ -237,7 +227,6 @@ pub const Hooks = struct {
     };
 };
 
-// The fields every constructor starts from.
 pub fn initFields(gpa: std.mem.Allocator, io: std.Io) World {
     var seeder = java.Random.initUnseeded();
     var self: World = .{ .gpa = gpa, .rand = java.Random.initUnseeded() };
@@ -259,7 +248,6 @@ pub fn deinit(self: *World) void {
     gpa.destroy(self);
 }
 
-// Frees what a constructor made, not the object itself.
 pub fn deinitContents(self: *World) void {
     const gpa = self.gpa;
     if (self.owned_chunk_provider) |p| {
@@ -278,7 +266,6 @@ pub fn deinitContents(self: *World) void {
     self.deinitLists();
 }
 
-// Frees the containers only: the entities, tile entities, chunks and the rest belong to others.
 pub fn deinitLists(self: *World) void {
     const gpa = self.gpa;
     for (self.scheduled_tick_tree_set.items) |entry| gpa.destroy(entry);
@@ -324,7 +311,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveHandler, name
     return self;
 }
 
-// The body of that constructor, in place for a subclass.
 pub fn construct(self: *World, io: std.Io, save_handler: ISaveHandler, name: []const u8, seed: i64, provider: ?*WorldProvider) !void {
     const gpa = self.gpa;
     self.save_handler = save_handler;
@@ -364,7 +350,6 @@ pub fn initWithProvider(gpa: std.mem.Allocator, io: std.Io, save_handler: ISaveH
     return self;
 }
 
-// The body of that constructor, in place for a subclass.
 pub fn constructWithProvider(self: *World, io: std.Io, save_handler: ISaveHandler, name: []const u8, provider: *WorldProvider, seed: i64) !void {
     self.save_handler = save_handler;
     try self.ownWorldInfo(try WorldInfo.initSeed(self.gpa, seed, name));
@@ -425,7 +410,6 @@ pub fn getInitialSpawnLocation(self: *World) void {
     self.finding_spawn_point = false;
 }
 
-// `rand.nextInt(n) - rand.nextInt(n)`, the calls in Java's order.
 fn spread(self: *World, bound: i32) i32 {
     const first = self.rand.nextIntBound(bound);
     return first -% self.rand.nextIntBound(bound);
@@ -473,7 +457,6 @@ pub fn spawnPlayerWithLoadedChunks(self: *World, player: *EntityPlayer) void {
     }
 
     if (self.chunk_provider) |provider| {
-        // `instanceof ChunkProviderLoadOrGenerate`: the table `from` hands out for that class.
         const chunks: *ChunkProviderLoadOrGenerate = @ptrCast(@alignCast(provider.ptr));
         if (provider.vtable == IChunkProvider.from(ChunkProviderLoadOrGenerate, chunks).vtable) {
             const x = MathHelper.floorFloat(@floatFromInt(int.d2i(player.base.base.pos_x))) >> 4;
@@ -561,7 +544,6 @@ pub fn checkChunksExist(self: *World, x0: i32, y0: i32, z0: i32, x1: i32, y1: i3
     }
 }
 
-// A world without a provider has no chunks.
 /// java: World.chunkExists(II)Z
 fn chunkExists(self: *World, x: i32, z: i32) bool {
     const chunks = self.chunk_provider orelse return false;
@@ -860,7 +842,6 @@ pub fn isDaytime(self: *World) bool {
     return self.skylight_subtracted < 4;
 }
 
-// `rayTraceBlocks_do` with liquids off is the same trace, and the tests hook it.
 /// java: World.rayTraceBlocks(LVec3D;LVec3D;)LMovingObjectPosition;
 pub fn rayTraceBlocks(self: *World, from: Vec3D, to: Vec3D) ?MovingObjectPosition {
     return self.rayTraceBlocks_do(from, to, false);
@@ -872,7 +853,6 @@ pub fn rayTraceBlocks_do(self: *World, from: Vec3D, to: Vec3D, liquids: bool) ?M
     return self.func_28105_a(from, to, liquids, false);
 }
 
-// The check of one block along the ray, then the block's own trace.
 fn traceBlock(self: *World, x: i32, y: i32, z: i32, from: Vec3D, to: Vec3D, liquids: bool, solid_only: bool) ?MovingObjectPosition {
     const id = self.getBlockId(x, y, z);
     const meta = self.getBlockMetadata(x, y, z);
@@ -883,7 +863,6 @@ fn traceBlock(self: *World, x: i32, y: i32, z: i32, from: Vec3D, to: Vec3D, liqu
     return null;
 }
 
-// Java moves the caller's `from` along the ray; here it is a copy.
 /// java: World.func_28105_a(LVec3D;LVec3D;ZZ)LMovingObjectPosition;
 pub fn func_28105_a(self: *World, from_in: Vec3D, to: Vec3D, liquids: bool, solid_only: bool) ?MovingObjectPosition {
     var from = from_in;
@@ -1052,7 +1031,6 @@ pub fn releaseEntitySkin(self: *World, entity: *Entity) void {
     }
 }
 
-// `ArrayList.remove(Object)`: the first equal element, and Entity.equals compares ids.
 fn removeEntityById(list: *std.ArrayList(*Entity), entity: *const Entity) void {
     for (list.items, 0..) |other, i| {
         if (entity.entity_id == other.entity_id) {
@@ -1102,7 +1080,6 @@ pub fn removePlayer(self: *World, entity: *Entity) void {
     oop.virtual(World, "releaseEntitySkin", self, .{entity});
 }
 
-// Takes an entity out of the chunk it is listed in, if that is loaded.
 fn removeFromChunk(self: *World, entity: *Entity) void {
     const x = entity.chunk_coord_x;
     const z = entity.chunk_coord_z;
@@ -1164,7 +1141,6 @@ pub fn getCollidingBoundingBoxes(self: *World, entity: *Entity, box: *AxisAligne
     return self.colliding_bounding_boxes.items;
 }
 
-// `MathHelper.cos(angle * (float)Math.PI * 2.0F) * 2.0F`
 fn dayCos(angle: f32) f32 {
     const pi: f32 = @floatCast(@as(f64, std.math.pi));
     return MathHelper.cos(angle * pi * 2.0) * 2.0;
@@ -1341,7 +1317,6 @@ pub fn superScheduleBlockUpdate(self: *World, x: i32, y: i32, z: i32, id: i32, d
     }
 }
 
-// What an immediate update and a due one both do with their entry.
 fn runTick(self: *World, entry: *const NextTickListEntry) void {
     const range: i32 = 8;
     const x = entry.x_coord;
@@ -1424,7 +1399,6 @@ pub fn updateEntities(self: *World) void {
     }
 }
 
-// The head of updateEntities and updateEntityList: the unloaded entities leave.
 fn removeUnloaded(self: *World) void {
     var kept: usize = 0;
     for (self.loaded_entity_list.items) |entity| {
@@ -1523,7 +1497,6 @@ pub fn checkIfAABBIsClear(self: *World, box: *AxisAlignedBB) bool {
     return true;
 }
 
-// The block ranges the box scans share.
 const Range = struct {
     x0: i32,
     x1: i32,
@@ -1544,10 +1517,8 @@ const Range = struct {
     }
 };
 
-// getIsAnyLiquid and func_27069_b: any block in range, or any liquid one.
 fn anyBlockIn(self: *World, box: *const AxisAlignedBB, liquid_only: bool) bool {
     var r: Range = .of(box);
-    // Java's correction for the truncation of negative coordinates.
     if (box.min_x < 0.0) r.x0 -%= 1;
     if (box.min_y < 0.0) r.y0 -%= 1;
     if (box.min_z < 0.0) r.z0 -%= 1;
@@ -1739,7 +1710,6 @@ pub fn func_4085_a(_: *World, comptime T: type) ?*T {
     return null;
 }
 
-// The caller frees the string.
 /// java: World.func_687_d()Ljava/lang/String; (client only)
 pub fn func_687_d(self: *World, gpa: std.mem.Allocator) std.mem.Allocator.Error![]u8 {
     return std.fmt.allocPrint(gpa, "All: {d}", .{self.loaded_entity_list.items.len});
@@ -1775,7 +1745,6 @@ pub fn setBlockTileEntity(self: *World, x: i32, y: i32, z: i32, tile_in: ?*TileE
     }
 }
 
-// `loadedTileEntityList.add`.
 pub fn addLoadedTileEntity(self: *World, tile: *TileEntity) void {
     if (self.chunk_hooks) |h| return h.vtable.addLoadedTileEntity(h.ptr, tile);
     self.loaded_tile_entity_list.append(self.gpa, tile) catch @panic("OOM");
@@ -1925,7 +1894,6 @@ fn func_27163_E(self: *World) void {
     }
 }
 
-// The strength moves by 0.01 towards its state and stays within [0, 1].
 pub fn stepStrength(strength: f32, on: bool) f32 {
     const next: f32 = @floatCast(if (on) @as(f64, strength) + 0.01 else @as(f64, strength) - 0.01);
     return clamp01(next);
@@ -1977,7 +1945,6 @@ fn stopPrecipitation(self: *World) void {
     self.worldInfo().setThundering(false);
 }
 
-// Steps the block-position generator and drops its two low bits.
 fn nextRandomPos(self: *World) i32 {
     self.field_9437_g = self.field_9437_g *% 3 +% 1013904223;
     return self.field_9437_g >> 2;
@@ -2116,7 +2083,6 @@ pub fn randomDisplayUpdates(self: *World, x: i32, y: i32, z: i32) void {
     }
 }
 
-// The chunk columns within 2 blocks of the box, as the entity queries walk them.
 fn chunkRange(box: *const AxisAlignedBB) [4]i32 {
     return .{
         MathHelper.floorDouble((box.min_x - 2.0) / 16.0),
@@ -2144,7 +2110,6 @@ pub fn getEntitiesWithinAABBExcludingEntity(self: *World, excluded: ?*Entity, bo
     return self.field_1012_m.items;
 }
 
-// The caller frees the list with `self.gpa`.
 /// java: World.getEntitiesWithinAABB(Ljava/lang/Class;LAxisAlignedBB;)Ljava/util/List;
 pub fn getEntitiesWithinAABB(self: *World, comptime T: type, box: *const AxisAlignedBB) []const *Entity {
     const r = chunkRange(box);
@@ -2154,7 +2119,6 @@ pub fn getEntitiesWithinAABB(self: *World, comptime T: type, box: *const AxisAli
         var z = r[2];
         while (z <= r[3]) : (z +%= 1) {
             if (self.chunkExists(x, z)) {
-                // EmptyChunk overrides the query to add nothing.
                 const chunk = self.getChunkFromChunkCoords(x, z);
                 if (chunk.kind != .empty_chunk) chunk.getEntitiesOfTypeWithinAAAB(T, self.gpa, box, &found) catch @panic("OOM");
             }
@@ -2233,7 +2197,6 @@ pub fn canBlockBePlacedAt(self: *World, id: i32, x: i32, y: i32, z: i32, ignore_
     return id > 0 and there == null and oop.virtual(Block, "canPlaceBlockOnSide", block.?, .{ self, x, y, z, face });
 }
 
-// A box of `radius` blocks around the entity, for the path finders.
 fn pathCache(self: *World, entity: *Entity, radius: i32) ChunkCache {
     const x = MathHelper.floorDouble(entity.pos_x);
     const y = MathHelper.floorDouble(entity.pos_y);
@@ -2325,7 +2288,6 @@ pub fn getPlayerEntityByName(self: *World, name: []const u8) ?*EntityPlayer {
     return null;
 }
 
-// The part of the box [x, x + size) inside one chunk column or the world's height.
 fn span(start: i32, size: i32, origin: i32, limit: i32) [2]i32 {
     var from = start -% origin;
     var to = start +% size -% origin;
@@ -2353,7 +2315,6 @@ pub fn setChunkData(self: *World, x: i32, y: i32, z: i32, x_size: i32, y_size: i
     }
 }
 
-// The caller frees the array.
 /// java: World.getChunkData(IIIIII)[B (server only)
 pub fn getChunkData(self: *World, gpa: std.mem.Allocator, x: i32, y: i32, z: i32, x_size: i32, y_size: i32, z_size: i32) std.mem.Allocator.Error![]i8 {
     const data = try gpa.alloc(i8, @intCast(int.idiv(x_size *% y_size *% z_size *% 5, 2)));
@@ -2566,7 +2527,6 @@ pub fn canBlockBeRainedOn(self: *World, x: i32, y: i32, z: i32) bool {
     if (self.hooks) |h| return h.vtable.canBlockBeRainedOn(h.ptr, x, y, z);
     if (!self.isRaining()) return false;
     if (!self.canBlockSeeTheSky(x, y, z)) return false;
-    // The server asks getTopSolidOrLiquidBlock here, which is the client's findTopSolidBlock.
     if (self.getTopSolidOrLiquidBlock(x, z) > y) return false;
     const biome = oop.virtual(WorldChunkManager, "getBiomeGenAt", self.getWorldChunkManager(), .{ x, z });
     return if (biome.getEnableSnow()) false else biome.canSpawnLightningBolt();
@@ -2607,22 +2567,18 @@ pub fn blockAccess(self: *World) IBlockAccess {
     return self.access orelse .from(World, self);
 }
 
-// The field `multiplayerWorld` of the Java sources, whatever its side calls it.
 pub fn isMultiplayerWorld(self: *const World) bool {
     return if (client) self.multiplayer_world else self.singleplayer_world;
 }
 
-// The field `worldProvider.isHellWorld`; `hell_world` answers for it in tests.
 pub fn isHellWorld(self: *World) bool {
     return self.hell_world orelse self.worldProvider().is_hell_world;
 }
 
-// `worldProvider.canRespawnHere()`.
 pub fn canRespawnHere(self: *World) bool {
     return oop.virtual(WorldProvider, "canRespawnHere", self.worldProvider(), .{});
 }
 
-// The field `playerEntities`.
 pub fn playerEntities(self: *World) []const *EntityPlayer {
     if (self.spawn_hooks) |h| return h.vtable.playerEntities(h.ptr);
     return self.player_entities.items;

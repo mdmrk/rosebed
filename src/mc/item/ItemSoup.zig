@@ -23,7 +23,6 @@ pub fn init(self: *ItemSoup, id: i32, heal_amount: i32) void {
 /// java: ItemSoup.onItemRightClick(LItemStack;LWorld;LEntityPlayer;)LItemStack;
 pub fn onItemRightClick(self: *ItemSoup, stack: *ItemStack, world: *World, player: *EntityPlayer) *ItemStack {
     _ = oop.super(ItemSoup, "onItemRightClick", self, .{ stack, world, player });
-    // Java's `new ItemStack(item)`: the caller tells it apart from the used stack by identity.
     const bowl = std.heap.smp_allocator.create(ItemStack) catch @panic("OOM");
     bowl.* = .init(Items.id.bowlEmpty, 1, 0);
     return bowl;

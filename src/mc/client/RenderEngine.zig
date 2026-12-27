@@ -31,7 +31,6 @@ pub const GL11 = struct {
     pub const GL_CLAMP: i32 = 10496;
     pub const GL_REPEAT: i32 = 10497;
 
-    // `data` is the image buffer from its position to its limit.
     pub const Call = union(enum) {
         bind_texture: struct { target: i32, texture: i32 },
         tex_parameteri: struct { target: i32, pname: i32, param: i32 },
@@ -40,7 +39,6 @@ pub const GL11 = struct {
         delete_textures: []const i32,
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
@@ -70,7 +68,6 @@ pub const GL11 = struct {
 
 pub const TextureFX = @import("TextureFX.zig");
 
-// ThreadDownloadImageData is na: nothing downloads, so `image` stays null.
 pub const ThreadDownloadImageData = struct {
     image: ?Image = null,
     reference_count: i32 = 1,
@@ -78,10 +75,8 @@ pub const ThreadDownloadImageData = struct {
     texture_setup_complete: bool = false,
 };
 
-// ImageBuffer is na.
 pub const ImageBuffer = opaque {};
 
-// Lets a test stand in for the engine, as a Java subclass would.
 pub const Hooks = struct {
     getTexture: ?*const fn (*RenderEngine, []const u8) i32 = null,
     allocateAndSetupTexture: ?*const fn (*RenderEngine, Image) i32 = null,
@@ -185,7 +180,6 @@ fn selectedTexturePack(self: *RenderEngine) ?*TexturePackBase {
     return if (self.texture_pack) |list| list.selected_texture_pack else null;
 }
 
-// Java catches IOException and nothing else; the other exceptions end the game.
 fn crash(err: anyerror) noreturn {
     std.debug.panic("RenderEngine: {s}", .{@errorName(err)});
 }
@@ -303,7 +297,6 @@ fn loadTexture(self: *RenderEngine, var2: ?*TexturePackBase, var1: []const u8) !
     return var6;
 }
 
-// AlphaMath.c's tables: the rounding of a source-over blit onto a transparent pixel.
 fn mul8(a: u32, b: u32) u32 {
     if (a == 0 or b == 0) return 0;
     return ((1 << 23) + a * 0x010101 * b) >> 24;
@@ -350,7 +343,6 @@ pub fn allocateAndSetupTexture(self: *RenderEngine, var1: Image) error{ OutOfMem
     try GLAllocation.generateTextureNames(self.gpa, &self.single_int_buffer);
     const var2 = self.single_int_buffer.get(0);
     try self.setupTexture(var1, var2);
-    // The map holds its own copy: Java's reference keeps the caller's image alive.
     var copy = var1;
     copy.rgb = try self.gpa.dupe(i32, var1.rgb);
     errdefer copy.deinit(self.gpa);
@@ -382,7 +374,6 @@ fn setParameters(self: *const RenderEngine) void {
     }
 }
 
-// ARGB pixels to the RGBA bytes GL takes, greyed for anaglyph.
 fn toBytes(self: *const RenderEngine, pixels: []const i32, out: []u8) error{ArrayIndexOutOfBounds}!void {
     if (out.len / 4 < pixels.len) return error.ArrayIndexOutOfBounds;
     for (pixels, 0..) |pixel, i| {
@@ -405,7 +396,6 @@ fn toBytes(self: *const RenderEngine, pixels: []const i32, out: []u8) error{Arra
     }
 }
 
-// imageData.clear(), put(bytes), position(0).limit(bytes.length)
 fn load(self: *RenderEngine, bytes: []const u8) error{BufferOverflow}!void {
     if (bytes.len > self.image_data.data.len) return error.BufferOverflow;
     @memcpy(self.image_data.data[0..bytes.len], bytes);
@@ -427,7 +417,6 @@ fn putInt(self: *RenderEngine, index: i32, value: i32) void {
     std.mem.writeInt(i32, limited[@intCast(index)..][0..4], value, .native);
 }
 
-// One mip level made in place from the one before it, `width` pixels wide.
 fn halve(self: *RenderEngine, width: i32, new_width: i32, new_height: i32, comptime blend: fn (*const RenderEngine, i32, i32) i32) void {
     var x: i32 = 0;
     while (x < new_width) : (x += 1) {
@@ -661,7 +650,6 @@ pub fn refreshTextures(self: *RenderEngine) !void {
     }
 }
 
-// The image of one refresh loop's key, with the flags its prefix sets.
 fn reload(self: *RenderEngine, var1: ?*TexturePackBase, var9: []const u8) !Image {
     if (std.mem.startsWith(u8, var9, "##")) {
         const source = try self.readTextureImage(self.resourceStream(var1, var9[2..]));
@@ -680,7 +668,6 @@ fn reload(self: *RenderEngine, var1: ?*TexturePackBase, var9: []const u8) !Image
 fn refreshTexture(self: *RenderEngine, pack: ?*TexturePackBase, key: []const u8) !void {
     const var5 = self.texture_map.get(key).?;
     const var4 = self.reload(pack, key) catch |err| {
-        // A file that is no picture is null in Java, which setupTexture finds out once it has bound the texture.
         if (err == error.NoReader and !std.mem.startsWith(u8, key, "##")) {
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, var5);
             self.setParameters();

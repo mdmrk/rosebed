@@ -74,7 +74,6 @@ fn build(world: *World, seed: i64, cx: i32, cz: i32) !*Chunk {
         const y = r.nextIntBound(128);
         const z = r.nextIntBound(16);
         const at: usize = @intCast((x << 11) | (z << 7) | y);
-        // A position drawn twice leaves the first tile entity to the garbage collector.
         const position: mc.ChunkPosition = .init(x, y, z);
         if (c.chunk_tile_entity_map.get(position)) |old| old.destroy(gpa);
         if (r.nextBoolean()) {
@@ -147,7 +146,6 @@ test "chunk files are named, written and read as in b1.7.3" {
     h.attach();
     var loader: Loader = .init(gpa, io, chunks_dir, true);
 
-    // Loaded chunks are left to the garbage collector: a mob spawner never frees its id.
     var world_heap: std.heap.ArenaAllocator = .init(gpa);
     defer world_heap.deinit();
 
@@ -241,7 +239,6 @@ test "chunk files are named, written and read as in b1.7.3" {
             const chunk = try build(&h.world, r.arg(i64, 0), x, z);
             defer drop(chunk);
             try loader.saveChunk(&h.world, chunk);
-            // The compressed size is not Java's, so the total is checked against the files.
             const new: i64 = @intCast((try cwd.statFile(io, path, .{})).size);
             try std.testing.expectEqual(1000 - (old orelse 0) + new, h.info.getSizeOnDisk());
             const loaded = (try loader.loadChunk(world_heap.allocator(), &h.world, x, z)).?;
@@ -294,7 +291,6 @@ test "chunk files are named, written and read as in b1.7.3" {
     try cov.finish();
 }
 
-// The folder itself and all there is in it.
 fn countFiles(path: []const u8) !i32 {
     var dir = try std.Io.Dir.cwd().openDir(io, path, .{ .iterate = true });
     defer dir.close(io);
@@ -310,7 +306,6 @@ fn exists(path: []const u8) bool {
     return true;
 }
 
-// Only for 0..63.
 fn base36(buf: *[8]u8, value: i32) []const u8 {
     const digits = "0123456789abcdefghijklmnopqrstuvwxyz";
     const v: usize = @intCast(value);

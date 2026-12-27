@@ -26,7 +26,6 @@ const StringSet = java.HashSet([]const u8, java.StringContext);
 
 pub const MinecraftServer = @import("MinecraftServer.zig");
 
-/// Stands in for a subclass: what a test overrides.
 pub const Hooks = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
@@ -61,7 +60,6 @@ fn logWarning(message: []const u8) void {
 /// java: ServerConfigurationManager.<clinit>()V
 pub var logger: *const fn ([]const u8) void = logWarning;
 
-// Owns the player managers and the strings of the four sets.
 gpa: std.mem.Allocator,
 player_entities: std.ArrayList(*EntityPlayerMP) = .empty,
 mc_server: *MinecraftServer,
@@ -167,7 +165,6 @@ pub fn func_613_b(self: *Class, player: *EntityPlayerMP) !void {
 pub fn playerLoggedOut(self: *Class, player: *EntityPlayerMP) !void {
     if (self.hooks) |h| if (h.vtable.playerLoggedOut) |f| return f(h.ptr, player);
     try self.player_nbt_manager_obj.?.writePlayerData(&player.base);
-    // The server's name for it is removePlayerForLogoff.
     self.mc_server.getWorldManager(player.base.dimension).base.setEntityDead(entityOf(player));
     self.removeFromList(player);
     try self.getPlayerManager(player.base.dimension).removePlayer(player);
@@ -536,7 +533,6 @@ pub fn removeFromWhiteList(self: *Class, name: []const u8) !void {
 }
 
 /// java: ServerConfigurationManager.getWhiteListedIPs()Ljava/util/Set;
-/// The names in the iteration order of the set; the caller frees the slice, not the names.
 pub fn getWhiteListedIPs(self: *Class, gpa: std.mem.Allocator) ![]const []const u8 {
     if (self.hooks) |h| return gpa.dupe([]const u8, h.vtable.getWhiteListedIPs(h.ptr));
     var names: std.ArrayList([]const u8) = .empty;
@@ -555,7 +551,6 @@ pub fn reloadWhiteList(self: *Class) !void {
 /// java: ServerConfigurationManager.func_28170_a(LEntityPlayerMP;LWorldServer;)V
 pub fn func_28170_a(self: *Class, player: *EntityPlayerMP, world: *WorldServer) !void {
     try send(player, try Packet4UpdateTime.initTime(self.gpa, world.base.getWorldTime()));
-    // The server's name for it is func_27068_v.
     if (world.base.isRaining()) {
         try send(player, try Packet70Bed.initReason(self.gpa, 1));
     }
@@ -578,7 +573,6 @@ fn newPlayer(self: *Class, world: *WorldServer, username: []const u8, manager: I
     return EntityPlayerMP.init(world.base.gpa, self.mc_server, &world.base, username, manager);
 }
 
-// Takes over the reference of a new packet.
 fn send(player: *EntityPlayerMP, packet: anytype) !void {
     defer packet.base.release();
     try player.player_net_server_handler.sendPacket(&packet.base);
@@ -601,12 +595,10 @@ fn moveOutOfBlocks(world: *WorldServer, player: *EntityPlayerMP) void {
     }
 }
 
-// List.size() as an int.
 fn playerCount(self: *const Class) i32 {
     return @intCast(self.player_entities.items.len);
 }
 
-// List.remove(Object): the first one that equals it, which for entities compares ids.
 fn removeFromList(self: *Class, player: *EntityPlayerMP) void {
     for (self.player_entities.items, 0..) |other, i| {
         if (entityOf(player).equals(entityOf(other))) {
@@ -616,7 +608,6 @@ fn removeFromList(self: *Class, player: *EntityPlayerMP) void {
     }
 }
 
-// s.trim().toLowerCase()
 fn normalize(arena: std.mem.Allocator, s: []const u8) ![]const u8 {
     return ConsoleCommandHandler.toLowerCase(arena, ConsoleCommandHandler.trim(s));
 }
@@ -664,7 +655,6 @@ fn warn(self: *Class, prefix: []const u8, e: anyerror) void {
     logger(message);
 }
 
-// The body the four loaders share.
 fn loadSet(self: *Class, set: *StringSet, path: []const u8, failure: []const u8) !void {
     self.freeKeys(set);
     const text = std.Io.Dir.cwd().readFileAlloc(self.mc_server.property_manager_obj.io, path, self.gpa, .unlimited) catch |e| switch (e) {
@@ -674,7 +664,6 @@ fn loadSet(self: *Class, set: *StringSet, path: []const u8, failure: []const u8)
     defer self.gpa.free(text);
     var arena_state: std.heap.ArenaAllocator = .init(self.gpa);
     defer arena_state.deinit();
-    // BufferedReader.readLine: \n, \r or \r\n ends a line, and the end of the file ends the last one.
     var i: usize = 0;
     while (i < text.len) {
         const end = std.mem.indexOfAnyPos(u8, text, i, "\r\n") orelse text.len;
@@ -684,7 +673,6 @@ fn loadSet(self: *Class, set: *StringSet, path: []const u8, failure: []const u8)
     }
 }
 
-// The body the four savers share. PrintWriter swallows what fails after the file is open.
 fn saveSet(self: *Class, set: *StringSet, path: []const u8, failure: []const u8) void {
     const io = self.mc_server.property_manager_obj.io;
     const file = std.Io.Dir.cwd().createFile(io, path, .{}) catch |e| return self.warn(failure, e);

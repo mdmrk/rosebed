@@ -19,7 +19,6 @@ const Harness = struct {
     chunk: ?*Chunk = null,
     log: std.ArrayList(u8) = .empty,
     time: i64 = 0,
-    // Every tile entity made, freed with the chunk.
     tiles: std.ArrayList(*TileEntity) = .empty,
     block_tiles: std.ArrayList(*TileEntity) = .empty,
     entities: std.ArrayList(*Entity) = .empty,
@@ -47,7 +46,6 @@ const Harness = struct {
         h.chunk = null;
         for (h.tiles.items) |t| t.destroy(gpa);
         h.tiles.clearRetainingCapacity();
-        // BlockMobSpawner allocates from the smp allocator.
         for (h.block_tiles.items) |t| t.destroy(std.heap.smp_allocator);
         h.block_tiles.clearRetainingCapacity();
         for (h.entities.items) |e| gpa.destroy(e);
@@ -105,7 +103,6 @@ const Harness = struct {
         from(p).note(&.{ 2, a, b, c, d });
     }
 
-    // The block entity of a container is made by the block; the harness owns it from here.
     fn setBlockTileEntity(p: *anyopaque, x: i32, y: i32, z: i32, tile: ?*TileEntity) void {
         const h = from(p);
         h.note(&.{ 3, x, y, z });

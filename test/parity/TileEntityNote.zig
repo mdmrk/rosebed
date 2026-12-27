@@ -8,7 +8,6 @@ const World = mc.World;
 
 const fixture = @import("fixture.zig");
 
-// Two blocks around a note block and the log of the notes it asks the world to play.
 const NoteWorld = struct {
     above: i32,
     below: i32,

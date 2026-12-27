@@ -6,7 +6,7 @@ pub const EnumSkyBlock = enum {
     block,
 
     pub const Fields = struct {
-        default_light_value: i32, // java: field_1722_c
+        default_light_value: i32,
     };
 
     const table: std.EnumArray(EnumSkyBlock, Fields) = .init(.{

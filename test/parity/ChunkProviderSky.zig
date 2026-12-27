@@ -10,13 +10,11 @@ const WorldChunkManager = mc.WorldChunkManager;
 
 const fixture = @import("fixture.zig");
 
-// Java's FakeWorld in the generator of this fixture.
 pub const Ground = struct {
     gpa: std.mem.Allocator,
     arena: std.mem.Allocator,
     manager: *WorldChunkManager = undefined,
     salt: i32 = 0,
-    // Some columns are empty, full to the top, or end in ice or in a flower, and a top is what World calls one.
     odd: bool = false,
     reads: i32 = 0,
     sets: i32 = 0,
@@ -229,7 +227,6 @@ test "the Sky is generated and decorated like b1.7.3" {
     try check(@embedFile("fixtures/ChunkProviderSky.tsv"));
 }
 
-// Both sides write the same records, but only the client's provider has a name (makeString).
 pub fn check(text: []const u8) !void {
     const gpa = std.testing.allocator;
     const saved = .{ Block.blocksList, Block.tickOnLoad, Block.opaqueCubeLookup, Block.isBlockContainer, Block.lightOpacity, Block.canBlockGrass, Block.lightValue, Block.requiresSelfNotify };
@@ -299,7 +296,6 @@ pub fn check(text: []const u8) !void {
                 try r.expectHashBytes(0, @ptrCast(&blocks));
             }
         } else if (r.is("replaceSurface")) {
-            // `blocks` still holds the terrain of the record before.
             const seed = r.arg(i64, 2);
             if (r.arg(bool, 3)) {
                 var s: java.Random = .init(seed +% 1);

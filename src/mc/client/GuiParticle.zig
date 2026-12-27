@@ -17,7 +17,6 @@ const GL11 = struct {
     const glColor4f = gl11.glColor4f;
 };
 
-// Particle is na: b1.7.3 never adds one to the list.
 pub const Particle = struct {
     field_25144_c: f64,
     field_25146_a: f64,

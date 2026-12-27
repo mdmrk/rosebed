@@ -19,7 +19,6 @@ const InventoryCrafting = @import("InventoryCrafting.zig");
 
 const CraftingManager = @This();
 
-// What Java's `Object...` holds: an Item, a Block or an ItemStack.
 pub const Ingredient = union(enum) {
     item: i32,
     block: i32,
@@ -30,7 +29,6 @@ pub const Key = struct { u8, Ingredient };
 
 var instance: ?*CraftingManager = null;
 
-// Owns the recipes and their ingredient arrays, which live as long as the manager.
 arena: std.heap.ArenaAllocator,
 recipes: std.ArrayList(IRecipe) = .empty,
 
@@ -46,7 +44,6 @@ pub fn stack(id: i32, size: i32, damage: i32) Ingredient {
     return .{ .stack = .init(id, size, damage) };
 }
 
-// Java initialises the class on first use; the singleton lives for the whole process.
 /// java: CraftingManager.<clinit>()V
 fn clinit() void {
     instance = init(std.heap.smp_allocator) catch @panic("OOM");
@@ -141,7 +138,6 @@ pub fn init(gpa: std.mem.Allocator) std.mem.Allocator.Error!*CraftingManager {
     try self.addRecipe(.init(Blocks.id.pistonBase, 1, 0), &.{ "TTT", "#X#", "#R#" }, &.{ .{ '#', block(Blocks.id.cobblestone) }, .{ 'X', item(Items.id.ingotIron) }, .{ 'R', item(Items.id.redstone) }, .{ 'T', block(Blocks.id.planks) } });
     try self.addRecipe(.init(Blocks.id.pistonStickyBase, 1, 0), &.{ "S", "P" }, &.{ .{ 'S', item(Items.id.slimeBall) }, .{ 'P', block(Blocks.id.pistonBase) } });
     try self.addRecipe(.init(Items.id.bed, 1, 0), &.{ "###", "XXX" }, &.{ .{ '#', block(Blocks.id.cloth) }, .{ 'X', block(Blocks.id.planks) } });
-    // Collections.sort and std.mem.sort are both stable.
     const sorter: RecipeSorter = .init(self);
     std.mem.sort(IRecipe, self.recipes.items, sorter, lessThan);
     std.log.scoped(.stdout).info("{d} recipes", .{self.recipes.items.len});
@@ -198,7 +194,6 @@ pub fn addShapelessRecipe(self: *CraftingManager, output: ItemStack, ingredients
     try self.recipes.append(a, .from(ShapelessRecipes, recipe));
 }
 
-// The result is a new stack, returned by value for the caller to store.
 /// java: CraftingManager.findMatchingRecipe(LInventoryCrafting;)LItemStack;
 pub fn findMatchingRecipe(self: *CraftingManager, crafting: *InventoryCrafting) ?ItemStack {
     for (self.recipes.items) |recipe| {

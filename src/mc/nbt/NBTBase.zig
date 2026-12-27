@@ -58,7 +58,6 @@ pub fn init(gpa: std.mem.Allocator, kind: Kind) NBTBase {
     return .{ .kind = kind, .gpa = gpa };
 }
 
-// Java relies on the GC. The tag, its key and what it owns are released together.
 pub fn deinit(self: *NBTBase) void {
     switch (self.kind) {
         inline else => |k| {
@@ -73,7 +72,6 @@ pub fn freeKey(self: *NBTBase) void {
     self.key = null;
 }
 
-// The three abstract methods only type the virtual calls; every kind overrides them.
 pub fn writeTagContents(_: *NBTBase, _: *std.Io.Writer) WriteError!void {
     unreachable;
 }
@@ -83,7 +81,7 @@ pub fn readTagContents(_: *NBTBase, _: *std.Io.Reader) ReadError!void {
 }
 
 pub fn getType(_: *NBTBase) i8 {
-    unreachable; // abstract: every kind overrides it
+    unreachable;
 }
 
 /// java: NBTBase.getKey()Ljava/lang/String;

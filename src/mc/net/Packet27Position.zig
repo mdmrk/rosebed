@@ -9,12 +9,12 @@ pub const Base = Packet;
 pub const packet_id: i32 = 27;
 
 base: Packet = undefined,
-strafe_movement: f32 = 0, // client name: field_22039_a
-foward_movement: f32 = 0, // client name: field_22038_b
-field_22043_c: bool = false, // server name: field_22039_c
-is_in_jump: bool = false, // client name: field_22042_d
-pitch_rotation: f32 = 0, // client name: field_22041_e
-yaw_rotation: f32 = 0, // client name: field_22040_f
+strafe_movement: f32 = 0,
+foward_movement: f32 = 0,
+field_22043_c: bool = false,
+is_in_jump: bool = false,
+pitch_rotation: f32 = 0,
+yaw_rotation: f32 = 0,
 
 /// java: Packet27Position.<init>()V
 pub fn init(gpa: std.mem.Allocator) !*Packet27Position {

@@ -27,7 +27,6 @@ pub const Kind = enum {
     }
 };
 
-/// `NumberFormat.getIntegerInstance(Locale.US)`.
 pub const NumberFormat = struct {
     pub fn format(_: NumberFormat, gpa: std.mem.Allocator, value: i64) std.mem.Allocator.Error![]u8 {
         var digits_buf: [24]u8 = undefined;
@@ -43,7 +42,6 @@ pub const NumberFormat = struct {
     }
 };
 
-/// `new DecimalFormat("########0.00")` with US symbols: the exact binary value, rounded half even.
 pub const DecimalFormat = struct {
     pub fn format(_: DecimalFormat, gpa: std.mem.Allocator, value: f64) std.mem.Allocator.Error![]u8 {
         const bits: u64 = @bitCast(value);
@@ -54,7 +52,6 @@ pub const DecimalFormat = struct {
         const e = @as(i32, @max(exponent, 1)) - 1075;
         var scaled: u128 = mantissa * 100;
         if (e >= 0) {
-            // Stat values are ints, so what is formatted stays far below 2^64.
             scaled <<= @intCast(e);
         } else if (e < -100) {
             scaled = 0;

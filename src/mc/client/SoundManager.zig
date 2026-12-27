@@ -9,7 +9,6 @@ const SoundPool = @import("SoundPool.zig");
 
 const SoundManager = @This();
 
-/// The calls made on paulscode.sound.SoundSystem, which the audio backend provides.
 pub const SoundSystem = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
@@ -41,7 +40,6 @@ pub const SoundSystem = struct {
         cleanup: *const fn (ptr: *anyopaque) void,
     };
 
-    // What paulscode does when no audio library works: every call is accepted and nothing plays.
     pub const silent: SoundSystem = .{ .ptr = undefined, .vtable = &.{
         .backgroundMusic = Silent.backgroundMusic,
         .newSource = Silent.newSource,
@@ -74,13 +72,11 @@ pub const SoundSystem = struct {
     }
 };
 
-/// Stands for the library and codec registration followed by `new SoundSystem()`.
 pub var createSoundSystem: *const fn () anyerror!SoundSystem = SoundSystem.createSilent;
 
 pub var snd_system: ?SoundSystem = null;
 pub var loaded: bool = false;
 
-// Lets a test stand in for the two positional sounds, as a Java subclass would.
 pub const Positional = struct { name: ?[]const u8, x: f32, y: f32, z: f32, volume: f32, pitch: f32, streaming: bool };
 pub var stand_in: ?*const fn (Positional) void = null;
 
@@ -136,7 +132,6 @@ fn tryToSetLibraryAndCodecs(self: *SoundManager) void {
     loaded = true;
 }
 
-// The body of the Java try block: a failure leaves both volumes at 0.
 fn setLibraryAndCodecs(self: *SoundManager) !void {
     const options = self.options orelse return error.NullPointer;
     const sound_volume = options.sound_volume;
@@ -157,7 +152,6 @@ pub fn onSoundOptionsChanged(self: *SoundManager) error{NullPointer}!void {
     }
 
     if (loaded) {
-        // There is none if it could not be made.
         const snd = snd_system orelse return error.NullPointer;
         if (self.options.?.music_volume == 0.0) {
             snd.vtable.stop(snd.ptr, "BgMusic");
@@ -311,7 +305,6 @@ pub fn playSoundFX(self: *SoundManager, name: []const u8, volume_in: f32, pitch:
     }
 }
 
-// The backend copies the name if it keeps it.
 fn sourceName(buf: *[16]u8, n: i32) []const u8 {
     return std.fmt.bufPrint(buf, "sound_{d}", .{n}) catch unreachable;
 }

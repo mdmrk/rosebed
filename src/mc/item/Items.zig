@@ -6,7 +6,6 @@ const Material = @import("../block/Material.zig");
 const StatList = @import("../stats/StatList.zig");
 const Item = @import("Item.zig");
 
-// `Item.<name>.shiftedIndex` of the items Item.<clinit> creates.
 pub const id = struct {
     pub const shovelSteel: i32 = 256 + 0;
     pub const pickaxeSteel: i32 = 256 + 1;
@@ -118,7 +117,6 @@ pub const id = struct {
 
 fn new(comptime kind: Item.Kind, args: anytype) *Item {
     const T = kind.Type();
-    // Block items sit below 0 and records at 2000: slots are per kind, in creation order.
     const storage = struct {
         const _ = kind;
         var items: [if (kind == .block) 256 else 64]T = undefined;
@@ -242,7 +240,6 @@ fn clinitItems() void {
     StatList.func_25151_b();
 }
 
-// The end of Block.<clinit>. Its initializeBlock calls are in Blocks.clinit.
 fn clinitBlockItems() void {
     _ = new(.cloth, .{Blocks.id.cloth - 256}).setItemName("cloth");
     _ = new(.log, .{Blocks.id.wood - 256}).setItemName("log");
@@ -259,7 +256,6 @@ fn clinitBlockItems() void {
     StatList.func_25154_a();
 }
 
-/// Builds the whole registry, blocks included. Call it once, before anything else of the game.
 pub fn clinit() void {
     Material.clinit();
     Blocks.clinit();

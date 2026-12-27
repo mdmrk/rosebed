@@ -17,11 +17,11 @@ entity_id: i32 = 0,
 x_position: i32 = 0,
 y_position: i32 = 0,
 z_position: i32 = 0,
-field_28047_e: i32 = 0, // server name: field_28044_e
-field_28046_f: i32 = 0, // server name: field_28043_f
-field_28045_g: i32 = 0, // server name: field_28042_g
+field_28047_e: i32 = 0,
+field_28046_f: i32 = 0,
+field_28045_g: i32 = 0,
 type: i32 = 0,
-field_28044_i: i32 = 0, // server name: field_28041_i
+field_28044_i: i32 = 0,
 
 /// java: Packet23VehicleSpawn.<init>()V
 pub fn init(gpa: std.mem.Allocator) !*Packet23VehicleSpawn {

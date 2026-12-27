@@ -115,7 +115,6 @@ pub fn getMaxStackSize(self: *const ItemStack) i32 {
     return self.getItem().getItemStackLimit();
 }
 
-// Server name: func_21132_c.
 /// java: ItemStack.isStackable()Z
 pub fn isStackable(self: *const ItemStack) bool {
     return self.getMaxStackSize() > 1 and (!self.isItemStackDamageable() or !self.isItemDamaged());
@@ -183,7 +182,6 @@ pub fn hitEntity(self: *ItemStack, target: *EntityLiving, player: *EntityPlayer)
     }
 }
 
-// Server name: func_25124_a.
 /// java: ItemStack.onDestroyBlock(IIIILEntityPlayer;)V
 pub fn onDestroyBlock(self: *ItemStack, id: i32, x: i32, y: i32, z: i32, player: *EntityPlayer) void {
     const destroyed = oop.virtual(Item, "onBlockDestroyed", self.getItem(), .{ self, id, x, y, z, oop.cast(EntityLiving, player) });
@@ -202,7 +200,6 @@ pub fn canHarvestBlock(self: *const ItemStack, block: *Block) bool {
     return oop.virtual(Item, "canHarvestBlock", self.getItem(), .{block});
 }
 
-// Server name: func_577_a.
 /// java: ItemStack.func_1097_a(LEntityPlayer;)V
 pub fn func_1097_a(_: *ItemStack, _: *EntityPlayer) void {}
 
@@ -240,7 +237,6 @@ pub fn getItemName(self: *ItemStack) ?[]const u8 {
     return oop.virtual(Item, "getItemNameIS", self.getItem(), .{self});
 }
 
-// Server name: func_20117_a.
 /// java: ItemStack.copyItemStack(LItemStack;)LItemStack;
 pub fn copyItemStack(stack: ?*const ItemStack) ?ItemStack {
     return if (stack) |s| s.copy() else null;
@@ -251,7 +247,6 @@ pub fn toString(self: *const ItemStack, gpa: std.mem.Allocator) std.mem.Allocato
     return std.fmt.allocPrint(gpa, "{d}x{s}@{d}", .{ self.stack_size, oop.virtual(Item, "getItemName", self.getItem(), .{}) orelse "null", self.item_damage });
 }
 
-// Server name: func_28143_a.
 /// java: ItemStack.updateAnimation(LWorld;LEntity;IZ)V
 pub fn updateAnimation(self: *ItemStack, world: *World, entity: *Entity, slot: i32, held: bool) void {
     if (self.animations_to_go > 0) {
@@ -260,14 +255,12 @@ pub fn updateAnimation(self: *ItemStack, world: *World, entity: *Entity, slot: i
     oop.virtual(Item, "onUpdate", self.getItem(), .{ self, world, entity, slot, held });
 }
 
-// Server name: func_28142_b.
 /// java: ItemStack.onCrafting(LWorld;LEntityPlayer;)V
 pub fn onCrafting(self: *ItemStack, world: *World, player: *EntityPlayer) void {
     oop.virtual(EntityPlayer, "addStat", player, .{ StatList.field_25158_z[@intCast(self.item_id)], self.stack_size });
     oop.virtual(Item, "onCreated", self.getItem(), .{ self, world, player });
 }
 
-// Server name: func_28144_c.
 /// java: ItemStack.isStackEqual(LItemStack;)Z
 pub fn isStackEqual(self: *const ItemStack, other: *const ItemStack) bool {
     return self.item_id == other.item_id and self.stack_size == other.stack_size and self.item_damage == other.item_damage;

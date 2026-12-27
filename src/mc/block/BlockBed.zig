@@ -48,7 +48,6 @@ pub fn blockActivated(self: *BlockBed, world: *World, x_in: i32, y: i32, z_in: i
         }
 
         if (!world.canRespawnHere()) {
-            // Java also averages the positions of both halves into doubles it never reads.
             _ = world.setBlockWithNotify(x, y, z, 0);
             const dir: usize = @intCast(getDirectionFromMetadata(meta));
             x +%= head_block_to_foot_block_map[dir][0];

@@ -64,7 +64,6 @@ fn encode(self: *DataWatcher, gpa: std.mem.Allocator) ![]u8 {
     return bytes.toOwnedSlice();
 }
 
-/// The caller owns a reference to the result.
 pub fn share(self: *DataWatcher, gpa: std.mem.Allocator) !*Live {
     const live = self.live orelse made: {
         const bytes = try self.encode(gpa);
@@ -95,7 +94,6 @@ pub fn deinitList(gpa: std.mem.Allocator, list: *List) void {
 
 /// java: DataWatcher.addObject(ILjava/lang/Object;)V
 pub fn addObject(self: *DataWatcher, gpa: std.mem.Allocator, id: i32, object: Object) !void {
-    // An unknown data type cannot be expressed: Object only holds the registered ones.
     const data_type = object.dataType();
     if (id > max_id) {
         std.debug.panic("Data value id is too big with {d}! (Max is {d})", .{ id, max_id });
@@ -109,8 +107,6 @@ pub fn addObject(self: *DataWatcher, gpa: std.mem.Allocator, id: i32, object: Ob
             if (bucketOf(watchable.data_value_id, self.capacity) == bucketOf(id, self.capacity)) in_bucket += 1;
         }
         try self.watched_objects.append(gpa, .init(data_type, id, owned));
-        // HashMap.putVal: a 9th entry in one bucket calls treeifyBin, which only resizes the
-        // table below 64. Treeified bins are not reproduced (DIVERGENCES.md).
         if (in_bucket >= 8 and self.capacity < 64) self.capacity *= 2;
         if (self.watched_objects.items.len > self.capacity / 4 * 3) self.capacity *= 2;
     }
@@ -154,7 +150,6 @@ pub fn hasObjectChanged(self: DataWatcher) bool {
 pub fn writeObjectsInListToStream(list: ?[]const ?WatchableObject, w: *std.Io.Writer) !void {
     if (list) |objects| {
         for (objects) |watchable| {
-            // An entry of unknown type reads as null.
             try writeWatchableObject(w, watchable orelse return error.NullPointer);
         }
     }
@@ -175,8 +170,6 @@ pub fn getChangedObjects(self: *DataWatcher, gpa: std.mem.Allocator) !?List {
                     list = .empty;
                 }
 
-                // Java hands out the live objects and the packet is written on the network
-                // thread right after; a snapshot is what that thread normally sees.
                 var snapshot = watchable.*;
                 snapshot.watched_object = try watchable.getObject().dupe(gpa);
                 errdefer snapshot.watched_object.deinit(gpa);
@@ -289,9 +282,6 @@ fn find(self: *DataWatcher, id: i32) ?*WatchableObject {
     return null;
 }
 
-// HashMap.values() order on Java 8: bucket by bucket, each bucket in insertion order (put
-// appends to the chain and resize splits it keeping the order). Exact until a bucket is
-// treeified, which takes 9 ids sharing a bucket of a table of 64.
 const ValueIterator = struct {
     objects: []WatchableObject,
     capacity: u32,

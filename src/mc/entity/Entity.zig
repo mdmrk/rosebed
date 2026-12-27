@@ -212,7 +212,6 @@ server_pos_y: i32 = 0,
 server_pos_z: i32 = 0,
 ignore_frustum_check: bool = false,
 
-// Stand for the overrides of the probe entities of the parity tests.
 attack_hook: ?*const fn (*Entity, ?*Entity, i32) bool = null,
 update_hook: ?*const fn (*Entity) void = null,
 

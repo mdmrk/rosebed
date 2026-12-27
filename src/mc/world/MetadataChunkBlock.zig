@@ -10,7 +10,7 @@ const World = @import("World.zig");
 
 const MetadataChunkBlock = @This();
 
-sky_block: EnumSkyBlock, // java: field_1299_a
+sky_block: EnumSkyBlock,
 min_x: i32,
 min_y: i32,
 min_z: i32,
@@ -65,7 +65,6 @@ pub fn updateLight(self: *MetadataChunkBlock, world: *World) void {
     }
 }
 
-// The body of the innermost loop of func_4127_a.
 fn updateBlock(self: *MetadataChunkBlock, world: *World, x: i32, y: i32, z: i32) void {
     const kind = self.sky_block;
     const saved = world.getSavedLightValue(kind, x, y, z);

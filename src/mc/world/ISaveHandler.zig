@@ -102,7 +102,6 @@ pub fn saveWorldInfo(self: ISaveHandler, info: *WorldInfo) anyerror!void {
     return self.vtable.saveWorldInfo(self.ptr, info);
 }
 
-// The caller frees the path.
 /// java: ISaveHandler.func_28113_a(Ljava/lang/String;)Ljava/io/File;
 pub fn getMapFileFromName(self: ISaveHandler, gpa: std.mem.Allocator, name: []const u8) anyerror!?[]u8 {
     return self.vtable.getMapFileFromName(self.ptr, gpa, name);

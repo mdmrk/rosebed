@@ -1,6 +1,5 @@
 const Material = @import("../block/Material.zig");
 
-// The `Class` objects the constants carry.
 pub const CreatureClass = enum { imob, entity_animal, entity_water_mob };
 
 /// java: EnumCreatureType.<clinit>()V

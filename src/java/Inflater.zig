@@ -5,12 +5,9 @@ const std = @import("std");
 
 pub const Error = error{DataFormat};
 
-/// Fills `output` with what `input` inflates to and returns how much of it was written. A stream
-/// that is cut off, asks for a dictionary or is longer than `output` is no error.
 pub fn inflate(input: []const u8, output: []u8) Error!usize {
     var s: State = .{ .input = input, .output = output };
     s.run() catch |e| switch (e) {
-        // Out of input or of room: zlib returns what it has.
         error.Stop => {},
         error.DataFormat => return error.DataFormat,
     };
@@ -26,7 +23,6 @@ const Huffman = struct {
     symbol: [320]u16 = undefined,
     longest: u4 = 0,
 
-    // zlib's inflate_table: which sets of code lengths it accepts.
     fn init(lengths: []const u8, code_lengths: bool) Error!Huffman {
         var h: Huffman = .{};
         for (lengths) |l| h.count[l] += 1;
@@ -70,7 +66,6 @@ const State = struct {
         return value;
     }
 
-    // Drops the rest of the current byte.
     fn byteAlign(s: *State) void {
         s.bit_buffer >>= @intCast(s.bit_count % 8);
         s.bit_count -= s.bit_count % 8;
@@ -92,7 +87,6 @@ const State = struct {
             first = (first + count) << 1;
             code <<= 1;
         }
-        // zlib's table for no codes at all is one bit wide and invalid.
         if (h.longest == 0) _ = try s.bits(1);
         return error.DataFormat;
     }
@@ -160,7 +154,6 @@ const State = struct {
         const total = literal_count + distance_count;
         var have: u32 = 0;
         while (have < total) {
-            // With no code at all zlib reads every length as zero, one bit each.
             const symbol: u16 = if (lengths_code.longest == 0) blk: {
                 _ = try s.bits(1);
                 break :blk 0;

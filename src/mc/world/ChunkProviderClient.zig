@@ -21,7 +21,6 @@ const Context = struct {
     }
 };
 
-// Stands in for the garbage collector: the provider owns its containers and its chunks.
 gpa: std.mem.Allocator,
 blank_chunk: *Chunk,
 chunk_mapping: java.HashMap(ChunkCoordIntPair, *Chunk, Context) = .empty,
@@ -50,7 +49,6 @@ pub fn iface(self: *ChunkProviderClient) IChunkProvider {
     return .from(ChunkProviderClient, self);
 }
 
-// `this != null` always holds in Java, so the map lookup after it is dead.
 /// java: ChunkProviderClient.chunkExists(II)Z
 pub fn chunkExists(_: *ChunkProviderClient, _: i32, _: i32) bool {
     return true;

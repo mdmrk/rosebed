@@ -29,7 +29,7 @@ const S6 = 1.58969099521155010221e-10;
 
 fn kernelSin(x: f64, y: f64, iy: i32) f64 {
     const ix = hi(x) & 0x7fffffff;
-    if (ix < 0x3e400000) { // |x| < 2**-27
+    if (ix < 0x3e400000) {
         if (@as(i32, @intFromFloat(x)) == 0) return x;
     }
     const z = x * x;
@@ -101,7 +101,7 @@ fn remPio2(x: f64, y: *[2]f64) i32 {
         y[1] = 0;
         return 0;
     }
-    if (ix < 0x4002d97c) { // |x| < 3pi/4
+    if (ix < 0x4002d97c) {
         if (hx > 0) {
             var z = x - pio2_1;
             if (ix != 0x3ff921fb) {
@@ -126,7 +126,7 @@ fn remPio2(x: f64, y: *[2]f64) i32 {
             return -1;
         }
     }
-    if (ix <= 0x413921fb) { // |x| ~<= 2^19*(pi/2)
+    if (ix <= 0x413921fb) {
         var t = @abs(x);
         const n: i32 = @intFromFloat(t * invpio2 + 0.5);
         const fn_: f64 = @floatFromInt(n);
@@ -198,7 +198,7 @@ const PIo2 = [_]f64{
 };
 
 fn kernelRemPio2(x: []const f64, y: *[2]f64, e0: i32) i32 {
-    const jk: i32 = 4; // init_jk[2]
+    const jk: i32 = 4;
     const jp = jk;
     const jx: i32 = @as(i32, @intCast(x.len)) - 1;
     var jv: i32 = @divTrunc(e0 - 3, 24);
@@ -230,7 +230,7 @@ fn kernelRemPio2(x: []const f64, y: *[2]f64, e0: i32) i32 {
     var z: f64 = undefined;
     var n: i32 = undefined;
     var ih: i32 = undefined;
-    while (true) { // recompute:
+    while (true) {
         i = 0;
         j = jz;
         z = q[@intCast(jz)];
@@ -533,7 +533,7 @@ pub fn pow(x: f64, y: f64) f64 {
 
     var t1: f64 = undefined;
     var t2: f64 = undefined;
-    if (iy > 0x41e00000) { // |y| > 2**31
+    if (iy > 0x41e00000) {
         if (iy > 0x43f00000) {
             if (ix <= 0x3fefffff) return if (hy < 0) huge * huge else tiny * tiny;
             if (ix >= 0x3ff00000) return if (hy > 0) huge * huge else tiny * tiny;

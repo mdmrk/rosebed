@@ -27,7 +27,6 @@ pub fn initMap(gpa: std.mem.Allocator, map_id: i16, damage: i16, data: []const u
     return self;
 }
 
-/// `data` is owned by the packet and comes from its allocator.
 pub fn deinit(self: *Packet131MapData, gpa: std.mem.Allocator) void {
     if (self.data) |data| gpa.free(data);
 }

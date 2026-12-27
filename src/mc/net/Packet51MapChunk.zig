@@ -66,7 +66,6 @@ pub fn readPacketData(self: *Packet51MapChunk, r: *std.Io.Reader) !void {
     @memset(chunk, 0);
     if (self.chunk) |old| gpa.free(old);
     self.chunk = chunk;
-    // DataFormatException, which Java rethrows as an IOException.
     _ = try java.Inflater.inflate(compressed, @ptrCast(chunk));
 }
 
@@ -80,7 +79,6 @@ pub fn writePacketData(self: *Packet51MapChunk, w: *std.Io.Writer) !void {
     try Packet.stream.write(w, self.z_size -% 1);
     try w.writeInt(i32, self.chunk_size, .big);
     const chunk = self.chunk orelse return error.NullPointer;
-    // A received packet holds the inflated bytes: Java writes the first chunkSize of those.
     if (self.chunk_size < 0 or self.chunk_size > chunk.len) return error.IndexOutOfBounds;
     try w.writeAll(@ptrCast(chunk[0..@intCast(self.chunk_size)]));
 }

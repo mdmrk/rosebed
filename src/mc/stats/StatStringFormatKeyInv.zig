@@ -30,7 +30,6 @@ pub fn formatString(self: *StatStringFormatKeyInv, gpa: std.mem.Allocator, text:
     return java.Format.format(gpa, text, &.{.{ .string = name }});
 }
 
-/// `org.lwjgl.input.Keyboard.getKeyName` (LWJGL 2). The platform layer owns the key codes.
 pub fn keyName(code: i32) ?[]const u8 {
     if (code < 0 or code >= key_names.len) return null;
     return key_names[@intCast(code)];
@@ -38,7 +37,6 @@ pub fn keyName(code: i32) ?[]const u8 {
 
 const key_names = blk: {
     var names: [256]?[]const u8 = @splat(null);
-    // Consecutive codes, starting at the number.
     const runs = .{
         .{ 0, .{ "NONE", "ESCAPE", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "MINUS", "EQUALS", "BACK", "TAB", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "LBRACKET", "RBRACKET", "RETURN", "LCONTROL", "A", "S", "D", "F", "G", "H", "J", "K", "L", "SEMICOLON", "APOSTROPHE", "GRAVE", "LSHIFT", "BACKSLASH", "Z", "X", "C", "V", "B", "N", "M", "COMMA", "PERIOD", "SLASH", "RSHIFT", "MULTIPLY", "LMENU", "SPACE", "CAPITAL", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "NUMLOCK", "SCROLL", "NUMPAD7", "NUMPAD8", "NUMPAD9", "SUBTRACT", "NUMPAD4", "NUMPAD5", "NUMPAD6", "ADD", "NUMPAD1", "NUMPAD2", "NUMPAD3", "NUMPAD0", "DECIMAL" } },
         .{ 87, .{ "F11", "F12" } },

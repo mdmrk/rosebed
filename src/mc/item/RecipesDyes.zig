@@ -12,14 +12,11 @@ pub fn init() RecipesDyes {
     return .{};
 }
 
-// The client and the server differ only in the name of the BlockCloth helper, and both
-// compute the same value.
 /// java: RecipesDyes.addRecipes(LCraftingManager;)V
 pub fn addRecipes(_: *RecipesDyes, manager: *CraftingManager) std.mem.Allocator.Error!void {
     const dye = Items.id.dyePowder;
     var i: i32 = 0;
     while (i < 16) : (i += 1) {
-        // Item.itemsList[cloth] is the ItemBlock of cloth, whose shiftedIndex is the block id.
         try manager.addShapelessRecipe(.init(Blocks.id.cloth, 1, BlockCloth.func_21035_d(i)), &.{ CraftingManager.stack(dye, 1, i), CraftingManager.stack(Blocks.id.cloth, 1, 0) });
     }
 

@@ -15,7 +15,6 @@ const World = mc.World;
 
 const gpa = std.testing.allocator;
 
-// The calls as Java's Gl writes them.
 var log: std.ArrayList(u8) = .empty;
 var vertices: []const u8 = &.{};
 var has_texture = false;
@@ -322,7 +321,6 @@ const Script = struct {
         return rec;
     }
 
-    // The log of the calls and the state they left.
     fn expect(s: *Script, name: []const u8) !void {
         const rec = try s.next(name);
         try rec.expectHashBytes(0, log.items);
@@ -621,7 +619,6 @@ fn run(s: *Script) !void {
     print("accesses {d}\n", .{world.world_accesses.items.len});
     try s.expect("changeWorldNull");
 
-    // The same world again: entities at the edge of the chunks there are, every side of a block, and nobody to see.
     global.changeWorld(world);
     try s.expect("changeWorldAgain");
 

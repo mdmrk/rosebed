@@ -17,13 +17,11 @@ const World = @import("World.zig");
 
 const ChunkLoader = @This();
 
-// Java's System.out and printStackTrace.
 const stdout = std.log.scoped(.stdout);
 const stack_trace = std.log.scoped(.stack_trace);
 
 gpa: std.mem.Allocator,
 io: std.Io,
-// Borrowed.
 save_dir: []const u8,
 create_if_necessary: bool,
 
@@ -32,7 +30,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, save_dir: []const u8, create_if_
     return .{ .gpa = gpa, .io = io, .save_dir = save_dir, .create_if_necessary = create_if_necessary };
 }
 
-// Integer.toString(value, 36)
 fn toString36(buf: *[7]u8, value: i32) []const u8 {
     var rest: u32 = @abs(value);
     var i: usize = buf.len;
@@ -59,7 +56,6 @@ fn length(self: *const ChunkLoader, path: []const u8) i64 {
     return @intCast(stat.size);
 }
 
-// The caller frees the path.
 /// java: ChunkLoader.chunkFileForXZ(II)Ljava/io/File;
 pub fn chunkFileForXZ(self: *ChunkLoader, x: i32, z: i32) std.mem.Allocator.Error!?[]u8 {
     const gpa = self.gpa;
@@ -108,7 +104,6 @@ pub fn loadChunk(self: *ChunkLoader, gpa: std.mem.Allocator, world: *World, x: i
     return null;
 }
 
-// The body of the `try` in loadChunk.
 fn readChunk(self: *ChunkLoader, gpa: std.mem.Allocator, world: *World, path: []const u8, x: i32, z: i32) !?*Chunk {
     const file = try std.Io.Dir.cwd().openFile(self.io, path, .{});
     defer file.close(self.io);
@@ -144,14 +139,12 @@ fn readChunk(self: *ChunkLoader, gpa: std.mem.Allocator, world: *World, path: []
     return chunk;
 }
 
-// Stands in for the garbage collector: a chunk that never reached the world.
 pub fn discard(chunk: *Chunk) void {
     var it = chunk.chunk_tile_entity_map.iterator();
     while (it.next()) |node| node.value.destroy(chunk.gpa);
     chunk.deinit();
 }
 
-// Java's cast of a tag of another class throws, where the Zig getters would panic.
 pub fn checkType(tag: *const NBTTagCompound, key: []const u8, kind: NBTBase.Kind) error{ClassCast}!void {
     for (tag.values()) |entry| {
         if (std.mem.eql(u8, entry.key, key) and entry.tag.kind != kind) return error.ClassCast;
@@ -180,7 +173,6 @@ pub fn saveChunk(self: *ChunkLoader, world: *World, chunk: *Chunk) !void {
     };
 }
 
-// The body of the `try` in saveChunk.
 fn writeChunk(self: *ChunkLoader, world: *World, chunk: *Chunk, path: []const u8) !void {
     const gpa = self.gpa;
     const cwd = std.Io.Dir.cwd();
@@ -211,7 +203,6 @@ fn writeChunk(self: *ChunkLoader, world: *World, chunk: *Chunk, path: []const u8
     info.setSizeOnDisk(info.getSizeOnDisk() +% self.length(path));
 }
 
-// The tag borrows the chunk's arrays, as in Java.
 /// java: ChunkLoader.storeChunkInCompound(LChunk;LWorld;LNBTTagCompound;)V
 pub fn storeChunkInCompound(chunk: *Chunk, world: *World, tag: *NBTTagCompound) !void {
     const gpa = tag.base.gpa;
@@ -258,7 +249,6 @@ pub fn storeChunkInCompound(chunk: *Chunk, world: *World, tag: *NBTTagCompound) 
     try tag.setTag("TileEntities", &tiles.base);
 }
 
-// The chunk copies the arrays: in Java it shares them with a tag that is dropped afterwards.
 /// java: ChunkLoader.loadChunkIntoWorldFromCompound(LWorld;LNBTTagCompound;)LChunk;
 pub fn loadChunkIntoWorldFromCompound(gpa: std.mem.Allocator, world: *World, tag: *NBTTagCompound) !*Chunk {
     try checkType(tag, "xPos", .int);
@@ -285,7 +275,6 @@ pub fn loadChunkIntoWorldFromCompound(gpa: std.mem.Allocator, world: *World, tag
         try resetNibbles(gpa, &chunk.data, chunk.blocks.len);
     }
 
-    // A missing HeightMap is an empty array, never null.
     if (!chunk.skylight_map.isValid()) {
         const fresh = try gpa.alloc(i8, 256);
         @memset(fresh, 0);
@@ -333,14 +322,12 @@ fn resetNibbles(gpa: std.mem.Allocator, nibbles: *NibbleArray, size: usize) !voi
 
 fn addTileEntity(chunk: *Chunk, tile: *TileEntity) !void {
     errdefer tile.destroy(chunk.gpa);
-    // Java's array access throws for a position outside the blocks, and loadChunk catches it.
     const x = tile.x_coord -% chunk.x_position *% 16;
     const z = tile.z_coord -% chunk.z_position *% 16;
     const index = java.int.ishl(x, 11) | java.int.ishl(z, 7) | tile.y_coord;
     if (index < 0 or index >= chunk.blocks.len) return error.ArrayIndexOutOfBounds;
     try chunk.addTileEntity(tile);
     const position: ChunkPosition = .init(tile.x_coord -% chunk.x_position *% 16, tile.y_coord, tile.z_coord -% chunk.z_position *% 16);
-    // The chunk refuses a tile entity whose block holds none.
     if (chunk.chunk_tile_entity_map.get(position) != tile) tile.destroy(chunk.gpa);
 }
 

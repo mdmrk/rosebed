@@ -5,8 +5,6 @@
 
 const std = @import("std");
 
-/// Writes to `output` the zlib stream of `input` and returns how much of it there is. What does not
-/// fit is lost.
 pub fn deflate(gpa: std.mem.Allocator, input: []const u8, output: []u8) std.mem.Allocator.Error!usize {
     const s = try gpa.create(State);
     defer gpa.destroy(s);
@@ -28,12 +26,10 @@ const max_match = 258;
 const min_lookahead = max_match + min_match + 1;
 const window_half = 1 << 15;
 const max_distance = window_half - min_lookahead;
-/// A match of three bytes is not worth it from further away.
 const too_far = 4096;
 const hash_size = 1 << 15;
 const max_symbols = (1 << 14) - 1;
 
-// Level 6 of zlib's configuration table.
 const good_match = 8;
 const max_lazy = 16;
 const nice_match = 128;
@@ -46,18 +42,13 @@ const heap_size = 2 * literal_codes + 1;
 const max_bits = 15;
 const end_block = 256;
 
-/// What a node of a tree holds changes on the way, as in zlib.
 const Node = struct {
-    /// Its frequency, then its code.
     value: u16 = 0,
-    /// Its father, then the length of its code.
     len: u16 = 0,
 };
 
 const Symbol = struct {
-    /// 0 for a literal.
     distance: u16,
-    /// The literal, or the length of the match less 3.
     value: u8,
 };
 
@@ -110,7 +101,6 @@ fn reverse(code: u16, len: u16) u16 {
     return @bitReverse(code) >> @intCast(16 - len);
 }
 
-// zlib's gen_codes.
 fn assignCodes(nodes: []Node, count: *const [max_bits + 1]u16) void {
     var next: [max_bits + 1]u16 = @splat(0);
     var code: u16 = 0;
@@ -125,7 +115,6 @@ fn assignCodes(nodes: []Node, count: *const [max_bits + 1]u16) void {
     }
 }
 
-/// The code of the length of a match less 3.
 fn lengthCode(value: u8) u16 {
     if (value == 255) return 285;
     if (value < 8) return 257 + @as(u16, value);
@@ -133,7 +122,6 @@ fn lengthCode(value: u8) u16 {
     return 257 + 4 * (@as(u16, n) - 1) + ((value >> (n - 2)) & 3);
 }
 
-/// The code of a distance less 1.
 fn distanceCode(distance: u16) u16 {
     if (distance < 4) return distance;
     const n: u4 = std.math.log2_int(u16, distance);
@@ -148,12 +136,10 @@ const State = struct {
     bit_count: u5 = 0,
 
     window: [2 * window_half]u8 = @splat(0),
-    // Places in the window; 0 is none, so nothing matches the first byte of it.
     head: [hash_size]u16 = @splat(0),
     prev: [window_half]u16 = @splat(0),
     start: usize = 0,
     lookahead: usize = 0,
-    // Below zero once the window has moved past it.
     block_start: isize = 0,
 
     symbols: [max_symbols]Symbol = undefined,
@@ -165,7 +151,6 @@ const State = struct {
     heap_len: usize = 0,
     heap_max: usize = 0,
     depth: [heap_size]u8 = undefined,
-    // The bits of the block with trees of its own and with the fixed ones.
     own_bits: u32 = 0,
     fixed_bits: u32 = 0,
 
@@ -214,7 +199,6 @@ const State = struct {
         }
     }
 
-    /// Notes the three bytes at `at` and returns where they, or others with their hash, last were.
     fn insert(s: *State, at: usize) u16 {
         const w = s.window[at..][0..3];
         const hash = ((@as(usize, w[0]) << 10) ^ (@as(usize, w[1]) << 5) ^ w[2]) % hash_size;
@@ -226,7 +210,6 @@ const State = struct {
 
     const Match = struct { start: usize, len: usize };
 
-    /// The longest match along the chain from `first` that is longer than `best.len`, or `best`.
     fn longestMatch(s: *State, first: u16, best: Match) Match {
         var found = best;
         var chain: u32 = if (best.len >= good_match) max_chain / 4 else max_chain;
@@ -251,7 +234,6 @@ const State = struct {
         return found;
     }
 
-    // zlib's deflate_slow: a match only counts if there is no better one at the next byte.
     fn compress(s: *State) void {
         var match: Match = .{ .start = 0, .len = min_match - 1 };
         var pending = false;
@@ -259,7 +241,6 @@ const State = struct {
             if (s.lookahead < min_lookahead) {
                 const before = s.start;
                 s.fillWindow();
-                // Where the last match was moves with the window, maybe to one byte before it.
                 match.start -%= before - s.start;
                 if (s.lookahead == 0) break;
             }
@@ -293,7 +274,6 @@ const State = struct {
         s.flushBlock(true);
     }
 
-    /// Notes a literal, or a match if there is a distance. True when the block is full.
     fn tally(s: *State, distance: u16, value: u8) bool {
         s.symbols[s.symbol_count] = .{ .distance = distance, .value = value };
         s.symbol_count += 1;
@@ -375,7 +355,6 @@ const State = struct {
         s.sendCode(literals, end_block);
     }
 
-    // zlib's scan_tree and send_tree: counts the codes that tell the lengths of a tree, or sends them.
     fn codeLengths(s: *State, tree: Tree, sending: bool) void {
         const nodes = tree.nodes;
         nodes[tree.max_code + 1].len = 0xffff;
@@ -435,7 +414,6 @@ const State = struct {
         s.heap[k] = v;
     }
 
-    // zlib's build_tree: from the frequencies to the codes.
     fn build(s: *State, tree: *Tree) void {
         const nodes = tree.nodes;
         s.heap_len = 0;
@@ -451,7 +429,6 @@ const State = struct {
             s.depth[n] = 0;
             max_code = @intCast(n);
         }
-        // There are always two codes at least.
         while (s.heap_len < 2) {
             var node: u16 = 0;
             if (max_code == null or max_code.? < 2) {
@@ -495,7 +472,6 @@ const State = struct {
         assignCodes(nodes[0 .. tree.max_code + 1], &count);
     }
 
-    // zlib's gen_bitlen: the length of each code, none longer than the tree allows.
     fn measure(s: *State, tree: Tree) [max_bits + 1]u16 {
         const nodes = tree.nodes;
         var count: [max_bits + 1]u16 = @splat(0);

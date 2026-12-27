@@ -18,7 +18,6 @@ pub const Base = GuiScreen;
 const field_20082_i = ChatAllowedCharacters.allowedCharacters;
 
 base: GuiScreen,
-// UTF-16, as a Java String counts it.
 message: std.ArrayList(u16) = .empty,
 update_counter: i32 = 0,
 

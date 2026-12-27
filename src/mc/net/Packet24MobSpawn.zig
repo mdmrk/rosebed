@@ -77,7 +77,6 @@ pub fn writePacketData(self: *Packet24MobSpawn, w: *std.Io.Writer) !void {
     try w.writeInt(i32, self.z_position, .big);
     try w.writeInt(i8, self.yaw, .big);
     try w.writeInt(i8, self.pitch, .big);
-    // A received packet has no watcher: Java throws here.
     try (self.meta_data orelse return error.NullPointer).write(w);
 }
 

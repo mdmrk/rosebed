@@ -50,7 +50,6 @@ pub fn getStack(self: *Slot) ?*ItemStack {
     return self.inventory.getStackInSlot(self.slot_index);
 }
 
-// Server name: func_27006_b.
 /// java: Slot.getHasStack()Z
 pub fn getHasStack(self: *Slot) bool {
     return self.getStack() != null;

@@ -14,7 +14,6 @@ const oop = java.oop;
 
 const ItemInWorldManager = @This();
 
-/// What the world's classes ask of a player's handler: NetServerHandler.handle() fills it, a test stands in.
 pub const NetServerHandler = struct {
     ptr: *anyopaque,
     sendPacketFn: *const fn (*anyopaque, *Packet) anyerror!void,
@@ -22,7 +21,6 @@ pub const NetServerHandler = struct {
     teleportToFn: ?*const fn (*anyopaque, f64, f64, f64, f32, f32) anyerror!void = null,
     getNumChunkDataPacketsFn: ?*const fn (*anyopaque) i32 = null,
 
-    /// The field before the connection has given the player its handler.
     pub const none: NetServerHandler = .{ .ptr = undefined, .sendPacketFn = sendToNull };
 
     fn sendToNull(_: *anyopaque, _: *Packet) anyerror!void {
@@ -53,7 +51,6 @@ pub const NetServerHandler = struct {
 pub const EntityPlayerMP = @import("../entity/EntityPlayerMP.zig");
 
 this_world: *World,
-/// Set by the owning EntityPlayerMP.
 this_player: *EntityPlayer = undefined,
 field_672_d: f32 = 0.0,
 field_22055_d: i32 = 0,

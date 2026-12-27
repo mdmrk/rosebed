@@ -42,7 +42,7 @@ pub fn virtual(comptime C: type, comptime name: []const u8, obj: *C, args: anyty
     switch (root.kind) {
         inline else => |k| {
             const T = k.Type();
-            if (comptime !isAncestor(C, T)) unreachable; // obj is not a C: Java would have thrown ClassCastException earlier
+            if (comptime !isAncestor(C, T)) unreachable;
             const D = Declaring(T, name);
             return @call(.auto, @field(D, name), .{cast(D, root)} ++ args);
         },

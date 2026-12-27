@@ -1408,7 +1408,6 @@ fn metaTexture(self: *const RenderBlocks, b: *Block, meta: i32) Rod {
     };
 }
 
-// A vertical quad from (x0, z0) to (x1, z1), one block high.
 fn upright(x0: f64, z0: f64, x1: f64, z1: f64, y: f64, uv: Rod) void {
     const t = &Tessellator.instance;
     t.addVertexWithUV(x0, y + 1.0, z0, uv.ul, uv.v0);
@@ -2458,7 +2457,6 @@ pub fn renderBlockDoor(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) b
 
 const Corner = struct { x: f64, y: f64, z: f64, u: f64, v: f64 };
 
-// The four vertices of a face, in the order of the AO corners: top left, bottom left, bottom right, top right.
 fn emitFace(self: *const RenderBlocks, corners: [4]Corner) void {
     const t = &Tessellator.instance;
     const colors = [4][3]f32{

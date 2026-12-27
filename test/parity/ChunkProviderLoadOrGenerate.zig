@@ -159,7 +159,6 @@ test "the 32x32 chunk cache behaves as b1.7.3's" {
             harness.time = 0;
             harness.world.finding_spawn_point = false;
             @memset(&chunks, null);
-            // As in the generator, one per run: populate marks it.
             blank.base.deinit();
             blank = try mc.EmptyChunk.init(gpa, &harness.world, 0, 0);
             p.blank_chunk = &blank.base;

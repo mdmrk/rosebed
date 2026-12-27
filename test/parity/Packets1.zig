@@ -82,7 +82,6 @@ fn dumpList(w: *std.Io.Writer, list: []const ?mc.WatchableObject) !void {
     }
 }
 
-/// The fields below the Packet part, formatted like the Java side does.
 fn dump(w: *std.Io.Writer, value: anytype) !void {
     const info = @typeInfo(@TypeOf(value.*)).@"struct";
     inline for (info.field_names, info.field_types) |name, F| {
@@ -135,7 +134,6 @@ fn expectState(r: *const fixture.Record, at: usize, p: *Packet) !void {
     try std.testing.expectEqualStrings(r.ret([]const u8, at + 3), handler.called);
 }
 
-/// The WTF-8 form of the UTF-16 units of argument `i`.
 fn text(gpa: std.mem.Allocator, r: *const fixture.Record, i: usize) ![]u8 {
     var buf: [64]i32 = undefined;
     const u = fixture.parseArray(i32, r.args[i], &buf);
@@ -147,7 +145,6 @@ fn text(gpa: std.mem.Allocator, r: *const fixture.Record, i: usize) ![]u8 {
     return Packet.readString(gpa, &in, std.math.maxInt(i16));
 }
 
-/// The arguments the Java side writes for an entity, from argument `at`.
 fn place(e: *mc.Entity, r: *const fixture.Record, at: usize) void {
     e.entity_id = r.arg(i32, at);
     e.pos_x = r.arg(f64, at + 1);

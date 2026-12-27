@@ -21,7 +21,6 @@ current_item: i32 = 0,
 item_stack: ?*ItemStack = null,
 inventory_changed: bool = false,
 
-// The Java field `player` is the enclosing struct: an inventory only ever lives inside its player.
 /// java: InventoryPlayer.<init>(LEntityPlayer;)V
 pub fn init() InventoryPlayer {
     return .{};

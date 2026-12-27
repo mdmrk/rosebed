@@ -74,7 +74,6 @@ pub fn parse(comptime T: type, tok: []const u8) T {
     std.debug.assert(tok.len >= 2 and tok[1] == ':');
     const v = tok[2..];
     return switch (T) {
-        // Java writes a byte or a short with `i`.
         i8 => std.fmt.parseInt(i8, v, 10) catch unreachable,
         i16 => std.fmt.parseInt(i16, v, 10) catch unreachable,
         i32 => std.fmt.parseInt(i32, v, 10) catch unreachable,
@@ -83,7 +82,7 @@ pub fn parse(comptime T: type, tok: []const u8) T {
         bool => v[0] == '1',
         f32 => @bitCast(std.fmt.parseInt(u32, v, 16) catch unreachable),
         f64 => @bitCast(std.fmt.parseInt(u64, v, 16) catch unreachable),
-        []const u8 => v, // escapes (\t \n \\) are left as written
+        []const u8 => v,
         else => @compileError("fixture.parse: unsupported type " ++ @typeName(T)),
     };
 }

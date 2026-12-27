@@ -40,7 +40,6 @@ pub fn isOpaqueCube(_: *BlockSnow) bool {
     return false;
 }
 
-// Server name: isACube.
 /// java: BlockSnow.renderAsNormalBlock()Z
 pub fn renderAsNormalBlock(_: *BlockSnow) bool {
     return false;
@@ -64,7 +63,6 @@ pub fn onNeighborBlockChange(self: *BlockSnow, world: *World, x: i32, y: i32, z:
     _ = self.dropIfUnsupported(world, x, y, z);
 }
 
-// Server name: func_275_g.
 /// java: BlockSnow.func_314_h(LWorld;III)Z
 fn dropIfUnsupported(self: *BlockSnow, world: *World, x: i32, y: i32, z: i32) bool {
     if (!oop.virtual(Block, "canPlaceBlockAt", &self.base, .{ world, x, y, z })) {

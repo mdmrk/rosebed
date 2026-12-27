@@ -123,7 +123,6 @@ pub fn removeObject(self: *MCHash, key: i32) Value {
     return if (entry) |e| e.value_entry else null;
 }
 
-// The removed entry is handed back to the caller, who owns it (Java leaves it to the GC).
 /// java: MCHash.removeEntry(I)LMCHashEntry;
 pub fn removeEntry(self: *MCHash, key: i32) ?*MCHashEntry {
     const h = computeHash(key);

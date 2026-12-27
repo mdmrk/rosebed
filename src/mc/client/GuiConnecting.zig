@@ -17,9 +17,7 @@ const GuiConnecting = @This();
 
 pub const Base = GuiScreen;
 
-// ThreadConnectToServer. A test starts no thread.
 pub var launch: *const fn (*GuiConnecting) anyerror!void = startThread;
-// The handler of a new connection. A test opens no socket.
 pub var connect: *const fn (std.mem.Allocator, std.Io, *Minecraft, []const u8, i32) anyerror!*NetClientHandler = openSocket;
 
 fn openSocket(gpa: std.mem.Allocator, io: std.Io, mc: *Minecraft, host: []const u8, port: i32) anyerror!*NetClientHandler {
@@ -30,7 +28,6 @@ base: GuiScreen,
 button: GuiButton = undefined,
 client_handler: std.atomic.Value(?*NetClientHandler) = .init(null),
 cancelled: std.atomic.Value(bool) = .init(false),
-// The connecting thread no longer touches the screen.
 finished: std.atomic.Value(bool) = .init(false),
 // Written by the thread before `finished`, shown by the main thread.
 failure: ?anyerror = null,
@@ -52,7 +49,6 @@ pub fn init(mc: *Minecraft, host: []const u8, port: i32) anyerror!*GuiConnecting
     return self;
 }
 
-// Only once `finished`: the client handler lives on, as the world holds it.
 pub fn destroy(self: *GuiConnecting) void {
     const gpa = self.base.mc.gpa;
     gpa.free(self.host);
@@ -65,7 +61,6 @@ fn startThread(self: *GuiConnecting) anyerror!void {
     thread.detach();
 }
 
-/// The body of the connecting thread.
 pub fn run(self: *GuiConnecting) void {
     defer self.finished.store(true, .release);
     self.connectAndGreet() catch |err| {
@@ -81,7 +76,6 @@ fn connectAndGreet(self: *GuiConnecting) !void {
     handler.addToSendQueue(&packet.base);
 }
 
-// What the thread's catch blocks pass to "disconnect.genericReason".
 pub fn failureReason(gpa: std.mem.Allocator, err: anyerror, host: []const u8, port: i32) std.mem.Allocator.Error![]u8 {
     return switch (err) {
         error.IllegalArgument => std.fmt.allocPrint(gpa, "java.lang.IllegalArgumentException: port out of range:{d}", .{port}),
@@ -148,7 +142,6 @@ pub fn drawScreen(self: *GuiConnecting, var1: i32, var2: i32, var3: f32) anyerro
     const font = self.base.font_renderer;
     if (getNetClientHandler(self)) |handler| {
         self.base.base.drawCenteredString(font, var4.translateKey("connect.authorizing"), x, y -% 50, 16777215);
-        // The font draws nothing for null, which is not what it does for "".
         if (handler.field_1209_a) |text| self.base.base.drawCenteredString(font, text, x, y -% 10, 16777215);
     } else {
         self.base.base.drawCenteredString(font, var4.translateKey("connect.connecting"), x, y -% 50, 16777215);

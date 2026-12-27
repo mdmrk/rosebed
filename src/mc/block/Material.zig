@@ -91,7 +91,7 @@ var storage: Storage = undefined;
 kind: Kind,
 can_burn: bool = false,
 ground_cover: bool = false,
-is_opaque: bool = false, // java: isOpaque, set by setIsTranslucent
+is_opaque: bool = false,
 material_map_color: *MapColor,
 can_harvest: bool = true,
 mobility_flag: i32 = 0,
@@ -158,7 +158,6 @@ pub fn clinit() void {
     field_31067_B = s.field_31067_B.setImmovableMobility();
 }
 
-// The subclasses call this as `super(var1)`; `kind` names the concrete class for virtual calls.
 /// java: Material.<init>(LMapColor;)V
 pub fn init(kind: Kind, color: *MapColor) Material {
     return .{ .kind = kind, .material_map_color = color };

@@ -4,7 +4,6 @@ const RailLogic = @import("mc").RailLogic;
 
 const fixture = @import("fixture.zig");
 
-// Only the track position and the connection list: none of these calls reads the world.
 fn logicAt(r: *const fixture.Record, first: usize) RailLogic {
     return .{
         .world_obj = undefined,

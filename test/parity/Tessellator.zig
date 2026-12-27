@@ -6,7 +6,6 @@ const fixture = @import("fixture.zig");
 
 const Tessellator = mc.Tessellator;
 
-// What the last draw handed to GL: the uploaded bytes are its vertex pointer.
 var upload: []const u8 = &.{};
 
 fn sink(call: Tessellator.GL11.Call) void {
@@ -26,7 +25,6 @@ test "vertices are packed as in b1.7.3" {
 
     var t: Tessellator = try .init(gpa, 64);
     defer t.deinit(gpa);
-    // The Java upload of the step being replayed, recorded ahead of the call that made it.
     var expected_upload: ?fixture.Record = null;
 
     var it = fixture.iter(@embedFile("fixtures/Tessellator.tsv"));
@@ -78,7 +76,6 @@ test "vertices are packed as in b1.7.3" {
             t.addVertexWithUV(r.arg(f64, 0), r.arg(f64, 1), r.arg(f64, 2), r.arg(f64, 3), r.arg(f64, 4));
             try checkUpload(&expected_upload, r.ret(bool, 0));
         } else if (r.is("refused")) {
-            // Java throws an exception that nothing catches; the port panics with its text.
             const what = r.arg([]const u8, 0);
             const call: OutOfOrder = if (std.mem.eql(u8, what, "draw")) .draw else .{ .start = r.arg(i32, 1) };
             var buffer: [256]u8 = undefined;
@@ -116,7 +113,6 @@ const OutOfOrder = union(enum) {
     normal: [3]f32,
 };
 
-/// Makes the call in a process of its own, since it may panic, and looks for `text` in what that prints.
 fn expectSaid(t: *Tessellator, call: OutOfOrder, text: []const u8) !void {
     if (@import("builtin").os.tag != .linux) return;
     const linux = std.os.linux;
@@ -124,7 +120,6 @@ fn expectSaid(t: *Tessellator, call: OutOfOrder, text: []const u8) !void {
     try std.testing.expectEqual(0, linux.pipe(&ends));
     const pid: linux.pid_t = @bitCast(@as(u32, @truncate(linux.fork())));
     if (pid == 0) {
-        // No core dump of a panic that is expected.
         _ = linux.prctl(@backingInt(linux.PR.SET_DUMPABLE), 0, 0, 0, 0);
         _ = linux.dup2(ends[1], 2);
         _ = linux.close(ends[0]);
@@ -148,7 +143,6 @@ fn expectSaid(t: *Tessellator, call: OutOfOrder, text: []const u8) !void {
         len += @intCast(n);
         if (std.mem.indexOf(u8, said[0..len], text) != null) break true;
     } else false;
-    // The stack trace that follows a panic is slow, and nobody reads it.
     _ = linux.kill(pid, .KILL);
     _ = linux.close(ends[0]);
     var status: i32 = 0;

@@ -100,7 +100,6 @@ fn isFolder(path: []const u8) bool {
     return found.kind == .directory;
 }
 
-/// What is there: nothing, a folder, or a file and the seed it has.
 fn look(buf: []u8, path: []const u8) ![]const u8 {
     std.Io.Dir.cwd().access(io, path, .{}) catch return "none";
     if (isFolder(path)) return "folder";

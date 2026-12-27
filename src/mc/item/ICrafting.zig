@@ -7,7 +7,6 @@ ptr: *anyopaque,
 vtable: *const VTable,
 
 pub const VTable = struct {
-    // Only the server's listeners have it; null for a client listener.
     updateCraftingInventory: ?*const fn (*anyopaque, *Container, []const ?*ItemStack) void,
     updateCraftingInventorySlot: *const fn (*anyopaque, *Container, i32, ?*ItemStack) void,
     updateCraftingInventoryInfo: *const fn (*anyopaque, *Container, i32, i32) void,

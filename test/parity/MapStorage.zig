@@ -20,7 +20,6 @@ fn noFile(_: *anyopaque, _: std.mem.Allocator, _: []const u8) anyerror!?[]u8 {
     return null;
 }
 
-// Java's lacks the constructor that takes a name.
 const Unmakeable = struct {
     pub const Base = mc.MapDataBase;
 

@@ -14,10 +14,8 @@ const TileEntityDispenser = @This();
 pub const Base = TileEntity;
 
 base: TileEntity,
-// Stands in for the garbage collector: stacks made here come from it and are never freed.
 gpa: std.mem.Allocator,
 dispenser_contents: [9]?*ItemStack = @splat(null),
-// The length of the Java array.
 length: usize = 9,
 dispenser_random: java.Random = .init(0),
 
@@ -144,7 +142,6 @@ pub fn getInventoryStackLimit(_: *TileEntityDispenser) i32 {
     return 64;
 }
 
-// Inherited, for IInventory.
 pub fn onInventoryChanged(self: *TileEntityDispenser) void {
     self.base.onInventoryChanged();
 }

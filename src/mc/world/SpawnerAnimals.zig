@@ -33,13 +33,11 @@ const Pathfinder = @import("../entity/Pathfinder.zig");
 
 const EntityClass = SpawnListEntry.EntityClass;
 
-// Lets the parity test stand in for the entity classes.
 pub const TestHooks = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
 
     pub const VTable = struct {
-        // `entityClass.getConstructor(World.class).newInstance(world)`; null is the exception.
         create: *const fn (*anyopaque, EntityClass, *World) ?*EntityLiving,
         classOf: *const fn (*anyopaque, *EntityLiving) EntityClass,
         getCanSpawnHere: *const fn (*anyopaque, *EntityLiving) bool,
@@ -83,7 +81,6 @@ fn isClass(entity: *EntityLiving, comptime class: EntityClass) bool {
     return oop.instanceOf(ClassType(class), entity);
 }
 
-// An entity that never joined the world, which Java leaves to the collector.
 fn discard(entity: *EntityLiving) void {
     if (test_hooks != null) return;
     switch (entity.base.kind) {
@@ -258,7 +255,6 @@ pub fn canCreatureTypeSpawnAtLocation(creature_type: EnumCreatureType, world: *W
 /// java: SpawnerAnimals.creatureSpecificInit(LEntityLiving;LWorld;FFF)V
 fn creatureSpecificInit(entity: *EntityLiving, world: *World, x: f32, y: f32, z: f32) void {
     if (isClass(entity, .spider) and world.rand.nextIntBound(100) == 0) {
-        // Java's constructor cannot fail here: it is a plain `new`.
         const skeleton = create(.skeleton, world).?;
         skeleton.base.setLocationAndAngles(x, y, z, entity.base.rotation_yaw, 0.0);
         _ = world.entityJoinedWorld(&skeleton.base);

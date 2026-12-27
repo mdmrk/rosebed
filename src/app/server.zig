@@ -3,7 +3,6 @@ const std = @import("std");
 const mc = @import("mc");
 const MinecraftServer = mc.MinecraftServer;
 
-// The Java's ThreadCommandReader: console lines go to the server's command queue.
 fn readCommands(server: *MinecraftServer) void {
     var buffer: [4096]u8 = undefined;
     var reader = std.Io.File.stdin().readerStreaming(server.io, &buffer);
@@ -32,6 +31,5 @@ pub fn main(init: std.process.Init) !void {
     var server: MinecraftServer = .init(init.gpa, init.io);
     const reader = try std.Thread.spawn(.{}, readCommands, .{&server});
     reader.detach();
-    // Ends the process.
     server.run();
 }

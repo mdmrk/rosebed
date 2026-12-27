@@ -192,7 +192,6 @@ test "the items of items-2 act like b1.7.3" {
             const jukebox = try mc.TileEntityRecordPlayer.init(gpa);
             defer gpa.destroy(jukebox);
             var fake: Fake = .{ .cx = r.arg(i32, 1), .cy = r.arg(i32, 2), .cz = r.arg(i32, 3), .salt = r.arg(i32, 5), .target = r.arg(i32, 6), .placeable = r.arg(bool, 8), .set_ok = r.arg(bool, 9) };
-            // A sign with a tile entity opens the GUI, which needs EntityPlayer.
             if (item != &sign.base) fake.jukebox = &jukebox.base;
             var world: World = .{ .rand = .init(0), .hooks = .{ .ptr = &fake, .vtable = &vtable } };
             world.multiplayer_world = r.arg(bool, 7);

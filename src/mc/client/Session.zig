@@ -14,7 +14,6 @@ pub fn init(username: []const u8, session_id: []const u8) Session {
     return .{ .username = username, .session_id = session_id };
 }
 
-// Needs Blocks.clinit first.
 /// java: Session.<clinit>()V
 pub fn clinit() void {
     const ids = [_]i32{

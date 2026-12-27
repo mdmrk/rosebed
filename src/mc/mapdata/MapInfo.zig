@@ -11,11 +11,8 @@ const MapInfo = @This();
 player: *EntityPlayer,
 field_28119_b: [128]i32,
 field_28124_c: [128]i32,
-// The next column to send.
 field_28122_e: i32 = 0,
-// Calls left until the markers are sent again.
 field_28121_f: i32 = 0,
-// The markers last sent (server only).
 last_markers: ?[]u8 = null,
 map_data: *MapData,
 
@@ -33,7 +30,6 @@ pub fn deinit(self: *MapInfo, gpa: std.mem.Allocator) void {
     if (self.last_markers) |bytes| gpa.free(bytes);
 }
 
-// The caller frees the bytes.
 /// java: MapInfo.func_28118_a(LItemStack;)[B
 pub fn func_28118_a(self: *MapInfo, gpa: std.mem.Allocator, _: *ItemStack) std.mem.Allocator.Error!?[]u8 {
     self.field_28121_f -%= 1;

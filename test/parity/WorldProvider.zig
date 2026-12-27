@@ -59,7 +59,6 @@ test "the dimensions are those of b1.7.3" {
             try r.expect(bool, 2, p.has_no_sky);
             try r.expect(i32, 3, p.world_type);
             for (p.light_brightness_table, 4..) |v, i| try r.expect(f32, i, v);
-            // Twice, so that `destroy` has more than one generator to free.
             for (0..2) |_| _ = try oop.virtual(Provider, "getChunkProvider", p, .{});
             try std.testing.expectEqual(@backingInt(p.kind), @backingInt(std.meta.activeTag(p.generators.items[0])));
         } else if (r.is("chunkManager")) {

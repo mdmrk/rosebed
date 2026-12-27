@@ -13,7 +13,7 @@ const ItemReed = @This();
 pub const Base = Item;
 
 base: Item,
-block_id: i32, // java: field_320_a (client), field_253_a (server)
+block_id: i32,
 
 /// java: ItemReed.<init>(ILBlock;)V
 pub fn init(self: *ItemReed, id: i32, block: *Block) void {

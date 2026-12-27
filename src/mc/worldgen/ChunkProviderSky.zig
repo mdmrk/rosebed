@@ -29,7 +29,6 @@ const ChunkProviderSky = @This();
 
 const BiomeGenBase = WorldChunkManager.BiomeGenBase;
 
-// The only size of noise field the game asks for.
 const field_x = 3;
 const field_y = 33;
 const field_z = 3;
@@ -49,7 +48,6 @@ field_28079_r: [256]f64,
 field_28078_s: [256]f64,
 field_28077_t: [256]f64,
 field_28076_u: MapGenCaves,
-// This and field_28074_w are allocated by the world's chunk manager.
 field_28075_v: ?[]*BiomeGenBase,
 field_28093_d: [field_x * field_y * field_z]f64,
 field_28092_e: [field_x * field_y * field_z]f64,
@@ -78,7 +76,6 @@ pub fn init(self: *ChunkProviderSky, world: *World, seed: i64) void {
     self.field_28094_c = .init(&self.field_28087_j, 8);
 }
 
-/// Frees what the chunk manager allocated; `gpa` is the manager's.
 pub fn deinit(self: *ChunkProviderSky, gpa: std.mem.Allocator) void {
     if (self.field_28075_v) |biomes| gpa.free(biomes);
     if (self.field_28074_w) |temperatures| gpa.free(temperatures);
@@ -280,7 +277,6 @@ pub fn initializeNoiseField(self: *ChunkProviderSky, out: []f64, x: i32, y: i32,
             var j: i32 = 0;
             while (j < y_size) : (j += 1) {
                 var value: f64 = 0.0;
-                // Never read.
                 var bias = (@as(f64, @floatFromInt(j)) - middle) * 8.0 / depth;
                 if (bias < 0.0) {
                     bias *= -1.0;
@@ -322,7 +318,6 @@ pub fn chunkExists(_: *ChunkProviderSky, _: i32, _: i32) bool {
     return true;
 }
 
-// The calls both providers make on what getRandomWorldGenForTrees returns.
 pub fn plantTree(biome: *BiomeGenBase, world: *World, rand: *java.Random, x: i32, z: i32) void {
     var tree = oop.virtual(BiomeGenBase, "getRandomWorldGenForTrees", biome, .{rand});
     const generator = tree.generator();

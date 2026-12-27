@@ -54,7 +54,6 @@ test "the title, pause, server, statistics and texture pack screens are those of
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // These draw or need a mouse (no GL yet), but must compile.
     _ = &mc.GuiIngameMenu.drawScreen;
     _ = &mc.GuiMainMenu.drawScreen;
     _ = &mc.GuiMultiplayer.drawScreen;
@@ -79,7 +78,6 @@ test "the title, pause, server, statistics and texture pack screens are those of
     var session: mc.Session = .init("a", "b");
     var world: mc.World = .{ .rand = .init(0) };
     var game: mc.Minecraft = .{ .gpa = gpa, .io = std.testing.io, .game_settings = &settings, .stat_file_writer = &writer, .display_gui_screen_override = &display };
-    // setIngameFocus then does nothing but stay focused.
     game.in_game_has_focus = true;
     defer {
         if (game.main_menu) |*s| s.deinit(gpa);

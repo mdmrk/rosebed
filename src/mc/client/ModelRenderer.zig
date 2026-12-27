@@ -25,7 +25,6 @@ pub const GL11 = struct {
         color3f: [3]f32,
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
 
     fn emit(call: Call) void {
@@ -62,7 +61,6 @@ pub const GL11 = struct {
     }
 };
 
-// Only for the display list names GLAllocation keeps.
 gpa: std.mem.Allocator,
 corners: ?[8]PositionTextureVertex = null,
 faces: ?[6]TexturedQuad = null,

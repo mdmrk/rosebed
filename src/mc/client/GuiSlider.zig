@@ -26,7 +26,6 @@ base: GuiButton,
 slider_value: f32 = 1.0,
 dragging: bool = false,
 id_float: EnumOptions,
-// The label once the slider has moved.
 text: [label_len]u8 = undefined,
 
 /// java: GuiSlider.<init>(IIILEnumOptions;Ljava/lang/String;F)V
@@ -36,7 +35,6 @@ pub fn init(id: i32, x: i32, y: i32, option: EnumOptions, label: []const u8, val
     return .{ .base = base, .id_float = option, .slider_value = value };
 }
 
-// GameSettings.getKeyBinding into storage the button's owner keeps.
 pub fn optionLabel(settings: *const GameSettings, buffer: []u8, option: EnumOptions) error{ ArrayIndexOutOfBounds, OutOfMemory }![]u8 {
     var fixed: std.heap.FixedBufferAllocator = .init(buffer);
     return settings.getKeyBinding(fixed.allocator(), option);
@@ -47,7 +45,6 @@ pub fn getHoverState(_: *GuiSlider, _: bool) i32 {
     return 0;
 }
 
-// The value under the mouse, stored in the settings and shown.
 fn slideTo(self: *GuiSlider, mc: *Minecraft, mouse_x: i32) !void {
     self.slider_value = @as(f32, @floatFromInt(mouse_x -% (self.base.x_position +% 4))) / @as(f32, @floatFromInt(self.base.width -% 8));
     if (self.slider_value < 0.0) {
@@ -66,7 +63,6 @@ fn slideTo(self: *GuiSlider, mc: *Minecraft, mouse_x: i32) !void {
 pub fn mouseDragged(self: *GuiSlider, mc: *Minecraft, mouse_x: i32, _: i32) void {
     if (self.base.enabled2) {
         if (self.dragging) {
-            // Without a sound system the click that starts the drag has failed already.
             self.slideTo(mc, mouse_x) catch |err| @panic(@errorName(err));
         }
 

@@ -12,7 +12,6 @@ track_x: i32,
 track_y: i32,
 track_z: i32,
 is_powered_rail: bool,
-// The Java list never grows past three: two from setConnections, one more from connectTo.
 tracks_buf: [3]ChunkPosition = undefined,
 tracks_len: usize = 0,
 rail: *BlockRail,
@@ -180,7 +179,6 @@ pub fn handleKeyPress(self: *const RailLogic, other: *const RailLogic) bool {
     } else if (self.tracks_len == 0) {
         return true;
     } else {
-        // Both arms of the Java conditional give true.
         return true;
     }
 }

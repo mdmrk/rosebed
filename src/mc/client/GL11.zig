@@ -4,8 +4,6 @@ const gl = @import("gl");
 
 const nio = @import("java").nio;
 
-/// The fixed-function OpenGL calls of the game, sent to the current context (a 2.1 or
-/// compatibility one). Without a context, as in tests, the calls do nothing.
 pub var active: bool = false;
 
 fn e(value: i32) gl.@"enum" {
@@ -169,7 +167,6 @@ pub fn glDrawArrays(mode: i32, first: i32, count: i32) void {
     if (active) gl.DrawArrays(e(mode), first, count);
 }
 
-// GLU.gluPerspective, as LWJGL computes it.
 pub fn gluPerspective(fovy: f32, aspect: f32, near: f32, far: f32) void {
     if (!active) return;
     const radians: f32 = fovy / 2 * @as(f32, @floatCast(@as(f64, std.math.pi))) / 180;
@@ -186,7 +183,6 @@ pub fn gluPerspective(fovy: f32, aspect: f32, near: f32, far: f32) void {
     gl.MultMatrixf(&matrix);
 }
 
-/// Sends one of the `Call` unions that the renderer classes emit. Its tag names the function.
 pub fn dispatch(call: anytype) i32 {
     if (!active) return 0;
     switch (call) {
@@ -240,7 +236,6 @@ pub fn dispatch(call: anytype) i32 {
     return 0;
 }
 
-/// `push_matrix` is glPushMatrix, `perspective` is gluPerspective.
 fn functionName(comptime tag: []const u8) []const u8 {
     if (std.mem.eql(u8, tag, "perspective")) return "gluPerspective";
     var out: []const u8 = "gl";

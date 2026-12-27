@@ -6,7 +6,6 @@ const fixture = @import("fixture.zig");
 
 const Gui = mc.GuiIngame;
 
-// The font of the fixture generator.
 fn width(s: []const u8) i32 {
     var w: i32 = 0;
     var it = (std.unicode.Utf8View.initUnchecked(s)).iterator();
@@ -41,7 +40,6 @@ test "the chat log, record message and tick are those of b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // Draws nothing here (no GL yet), but must compile.
     _ = &Gui.renderGameOverlay;
 
     var minecraft: mc.Minecraft = .{ .gpa = gpa };
@@ -60,9 +58,7 @@ test "the chat log, record message and tick are those of b1.7.3" {
             gui.updateTick();
         } else if (r.is("clear")) {
             gui.clearChatMessages();
-        } else if (r.is("look")) {
-            // Nothing happened on the Java side either.
-        } else if (r.is("record")) {
+        } else if (r.is("look")) {} else if (r.is("record")) {
             gui.setRecordPlayingMessage(r.args[0]["s:".len..]);
         } else if (r.is("translate")) {
             gui.addChatMessageTranslate(r.args[0]["s:".len..]);

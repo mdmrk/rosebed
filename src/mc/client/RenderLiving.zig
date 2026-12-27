@@ -19,7 +19,6 @@ const RenderLiving = @This();
 
 pub const Base = Render;
 
-// Lets a test stand in for a subclass's overrides.
 pub const Hooks = struct {
     shouldRenderPass: *const fn (*RenderLiving, *EntityLiving, i32, f32) bool,
     getColorMultiplier: *const fn (*RenderLiving, *EntityLiving, f32, f32) i32,
@@ -57,8 +56,6 @@ pub fn doRenderLiving(self: *RenderLiving, var1: *EntityLiving, var2: f64, var4:
         m.is_riding = self.main_model.is_riding;
     }
 
-    // Java prints and drops any exception thrown from here to the glDisable below; nothing
-    // here can throw one.
     const var10: f32 = var1.prev_render_yaw_offset + (var1.render_yaw_offset - var1.prev_render_yaw_offset) * var9;
     const var11: f32 = var1.base.prev_rotation_yaw + (var1.base.rotation_yaw - var1.base.prev_rotation_yaw) * var9;
     const var12: f32 = var1.base.prev_rotation_pitch + (var1.base.rotation_pitch - var1.base.prev_rotation_pitch) * var9;
@@ -76,7 +73,6 @@ pub fn doRenderLiving(self: *RenderLiving, var1: *EntityLiving, var2: f64, var4:
         var15 = 1.0;
     }
 
-    // A null url finds no downloaded image, as the empty one does.
     _ = self.base.loadDownloadableImageTexture(var1.base.skin_url orelse "", oop.virtual(Entity, "getEntityTexture", &var1.base, .{}));
     GL11.glEnable(GL11.GL_ALPHA_TEST);
     oop.virtual(ModelBase, "setLivingAnimations", self.main_model, .{ var1, var16, var15, var9 });

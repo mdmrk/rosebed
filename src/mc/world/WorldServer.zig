@@ -42,7 +42,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, sav
     return self;
 }
 
-// The constructor in place, so that a subclass can run it inside its own object.
 pub fn construct(self: *WorldServer, kind: World.Kind, gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, save_handler: ISaveHandler, name: []const u8, dimension: i32, seed: i64) !void {
     self.* = .{ .base = World.initFields(gpa, io) };
     self.base.kind = kind;
@@ -64,7 +63,6 @@ fn freeChunkProvider(self: *WorldServer) void {
     }
 }
 
-// Frees what the constructor made, not the object itself.
 pub fn deinitContents(self: *WorldServer) void {
     self.freeChunkProvider();
     self.field_20912_e.deinit(self.base.gpa);
@@ -106,7 +104,6 @@ pub fn getChunkProvider(self: *WorldServer) anyerror!IChunkProvider {
 }
 
 /// java: WorldServer.getTileEntityList(IIIIII)Ljava/util/List;
-/// Upper bounds excluded; the caller frees the list.
 pub fn getTileEntityList(self: *const WorldServer, gpa: std.mem.Allocator, x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32) !std.ArrayList(*TileEntity) {
     var list: std.ArrayList(*TileEntity) = .empty;
     errdefer list.deinit(gpa);

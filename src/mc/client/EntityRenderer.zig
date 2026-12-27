@@ -96,13 +96,10 @@ pub const GL11 = struct {
         fogi: [2]i32,
         fogf: struct { pname: i32, value: f32 },
         color_material: [2]i32,
-        // GLU.gluPerspective
         perspective: [4]f32,
     };
 
-    // Receives the calls in place of the GL context.
     pub var sink: ?*const fn (Call) void = null;
-    // GLContext.getCapabilities().GL_NV_fog_distance
     pub var nv_fog_distance: bool = false;
 
     fn emit(call: Call) void {
@@ -198,7 +195,6 @@ pub const GL11 = struct {
 
 pub const ItemRenderer = @import("ItemRenderer.zig");
 
-// Let a test stand in for EntitySmokeFX and EntityRainFX.
 pub const FxArgs = struct { world: *World, x: f64, y: f64, z: f64 };
 pub var new_smoke_fx: ?*const fn (FxArgs) EffectRenderer.Fx = null;
 pub var new_rain_fx: ?*const fn (FxArgs) EffectRenderer.Fx = null;
@@ -213,7 +209,6 @@ fn newRainFx(a: FxArgs) EffectRenderer.Fx {
     return EntityRainFX.init(a.world, a.x, a.y, a.z).base.handle();
 }
 
-// System.currentTimeMillis, System.nanoTime and Thread.sleep; a test scripts them.
 pub const Clock = struct {
     millis: *const fn () i64,
     nanos: *const fn () i64,
@@ -1175,7 +1170,6 @@ pub fn setupFog(self: *EntityRenderer, var1: i32, _: f32) void {
     GL11.glFog(GL11.GL_FOG_COLOR, self.func_908_a(self.fog_color_red, self.fog_color_green, self.fog_color_blue, 1.0));
     GL11.glNormal3f(0.0, -1.0, 0.0);
     GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
-    // The anaglyph greys that Java works out here are never used.
     if (self.cloud_fog) {
         GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_EXP);
         GL11.glFogf(GL11.GL_FOG_DENSITY, 0.1);

@@ -21,7 +21,6 @@ const ItemDye = @This();
 pub const Base = Item;
 
 base: Item,
-// getItemNameIS builds its string here instead of allocating one.
 name_buf: [Item.name_buf_len]u8 = undefined,
 
 /// java: ItemDye.<clinit>()V

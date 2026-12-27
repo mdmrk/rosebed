@@ -14,7 +14,6 @@ const TileEntityMobSpawner = @This();
 pub const Base = TileEntity;
 
 base: TileEntity,
-// Stands in for the garbage collector: mob ids are copied with it and never freed.
 gpa: std.mem.Allocator,
 delay: i32 = -1,
 mob_id: []const u8 = "Pig",

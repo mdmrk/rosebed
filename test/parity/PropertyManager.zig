@@ -17,7 +17,6 @@ fn bytes(comptime slot: usize, token: []const u8) []const u8 {
 fn expectFile(dir: std.Io.Dir, token: []const u8) !void {
     var raw: [8192]u8 = undefined;
     const text = try dir.readFile(io, "server.properties", &raw);
-    // The second line is the date. A file that was only read is cut the same way as by the generator.
     const a = if (std.mem.findScalar(u8, text, '\n')) |i| i + 1 else 0;
     const b = if (std.mem.findScalarPos(u8, text, a, '\n')) |i| i + 1 else 0;
     var body: [8192]u8 = undefined;

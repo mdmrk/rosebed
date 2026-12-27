@@ -51,7 +51,6 @@ test "furnace inventory, burn times, progress and NBT match b1.7.3" {
             te.furnace_burn_time = r.arg(i32, 0);
             te.current_item_burn_time = r.arg(i32, 1);
             te.furnace_cook_time = r.arg(i32, 2);
-            // onInventoryChanged would reach the world stub.
             te.setInventorySlotContents(0, null);
             te.updateEntity();
             te.smeltItem();

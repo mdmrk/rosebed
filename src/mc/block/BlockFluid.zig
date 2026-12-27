@@ -195,8 +195,6 @@ pub fn getFlowVector(self: *BlockFluid, access: IBlockAccess, x: i32, y: i32, z:
     return result;
 }
 
-// server variant of getFlowVector: java: BlockFluid.func_298_c(LIBlockAccess;III)LVec3D;
-// the only difference is the enclosed test, which calls shouldSideBeRendered instead of getIsBlockSolid
 pub fn getFlowVectorServer(self: *BlockFluid, access: IBlockAccess, x: i32, y: i32, z: i32) Vec3D {
     var result: Vec3D = Vec3D.createVector(0.0, 0.0, 0.0);
     const center_decay: i32 = self.getEffectiveFlowDecay(access, x, y, z);

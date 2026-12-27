@@ -31,7 +31,6 @@ pub fn isOpaqueCube(_: *BlockTorch) bool {
     return false;
 }
 
-// Server name: isACube.
 /// java: BlockTorch.renderAsNormalBlock()Z
 pub fn renderAsNormalBlock(_: *BlockTorch) bool {
     return false;

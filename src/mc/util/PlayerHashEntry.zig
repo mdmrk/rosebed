@@ -4,7 +4,6 @@ const PlayerHash = @import("PlayerHash.zig");
 
 const PlayerHashEntry = @This();
 
-// Java's Object value is an opaque reference here: who needs its class has to name it.
 pub const Value = ?*anyopaque;
 
 key: i64,
@@ -27,8 +26,6 @@ pub fn getValue(self: *const PlayerHashEntry) Value {
     return self.value;
 }
 
-// V is the class of the values; without an `equals` of its own they are compared by identity.
-// A null `other` also stands for what is not an entry.
 /// java: PlayerHashEntry.equals(Ljava/lang/Object;)Z
 pub fn equals(self: *const PlayerHashEntry, comptime V: type, other: ?*const PlayerHashEntry) bool {
     const entry = other orelse return false;

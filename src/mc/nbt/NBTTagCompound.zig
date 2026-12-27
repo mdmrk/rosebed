@@ -27,7 +27,6 @@ base: NBTBase,
 // them: by bucket (hash ^ hash >>> 16, masked by the table size), then in insertion order.
 entries: std.ArrayList(Entry) = .empty,
 capacity: u32 = 16,
-// Java answers a missing key with a fresh unattached tag. The compound owns those.
 defaults: std.ArrayList(*NBTBase) = .empty,
 
 /// java: NBTTagCompound.<init>()V
@@ -47,7 +46,6 @@ pub fn destroy(self: *NBTTagCompound) void {
     gpa.destroy(self);
 }
 
-// HashMap.clear(): the table keeps its size.
 fn clear(self: *NBTTagCompound) void {
     for (self.entries.items) |entry| {
         self.base.gpa.free(entry.key);
@@ -79,7 +77,6 @@ fn resize(self: *NBTTagCompound) void {
     std.sort.insertion(Entry, self.entries.items, capacity, Order.lessThan);
 }
 
-// HashMap.put. A replaced tag is released, unless it is the very tag being put.
 fn put(self: *NBTTagCompound, key: []const u8, tag: *NBTBase) std.mem.Allocator.Error!void {
     const gpa = self.base.gpa;
     if (self.indexOf(key)) |i| {
@@ -99,8 +96,6 @@ fn put(self: *NBTTagCompound, key: []const u8, tag: *NBTBase) std.mem.Allocator.
         if (b > bucket and at == self.entries.items.len) at = i;
     }
     try self.entries.insert(gpa, at, .{ .key = copy, .tag = tag });
-    // A 9th node in one bin calls treeifyBin, which only resizes the table below 64.
-    // Treeified bins are not reproduced (DIVERGENCES.md).
     if (in_bucket >= 8 and self.capacity < 64) self.resize();
     if (self.entries.items.len > self.capacity / 4 * 3) self.resize();
 }

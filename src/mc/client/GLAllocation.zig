@@ -8,7 +8,6 @@ const GLAllocation = @This();
 const gl11 = @import("GL11.zig");
 
 pub const GL11 = struct {
-    // Names the lists in place of the GL context.
     pub var gen_lists: ?*const fn (i32) i32 = null;
 
     fn glGenLists(count: i32) i32 {

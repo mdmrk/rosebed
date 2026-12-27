@@ -20,10 +20,8 @@ const TileEntityFurnace = @This();
 pub const Base = TileEntity;
 
 base: TileEntity,
-// Stands in for the garbage collector: stacks made here come from it and are never freed.
 gpa: std.mem.Allocator,
 furnace_item_stacks: [3]?*ItemStack = @splat(null),
-// The length of the Java array.
 length: usize = 3,
 furnace_burn_time: i32 = 0,
 current_item_burn_time: i32 = 0,
@@ -242,7 +240,6 @@ fn getItemBurnTime(_: *TileEntityFurnace, var1: ?*ItemStack) i32 {
     }
 }
 
-// Inherited, for IInventory.
 pub fn onInventoryChanged(self: *TileEntityFurnace) void {
     self.base.onInventoryChanged();
 }

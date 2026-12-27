@@ -13,7 +13,6 @@ const Material = mc.Material;
 const World = mc.World;
 
 const gpa = std.testing.allocator;
-// Chunks and the tile entities the blocks make share this one.
 const smp = std.heap.smp_allocator;
 
 fn celestialAngle(time: i64, partial: f32) f32 {
@@ -29,8 +28,6 @@ const Harness = struct {
     blank: *mc.EmptyChunk = undefined,
     log: std.ArrayList(u8) = .empty,
     probes: std.ArrayList(*Entity) = .empty,
-
-    // The chunk provider.
 
     pub fn chunkExists(_: *Harness, x: i32, z: i32) bool {
         return x >= -2 and x < 2 and z >= -2 and z < 2;
@@ -54,8 +51,6 @@ const Harness = struct {
     pub fn makeString(_: *Harness) []const u8 {
         return "fake";
     }
-
-    // The world access.
 
     fn note(h: *Harness, values: []const i32) void {
         for (values) |v| {
@@ -88,7 +83,6 @@ const Harness = struct {
     }
     pub fn spawnParticle(h: *Harness, name: []const u8, x: f64, y: f64, z: f64, a: f64, b: f64, c: f64) void {
         h.note(&.{ 4, java.string.hashCode(name) });
-        // The smoke of hardening lava is placed with Math.random.
         if (std.mem.eql(u8, name, "largesmoke")) {
             h.noteD(&.{ y, a, b, c });
         } else h.noteD(&.{ x, y, z, a, b, c });

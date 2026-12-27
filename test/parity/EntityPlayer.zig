@@ -218,7 +218,6 @@ fn tick(p: *Player) void {
     oop.virtual(Entity, "onUpdate", oop.cast(Entity, p), .{});
 }
 
-// Returns the extra value of the record; `nbt` receives the bytes of the save.
 fn run(s: *Scene, o: Op, a_gpa: std.mem.Allocator, nbt: *std.Io.Writer.Allocating) !i32 {
     const p = &s.player;
     const living = &p.base;
@@ -373,7 +372,6 @@ fn run(s: *Scene, o: Op, a_gpa: std.mem.Allocator, nbt: *std.Io.Writer.Allocatin
             tick(p);
             setPosition(e, @as(f64, @floatFromInt(s.sx)) + 0.5, 65.0 + 1.62, @as(f64, @floatFromInt(s.sz)) + 0.5);
         },
-        // The give of op 5 comes with its own record.
         else => {},
     }
     return extra;

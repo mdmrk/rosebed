@@ -20,7 +20,6 @@ max_z: f64,
 
 /// java: AxisAlignedBB.getBoundingBox(DDDDDD)LAxisAlignedBB;
 /// java: AxisAlignedBB.<init>(DDDDDD)V
-// A value: callers that need an identity (entity or block boxes) heap-allocate their own copy.
 pub fn getBoundingBox(x0: f64, y0: f64, z0: f64, x1: f64, y1: f64, z1: f64) AxisAlignedBB {
     return .{ .min_x = x0, .min_y = y0, .min_z = z0, .max_x = x1, .max_y = y1, .max_z = z1 };
 }
@@ -231,8 +230,6 @@ pub fn calculateIntercept(self: *const AxisAlignedBB, from: Vec3D, to: Vec3D) ?M
     if (!self.isVecInXY(v7)) v7 = null;
     if (!self.isVecInXY(v8)) v8 = null;
 
-    // The Java compares references (var9 == var3, ...). Each candidate is a distinct object, so
-    // the index of the winner stands in for the identity: x-min, x-max, y-min, y-max, z-min, z-max.
     const candidates = [6]?Vec3D{ v3, v4, v5, v6, v7, v8 };
     const sides = [6]i32{ 4, 5, 0, 1, 2, 3 };
     var v9: ?Vec3D = null;

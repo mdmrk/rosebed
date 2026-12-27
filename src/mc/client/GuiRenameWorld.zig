@@ -15,7 +15,6 @@ const GuiRenameWorld = @This();
 
 pub const Base = GuiScreen;
 
-// What String.trim strips: every char up to the space.
 const trimmed_chars = blk: {
     var chars: [33]u8 = undefined;
     for (&chars, 0..) |*c, i| c.* = i;
@@ -25,7 +24,6 @@ const trimmed_chars = blk: {
 base: GuiScreen,
 field_22112_a: *GuiScreen,
 field_22114_h: ?GuiTextField = null,
-// Borrowed from the caller.
 field_22113_i: []const u8,
 buttons: [2]GuiButton = undefined,
 

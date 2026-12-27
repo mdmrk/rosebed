@@ -75,9 +75,7 @@ default_pitch: f32 = 0.0,
 move_speed: f32 = 0.7,
 current_target: ?*Entity = null,
 num_ticks_to_chase_target: i32 = 0,
-// Stands for the getDropItemId override of the parity tests.
 drop_item_id_hook: ?i32 = null,
-// Lets a renderer test stand in for an override of getHeldItem.
 held_item_hook: ?*ItemStack = null,
 
 fn theWorld(self: *EntityLiving) *World {
@@ -109,7 +107,6 @@ fn playMobSound(self: *EntityLiving, name: ?[]const u8) void {
     const volume = oop.virtual(EntityLiving, "getSoundVolume", self, .{});
     const first = self.base.rand.nextFloat();
     const second = self.base.rand.nextFloat();
-    // A null name finds no sound, as an empty one does.
     self.theWorld().playSoundAtEntity(&self.base, name orelse "", volume, (first - second) * 0.2 + 1.0);
 }
 

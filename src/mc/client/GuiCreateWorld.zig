@@ -19,7 +19,6 @@ const GuiCreateWorld = @This();
 
 pub const Base = GuiScreen;
 
-// What String.trim strips.
 const trim_chars = blk: {
     var chars: [33]u8 = undefined;
     for (&chars, 0..) |*c, i| c.* = i;
@@ -84,7 +83,6 @@ fn func_22129_j(self: *GuiCreateWorld) !void {
     defer gpa.free(text);
     const folder = try gpa.dupe(u8, std.mem.trim(u8, text, &trim_chars));
     defer gpa.free(folder);
-    // Every one of these is ASCII, so the bytes of UTF-8 will do.
     for (ChatAllowedCharacters.allowedCharactersArray) |var4| {
         std.mem.replaceScalar(u8, folder, @intCast(var4), '_');
     }

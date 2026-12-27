@@ -17,7 +17,6 @@ const ChunkProviderServer = @This();
 const DroppedSet = java.HashSet(i32, java.IntegerContext);
 const ChunkMap = java.HashMap(i32, *Chunk, java.IntegerContext);
 
-// Stands in for the garbage collector: the provider owns its containers and its chunks.
 gpa: std.mem.Allocator,
 field_725_a: DroppedSet = .empty,
 dummy_chunk: *Chunk,
@@ -106,7 +105,6 @@ pub fn loadChunk(self: *ChunkProviderServer, gpa: std.mem.Allocator, x: i32, z: 
     return chunk;
 }
 
-// The server's IChunkProvider calls this one loadChunk.
 pub fn prepareChunk(self: *ChunkProviderServer, gpa: std.mem.Allocator, x: i32, z: i32) anyerror!*Chunk {
     return self.loadChunk(gpa, x, z);
 }
@@ -129,7 +127,6 @@ fn func_4063_e(self: *ChunkProviderServer, gpa: std.mem.Allocator, x: i32, z: i3
     return chunk;
 }
 
-// Java prints the stack trace and goes on; running out of memory is not an Exception there.
 fn report(err: anyerror) error{OutOfMemory}!void {
     if (err == error.OutOfMemory) return error.OutOfMemory;
     std.log.scoped(.stack_trace).warn("{t}", .{err});
@@ -146,7 +143,6 @@ fn func_373_b(self: *ChunkProviderServer, chunk: *Chunk) !void {
     const loader = self.field_729_d orelse return;
     chunk.last_save_time = self.world.base.getWorldTime();
     loader.saveChunk(&self.world.base, chunk) catch |err| switch (err) {
-        // MinecraftException is not an IOException, so it gets past this catch.
         error.SessionLockFailed, error.SaveAccessedElsewhere => return err,
         else => try report(err),
     };
@@ -189,7 +185,6 @@ pub fn saveChunks(self: *ChunkProviderServer, all: bool, _: ?IProgressUpdate) an
     return true;
 }
 
-// The interface's unload100OldestChunks.
 /// java: ChunkProviderServer.func_361_a()Z
 pub fn unload100OldestChunks(self: *ChunkProviderServer) anyerror!bool {
     if (!self.world.level_saving) {
@@ -214,13 +209,11 @@ pub fn unload100OldestChunks(self: *ChunkProviderServer) anyerror!bool {
     return self.server_chunk_generator.?.unload100OldestChunks();
 }
 
-// The interface's canSave.
 /// java: ChunkProviderServer.func_364_b()Z
 pub fn canSave(self: *ChunkProviderServer) bool {
     return !self.world.level_saving;
 }
 
-// The server's IChunkProvider has no makeString.
 pub fn makeString(_: *ChunkProviderServer) []const u8 {
     return "";
 }

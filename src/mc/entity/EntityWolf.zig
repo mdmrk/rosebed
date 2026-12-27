@@ -218,7 +218,6 @@ pub fn onLivingUpdate(self: *EntityWolf) void {
     }
 }
 
-// `Item.itemsList[id] instanceof ItemFood`
 fn asFood(id: i32) ?*ItemFood {
     const item = Item.itemsList[@intCast(id)] orelse return null;
     return if (oop.instanceOf(ItemFood, item)) oop.cast(ItemFood, item) else null;
@@ -386,7 +385,6 @@ pub fn attackEntityFrom(self: *EntityWolf, attacker: ?*Entity, damage_in: i32) b
         }
     } else if (by) |a| {
         if (a != self.asEntity()) {
-            // User names are ASCII, where this matches String.equalsIgnoreCase.
             if (self.isWolfTamed() and oop.instanceOf(EntityPlayer, a) and std.ascii.eqlIgnoreCase(oop.cast(EntityPlayer, a).username, self.getWolfOwner())) {
                 return true;
             }

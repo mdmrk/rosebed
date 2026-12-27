@@ -25,7 +25,6 @@ fn windowClose(window: i32, _: *mc.EntityPlayer) void {
     closed_window = std.fmt.bufPrint(&closed_buf, "{d}", .{window}) catch unreachable;
 }
 
-// The slots' places and the window's size, from the return value `first` on.
 fn expectShape(r: *const fixture.Record, first: usize, screen: *const mc.GuiContainer) !void {
     try r.expect(i32, first, screen.x_size);
     try r.expect(i32, first + 1, screen.y_size);
@@ -46,7 +45,6 @@ test "the container screens are built and closed as in b1.7.3" {
     defer arena.deinit();
     const a = arena.allocator();
 
-    // These draw (no GL yet), but must compile.
     _ = &mc.GuiChest.drawGuiContainerForegroundLayer;
     _ = &mc.GuiChest.drawGuiContainerBackgroundLayer;
     _ = &mc.GuiCrafting.drawGuiContainerForegroundLayer;

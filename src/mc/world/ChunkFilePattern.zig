@@ -1,6 +1,5 @@
 const std = @import("std");
 
-// The regex `c\.(-?[0-9a-z]+)\.(-?[0-9a-z]+)\.dat`: its two groups when the whole name matches.
 pub fn match(name: []const u8) ?[2][]const u8 {
     if (!std.mem.startsWith(u8, name, "c.") or !std.mem.endsWith(u8, name, ".dat") or name.len < 6) return null;
     var parts = std.mem.splitScalar(u8, name[2 .. name.len - 4], '.');

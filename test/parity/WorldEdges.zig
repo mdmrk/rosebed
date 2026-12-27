@@ -13,7 +13,6 @@ const World = mc.World;
 const Record = fixture.Record;
 
 const gpa = std.testing.allocator;
-// The world's own: tile entities, lightning and chunks are nobody's to free.
 const smp = std.heap.smp_allocator;
 
 fn celestialAngle(time: i64, partial: f32) f32 {
@@ -42,7 +41,6 @@ fn move(e: *Entity) void {
     e.pos_x += e.motion_x;
     e.pos_y += e.motion_y;
     e.pos_z += e.motion_z;
-    // Two fields that a probe does not use hold how much it turns.
     e.rotation_yaw += e.step_height;
     e.rotation_pitch += e.entity_collision_reduction;
 }
@@ -62,8 +60,6 @@ const Harness = struct {
     probes: std.ArrayList(*Entity) = .empty,
     tiles: std.ArrayList(*TileEntity) = .empty,
     players: std.ArrayList(*EntityPlayer) = .empty,
-
-    // The chunk provider.
 
     fn inside(x: i32, z: i32) bool {
         return x >= -4 and x < 4 and z >= -4 and z < 4;
@@ -94,8 +90,6 @@ const Harness = struct {
         return "fake";
     }
 
-    // The save handler and the progress screen.
-
     pub fn loadWorldInfo(_: *Harness) anyerror!?mc.WorldInfo {
         return null;
     }
@@ -121,8 +115,6 @@ const Harness = struct {
     pub fn setLoadingProgress(h: *Harness, percent: i32) void {
         h.note(&.{ 26, percent });
     }
-
-    // The world access.
 
     fn note(h: *Harness, values: []const i32) void {
         for (values) |v| {
@@ -560,7 +552,6 @@ const Harness = struct {
             h.playerState();
             try h.expectLog(r, 0);
         } else if (r.is("asleep")) {
-            // One field with a name for each side.
             w.multiplayer_world = r.arg(bool, 0);
             w.singleplayer_world = r.arg(bool, 0);
             try r.expect(bool, 0, w.isAllPlayersFullyAsleep());
@@ -580,7 +571,6 @@ const Harness = struct {
             h.playerState();
             try h.expectLog(r, 0);
         } else if (r.is("removePlayer")) {
-            // Leaving closes the inventory, and there is nothing in it.
             var empty: mc.Container = .init(gpa);
             defer empty.deinit();
             const p = h.players.items[@intCast(r.arg(i32, 0))];
@@ -659,7 +649,6 @@ const Harness = struct {
     }
 };
 
-// The records of the client's or the server's World, over the port built for the same side.
 pub fn check(records: []const u8) !void {
     mc.Material.clinit();
     // Other tests leave their own blocks in the tables.

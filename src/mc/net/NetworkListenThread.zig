@@ -18,15 +18,12 @@ field_977_f: i32 = 0,
 // Java shares the list between both threads unguarded, which would corrupt memory here.
 pending_lock: std.Io.Mutex = .init,
 pending_connections: std.ArrayList(*NetLoginHandler) = .empty,
-// Stands in for the garbage collector: their connections still hold them, so deinit frees them.
 finished_logins: std.ArrayList(*NetLoginHandler) = .empty,
 player_list: std.ArrayList(*NetServerHandler) = .empty,
-// As finished_logins: players may still hold a closed handler, so deinit frees them.
 finished_players: std.ArrayList(*NetServerHandler) = .empty,
 mc_server: *MinecraftServer,
 
 /// java: NetworkListenThread.<init>(LMinecraftServer;Ljava/net/InetAddress;I)V
-/// A null `ip` listens on every interface; the port of `ip` is ignored.
 pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, ip: ?IpAddress, port: i32) !*NetworkListenThread {
     const self = try gpa.create(NetworkListenThread);
     errdefer gpa.destroy(self);
@@ -87,12 +84,10 @@ fn call(result: usize) !usize {
     };
 }
 
-/// Stops the accept thread and frees the lists and the login handlers.
 pub fn deinit(self: *NetworkListenThread) void {
     const io = self.io;
     self.field_973_b.store(false, .release);
     if (self.network_accept_thread) |thread| {
-        // A connection is what wakes a blocked accept.
         var knock = self.server_socket.socket.address;
         switch (knock) {
             .ip4 => |a| if (std.mem.allEqual(u8, &a.bytes, 0)) {
@@ -115,7 +110,6 @@ pub fn deinit(self: *NetworkListenThread) void {
     self.gpa.destroy(self);
 }
 
-/// The body of NetworkAcceptThread.run.
 fn acceptLoop(self: *NetworkListenThread) void {
     const io = self.io;
     var last_seen: std.AutoHashMapUnmanaged([16]u8, i64) = .empty;
@@ -243,14 +237,13 @@ test "the accept thread stops with the listener, and no other has its port meanw
     var server: MinecraftServer = .{};
     for ([_]IpAddress{ .{ .ip4 = .loopback(0) }, .{ .ip6 = .loopback(0) } }) |loopback| {
         const listener = init(std.testing.allocator, std.testing.io, &server, loopback, 0) catch |e| switch (e) {
-            error.AddressUnavailable => continue, // a machine without IPv6
+            error.AddressUnavailable => continue,
             else => return e,
         };
         const port = listener.server_socket.socket.address.getPort();
         const second = init(std.testing.allocator, std.testing.io, &server, loopback, port);
         listener.deinit();
         try std.testing.expectError(error.AddressInUse, second);
-        // The connection that woke the accept thread lingers, and does not count.
         const again = try init(std.testing.allocator, std.testing.io, &server, loopback, port);
         again.deinit();
     }

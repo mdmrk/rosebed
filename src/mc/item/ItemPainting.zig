@@ -37,7 +37,6 @@ pub fn onItemUse(_: *ItemPainting, stack: *ItemStack, _: *EntityPlayer, world: *
 
         const painting = EntityPainting.init(world, x, y, z, direction);
         var joined = false;
-        // Java leaves a painting that never joins the world to the collector.
         defer if (!joined) painting.destroy();
         if (painting.func_410_i()) {
             if (!world.isMultiplayerWorld()) {

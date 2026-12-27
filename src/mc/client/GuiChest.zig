@@ -37,7 +37,6 @@ pub fn init(gpa: std.mem.Allocator, upper: IInventory, lower: IInventory) std.me
     return .{ .base = base, .upper_chest_inventory = upper, .lower_chest_inventory = lower, .inventory_rows = rows };
 }
 
-// The garbage collector's part.
 pub fn deinit(self: *GuiChest, gpa: std.mem.Allocator) void {
     const slots = self.base.inventory_slots;
     const container = oop.cast(ContainerChest, slots);

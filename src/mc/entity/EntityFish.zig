@@ -280,7 +280,6 @@ pub fn onUpdate(self: *EntityFish) void {
     }
 }
 
-// The last block of onUpdate, split off only to keep the function readable.
 fn drift(self: *EntityFish, world: *World) void {
     const e = &self.base;
     e.moveEntity(e.motion_x, e.motion_y, e.motion_z);
@@ -360,7 +359,6 @@ fn drift(self: *EntityFish, world: *World) void {
     e.setPosition(e.pos_x, e.pos_y, e.pos_z);
 }
 
-// The splash of a fish taking the hook, also part of onUpdate.
 fn bite(self: *EntityFish, world: *World) void {
     const e = &self.base;
     self.ticks_catchable = e.rand.nextIntBound(30) + 10;

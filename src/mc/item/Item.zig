@@ -101,7 +101,6 @@ pub const Kind = enum {
 
 pub const name_buf_len = 96;
 
-// Java seeds this from the clock; nothing observable depends on the seed.
 pub var itemRand: java.Random = .init(0);
 pub var itemsList: [32000]?*Item = @splat(null);
 
@@ -115,7 +114,6 @@ has_subtypes: bool = false,
 container_item: ?*Item = null,
 item_name: ?[]const u8 = null,
 
-// Items have identity (itemsList holds them), so the constructor initialises storage the caller pinned.
 /// java: Item.<init>(I)V
 pub fn init(self: *Item, kind: Kind, id: i32) void {
     self.* = .{ .kind = kind };
@@ -174,7 +172,6 @@ pub fn getItemStackLimit(self: *Item) i32 {
     return self.max_stack_size;
 }
 
-// Server name: getMetadata.
 /// java: Item.getPlacedBlockMetadata(I)I
 pub fn getPlacedBlockMetadata(_: *Item, _: i32) i32 {
     return 0;
@@ -202,7 +199,6 @@ pub fn setMaxDamage(self: *Item, damage: i32) *Item {
     return self;
 }
 
-// Server name: func_25005_e.
 /// java: Item.isDamagable()Z
 pub fn isDamagable(self: *Item) bool {
     return self.max_damage > 0 and !self.has_subtypes;
@@ -213,7 +209,6 @@ pub fn hitEntity(_: *Item, _: *ItemStack, _: *EntityLiving, _: *EntityLiving) bo
     return false;
 }
 
-// Server name: func_25007_a.
 /// java: Item.onBlockDestroyed(LItemStack;IIIILEntityLiving;)Z
 pub fn onBlockDestroyed(_: *Item, _: *ItemStack, _: i32, _: i32, _: i32, _: i32, _: *EntityLiving) bool {
     return false;
@@ -254,7 +249,6 @@ pub fn func_28019_b(_: *Item) bool {
     return false;
 }
 
-// The name is always a literal, so "item." + name is joined at compile time.
 /// java: Item.setItemName(Ljava/lang/String;)LItem;
 pub fn setItemName(self: *Item, comptime name: []const u8) *Item {
     self.item_name = "item." ++ name;
@@ -274,7 +268,7 @@ pub fn getItemNameIS(self: *Item, _: *ItemStack) ?[]const u8 {
 /// java: Item.setContainerItem(LItem;)LItem;
 pub fn setContainerItem(self: *Item, container: ?*Item) *Item {
     if (self.max_stack_size > 1) {
-        @panic("Max stack size must be 1 for items with crafting results"); // IllegalArgumentException
+        @panic("Max stack size must be 1 for items with crafting results");
     } else {
         self.container_item = container;
         return self;
@@ -291,8 +285,6 @@ pub fn hasContainerItem(self: *Item) bool {
     return self.container_item != null;
 }
 
-// The concatenation is built in the caller's buffer instead of a new String.
-// Server name: func_25006_i.
 /// java: Item.getStatName()Ljava/lang/String;
 pub fn getStatName(self: *Item, buf: *[name_buf_len]u8) []const u8 {
     const key = std.fmt.bufPrint(buf, "{s}.name", .{oop.virtual(Item, "getItemName", self, .{}) orelse "null"}) catch unreachable;
@@ -304,10 +296,8 @@ pub fn getColorFromDamage(_: *Item, _: i32) i32 {
     return 16777215;
 }
 
-// Server name: func_28018_a.
 /// java: Item.onUpdate(LItemStack;LWorld;LEntity;IZ)V
 pub fn onUpdate(_: *Item, _: *ItemStack, _: *World, _: *Entity, _: i32, _: bool) void {}
 
-// Server name: func_28020_c.
 /// java: Item.onCreated(LItemStack;LWorld;LEntityPlayer;)V
 pub fn onCreated(_: *Item, _: *ItemStack, _: *World, _: *EntityPlayer) void {}

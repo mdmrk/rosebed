@@ -5,7 +5,6 @@ const ItemStack = @import("ItemStack.zig");
 const InventoryLargeChest = @This();
 
 name: []const u8,
-// Null like a Java reference to a missing tile entity, which only fails once it is used.
 upper_chest: ?IInventory,
 lower_chest: ?IInventory,
 

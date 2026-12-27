@@ -37,7 +37,6 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // Draws nothing here (no GL yet), but must compile with every override it reaches.
     _ = &Slot.drawScreen;
 
     defer StatList.reset();
@@ -56,7 +55,6 @@ test "list scrolling, stat columns and world selection are those of b1.7.3" {
     gui.base.mc = &minecraft;
     gui.base.font_renderer = &font;
 
-    // A list of any size: a stats slot is a kind that keeps the base's content height.
     var plain: StatsBlock = undefined;
     plain.base.field_27273_c = .empty;
     defer plain.base.field_27273_c.deinit(gpa);

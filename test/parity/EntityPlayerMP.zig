@@ -47,7 +47,6 @@ const Handler = struct {
         const all = bytes.written();
         if (all[0] != 51) return note("{s} {x}", .{ self.tag, all });
 
-        // A chunk's deflate bytes are not Java's: its header and what it inflates to.
         var input: std.Io.Reader = .fixed(all[18..]);
         var window: [std.compress.flate.max_window_len]u8 = undefined;
         var inflate: std.compress.flate.Decompress = .init(&input, .zlib, &window);

@@ -16,7 +16,6 @@ fn display(_: *Minecraft, _: ?*mc.GuiScreen) anyerror!void {
     displays += 1;
 }
 
-// setIngameFocus asks this first.
 fn active() bool {
     focuses += 1;
     return false;
@@ -41,7 +40,6 @@ test "the achievement map scrolls, and its button and keys act, as in b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // Draws nothing here (no GL yet), but must compile.
     _ = &Gui.drawScreen;
 
     const saved_lwjgl = Minecraft.lwjgl;
@@ -54,7 +52,6 @@ test "the achievement map scrolls, and its button and keys act, as in b1.7.3" {
 
     var settings: mc.GameSettings = .initEmpty();
     var minecraft: Minecraft = .{ .gpa = gpa, .game_settings = &settings, .display_gui_screen_override = &display };
-    // Only the drawing reads it.
     var writer: mc.StatFileWriter = undefined;
 
     var gui: Gui = .init(&writer);

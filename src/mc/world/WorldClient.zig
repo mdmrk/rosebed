@@ -52,7 +52,6 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, send_queue: *NetClientHandler, s
     const provider = (try WorldProvider.getProviderForDimension(gpa, dimension)).?;
     try self.base.constructWithProvider(io, .from(SaveHandlerMP, &self.save_handler_mp), "MpServer", provider, seed);
     self.base.setSpawnPoint(ChunkCoordinates.init(8, 64, 8));
-    // The handler owns its storage: the one the constructor made is garbage in Java.
     const made = self.base.map_storage.?;
     made.deinit();
     gpa.destroy(made);
@@ -117,7 +116,6 @@ pub fn tick(self: *WorldClient) anyerror!void {
     }
 }
 
-// ArrayList.contains of the loaded entities: by `equals`, not identity.
 fn isLoaded(self: *WorldClient, entity: *Entity) bool {
     for (self.base.loaded_entity_list.items) |e| {
         if (entity.equals(e)) return true;
@@ -236,7 +234,6 @@ pub fn func_709_b(self: *WorldClient, id: i32) ?*Entity {
 
 /// java: WorldClient.removeEntityFromWorld(I)LEntity;
 pub fn removeEntityFromWorld(self: *WorldClient, id: i32) ?*Entity {
-    // `removeObject`, but the entry has to be freed here.
     var var2: ?*Entity = null;
     if (self.field_1055_d.removeEntry(id)) |removed| {
         var2 = asEntity(removed.value_entry);

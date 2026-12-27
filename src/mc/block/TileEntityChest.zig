@@ -13,10 +13,8 @@ const TileEntityChest = @This();
 pub const Base = TileEntity;
 
 base: TileEntity,
-// Stands in for the garbage collector: stacks made here come from it and are never freed.
 gpa: std.mem.Allocator,
 chest_contents: [36]?*ItemStack = @splat(null),
-// The length of the Java array, 36 until readFromNBT replaces it.
 length: usize = 36,
 
 /// java: TileEntityChest.<init>()V
@@ -119,7 +117,6 @@ pub fn getInventoryStackLimit(_: *TileEntityChest) i32 {
     return 64;
 }
 
-// Inherited, for IInventory.
 pub fn onInventoryChanged(self: *TileEntityChest) void {
     self.base.onInventoryChanged();
 }

@@ -30,7 +30,6 @@ test "the death screen behaves as in b1.7.3" {
     var cov: fixture.Coverage = .{};
     defer cov.deinit(gpa);
 
-    // This draws (no GL yet), but must compile.
     _ = &mc.GuiGameOver.drawScreen;
 
     var player: mc.EntityPlayer = .{};
@@ -66,7 +65,6 @@ test "the death screen behaves as in b1.7.3" {
         } else if (r.is("act")) {
             var button: mc.GuiButton = .init(r.arg(i32, 0), 0, 0, "");
             try oop.virtual(Screen, "actionPerformed", screen, .{&button});
-            // respawnPlayer is EntityPlayerSP's, which is not ported: the player's own does nothing.
             var expected: []const u8 = r.ret([]const u8, 0);
             if (std.mem.startsWith(u8, expected, " respawn")) expected = expected[" respawn".len..];
             try std.testing.expectEqualStrings(expected, done_buf[0..done_len]);

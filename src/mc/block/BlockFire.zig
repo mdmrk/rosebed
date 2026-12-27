@@ -237,7 +237,6 @@ pub fn randomDisplayTick(self: *BlockFire, world: *World, x: i32, y: i32, z: i32
         );
     }
 
-    // the Java calls this on Block.fire, which is this very instance here
     const access = world.blockAccess();
     if (!world.isBlockNormalCube(x, y - 1, z) and !self.canBlockCatchFire(access, x, y - 1, z)) {
         if (self.canBlockCatchFire(access, x - 1, y, z)) {

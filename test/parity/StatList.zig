@@ -56,7 +56,6 @@ fn sorted(gpa: std.mem.Allocator, map: *Writer.Map, out: *[64]i32) ![]i32 {
     return out[0 .. pairs.items.len * 2];
 }
 
-// A LinkedHashMap stand-in: the JSON writer keeps the order of the pairs.
 const Ordered = struct {
     const Node = struct { key: *StatBase, value: i32 };
     nodes: [8]Node = undefined,
@@ -127,7 +126,6 @@ test "stats, achievements and the stat file text are those of b1.7.3" {
             var buf: [Item.name_buf_len]u8 = undefined;
             try r.expect([]const u8, 0, item.getStatName(&buf));
         } else if (r.is("init")) {
-            // The order Java runs these in when Block is the first class touched.
             StatList.func_27360_a();
             StatList.func_25151_b();
             StatList.func_25154_a();

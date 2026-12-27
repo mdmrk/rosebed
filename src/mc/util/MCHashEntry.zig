@@ -4,7 +4,6 @@ const MCHash = @import("MCHash.zig");
 
 const MCHashEntry = @This();
 
-// Java's Object value is an opaque reference here: who needs its class has to name it.
 pub const Value = ?*anyopaque;
 
 hash_entry: i32,
@@ -27,8 +26,6 @@ pub fn getValue(self: *const MCHashEntry) Value {
     return self.value_entry;
 }
 
-// V is the class of the values; without an `equals` of its own they are compared by identity.
-// A null `other` also stands for what is not an entry.
 /// java: MCHashEntry.equals(Ljava/lang/Object;)Z
 pub fn equals(self: *const MCHashEntry, comptime V: type, other: ?*const MCHashEntry) bool {
     const entry = other orelse return false;

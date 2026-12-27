@@ -14,7 +14,6 @@ const GuiConnectFailed = @This();
 pub const Base = GuiScreen;
 
 base: GuiScreen,
-// A key without a translation is borrowed from the caller.
 error_message: []const u8,
 error_detail: []const u8,
 formatted: ?[]u8 = null,

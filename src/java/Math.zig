@@ -124,7 +124,6 @@ pub fn min(a: anytype, b: @TypeOf(a)) @TypeOf(a) {
     return if (a <= b) a else b;
 }
 
-// Java seeds this generator from the clock; whoever runs the game seeds it here.
 pub var random_source: Random = .init(0);
 
 pub fn random() f64 {

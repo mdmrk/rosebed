@@ -64,7 +64,6 @@ pub fn init(self: *EntityClientPlayerMP, mc: *Minecraft, world: *World, session:
     self.send_queue = handler;
 }
 
-// The garbage collector's part.
 pub fn deinit(self: *EntityClientPlayerMP) void {
     self.base.deinit();
 }

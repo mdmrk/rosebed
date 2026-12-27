@@ -1,7 +1,3 @@
-//! Plays a session (a script of keys and clicks) in the whole client, with a window, OpenGL, sound
-//! and clock that only take notes, and writes one line per frame. ../oracle/game.sh does the same
-//! with the real game, and ../oracle/compare-game.sh compares the two.
-//!
 //!     play-game <script> <game folder> <trace> [first frame to write out in full] [last]
 
 const std = @import("std");
@@ -33,7 +29,6 @@ var dump_from: i32 = -1;
 var dump_to: i32 = -1;
 var out: *std.Io.Writer = undefined;
 
-// The clock.
 var nanos: i64 = 0;
 var real_io: std.Io = undefined;
 var epoch_ms: i64 = 1300000000000;
@@ -42,7 +37,6 @@ fn now(_: ?*anyopaque, clock: std.Io.Clock) std.Io.Timestamp {
     return .{ .nanoseconds = if (clock == .real) @as(i96, epoch_ms) * std.time.ns_per_ms + nanos else nanos + 1000000000 };
 }
 
-// The next sleep is interrupted.
 var interrupt = false;
 
 fn sleep(_: ?*anyopaque, timeout: std.Io.Timeout) std.Io.Cancelable!void {
@@ -56,7 +50,6 @@ fn sleep(_: ?*anyopaque, timeout: std.Io.Timeout) std.Io.Cancelable!void {
     }
 }
 
-// The notes of a frame.
 var hash: u64 = 0;
 var calls: i32 = 0;
 var dump: ?std.ArrayList(u8) = null;
@@ -125,7 +118,6 @@ fn bytes(data: ?*const anyopaque, count: i32) void {
     write(" #{x}", .{hash ^ before});
 }
 
-// The matrices, so that the game sees what it would.
 const Matrix = [16]f32;
 const identity: Matrix = .{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
 var stack: [3][64]Matrix = @splat(@splat(identity));
@@ -158,19 +150,16 @@ const cc = gl.APIENTRY;
 
 const Gl = struct {
     var errors: i32 = 0;
-    // What the next question gets.
     var next_error: gl.@"enum" = 0;
     var lists: u32 = 1;
     var textures: u32 = 1;
     var queries: u32 = 1;
-    // vertex, normal, color, texture
     var on: [4]bool = @splat(false);
     var vertex: usize = 0;
     var normal: usize = 0;
     var color: usize = 0;
     var texture: usize = 0;
 
-    /// The calls that are only noted: OpenGL's name and ours.
     const plain = [_][2][:0]const u8{
         .{ "Enable", "enable" },               .{ "Disable", "disable" },
         .{ "ShadeModel", "shadeModel" },       .{ "ClearDepth", "clearDepth" },
@@ -226,7 +215,6 @@ const Gl = struct {
     }
 
     const Special = struct {
-        // The game asks three times while it starts, then before and after each frame.
         pub fn GetError() callconv(cc) gl.@"enum" {
             errors += 1;
             if (errors > 3 and @mod(errors, 2) == 1) endOfFrame();
@@ -366,7 +354,6 @@ const Gl = struct {
             if (n > 0) for (@as([*]align(1) const i32, @ptrCast(p.?))[0..@intCast(n)]) |l| note(l);
         }
         pub fn GetQueryObjectuiv(q: u32, what: gl.@"enum", result: ?[*]u32) callconv(cc) void {
-            // Ready at once; one chunk in seven is hidden.
             result.?[0] = if (what == 34919) 1 else @intFromBool(q % 7 != 0);
         }
         pub fn EnableClientState(a: gl.@"enum") callconv(cc) void {
@@ -410,7 +397,6 @@ const Gl = struct {
     }
 };
 
-// The window and what the player does.
 const Input = struct {
     const Key = struct { key: i32 = 0, character: u16 = 0, down: bool = false };
     const Button = struct { button: i32 = -1, down: bool = false, wheel: i32 = 0, x: i32 = 0, y: i32 = 0 };
@@ -429,7 +415,6 @@ const Input = struct {
     var close_requested = false;
     var no_fullscreen = false;
     var no_controller = false;
-    // So many times the window cannot be created.
     var no_display: i32 = 0;
 
     fn closeRequested() bool {
@@ -438,7 +423,6 @@ const Input = struct {
     fn controllers() anyerror!void {
         if (no_controller) return error.Lwjgl;
     }
-    // Java looks at how much of the canvas was painted black.
     fn parent(_: *mc.MouseHelper.Component, w: i32, h: i32) void {
         if (Boot.painted) call("parent", .{ w, h });
     }
@@ -456,7 +440,6 @@ const Input = struct {
         mc.RenderGlobal.GL11.arb_occlusion = true;
         mc.EntityRenderer.GL11.nv_fog_distance = true;
     }
-    // Between the ticks and the drawing.
     fn update() void {
         // The size of a saved world hangs on the compressor, so both sides show the same one.
         if (game.select_world) |screen| for (screen.save_list) |save| {
@@ -581,11 +564,10 @@ const Input = struct {
 };
 
 const Sound = struct {
-    // A sound plays until something stops it or 40 more have started.
     var going: std.StringHashMapUnmanaged(i32) = .empty;
     var started: i32 = 0;
 
-    var broken = false; // it cannot be made
+    var broken = false;
 
     fn create() anyerror!SoundSystem {
         if (broken) return error.NoSound;
@@ -649,18 +631,15 @@ const Sound = struct {
     }
 };
 
-/// The connection of the client. What it reads is what the real server sent in a session of play-server.
 const Net = struct {
     const Part = struct { tick: i32, bytes: []const u8 };
     var folder: []const u8 = ".";
     var recorded: []const Part = &.{};
-    // The screen whose connecting thread runs when the script says `net`.
     var connecting: ?*mc.GuiConnecting = null;
     var wire: ?*Wire = null;
     var sent_bytes: usize = 0;
     var sent_hash: i64 = 0;
 
-    // What minecraft.net says to a client that joins a server which checks names.
     var answer: []const u8 = "nobody";
 
     fn joinServer(handler: *mc.NetClientHandler, server_id: []const u8) anyerror!?[]const u8 {
@@ -698,7 +677,6 @@ const Net = struct {
         connecting = screen;
     }
 
-    // Nobody listens on port 1.
     fn open(allocator: std.mem.Allocator, io: std.Io, minecraft: *Minecraft, host: []const u8, port: i32) anyerror!*mc.NetClientHandler {
         const w = try gpa.create(Wire);
         w.* = .{ .since = nanos };
@@ -709,23 +687,19 @@ const Net = struct {
         if (port == 1) return error.ConnectionRefused;
         w.net = handler.net_manager;
         handler.join_server = joinServer;
-        // Nothing closes the connection two seconds after a goodbye.
         w.net.close_thread = @as(std.Thread, undefined);
         wire = w;
         return handler;
     }
 
-    /// What the connecting thread does, here and now.
     fn connect() !void {
         const screen = connecting orelse return;
         connecting = null;
         wire = null;
         screen.run();
-        // Java's thread shows the failure itself; here the screen does, in its next update.
         if (screen.failure != null) try screen.updateScreen();
     }
 
-    /// What the writing thread does: notes what the client sent in this frame.
     fn collect() !void {
         const w = wire orelse return;
         if (w.net.isRunning()) while (w.net.sendNetworkPacket()) {};
@@ -737,7 +711,6 @@ const Net = struct {
         w.sent.clearRetainingCapacity();
     }
 
-    /// What the reading thread does, with the packets that the server had sent by now.
     fn receive() !void {
         const w = wire orelse return;
         const tick = @divTrunc(nanos - w.since, 50 * std.time.ns_per_ms);
@@ -776,7 +749,6 @@ fn chunks() !void {
     try out.print("chunks {d} {x}\n", .{ n, all });
 }
 
-/// Writes the frame that ended, and does what the script says before the next.
 fn endOfFrame() void {
     endOfFrameOrError() catch |e| std.debug.panic("{t}", .{e});
 }
@@ -824,7 +796,6 @@ fn endOfFrameOrError() !void {
     if (frame >= dump_from and frame <= dump_to) dump = .empty;
 }
 
-/// Clicks on a point of the screen, in the units of its layout.
 fn press(gx: i32, gy: i32, button: i32) void {
     const g = game.current_screen.?;
     Input.x = @divTrunc(gx * game.display_width, g.width) + 1;
@@ -833,13 +804,11 @@ fn press(gx: i32, gy: i32, button: i32) void {
     Input.pushMouse(button, false, 0);
 }
 
-/// What the game prints while the script asks for it.
 const Printed = struct {
     var on = false;
     var text: std.ArrayList(u8) = .empty;
 
     fn log(comptime level: std.log.Level, comptime scope: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
-        // Java prints its stack traces elsewhere.
         if (scope != .stack_trace) text.print(gpa, format ++ "\n", args) catch @panic("OOM");
         std.log.defaultLog(level, scope, format, args);
     }
@@ -852,7 +821,6 @@ const Printed = struct {
 
 pub const std_options: std.Options = .{ .logFn = Printed.log };
 
-/// Fails as the script says, in place of the game's own ways to run out of memory and the like.
 const Failure = struct {
     var kind: anyerror = error.Script;
     var times: i32 = 0;
@@ -870,7 +838,6 @@ const Failure = struct {
     }
 };
 
-/// The threads of the statistics: they run at once, or wait until the script lets them go.
 const Stats = struct {
     const Held = struct { syncher: *mc.StatsSyncher, work: mc.StatsSyncher.Work };
     var holding = false;
@@ -887,9 +854,7 @@ const Stats = struct {
     }
 };
 
-/// How the game starts: the lines `boot ...` that follow `start`.
 const Boot = struct {
-    // The end says what was drawn too.
     var whole = false;
     var painted = false;
 
@@ -924,7 +889,6 @@ const Boot = struct {
                 .nodisplay => Input.no_display = a,
                 .interrupt => interrupt = true,
                 .nocontroller => Input.no_controller = true,
-                // Java gives up on the rest of its goodbyes, none of which can fail or be seen here.
                 .nosound => {},
                 .badsound => Sound.broken = true,
                 .noresources => {
@@ -932,7 +896,6 @@ const Boot = struct {
                     try std.Io.Dir.cwd().symLink(io, "nowhere", path, .{});
                 },
                 .painted => painted = true,
-                // The folder that the system gives the game: a home, or the APPDATA of Windows.
                 .home, .appdata => |k| {
                     Minecraft.minecraft_dir = null;
                     const path = try std.fs.path.join(gpa, &.{ folder, w[2] });
@@ -944,7 +907,6 @@ const Boot = struct {
                 .file => try file(w[2], w[3]),
                 .print => Printed.on = true,
                 .hold => Stats.holding = true,
-                // When the clock starts, in seconds since 1970; and the list of splashes, in hexadecimal.
                 .date => epoch_ms = try std.fmt.parseInt(i64, w[2], 10) * 1000,
                 .splashes => mc.GuiMainMenu.splashes = try hex(w[2]),
             }
@@ -969,7 +931,6 @@ fn hex(digits: []const u8) ![]u8 {
     return std.fmt.hexToBytes(try gpa.alloc(u8, digits.len / 2), digits);
 }
 
-/// A file of the game's folder, in hexadecimal; + stands for a space.
 fn file(name: []const u8, digits: []const u8) !void {
     const path = try std.fs.path.join(gpa, &.{ game_folder, name });
     std.mem.replaceScalar(u8, path, '+', ' ');
@@ -1031,14 +992,12 @@ fn command(words: []const u8) !void {
             press(@divTrunc(screen.width - g.x_size, 2) + s.x_display_position + 8, @divTrunc(screen.height - g.y_size, 2) + s.y_display_position + 8, n[2]);
         },
         .active => Input.active = n[1] != 0,
-        // The page is left; the window's cross; a sleep cut short; no full screen to be had; an OpenGL error.
         .inactive => game.mc_applet.?.active = false,
         .cross => Input.close_requested = true,
         .interrupt => interrupt = true,
         .nofullscreen => Input.no_fullscreen = true,
         .mode => Input.mode_size = .{ .width = n[1], .height = n[2] },
         .glerror => Gl.next_error = @intCast(n[1]),
-        // The next n times the game shows a screen it runs out of memory, loses the save or breaks.
         .fail => Failure.arm(name, n[2]),
         .print => Printed.on = n[1] != 0,
         .firstframe => game.prev_frame_time = -1,
@@ -1049,18 +1008,15 @@ fn command(words: []const u8) !void {
             std.mem.replaceScalar(u8, path, '+', ' ');
             try std.Io.Dir.cwd().deleteFile(real_io, path);
         },
-        // The threads of the statistics wait, or do what they had waiting.
         .hold => if (n[1] != 0) {
             Stats.holding = true;
         } else Stats.release(),
-        // What a server sends at a tick of the connection.
         .hear => {
             var parts: std.ArrayList(Net.Part) = .empty;
             try parts.appendSlice(gpa, Net.recorded);
             try parts.append(gpa, .{ .tick = n[1], .bytes = try hex(second) });
             Net.recorded = parts.items;
         },
-        // What minecraft.net answers from now on; + stands for a space.
         .check => {
             const answer = try gpa.dupe(u8, name);
             std.mem.replaceScalar(u8, answer, '+', ' ');
@@ -1068,7 +1024,6 @@ fn command(words: []const u8) !void {
         },
         .resize => game.mc_canvas.?.* = .{ .width = n[1], .height = n[2] },
         .hash => try chunks(),
-        // The recording to hear, the connecting thread's turn, a server that says no more, and one that is gone.
         .wire => try Net.load(name),
         .net => try Net.connect(),
         .quiet => if (Net.wire) |w| {
@@ -1077,7 +1032,6 @@ fn command(words: []const u8) !void {
         .hangup => if (Net.wire) |w| {
             w.ended = true;
         },
-        // Escape, but only if a screen is open.
         .close => if (game.current_screen != null) {
             try Input.keys.append(gpa, .{ .key = 1, .character = 27, .down = true });
             try Input.keys.append(gpa, .{ .key = 1 });
@@ -1092,7 +1046,6 @@ fn command(words: []const u8) !void {
             switch (what) {
                 .give => p.inventory.main_inventory[@intCast(n[1])] = if (n[2] == 0) null else try trace.newStack(n[2], n[3], n[4]),
                 .wear => p.inventory.armor_inventory[@intCast(n[1])] = try trace.newStack(n[2], 1, 0),
-                // Looks at the middle of a block near the feet, or of the nearest entity.
                 .aim => aim(e, center(x + n[1]), center(y + n[2]), center(z + n[3])),
                 .face => {
                     var best: ?*Entity = null;
@@ -1150,7 +1103,6 @@ fn crashed(_: *Minecraft, throwable: Minecraft.UnexpectedThrowable) void {
     Boot.whole = true;
 }
 
-// The game ends the process itself, right after this, unless it broke.
 fn destroyed() void {
     if (Boot.whole) out.print("end gl {d}:{x}\n", .{ calls, hash }) catch {} else out.writeAll("end\n") catch {};
     out.flush() catch {};

@@ -304,7 +304,6 @@ fn tryParse(var1: []const u8, var2: i32) i32 {
     return java.int.parseInt(var1) catch var2;
 }
 
-// A server that could not start has no manager, but still reads its console.
 fn present(manager: ?*ServerConfigurationManager) error{NullPointer}!*ServerConfigurationManager {
     return manager orelse error.NullPointer;
 }
@@ -313,7 +312,6 @@ fn startsWith(s: []const u8, prefix: []const u8) bool {
     return std.mem.startsWith(u8, s, prefix);
 }
 
-// String.trim: every char up to the space goes.
 pub fn trim(s: []const u8) []const u8 {
     var start: usize = 0;
     var end = s.len;
@@ -322,13 +320,11 @@ pub fn trim(s: []const u8) []const u8 {
     return s[start..end];
 }
 
-// s.substring(s.indexOf(" ")).trim()
 pub fn argument(s: []const u8) error{StringIndexOutOfBounds}![]const u8 {
     const space = std.mem.indexOfScalar(u8, s, ' ') orelse return error.StringIndexOutOfBounds;
     return trim(s[space..]);
 }
 
-// String.split(" "): trailing empty strings are dropped, unless there is no space at all.
 pub fn split(arena: std.mem.Allocator, s: []const u8) ![]const []const u8 {
     var parts: std.ArrayList([]const u8) = .empty;
     var it = std.mem.splitScalar(u8, s, ' ');
@@ -341,7 +337,6 @@ pub fn split(arena: std.mem.Allocator, s: []const u8) ![]const []const u8 {
 
 pub const toLowerCase = java.string.toLowerCase;
 
-// Also folds the long s and the dotless i, whose upper cases are S and I.
 fn foldChar(c: u16) u21 {
     return switch (c) {
         0x17f => 's',

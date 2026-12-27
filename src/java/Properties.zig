@@ -4,8 +4,6 @@ const string = @import("string.zig");
 
 pub const Entry = struct { key: []const u8, value: []const u8 };
 
-/// java.util.Properties.load(InputStream) for resources without escapes or continuation lines:
-/// those are rejected at compile time instead of being parsed differently.
 pub fn parse(comptime text: []const u8) []const Entry {
     comptime {
         @setEvalBranchQuota(text.len * 64 + 10000);
@@ -53,7 +51,6 @@ fn isWhitespace(c: u8) bool {
     return c == ' ' or c == '\t' or c == '\x0c';
 }
 
-/// java.util.Properties at run time: the Hashtable order, `load` and `store`. Text is WTF-8.
 pub const Table = struct {
     const Node = struct { hash: i32, key: []u8, value: []u8, next: ?*Node };
 
@@ -136,7 +133,6 @@ pub const Table = struct {
         self.buckets = grown;
     }
 
-    /// Entries read before a malformed escape stay in the table.
     pub fn load(self: *Table, gpa: std.mem.Allocator, bytes: []const u8) error{ OutOfMemory, MalformedEncoding }!void {
         var reader: LineReader = .{ .bytes = bytes };
         var line: std.ArrayList(u8) = .empty;
@@ -176,7 +172,6 @@ pub const Table = struct {
         }
     }
 
-    /// `comments` must be plain ASCII on one line; `date` is the second comment line.
     pub fn store(self: *const Table, w: *std.Io.Writer, comments: []const u8, date: []const u8) error{ WriteFailed, MalformedEncoding }!void {
         try w.print("#{s}\n#{s}\n", .{ comments, date });
         var i = self.buckets.len;
@@ -216,7 +211,6 @@ pub const Table = struct {
         }
     }
 
-    /// Latin-1 with escapes to WTF-8.
     fn loadConvert(gpa: std.mem.Allocator, in: []const u8, out: *std.ArrayList(u8)) error{ OutOfMemory, MalformedEncoding }!void {
         out.clearRetainingCapacity();
         var high: ?u21 = null;
@@ -262,7 +256,6 @@ pub const Table = struct {
         try out.appendSlice(gpa, buf[0..len]);
     }
 
-    /// Properties.LineReader: one logical line, without comments, blank lines and continuations.
     const LineReader = struct {
         bytes: []const u8,
         pos: usize = 0,

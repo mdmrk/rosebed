@@ -25,9 +25,7 @@ pub const Kind = enum {
 };
 
 kind: Kind,
-// Owns the arrays below and the ones the array methods hand out.
 gpa: std.mem.Allocator,
-// Not set in a WorldChunkManagerHell, which overrides every method that reads them.
 temperature_noise: NoiseGeneratorOctaves2 = undefined,
 humidity_noise: NoiseGeneratorOctaves2 = undefined,
 detail_noise: NoiseGeneratorOctaves2 = undefined,
@@ -59,14 +57,12 @@ pub fn deinit(self: *WorldChunkManager) void {
     self.gpa.free(self.biomes);
 }
 
-// A new array where Java makes one; the old one, which Java leaves to the collector, is freed.
 pub fn newArray(self: *WorldChunkManager, comptime T: type, old: []T, len: i32) []T {
     const array = self.gpa.alloc(T, @intCast(len)) catch @panic("out of memory");
     self.gpa.free(old);
     return array;
 }
 
-// The allocating half of NoiseGeneratorOctaves2.func_4112_a.
 fn generate(self: *WorldChunkManager, noise: *const NoiseGeneratorOctaves2, array: []f64, x: i32, z: i32, x_size: i32, z_size: i32, x_scale: f64, z_scale: f64, lacunarity: f64) []f64 {
     const len = x_size *% z_size;
     const out = if (array.len < len) self.newArray(f64, array, len) else array;

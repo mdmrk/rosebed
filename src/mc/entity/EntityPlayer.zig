@@ -69,7 +69,7 @@ field_20063_u: f64 = 0,
 field_20062_v: f64 = 0,
 field_20061_w: f64 = 0,
 sleeping: bool = false,
-bed_chunk_coordinates: ?ChunkCoordinates = null, // server name: playerLocation
+bed_chunk_coordinates: ?ChunkCoordinates = null,
 sleep_timer: i32 = 0,
 field_22063_x: f32 = 0,
 field_22062_y: f32 = 0,
@@ -83,7 +83,6 @@ prev_time_in_portal: f32 = 0,
 damage_remainder: i32 = 0,
 fish_entity: ?*EntityFish = null,
 
-// Stand for the overrides of the probe players of the parity tests.
 stat_hook: ?*const fn (*EntityPlayer, ?*StatBase, i32) void = null,
 chest_gui_hook: ?*const fn (*EntityPlayer, ?IInventory) void = null,
 drop_hook: ?*const fn (*EntityPlayer, *ItemStack, bool) void = null,
@@ -131,7 +130,6 @@ pub fn init(self: *EntityPlayer, kind: Entity.Kind, world: *World) void {
     self.base.texture = "/mob/char.png";
 }
 
-// The garbage collector's part.
 pub fn deinit(self: *EntityPlayer) void {
     const e = self.asEntity();
     if (self.inventory_slots) |slots| {
@@ -454,7 +452,7 @@ pub fn checkTags(tag: *NBTTagCompound) error{ OutOfMemory, ClassCast, IndexOutOf
         try check(tag, key, .list);
         const list = (try tag.getTagList(key)).tag_list.items;
         if (list.len < least) return error.IndexOutOfBounds;
-        for (list[0..least])|number| if (number.kind != kind) return error.ClassCast;
+        for (list[0..least]) |number| if (number.kind != kind) return error.ClassCast;
     }
     for ([_]struct { []const u8, NBTBase.Kind }{
         .{ "FallDistance", .float }, .{ "Fire", .short },     .{ "Air", .short },       .{ "OnGround", .byte },
@@ -594,7 +592,6 @@ pub fn alertWolves(self: *EntityPlayer, target: *EntityLiving, skip_sitting: boo
         }
     }
 
-    // The dedicated server's player overrides it.
     if (oop.instanceOf(EntityPlayer, prey) and !oop.virtual(EntityPlayer, "func_27025_G", self, .{})) return;
 
     const e = self.asEntity();

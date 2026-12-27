@@ -38,6 +38,5 @@ pub fn setNibble(self: NibbleArray, x: i32, y: i32, z: i32, value: i32) void {
 /// java: NibbleArray.isValid()Z
 pub fn isValid(self: NibbleArray) bool {
     _ = self;
-    // Never null here: NBTTagCompound.getByteArray answers a missing tag with an empty array, not null.
     return true;
 }

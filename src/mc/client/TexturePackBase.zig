@@ -11,7 +11,6 @@ pub const InputStream = struct {
     bytes: []const u8,
     pos: usize = 0,
     gpa: ?std.mem.Allocator = null,
-    // Reading past `bytes` throws an IOException. ImageIO makes of it what it does of a file cut off there.
     broken: bool = false,
 
     pub fn readByte(self: *InputStream) !?u8 {
@@ -28,7 +27,6 @@ pub const InputStream = struct {
         }
     }
 
-    // BufferedReader.readLine: terminators \n, \r and \r\n; EOF with no chars is null.
     pub fn readLine(self: *InputStream, gpa: std.mem.Allocator) !?[]const u8 {
         const start = self.pos;
         if (start >= self.bytes.len) return null;
@@ -56,7 +54,6 @@ pub const Thumbnail = struct {
     }
 };
 
-// Stands in for ImageIO.read: only the dimensions reach observable behaviour.
 pub fn readThumbnail(bytes: []const u8) ?Thumbnail {
     if (bytes.len < 24) return null;
     if (!std.mem.eql(u8, bytes[0..8], &[_]u8{ 137, 80, 78, 71, 13, 10, 26, 10 })) return null;
@@ -75,7 +72,6 @@ pub const GL11 = struct {
     pub const glBindTexture = gl11.glBindTexture;
 };
 
-// The jar's resources: Class.getResourceAsStream, where a relative name is never found.
 pub fn resource(path: []const u8) ?[]const u8 {
     if (!std.mem.startsWith(u8, path, "/")) return null;
     return find(assets, path[1..]);

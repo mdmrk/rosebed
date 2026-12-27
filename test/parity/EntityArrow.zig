@@ -248,7 +248,6 @@ test "arrows and fireballs behave as in b1.7.3" {
                     1 => Ball.initAt(&fake.world, x, y, z, a[0], a[1], a[2]),
                     else => Ball.init(&fake.world, shooter, a[0], a[1], a[2]),
                 };
-                // The Java probe seeds in `setSize`.
                 if (kind < 2) scene.ball.?.base.rand = .init(seed);
             } else {
                 scene.arrow = switch (kind) {

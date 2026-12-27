@@ -21,11 +21,9 @@ fn init() AchievementMap {
     var self: AchievementMap = .{};
     var lines = std.mem.splitScalar(u8, assets.achievement.map_txt.bytes, '\n');
     while (lines.next()) |raw| {
-        // readLine returns no line after the last terminator.
         if (raw.len == 0 and lines.peek() == null) break;
         var fields = std.mem.splitScalar(u8, std.mem.trimEnd(u8, raw, "\r"), ',');
         const number = fields.first();
-        // A bad line throws and ends the loading.
         if (std.mem.indexOfScalar(u8, number, '_') != null) break;
         const id = std.fmt.parseInt(i32, number, 10) catch break;
         const guid = fields.next() orelse break;

@@ -32,12 +32,10 @@ const EntitySquid = @import("EntitySquid.zig");
 const EntityZombie = @import("EntityZombie.zig");
 
 pub const Mapping = struct {
-    // null while the class is not ported.
     class: ?type,
     java_name: []const u8,
     name: []const u8,
     id: i32,
-    // getConstructor().newInstance() of an abstract class throws, which the callers catch.
     is_abstract: bool = false,
 };
 
@@ -80,7 +78,6 @@ pub const mappings = [_]Mapping{
     addMapping(EntityBoat, "EntityBoat", "Boat", 41),
 };
 
-// The `(World)` constructor is `init` or, where that name has another overload, `initWorld`.
 fn construct(comptime mapping: Mapping, world: *World) ?*Entity {
     if (mapping.is_abstract) {
         std.log.scoped(.stack_trace).warn("java.lang.InstantiationException: {s}", .{mapping.java_name});
@@ -134,7 +131,6 @@ pub fn createEntity(id: i32, world: *World) ?*Entity {
 
 const Key = struct { name: []const u8, id: i32 };
 
-// The mapping of the entity's own class, as `getClass()` keys the Java maps.
 fn keyOf(entity: *const Entity) ?Key {
     switch (entity.kind) {
         inline else => |k| {

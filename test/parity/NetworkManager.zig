@@ -8,7 +8,6 @@ const Manager = mc.NetworkManager;
 const Packet = Manager.Packet;
 const NetHandler = Manager.NetHandler;
 
-// A queued packet with the size and bytes of the Packet3Chat the fixtures send.
 const Chat = struct {
     packet: Packet,
     len: usize,

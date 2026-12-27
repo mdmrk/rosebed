@@ -1,9 +1,4 @@
-//! Plays again a scene that the real game played (../oracle/play.sh), in a whole World, and stops
-//! at the first line that differs. The blocks, entities, light, sounds and random numbers working
-//! together, which the parity fixtures only see apart.
-//!
 //!     play <file> [--all]     --all writes the whole Zig trace to stdout instead of comparing
-//!
 //! Lines starting with '>' are the script; the ones after each are what it caused.
 
 const std = @import("std");
@@ -36,7 +31,7 @@ var world: *World = undefined;
 var player: *EntityPlayer = undefined;
 
 const Flat = struct {
-    chunks: std.ArrayList(*Chunk) = .empty, // sorted by x, then z
+    chunks: std.ArrayList(*Chunk) = .empty,
     nether: bool = false,
 
     fn find(self: *Flat, x: i32, z: i32) struct { usize, bool } {
@@ -67,7 +62,6 @@ const Flat = struct {
         const c = try Chunk.initBlocks(gpa, world, blocks, x, z);
         c.generateSkylightMap();
         c.is_terrain_populated = true;
-        // Lighting may have made other chunks.
         try self.chunks.insert(gpa, self.find(x, z)[0], c);
         try c.onChunkLoad();
         return c;
@@ -130,7 +124,6 @@ const Part = enum { blocks, data, skylight, blocklight, heights };
 
 fn hash(comptime part: Part) [40]u8 {
     var sha: std.crypto.hash.Sha1 = .init(.{});
-    // Java's order: a TreeMap of signed keys, whose low half reads as unsigned.
     for (flat.chunks.items) |c| sha.update(@ptrCast(switch (part) {
         .blocks => c.blocks,
         .data => c.data.data,
@@ -238,7 +231,6 @@ fn run(io: std.Io, script: []const u8) !void {
             const x, const y, const z, const face = .{ w.int(), w.int(), w.int(), w.int() };
             const id = world.getBlockId(x, y, z);
             var used = id > 0 and oop.virtual(Block, "blockActivated", Block.blocksList[@intCast(id)].?, .{ world, x, y, z, player });
-            // Java took the stack before the block had its turn.
             if (!used) if (heldSlot().*) |s| {
                 used = s.useItem(player, world, x, y, z, face);
             };
@@ -307,7 +299,6 @@ pub fn main(init: std.process.Init) !void {
         if (std.mem.eql(u8, script, "> end")) break;
         const op_line = number;
         trace.log.clearRetainingCapacity();
-        // A crash in the port shows which operation it was in.
         if (!all) current = .{ .file = args[1], .line = op_line, .script = script };
         try run(init.io, script[2..]);
         if (all) {

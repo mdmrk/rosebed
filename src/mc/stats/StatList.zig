@@ -45,7 +45,6 @@ pub var mobKillsStat: ?*StatBase = null;
 pub var playerKillsStat: ?*StatBase = null;
 pub var fishCaughtStat: ?*StatBase = null;
 pub var mineBlockStatArray: [256]?*StatBase = @splat(null);
-// Java creates these arrays on first use; an absent one and an empty one behave the same.
 pub var field_25158_z: [32000]?*StatBase = @splat(null);
 pub var field_25172_A: [32000]?*StatBase = @splat(null);
 pub var field_25170_B: [32000]?*StatBase = @splat(null);
@@ -53,10 +52,8 @@ var field_25166_D: bool = false;
 var field_25164_E: bool = false;
 
 var initialised = false;
-// Stats live as long as the class that holds them.
 var arena: std.heap.ArenaAllocator = .init(std.heap.smp_allocator);
 
-/// The allocator of every stat and of the lists that hold them.
 pub fn allocator() std.mem.Allocator {
     return arena.allocator();
 }
@@ -245,7 +242,6 @@ fn replaceSimilarBlocks(stats: []?*StatBase, a: i32, b: i32) void {
     }
 }
 
-// List.remove(Object): the first occurrence. The lists never hold null.
 fn remove(list: *std.ArrayList(*StatBase), stat: ?*StatBase) void {
     const target = stat orelse return;
     if (std.mem.indexOfScalar(*StatBase, list.items, target)) |i| _ = list.orderedRemove(i);
@@ -257,7 +253,6 @@ pub fn func_27361_a(id: i32) ?*StatBase {
     return field_25169_C.get(id);
 }
 
-/// Drops every stat and forgets the class initialisation, so that tests can build them again.
 pub fn reset() void {
     initialised = false;
     field_25169_C = .empty;

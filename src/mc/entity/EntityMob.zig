@@ -15,7 +15,6 @@ pub const Base = EntityCreature;
 base: EntityCreature = .{},
 attack_strength: i32 = 2,
 
-// Java's `super(world)` of the subclasses.
 pub fn initSuper(self: *EntityMob, kind: Entity.Kind, world: ?*World) void {
     self.* = .{};
     self.base.init(kind, world);
