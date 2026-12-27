@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 pub const max_tokens = 32;
 
@@ -34,9 +35,22 @@ pub const Record = struct {
     }
 
     pub fn expectHashDoubles(r: *const Record, i: usize, actual: []const f64) !void {
-        var h = std.crypto.hash.Sha1.init(.{});
-        for (actual) |x| h.update(std.mem.asBytes(&std.mem.nativeToLittle(u64, @bitCast(x))));
+        // x86 makes negative NaNs and ARM positive ones, and the fixtures were recorded on x86.
+        if (!builtin.cpu.arch.isX86()) {
+            var x86 = hashDoubles(actual, 0xfff8000000000000);
+            if (std.mem.eql(u8, r.rets[i][2..], &std.fmt.bytesToHex(x86.finalResult(), .lower))) return;
+        }
+        var h = hashDoubles(actual, null);
         try r.expectDigest(i, &h);
+    }
+
+    fn hashDoubles(values: []const f64, nan: ?u64) std.crypto.hash.Sha1 {
+        var h = std.crypto.hash.Sha1.init(.{});
+        for (values) |x| {
+            const bits: u64 = if (std.math.isNan(x)) nan orelse @bitCast(x) else @bitCast(x);
+            h.update(std.mem.asBytes(&std.mem.nativeToLittle(u64, bits)));
+        }
+        return h;
     }
 
     pub fn expectHashBytes(r: *const Record, i: usize, actual: []const u8) !void {

@@ -19,6 +19,7 @@ fn r80(x: f128) f80 {
 }
 
 pub fn sin(x: f64) f64 {
+    if (@abs(x) < 0x1p-28) return x;
     if (@abs(x) <= pi4) return @floatCast(@sin(@as(f80, x)));
     return StrictMath.sin(x);
 }
