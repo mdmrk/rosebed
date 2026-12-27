@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 const Math = @import("Math.zig");
 const StrictMath = @import("StrictMath.zig");
@@ -36,7 +37,22 @@ pub fn initUnseededOrZero() Random {
 
 var clock_seeded = false;
 
-pub var unseeded_count: std.atomic.Value(u64) = .init(1);
+const Count = if (builtin.single_threaded) struct {
+    raw: u64,
+
+    fn init(value: u64) @This() {
+        return .{ .raw = value };
+    }
+    pub fn store(self: *@This(), value: u64, comptime _: std.lang.AtomicOrder) void {
+        self.raw = value;
+    }
+    pub fn fetchAdd(self: *@This(), value: u64, comptime _: std.lang.AtomicOrder) u64 {
+        defer self.raw +%= value;
+        return self.raw;
+    }
+} else std.atomic.Value(u64);
+
+pub var unseeded_count: Count = .init(1);
 
 pub fn setSeed(self: *Random, seed: i64) void {
     self.seed = (seed ^ multiplier) & mask;

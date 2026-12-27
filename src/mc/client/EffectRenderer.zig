@@ -61,7 +61,7 @@ pub const Hooks = struct {
     addBlockDestroyEffects: ?*const fn (*EffectRenderer, i32, i32, i32, i32, i32) void = null,
 };
 
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 world_obj: ?*World = null,
 fx_layers: [4]std.ArrayList(Fx) = @splat(.empty),
 renderer: ?*RenderEngine = null,

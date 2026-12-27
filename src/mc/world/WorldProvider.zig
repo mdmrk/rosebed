@@ -42,7 +42,7 @@ pub const Generator = union(enum) {
 };
 
 kind: Kind = .surface,
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 world_obj: ?*World = null,
 world_chunk_mgr: ?*WorldChunkManager = null,
 is_nether: bool = false,

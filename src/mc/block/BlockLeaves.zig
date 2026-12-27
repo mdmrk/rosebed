@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const java = @import("java");
 
 const Entity = @import("../entity/Entity.zig");
@@ -87,7 +85,7 @@ pub fn updateTick(self: *BlockLeaves, world: *World, x: i32, y: i32, z: i32, _: 
             const area: i32 = size * size;
             const half: i32 = size / 2;
             if (self.adjacent_tree_blocks == null) {
-                const blocks = std.heap.smp_allocator.create([32 * 32 * 32]i32) catch @panic("OOM");
+                const blocks = java.allocator.create([32 * 32 * 32]i32) catch @panic("OOM");
                 blocks.* = @splat(0);
                 self.adjacent_tree_blocks = blocks;
             }

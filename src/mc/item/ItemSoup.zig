@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const oop = @import("java").oop;
 
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
@@ -23,7 +21,7 @@ pub fn init(self: *ItemSoup, id: i32, heal_amount: i32) void {
 /// java: ItemSoup.onItemRightClick(LItemStack;LWorld;LEntityPlayer;)LItemStack;
 pub fn onItemRightClick(self: *ItemSoup, stack: *ItemStack, world: *World, player: *EntityPlayer) *ItemStack {
     _ = oop.super(ItemSoup, "onItemRightClick", self, .{ stack, world, player });
-    const bowl = std.heap.smp_allocator.create(ItemStack) catch @panic("OOM");
+    const bowl = @import("java").allocator.create(ItemStack) catch @panic("OOM");
     bowl.* = .init(Items.id.bowlEmpty, 1, 0);
     return bowl;
 }

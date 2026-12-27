@@ -18,7 +18,7 @@ const TileEntityMobSpawnerRenderer = @This();
 pub const Base = TileEntitySpecialRenderer;
 
 base: TileEntitySpecialRenderer = .{ .kind = .tile_entity_mob_spawner_renderer },
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 entity_hash_map: std.StringHashMapUnmanaged(*Entity) = .empty,
 
 /// java: TileEntityMobSpawnerRenderer.<init>()V

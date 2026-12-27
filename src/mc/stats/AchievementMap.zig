@@ -27,7 +27,7 @@ fn init() AchievementMap {
         if (std.mem.indexOfScalar(u8, number, '_') != null) break;
         const id = std.fmt.parseInt(i32, number, 10) catch break;
         const guid = fields.next() orelse break;
-        _ = self.guid_map.put(std.heap.smp_allocator, id, guid) catch @panic("OOM");
+        _ = self.guid_map.put(java.allocator, id, guid) catch @panic("OOM");
     }
     return self;
 }

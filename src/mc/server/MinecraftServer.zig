@@ -63,7 +63,7 @@ pub var exit: *const fn (u8) noreturn = std.process.exit;
 pub var logger: *const fn (Level, []const u8) void = logDefault;
 pub var field_6037_b: java.HashMap([]const u8, i32, java.StringContext) = .empty;
 
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 io: std.Io = undefined,
 directory: []const u8 = ".",
 hooks: ?Hooks = null,

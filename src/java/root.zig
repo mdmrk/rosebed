@@ -1,3 +1,7 @@
+const std = @import("std");
+
+pub const allocator = if (@import("builtin").os.tag == .emscripten) std.heap.c_allocator else std.heap.smp_allocator;
+
 pub const Deflater = @import("Deflater.zig");
 pub const FloatingDecimal = @import("FloatingDecimal.zig");
 pub const Format = @import("Format.zig");

@@ -77,7 +77,7 @@ pub fn canPlaceBlockAt(_: *BlockRedstoneWire, world: *World, x: i32, y: i32, z: 
 /// java: BlockRedstoneWire.updateAndPropagateCurrentStrength(LWorld;III)V
 fn updateAndPropagateCurrentStrength(self: *BlockRedstoneWire, world: *World, x: i32, y: i32, z: i32) void {
     self.calculateCurrentChanges(world, x, y, z, x, y, z);
-    const gpa = std.heap.smp_allocator;
+    const gpa = java.allocator;
     var positions: std.ArrayList(ChunkPosition) = .empty;
     defer positions.deinit(gpa);
     var iterator = self.pending_notifications.iterator();
@@ -207,7 +207,7 @@ fn calculateCurrentChanges(self: *BlockRedstoneWire, world: *World, x: i32, y: i
 }
 
 fn addPendingNotification(self: *BlockRedstoneWire, x: i32, y: i32, z: i32) void {
-    _ = self.pending_notifications.add(std.heap.smp_allocator, ChunkPosition.init(x, y, z)) catch @panic("OOM");
+    _ = self.pending_notifications.add(java.allocator, ChunkPosition.init(x, y, z)) catch @panic("OOM");
 }
 
 /// java: BlockRedstoneWire.notifyWireNeighborsOfNeighborChange(LWorld;III)V

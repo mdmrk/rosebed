@@ -26,7 +26,7 @@ pub fn getBoundingBox(x0: f64, y0: f64, z0: f64, x1: f64, y1: f64, z1: f64) Axis
 
 /// java: AxisAlignedBB.func_28196_a()V
 pub fn clearPoolStorage() void {
-    for (bounding_boxes.items) |box| std.heap.smp_allocator.destroy(box);
+    for (bounding_boxes.items) |box| java.allocator.destroy(box);
     bounding_boxes.clearRetainingCapacity();
     num_bounding_boxes_in_use = 0;
 }
@@ -39,9 +39,9 @@ pub fn clearBoundingBoxPool() void {
 /// java: AxisAlignedBB.getBoundingBoxFromPool(DDDDDD)LAxisAlignedBB;
 pub fn getBoundingBoxFromPool(x0: f64, y0: f64, z0: f64, x1: f64, y1: f64, z1: f64) *AxisAlignedBB {
     if (num_bounding_boxes_in_use >= bounding_boxes.items.len) {
-        const box = std.heap.smp_allocator.create(AxisAlignedBB) catch @panic("out of memory");
+        const box = java.allocator.create(AxisAlignedBB) catch @panic("out of memory");
         box.* = getBoundingBox(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        bounding_boxes.append(std.heap.smp_allocator, box) catch @panic("out of memory");
+        bounding_boxes.append(java.allocator, box) catch @panic("out of memory");
     }
     const box = bounding_boxes.items[@intCast(num_bounding_boxes_in_use)];
     num_bounding_boxes_in_use +%= 1;

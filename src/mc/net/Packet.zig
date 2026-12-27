@@ -12,7 +12,7 @@ vtable: *const VTable,
 creation_time_millis: i64,
 is_chunk_data_packet: bool = false,
 refs: std.atomic.Value(u32) = .init(1),
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 
 pub const VTable = struct {
     getPacketId: *const fn (self: *Packet) i32,

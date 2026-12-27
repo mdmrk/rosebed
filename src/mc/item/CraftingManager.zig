@@ -46,7 +46,7 @@ pub fn stack(id: i32, size: i32, damage: i32) Ingredient {
 
 /// java: CraftingManager.<clinit>()V
 fn clinit() void {
-    instance = init(std.heap.smp_allocator) catch @panic("OOM");
+    instance = init(@import("java").allocator) catch @panic("OOM");
 }
 
 /// java: CraftingManager.getInstance()LCraftingManager;

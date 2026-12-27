@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const java = @import("java");
 const oop = java.oop;
 
@@ -102,7 +100,7 @@ pub fn onNeighborBlockChange(_: *BlockPistonMoving, world: *World, x: i32, y: i3
 
 /// java: BlockPistonMoving.func_31036_a(IIIZZ)LTileEntity;
 pub fn newTileEntity(stored_block_id: i32, stored_metadata: i32, facing: i32, extending: bool, field_31023_j: bool) ?*TileEntity {
-    const piston = std.heap.smp_allocator.create(TileEntityPiston) catch @panic("OOM");
+    const piston = java.allocator.create(TileEntityPiston) catch @panic("OOM");
     piston.* = .initExtended(stored_block_id, stored_metadata, facing, extending, field_31023_j);
     return &piston.base;
 }

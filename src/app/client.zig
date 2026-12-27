@@ -1,10 +1,13 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 const mc = @import("mc");
-const c = @import("sdl3").c;
+const sdl3 = @import("sdl3");
 const Minecraft = mc.Minecraft;
 
 const Sound = @import("Sound.zig");
+const touch = @import("touch.zig");
+const web = @import("web.zig");
 const Window = @import("Window.zig");
 
 fn crashed(_: *Minecraft, throwable: Minecraft.UnexpectedThrowable) void {
@@ -24,19 +27,42 @@ fn createSoundSystem() anyerror!mc.SoundManager.SoundSystem {
 }
 
 fn utcOffset() i64 {
-    var now: c.SDL_Time = 0;
-    var date: c.SDL_DateTime = undefined;
-    if (!c.SDL_GetCurrentTime(&now) or !c.SDL_TimeToDateTime(now, &date, true)) return 0;
+    const now = sdl3.time.Time.getCurrent() catch return 0;
+    const date = sdl3.time.DateTime.fromTime(now, true) catch return 0;
     return date.utc_offset;
 }
 
-pub fn main(init: std.process.Init) !void {
-    const gpa = init.gpa;
-    const io = init.io;
-    const arena = init.arena.allocator();
-    const args = try init.minimal.args.toSlice(arena);
+pub fn main(init: std.process.Init.Minimal) !u8 {
+    var arena: std.heap.ArenaAllocator = .init(@import("java").allocator);
+    defer arena.deinit();
+    const args = try init.args.toSlice(arena.allocator());
+    const argv = try arena.allocator().allocSentinel(?[*:0]u8, args.len, null);
+    for (argv, args) |*to, from| to.* = @constCast(from.ptr);
+    return sdl3.main_funcs.runApp(argv, run);
+}
 
-    @import("java").Random.seedFromClock(init.io);
+fn androidMain(argc: c_int, argv: [*:null]?[*:0]u8) callconv(.c) c_int {
+    return sdl3.main_funcs.runApp(argv[0..@intCast(argc) :null], run);
+}
+
+comptime {
+    if (builtin.abi.isAndroid()) @export(&androidMain, .{ .name = "SDL_main" });
+}
+
+fn platformDir() ![]const u8 {
+    if (web.active) return "/rosebed";
+    if (builtin.abi.isAndroid()) return std.mem.span(sdl3.c.SDL_GetAndroidInternalStoragePath() orelse return error.NoInternalStorage);
+    if (builtin.os.tag == .ios) return sdl3.filesystem.getPrefPath("mdmrk", "rosebed");
+    return sdl3.filesystem.getBasePath() catch ".";
+}
+
+fn run(init: sdl3.Init) !void {
+    const gpa = init.gpa;
+    const io = if (web.active) web.withDirRead(init.io) else init.io;
+    const arena = init.arena.allocator();
+    const environment: sdl3.Environment = try .init(true);
+
+    @import("java").Random.seedFromClock(io);
     mc.Items.clinit();
     mc.BiomeGenBase.clinit();
     mc.ChunkBlockMap.clinit();
@@ -50,17 +76,21 @@ pub fn main(init: std.process.Init) !void {
     Minecraft.utc_offset_seconds = utcOffset();
     mc.ScreenShotHelper.utc_offset_seconds = Minecraft.utc_offset_seconds;
 
-    const base: []const u8 = if (init.environ_map.get("ROSEBED_DIR")) |dir| dir else if (c.SDL_GetBasePath()) |path| std.mem.span(path) else ".";
+    const base: []const u8 = if (environment.getVariable("ROSEBED_DIR")) |dir| dir else try platformDir();
     Minecraft.minecraft_dir = base;
 
     var plain: std.ArrayList([]const u8) = .empty;
-    if (args.len > 1) for (args[1..]) |arg| try plain.append(arena, arg);
+    if (init.args.len > 1) for (init.args[1..]) |arg| try plain.append(arena, std.mem.span(arg));
 
+    if (touch.phone) {
+        try sdl3.hints.set(.orientations, "LandscapeLeft LandscapeRight");
+        try sdl3.hints.set(.android_trap_back_button, "1");
+    }
     Window.install();
     Minecraft.ThreadDownloadResources.install = installResources;
     mc.SoundManager.createSoundSystem = createSoundSystem;
     const minecraft = try Minecraft.main(gpa, io, plain.items);
     Window.minecraft = minecraft;
     minecraft.display_unexpected_throwable = crashed;
-    minecraft.run();
+    if (web.active) web.run(minecraft) else minecraft.run();
 }

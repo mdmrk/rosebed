@@ -71,7 +71,7 @@ pub const GL11 = struct {
     }
 };
 
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 char_width: [256]i32 = @splat(0),
 font_texture_name: i32 = 0,
 font_display_lists: i32 = 0,

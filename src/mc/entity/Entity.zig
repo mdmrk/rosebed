@@ -144,7 +144,7 @@ pub const Kind = enum {
 pub var next_entity_id: i32 = 0;
 
 kind: Kind = .plain,
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 entity_id: i32 = 0,
 render_distance_weight: f64 = 1.0,
 prevent_entity_spawning: bool = false,
@@ -217,7 +217,7 @@ update_hook: ?*const fn (*Entity) void = null,
 
 /// java: Entity.<init>(LWorld;)V
 pub fn init(self: *Entity, kind: Kind, world: ?*World) void {
-    self.* = .{ .kind = kind, .gpa = if (world) |w| w.gpa else std.heap.smp_allocator };
+    self.* = .{ .kind = kind, .gpa = if (world) |w| w.gpa else java.allocator };
     self.entity_id = next_entity_id;
     next_entity_id +%= 1;
     self.rand = java.Random.initUnseeded();

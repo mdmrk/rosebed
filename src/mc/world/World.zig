@@ -83,7 +83,7 @@ const ChunkContext = struct {
 /// java: World.<clinit>()V
 pub var lighting_updates_scheduled: i32 = 0;
 
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 kind: Kind = .plain,
 multiplayer_world: bool = false,
 singleplayer_world: bool = false,
@@ -1655,7 +1655,7 @@ pub fn createExplosion(self: *World, exploder: ?*Entity, x: f64, y: f64, z: f64,
 /// java: World.newExplosion(LEntity;DDDFZ)LExplosion;
 pub fn newExplosion(self: *World, exploder: ?*Entity, x: f64, y: f64, z: f64, size: f32, flaming: bool) void {
     if (self.explosion_hook) |hook| return hook(self, exploder, x, y, z, size, flaming);
-    const gpa = std.heap.smp_allocator;
+    const gpa = java.allocator;
     var explosion: Explosion = .init(self, exploder, x, y, z, size);
     defer explosion.deinit(gpa);
     explosion.is_flaming = flaming;

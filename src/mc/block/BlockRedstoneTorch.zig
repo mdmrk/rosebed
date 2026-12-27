@@ -33,7 +33,7 @@ pub fn getBlockTextureFromSideAndMetadata(self: *BlockRedstoneTorch, face: i32, 
 /// java: BlockRedstoneTorch.checkForBurnout(LWorld;IIIZ)Z
 fn checkForBurnout(_: *BlockRedstoneTorch, world: *World, x: i32, y: i32, z: i32, add: bool) bool {
     if (add) {
-        torch_updates.append(std.heap.smp_allocator, RedstoneUpdateInfo.init(x, y, z, world.getWorldTime())) catch @panic("OOM");
+        torch_updates.append(java.allocator, RedstoneUpdateInfo.init(x, y, z, world.getWorldTime())) catch @panic("OOM");
     }
 
     var count: i32 = 0;

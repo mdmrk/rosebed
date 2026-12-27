@@ -59,7 +59,7 @@ pub fn clinit() void {
 /// java: TileEntityRenderer.<init>()V
 pub fn init(self: *TileEntityRenderer) void {
     self.* = .{};
-    self.sign_renderer = .init(std.heap.smp_allocator);
+    self.sign_renderer = .init(java.allocator);
     self.special_renderer_map.set(.sign, &self.sign_renderer.base);
     self.special_renderer_map.set(.mob_spawner, &self.mob_spawner_renderer.base);
     self.special_renderer_map.set(.piston, &self.piston_renderer.base);

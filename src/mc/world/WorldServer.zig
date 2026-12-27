@@ -164,7 +164,7 @@ pub fn func_9425_a(self: *WorldServer, entity: *Entity, status: i8) void {
 
 /// java: WorldServer.newExplosion(LEntity;DDDFZ)LExplosion;
 pub fn newExplosion(self: *WorldServer, exploder: ?*Entity, x: f64, y: f64, z: f64, size: f32, flaming: bool) void {
-    const gpa = std.heap.smp_allocator;
+    const gpa = java.allocator;
     var explosion: Explosion = .init(&self.base, exploder, x, y, z, size);
     defer explosion.deinit(gpa);
     explosion.is_flaming = flaming;

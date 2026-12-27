@@ -7,6 +7,10 @@ difference on purpose, and say why and where it lives.
 - SDL3 stands for LWJGL's window, keyboard and mouse, and SDL_mixer for paulscode.
 - The game's folder is the program's own (or `$ROSEBED_DIR`), not `~/.minecraft`.
 - The sounds come embedded or from `resources/` (`zig build fetch-assets`), not from minecraft.net.
+- On the web and on phones `src/app/gles.zig` stands for the fixed functions of OpenGL 2.1, and there are touch controls
+  (`src/app/touch.zig`). The game's folder is `/rosebed` in the browser's storage, or the app's own.
+- The web is single player: a browser has no sockets or threads. There is no Quit button, and the loading screens do not
+  move, because a page is drawn only between frames.
 
 ## Reference JVM
 - The oracle runs OpenJDK 8. Where Java 6 (what players ran in 2011) would differ, for

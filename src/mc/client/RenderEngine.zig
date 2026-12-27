@@ -107,7 +107,7 @@ const missing_text = [_]u64{
     0x000003c000000000,
 };
 
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 texture_map: java.HashMap([]const u8, i32, java.StringContext) = .empty,
 field_28151_c: java.HashMap([]const u8, []i32, java.StringContext) = .empty,
 texture_name_to_image_map: java.HashMap(i32, Image, java.IntegerContext) = .empty,

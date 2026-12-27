@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const java = @import("java");
 const oop = java.oop;
 
@@ -186,7 +184,7 @@ pub fn updateTick(self: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, 
 
 /// java: BlockDispenser.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockDispenser) ?*TileEntity {
-    const tile = TileEntityDispenser.init(std.heap.smp_allocator) catch @panic("OOM");
+    const tile = TileEntityDispenser.init(java.allocator) catch @panic("OOM");
     return &tile.base;
 }
 

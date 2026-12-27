@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 const java = @import("java");
 
@@ -57,6 +58,10 @@ pub fn destroy(self: *GuiConnecting) void {
 }
 
 fn startThread(self: *GuiConnecting) anyerror!void {
+    if (builtin.single_threaded) {
+        self.failure = error.NetworkUnavailable;
+        return self.finished.store(true, .release);
+    }
     const thread = try std.Thread.spawn(.{}, run, .{self});
     thread.detach();
 }

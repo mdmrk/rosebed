@@ -127,7 +127,7 @@ pub fn func_31010_a(self: *TileEntityPiston, var1: f32, var2: f32) void {
     if (var3 != null) {
         const var4 = self.base.world_obj.?.getEntitiesWithinAABBExcludingEntity(null, var3.?);
         if (var4.len != 0) {
-            field_31018_m.appendSlice(std.heap.page_allocator, var4) catch @panic("OOM");
+            field_31018_m.appendSlice(@import("java").allocator, var4) catch @panic("OOM");
             for (field_31018_m.items) |var6| {
                 oop.virtual(Entity, "moveEntity", var6, .{
                     @as(f64, step * @as(f32, @floatFromInt(PistonBlockTextures.field_31056_b[dir]))),

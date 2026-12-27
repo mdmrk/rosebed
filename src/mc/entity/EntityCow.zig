@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const java = @import("java");
 const oop = java.oop;
 
@@ -73,7 +71,7 @@ pub fn getDropItemId(_: *EntityCow) i32 {
 pub fn interact(_: *EntityCow, player: *EntityPlayer) bool {
     const held = player.inventory.getCurrentItem();
     if (held != null and held.?.item_id == Items.id.bucketEmpty) {
-        const milk = std.heap.smp_allocator.create(ItemStack) catch @panic("OOM");
+        const milk = java.allocator.create(ItemStack) catch @panic("OOM");
         milk.* = .init(Items.id.bucketMilk, 1, 0);
         player.inventory.setInventorySlotContents(player.inventory.current_item, milk);
         return true;

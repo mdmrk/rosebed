@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 pub const NetHandler = @import("NetHandler.zig");
 pub const Packet = @import("Packet.zig");
@@ -288,6 +289,7 @@ pub fn func_28142_c(self: *NetworkManager) !void {
     self.wakeThreads();
     self.is_server_terminating.store(true, .release);
     self.read_interrupt.set(self.io);
+    if (builtin.single_threaded) return self.closeConnection();
     if (self.close_thread == null) self.close_thread = try std.Thread.spawn(.{}, closeConnection, .{self});
 }
 

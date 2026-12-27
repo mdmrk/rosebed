@@ -66,7 +66,7 @@ pub var utc_offset_seconds: i64 = 0;
 
 pub var lwjgl: Lwjgl = .{};
 
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 io: std.Io = undefined,
 player_controller: ?*PlayerController = null,
 fullscreen: bool = false,
@@ -863,47 +863,59 @@ pub fn shutdownMinecraftApplet(self: *Minecraft) void {
     lwjgl.keyboardDestroy();
 }
 
-const Loop = struct { last_second: i64, frames: i32 = 0 };
+pub const Loop = struct { last_second: i64, frames: i32 = 0 };
 
 /// java: Minecraft.run()V
 pub fn run(self: *Minecraft) void {
+    if (!self.begin()) return;
+    defer self.shutdownMinecraftApplet();
+    var loop = self.newLoop();
+    while (self.frame(&loop)) {}
+}
+
+pub fn begin(self: *Minecraft) bool {
     self.running = true;
     self.startGame() catch |err| {
         std.log.err("{s}", .{@errorName(err)});
-        if (err == error.StackOverflow) return;
+        if (err == error.StackOverflow) return false;
         self.onMinecraftCrash(.{ .description = "Failed to start game", .cause = err });
-        return;
+        return false;
     };
-    defer self.shutdownMinecraftApplet();
-    self.runLoop() catch |err| switch (err) {
-        error.MinecraftError => {},
+    return true;
+}
+
+pub fn newLoop(self: *Minecraft) Loop {
+    return .{ .last_second = currentTimeMillis(self.io) };
+}
+
+pub fn frame(self: *Minecraft, loop: *Loop) bool {
+    return self.tryFrame(loop) catch |err| switch (err) {
+        error.MinecraftError => false,
         else => {
             self.func_28002_e();
             std.log.err("{s}", .{@errorName(err)});
             self.onMinecraftCrash(.{ .description = "Unexpected error", .cause = err });
+            return false;
         },
     };
 }
 
-fn runLoop(self: *Minecraft) anyerror!void {
-    var loop: Loop = .{ .last_second = currentTimeMillis(self.io) };
-    while (self.running) {
-        const more = self.runFrame(&loop) catch |err| switch (err) {
-            error.SessionLockFailed, error.SaveAccessedElsewhere => blk: {
-                try self.onSaveConflict();
-                break :blk true;
-            },
-            error.OutOfMemory => blk: {
-                self.func_28002_e();
-                if (self.error_screen) |*old| old.deinit(self.gpa);
-                self.error_screen = .init();
-                try self.displayGuiScreen(&self.error_screen.?.base);
-                break :blk true;
-            },
-            else => return err,
-        };
-        if (!more) break;
-    }
+fn tryFrame(self: *Minecraft, loop: *Loop) anyerror!bool {
+    if (!self.running) return false;
+    return self.runFrame(loop) catch |err| switch (err) {
+        error.SessionLockFailed, error.SaveAccessedElsewhere => {
+            try self.onSaveConflict();
+            return true;
+        },
+        error.OutOfMemory => {
+            self.func_28002_e();
+            if (self.error_screen) |*old| old.deinit(self.gpa);
+            self.error_screen = .init();
+            try self.displayGuiScreen(&self.error_screen.?.base);
+            return true;
+        },
+        else => return err,
+    };
 }
 
 fn onSaveConflict(self: *Minecraft) anyerror!void {

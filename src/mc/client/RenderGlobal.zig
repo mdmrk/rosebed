@@ -256,7 +256,7 @@ pub const Highlight = struct { player: *EntityPlayer, hit: MovingObjectPosition,
 
 pub var sink: ?*const fn (Call) i32 = null;
 
-gpa: std.mem.Allocator = std.heap.smp_allocator,
+gpa: std.mem.Allocator = java.allocator,
 tile_entities: std.ArrayList(*TileEntity) = .empty,
 world_obj: ?*World = null,
 render_engine: *RenderEngine = undefined,

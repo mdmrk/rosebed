@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const java = @import("java");
 const oop = java.oop;
 
@@ -149,7 +147,7 @@ pub fn updateFurnaceBlockState(active: bool, world: *World, x: i32, y: i32, z: i
 
 /// java: BlockFurnace.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockFurnace) ?*TileEntity {
-    const tile = TileEntityFurnace.init(std.heap.smp_allocator) catch @panic("OOM");
+    const tile = TileEntityFurnace.init(java.allocator) catch @panic("OOM");
     return &tile.base;
 }
 

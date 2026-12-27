@@ -1,10 +1,16 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 const gl = @import("gl");
 const mc = @import("mc");
-const c = @import("sdl3").c;
+const sdl3 = @import("sdl3");
 const Minecraft = mc.Minecraft;
 const DisplayMode = Minecraft.Lwjgl.DisplayMode;
+const Scancode = std.meta.Child(@FieldType(sdl3.events.Keyboard, "scancode"));
+const Keycode = sdl3.keycode.Keycode;
+
+const touch = @import("touch.zig");
+const web = @import("web.zig");
 
 const KeyEvent = struct { key: i32 = 0, character: u16 = 0, down: bool = false };
 const MouseEvent = struct { button: i32 = -1, down: bool = false, wheel: i32 = 0, x: i32 = 0, y: i32 = 0 };
@@ -35,8 +41,8 @@ fn Queue(comptime T: type) type {
 }
 
 pub var minecraft: *Minecraft = undefined;
-var window: ?*c.SDL_Window = null;
-var context: c.SDL_GLContext = null;
+var window: ?sdl3.video.Window = null;
+var context: ?sdl3.video.gl.Context = null;
 var procs: gl.ProcTable = undefined;
 
 var keys: Queue(KeyEvent) = .{};
@@ -53,7 +59,7 @@ var dy: f32 = 0;
 var grabbed = false;
 var fullscreen = false;
 var close_requested = false;
-var clipboard: ?[*:0]u8 = null;
+var clipboard: ?[:0]u8 = null;
 
 pub fn install() void {
     Minecraft.lwjgl = .{
@@ -91,38 +97,42 @@ pub fn install() void {
     };
 }
 
-fn sdlError(what: []const u8) error{Lwjgl} {
-    std.log.err("{s}: {s}", .{ what, c.SDL_GetError() });
-    return error.Lwjgl;
-}
-
 fn getProcAddress(name: [*:0]const u8) ?gl.PROC {
-    return @ptrCast(@alignCast(c.SDL_GL_GetProcAddress(name) orelse return null));
+    return @ptrCast(@alignCast(sdl3.c.SDL_GL_GetProcAddress(name) orelse return null));
 }
 
 fn displayCreate() anyerror!void {
-    if (!c.SDL_Init(c.SDL_INIT_VIDEO)) return sdlError("SDL_Init");
-    const version = c.SDL_GetVersion();
-    std.log.info("SDL {d}.{d}.{d}", .{ @divTrunc(version, 1000000), @mod(@divTrunc(version, 1000), 1000), @mod(version, 1000) });
-    _ = c.SDL_GL_SetAttribute(c.SDL_GL_CONTEXT_MAJOR_VERSION, 2);
-    _ = c.SDL_GL_SetAttribute(c.SDL_GL_CONTEXT_MINOR_VERSION, 1);
-    _ = c.SDL_GL_SetAttribute(c.SDL_GL_CONTEXT_PROFILE_MASK, 0);
-    _ = c.SDL_GL_SetAttribute(c.SDL_GL_DEPTH_SIZE, 24);
-    _ = c.SDL_GL_SetAttribute(c.SDL_GL_DOUBLEBUFFER, 1);
+    try sdl3.init(.{ .video = true });
+    const version: sdl3.Version = .get();
+    std.log.info("SDL {d}.{d}.{d}", .{ version.getMajor(), version.getMinor(), version.getMicro() });
+    const sdl_gl = sdl3.video.gl;
+    const gles = gl.info.api == .gles;
+    sdl_gl.setAttribute(.context_major_version, gl.info.version_major) catch {};
+    sdl_gl.setAttribute(.context_minor_version, gl.info.version_minor) catch {};
+    sdl_gl.setAttribute(.context_profile_mask, if (gles) @backingInt(sdl_gl.Profile.es) else 0) catch {};
+    sdl_gl.setAttribute(.depth_size, 24) catch {};
+    sdl_gl.setAttribute(.double_buffer, 1) catch {};
     const canvas = minecraft.mc_canvas.?;
-    window = c.SDL_CreateWindow("Minecraft Minecraft Beta 1.7.3", canvas.width, canvas.height, c.SDL_WINDOW_OPENGL | c.SDL_WINDOW_RESIZABLE | c.SDL_WINDOW_HIGH_PIXEL_DENSITY) orelse return sdlError("SDL_CreateWindow");
     errdefer displayDestroy();
-    context = c.SDL_GL_CreateContext(window) orelse return sdlError("SDL_GL_CreateContext");
-    _ = c.SDL_GL_SetSwapInterval(0);
+    const w: sdl3.video.Window = try .init("Minecraft Minecraft Beta 1.7.3", @intCast(canvas.width), @intCast(canvas.height), .{
+        .open_gl = true,
+        .resizable = true,
+        .high_pixel_density = true,
+        .fullscreen = touch.phone,
+        .fill_document = builtin.os.tag == .emscripten,
+    });
+    window = w;
+    context = try .init(w);
+    sdl_gl.setSwapInterval(.immediate) catch {};
     if (!procs.init(getProcAddress)) {
-        std.log.err("OpenGL 2.1 is not complete", .{});
+        std.log.err("{t} {d}.{d} is not complete", .{ gl.info.api, gl.info.version_major, gl.info.version_minor });
         return error.Lwjgl;
     }
     gl.makeProcTableCurrent(&procs);
     mc.GL11.active = true;
-    mc.RenderGlobal.GL11.arb_occlusion = c.SDL_GL_ExtensionSupported("GL_ARB_occlusion_query");
-    mc.EntityRenderer.GL11.nv_fog_distance = c.SDL_GL_ExtensionSupported("GL_NV_fog_distance");
-    _ = c.SDL_StartTextInput(window);
+    mc.RenderGlobal.GL11.arb_occlusion = gles or sdl_gl.extensionSupported("GL_ARB_occlusion_query");
+    mc.EntityRenderer.GL11.nv_fog_distance = !gles and sdl_gl.extensionSupported("GL_NV_fog_distance");
+    if (!touch.possible) sdl3.keyboard.startTextInput(w) catch {};
     resized();
     minecraft.display_width = canvas.width;
     minecraft.display_height = canvas.height;
@@ -132,25 +142,23 @@ fn displayCreate() anyerror!void {
 fn displayDestroy() void {
     mc.GL11.active = false;
     gl.makeProcTableCurrent(null);
-    if (context != null) _ = c.SDL_GL_DestroyContext(context);
+    if (context) |old| old.deinit() catch {};
     context = null;
-    if (window) |w| c.SDL_DestroyWindow(w);
+    if (window) |w| w.deinit();
     window = null;
-    if (clipboard) |text| c.SDL_free(text);
+    if (clipboard) |text| sdl3.free(text);
     clipboard = null;
-    c.SDL_Quit();
+    sdl3.shutdown();
 }
 
 fn resized() void {
-    var w: c_int = 0;
-    var h: c_int = 0;
-    if (!c.SDL_GetWindowSizeInPixels(window, &w, &h)) return;
-    minecraft.mc_canvas.?.width = w;
-    minecraft.mc_canvas.?.height = h;
+    const w, const h = (window orelse return).getSizeInPixels() catch return;
+    minecraft.mc_canvas.?.width = @intCast(w);
+    minecraft.mc_canvas.?.height = @intCast(h);
 }
 
 fn density() f32 {
-    return c.SDL_GetWindowPixelDensity(window);
+    return (window orelse return 1).getPixelDensity() catch 1;
 }
 
 fn height() f32 {
@@ -165,66 +173,102 @@ fn memory() void {
     var fields = std.mem.tokenizeScalar(u8, text, ' ');
     _ = fields.next();
     const pages = std.fmt.parseInt(i64, fields.next() orelse return, 10) catch return;
-    mc.GuiIngame.runtime.total_memory = pages * std.heap.pageSize();
+    mc.GuiIngame.runtime.total_memory = pages * @as(i64, @intCast(std.heap.pageSize()));
 }
 
 fn displayUpdate() void {
     if (minecraft.game_settings.show_debug_info) memory();
+    if (touch.phone) touch.draw();
     swapBuffers();
     pump();
+    if (touch.possible) touch.tick();
+    if (web.active and grabbed and web.lostPointer() and !keys_down[1]) {
+        press(1, true);
+        press(1, false);
+    }
 }
 
 fn swapBuffers() void {
-    if (window) |w| _ = c.SDL_GL_SwapWindow(w);
+    if (window) |w| sdl3.video.gl.swapWindow(w) catch {};
 }
 
 fn pump() void {
-    var event: c.SDL_Event = undefined;
-    while (c.SDL_PollEvent(&event)) switch (event.type) {
-        c.SDL_EVENT_QUIT, c.SDL_EVENT_WINDOW_CLOSE_REQUESTED => {
+    const c = sdl3.c;
+    var raw: c.SDL_Event = undefined;
+    while (c.SDL_PollEvent(&raw)) switch (raw.type) {
+        c.SDL_EVENT_KEY_DOWN, c.SDL_EVENT_KEY_UP => {
+            const code = lwjglKey(std.enums.fromInt(Scancode, raw.key.scancode));
+            if (raw.key.repeat and !repeat) continue;
+            keys_down[@intCast(code)] = raw.key.down;
+            keys.push(.{ .key = code, .down = raw.key.down, .character = if (raw.key.down) controlCharacter(std.enums.fromInt(Keycode, raw.key.key), .fromSdl(raw.key.mod)) else 0 });
+        },
+        else => handle(.fromSdl(raw)),
+    };
+}
+
+fn handle(event: sdl3.events.Event) void {
+    switch (event) {
+        .quit, .window_close_requested => {
             close_requested = true;
             minecraft.shutdown();
         },
-        c.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED => resized(),
-        c.SDL_EVENT_WINDOW_FOCUS_LOST => {
+        .window_pixel_size_changed => resized(),
+        .window_focus_lost => {
             keys_down = @splat(false);
             buttons_down = @splat(false);
         },
-        c.SDL_EVENT_KEY_DOWN, c.SDL_EVENT_KEY_UP => {
-            const code = lwjglKey(event.key.scancode);
-            if (event.key.repeat and !repeat) continue;
-            keys_down[@intCast(code)] = event.key.down;
-            keys.push(.{ .key = code, .down = event.key.down, .character = if (event.key.down) controlCharacter(event.key) else 0 });
-        },
-        c.SDL_EVENT_TEXT_INPUT => typed(std.mem.span(event.text.text)),
-        c.SDL_EVENT_MOUSE_MOTION => {
+        .text_input => |text| typed(text.text),
+        .finger_down => |finger| if (touch.possible) touch.down(finger),
+        .finger_motion => |finger| if (touch.possible) touch.motion(finger),
+        .finger_up, .finger_canceled => |finger| if (touch.possible) touch.up(finger),
+        .mouse_motion => |motion| {
+            if (fromFinger(motion.id) and touch.playing()) return;
             const scale = density();
-            dx += event.motion.xrel * scale;
-            dy -= event.motion.yrel * scale;
+            dx += motion.x_rel * scale;
+            dy -= motion.y_rel * scale;
             if (!grabbed) {
-                x = event.motion.x * scale;
-                y = height() - 1 - event.motion.y * scale;
+                x = motion.x * scale;
+                y = height() - 1 - motion.y * scale;
             }
             pushMouse(-1, false, 0);
         },
-        c.SDL_EVENT_MOUSE_BUTTON_DOWN, c.SDL_EVENT_MOUSE_BUTTON_UP => {
-            const button: i32 = switch (event.button.button) {
-                c.SDL_BUTTON_LEFT => 0,
-                c.SDL_BUTTON_RIGHT => 1,
-                c.SDL_BUTTON_MIDDLE => 2,
-                else => |other| @as(i32, other) - 1,
+        .mouse_button_down, .mouse_button_up => |pressed| {
+            const button: i32 = switch (pressed.button) {
+                .left => 0,
+                .right => 1,
+                .middle => 2,
+                else => |other| @as(i32, @backingInt(other)) - 1,
             };
-            if (button < 0 or button >= buttons_down.len) continue;
+            if (button < 0 or button >= buttons_down.len) return;
+            if (!fromFinger(pressed.id)) touch.seen = touch.phone else if (pressed.down and touch.playing()) return;
             if (!grabbed) {
-                x = event.button.x * density();
-                y = height() - 1 - event.button.y * density();
+                x = pressed.x * density();
+                y = height() - 1 - pressed.y * density();
             }
-            buttons_down[@intCast(button)] = event.button.down;
-            pushMouse(button, event.button.down, 0);
+            click(button, pressed.down);
         },
-        c.SDL_EVENT_MOUSE_WHEEL => if (event.wheel.y != 0) pushMouse(-1, false, @intFromFloat(@round(event.wheel.y * 120))),
+        .mouse_wheel => |wheel| if (wheel.scroll_y != 0) pushMouse(-1, false, @intFromFloat(@round(wheel.scroll_y * 120))),
         else => {},
-    };
+    }
+}
+
+fn fromFinger(id: ?sdl3.mouse.Id) bool {
+    return touch.possible and id != null and id.?.value == sdl3.mouse.Id.touch.value;
+}
+
+pub fn press(code: i32, down: bool) void {
+    keys_down[@intCast(code)] = down;
+    keys.push(.{ .key = code, .down = down });
+}
+
+pub fn click(button: i32, down: bool) void {
+    buttons_down[@intCast(button)] = down;
+    pushMouse(button, down, 0);
+}
+
+pub fn look(x_rel: f32, y_rel: f32) void {
+    dx += x_rel;
+    dy -= y_rel;
 }
 
 fn pushMouse(button: i32, down: bool, wheel: i32) void {
@@ -245,20 +289,25 @@ fn typed(utf8: []const u8) void {
     }
 }
 
-fn controlCharacter(event: c.SDL_KeyboardEvent) u16 {
-    if (event.mod & c.SDL_KMOD_CTRL != 0 and event.key >= 'a' and event.key <= 'z') return @intCast(event.key - 'a' + 1);
-    return switch (event.key) {
-        c.SDLK_BACKSPACE => 8,
-        c.SDLK_TAB => 9,
-        c.SDLK_RETURN, c.SDLK_KP_ENTER => 13,
-        c.SDLK_ESCAPE => 27,
-        c.SDLK_DELETE => 127,
+fn controlCharacter(keycode: ?Keycode, mod: sdl3.keycode.KeyModifier) u16 {
+    const code = keycode orelse return 0;
+    const value = @backingInt(code);
+    if (mod.controlDown() and value >= 'a' and value <= 'z') return @intCast(value - 'a' + 1);
+    return switch (code) {
+        .backspace => 8,
+        .tab => 9,
+        .return_key, .kp_enter => 13,
+        .escape => 27,
+        .delete => 127,
         else => 0,
     };
 }
 
 fn enableRepeatEvents(on: bool) void {
     repeat = on;
+    if (!touch.possible) return;
+    const w = window orelse return;
+    (if (on) sdl3.keyboard.startTextInput(w) else sdl3.keyboard.stopTextInput(w)) catch {};
 }
 fn keyboardNext() bool {
     key = keys.pop() orelse return false;
@@ -317,34 +366,35 @@ fn getDY() i32 {
 }
 fn setGrabbed(on: bool) void {
     grabbed = on;
-    _ = c.SDL_SetWindowRelativeMouseMode(window, on);
+    if (window) |w| sdl3.mouse.setWindowRelativeMode(w, on and !(touch.possible and touch.seen)) catch {};
     dx = 0;
     dy = 0;
 }
 fn setCursorPosition(new_x: i32, new_y: i32) void {
     x = @floatFromInt(new_x);
     y = @floatFromInt(new_y);
-    c.SDL_WarpMouseInWindow(window, x / density(), (height() - 1 - y) / density());
+    sdl3.mouse.warpInWindow(window, x / density(), (height() - 1 - y) / density());
 }
 fn getClipboardString() ?[]const u8 {
-    if (clipboard) |old| c.SDL_free(old);
-    clipboard = c.SDL_GetClipboardText();
-    return std.mem.span(clipboard orelse return null);
+    if (clipboard) |old| sdl3.free(old);
+    clipboard = sdl3.clipboard.getText() catch null;
+    return clipboard;
 }
 fn openURL(url: []const u8) void {
     var buffer: [1024]u8 = undefined;
-    _ = c.SDL_OpenURL(std.fmt.bufPrintSentinel(&buffer, "{s}", .{url}, 0) catch return);
+    sdl3.openURL(std.fmt.bufPrintSentinel(&buffer, "{s}", .{url}, 0) catch return) catch {};
 }
 fn isActive() bool {
-    return c.SDL_GetWindowFlags(window) & c.SDL_WINDOW_INPUT_FOCUS != 0;
+    return if (window) |w| w.getFlags().input_focus else false;
 }
 fn isCloseRequested() bool {
     return close_requested;
 }
 fn setFullscreen(on: bool) anyerror!void {
-    if (!c.SDL_SetWindowFullscreen(window, on)) return sdlError("SDL_SetWindowFullscreen");
+    const w = window orelse return error.Lwjgl;
+    try w.setFullscreen(on);
     fullscreen = on;
-    _ = c.SDL_SyncWindow(window);
+    w.sync() catch {};
     resized();
     if (on) {
         minecraft.display_width = minecraft.mc_canvas.?.width;
@@ -352,110 +402,129 @@ fn setFullscreen(on: bool) anyerror!void {
     }
 }
 fn getDisplayMode() DisplayMode {
-    const mode = c.SDL_GetDesktopDisplayMode(c.SDL_GetDisplayForWindow(window)) orelse return .{ .width = 854, .height = 480 };
+    const mode = desktopMode() catch return .{ .width = 854, .height = 480 };
     return .{
-        .width = @intFromFloat(@as(f32, @floatFromInt(mode.*.w)) * mode.*.pixel_density),
-        .height = @intFromFloat(@as(f32, @floatFromInt(mode.*.h)) * mode.*.pixel_density),
+        .width = @intFromFloat(@as(f32, @floatFromInt(mode.width)) * mode.pixel_density),
+        .height = @intFromFloat(@as(f32, @floatFromInt(mode.height)) * mode.pixel_density),
     };
+}
+fn desktopMode() !sdl3.video.Display.Mode {
+    const w = window orelse return error.Lwjgl;
+    return (try w.getDisplayForWindow()).getDesktopMode();
 }
 fn setTitle(title: []const u8) void {
     var buffer: [256]u8 = undefined;
-    if (window) |w| _ = c.SDL_SetWindowTitle(w, std.fmt.bufPrintSentinel(&buffer, "{s}", .{title}, 0) catch return);
+    if (window) |w| w.setTitle(std.fmt.bufPrintSentinel(&buffer, "{s}", .{title}, 0) catch return) catch {};
 }
 
-fn lwjglKey(scancode: c.SDL_Scancode) i32 {
-    return switch (scancode) {
-        c.SDL_SCANCODE_ESCAPE => 1,
-        c.SDL_SCANCODE_1...c.SDL_SCANCODE_0 => @intCast(scancode - c.SDL_SCANCODE_1 + 2),
-        c.SDL_SCANCODE_MINUS => 12,
-        c.SDL_SCANCODE_EQUALS => 13,
-        c.SDL_SCANCODE_BACKSPACE => 14,
-        c.SDL_SCANCODE_TAB => 15,
-        c.SDL_SCANCODE_Q => 16,
-        c.SDL_SCANCODE_W => 17,
-        c.SDL_SCANCODE_E => 18,
-        c.SDL_SCANCODE_R => 19,
-        c.SDL_SCANCODE_T => 20,
-        c.SDL_SCANCODE_Y => 21,
-        c.SDL_SCANCODE_U => 22,
-        c.SDL_SCANCODE_I => 23,
-        c.SDL_SCANCODE_O => 24,
-        c.SDL_SCANCODE_P => 25,
-        c.SDL_SCANCODE_LEFTBRACKET => 26,
-        c.SDL_SCANCODE_RIGHTBRACKET => 27,
-        c.SDL_SCANCODE_RETURN => 28,
-        c.SDL_SCANCODE_LCTRL => 29,
-        c.SDL_SCANCODE_A => 30,
-        c.SDL_SCANCODE_S => 31,
-        c.SDL_SCANCODE_D => 32,
-        c.SDL_SCANCODE_F => 33,
-        c.SDL_SCANCODE_G => 34,
-        c.SDL_SCANCODE_H => 35,
-        c.SDL_SCANCODE_J => 36,
-        c.SDL_SCANCODE_K => 37,
-        c.SDL_SCANCODE_L => 38,
-        c.SDL_SCANCODE_SEMICOLON => 39,
-        c.SDL_SCANCODE_APOSTROPHE => 40,
-        c.SDL_SCANCODE_GRAVE => 41,
-        c.SDL_SCANCODE_LSHIFT => 42,
-        c.SDL_SCANCODE_BACKSLASH => 43,
-        c.SDL_SCANCODE_Z => 44,
-        c.SDL_SCANCODE_X => 45,
-        c.SDL_SCANCODE_C => 46,
-        c.SDL_SCANCODE_V => 47,
-        c.SDL_SCANCODE_B => 48,
-        c.SDL_SCANCODE_N => 49,
-        c.SDL_SCANCODE_M => 50,
-        c.SDL_SCANCODE_COMMA => 51,
-        c.SDL_SCANCODE_PERIOD => 52,
-        c.SDL_SCANCODE_SLASH => 53,
-        c.SDL_SCANCODE_RSHIFT => 54,
-        c.SDL_SCANCODE_KP_MULTIPLY => 55,
-        c.SDL_SCANCODE_LALT => 56,
-        c.SDL_SCANCODE_SPACE => 57,
-        c.SDL_SCANCODE_CAPSLOCK => 58,
-        c.SDL_SCANCODE_F1...c.SDL_SCANCODE_F10 => @intCast(scancode - c.SDL_SCANCODE_F1 + 59),
-        c.SDL_SCANCODE_NUMLOCKCLEAR => 69,
-        c.SDL_SCANCODE_SCROLLLOCK => 70,
-        c.SDL_SCANCODE_KP_7 => 71,
-        c.SDL_SCANCODE_KP_8 => 72,
-        c.SDL_SCANCODE_KP_9 => 73,
-        c.SDL_SCANCODE_KP_MINUS => 74,
-        c.SDL_SCANCODE_KP_4 => 75,
-        c.SDL_SCANCODE_KP_5 => 76,
-        c.SDL_SCANCODE_KP_6 => 77,
-        c.SDL_SCANCODE_KP_PLUS => 78,
-        c.SDL_SCANCODE_KP_1 => 79,
-        c.SDL_SCANCODE_KP_2 => 80,
-        c.SDL_SCANCODE_KP_3 => 81,
-        c.SDL_SCANCODE_KP_0 => 82,
-        c.SDL_SCANCODE_KP_PERIOD => 83,
-        c.SDL_SCANCODE_F11 => 87,
-        c.SDL_SCANCODE_F12 => 88,
-        c.SDL_SCANCODE_KP_ENTER => 156,
-        c.SDL_SCANCODE_RCTRL => 157,
-        c.SDL_SCANCODE_KP_DIVIDE => 181,
-        c.SDL_SCANCODE_RALT => 184,
-        c.SDL_SCANCODE_PAUSE => 197,
-        c.SDL_SCANCODE_HOME => 199,
-        c.SDL_SCANCODE_UP => 200,
-        c.SDL_SCANCODE_PAGEUP => 201,
-        c.SDL_SCANCODE_LEFT => 203,
-        c.SDL_SCANCODE_RIGHT => 205,
-        c.SDL_SCANCODE_END => 207,
-        c.SDL_SCANCODE_DOWN => 208,
-        c.SDL_SCANCODE_PAGEDOWN => 209,
-        c.SDL_SCANCODE_INSERT => 210,
-        c.SDL_SCANCODE_DELETE => 211,
-        c.SDL_SCANCODE_LGUI => 219,
-        c.SDL_SCANCODE_RGUI => 220,
+fn lwjglKey(scancode: ?Scancode) i32 {
+    const code = scancode orelse return 0;
+    return switch (code) {
+        .escape => 1,
+        .one, .two, .three, .four, .five, .six, .seven, .eight, .nine, .zero => @intCast(@backingInt(code) - @backingInt(Scancode.one) + 2),
+        .minus => 12,
+        .equals => 13,
+        .backspace => 14,
+        .tab => 15,
+        .q => 16,
+        .w => 17,
+        .e => 18,
+        .r => 19,
+        .t => 20,
+        .y => 21,
+        .u => 22,
+        .i => 23,
+        .o => 24,
+        .p => 25,
+        .left_bracket => 26,
+        .right_bracket => 27,
+        .return_key => 28,
+        .left_ctrl => 29,
+        .a => 30,
+        .s => 31,
+        .d => 32,
+        .f => 33,
+        .g => 34,
+        .h => 35,
+        .j => 36,
+        .k => 37,
+        .l => 38,
+        .semicolon => 39,
+        .apostrophe => 40,
+        .grave => 41,
+        .left_shift => 42,
+        .backslash => 43,
+        .z => 44,
+        .x => 45,
+        .c => 46,
+        .v => 47,
+        .b => 48,
+        .n => 49,
+        .m => 50,
+        .comma => 51,
+        .period => 52,
+        .slash => 53,
+        .right_shift => 54,
+        .kp_multiply => 55,
+        .left_alt => 56,
+        .space => 57,
+        .caps_lock => 58,
+        .func1, .func2, .func3, .func4, .func5, .func6, .func7, .func8, .func9, .func10 => @intCast(@backingInt(code) - @backingInt(Scancode.func1) + 59),
+        .num_lock_clear => 69,
+        .scroll_lock => 70,
+        .kp_7 => 71,
+        .kp_8 => 72,
+        .kp_9 => 73,
+        .kp_minus => 74,
+        .kp_4 => 75,
+        .kp_5 => 76,
+        .kp_6 => 77,
+        .kp_plus => 78,
+        .kp_1 => 79,
+        .kp_2 => 80,
+        .kp_3 => 81,
+        .kp_0 => 82,
+        .kp_period => 83,
+        .func11 => 87,
+        .func12 => 88,
+        .kp_enter => 156,
+        .right_ctrl => 157,
+        .kp_divide => 181,
+        .right_alt => 184,
+        .pause => 197,
+        .home => 199,
+        .up => 200,
+        .pageup => 201,
+        .left => 203,
+        .right => 205,
+        .end => 207,
+        .down => 208,
+        .pagedown => 209,
+        .insert => 210,
+        .delete => 211,
+        .ac_back => if (touch.phone) 1 else 0,
+        .left_gui => 219,
+        .right_gui => 220,
         else => 0,
     };
 }
 
 test "the number row and the function keys keep LWJGL's order" {
-    try std.testing.expectEqual(2, lwjglKey(c.SDL_SCANCODE_1));
-    try std.testing.expectEqual(11, lwjglKey(c.SDL_SCANCODE_0));
-    try std.testing.expectEqual(59, lwjglKey(c.SDL_SCANCODE_F1));
-    try std.testing.expectEqual(68, lwjglKey(c.SDL_SCANCODE_F10));
+    try std.testing.expectEqual(2, lwjglKey(.one));
+    try std.testing.expectEqual(11, lwjglKey(.zero));
+    try std.testing.expectEqual(59, lwjglKey(.func1));
+    try std.testing.expectEqual(68, lwjglKey(.func10));
+}
+
+test "a key that zig-sdl3 does not list still arrives" {
+    const c = sdl3.c;
+    try sdl3.init(.{ .events = true });
+    defer sdl3.shutdown();
+    var event: c.SDL_Event = .{ .key = .{ .type = c.SDL_EVENT_KEY_DOWN, .scancode = c.SDL_SCANCODE_SEMICOLON, .key = 0xf1, .down = true } };
+    try std.testing.expect(c.SDL_PushEvent(&event));
+    event.key.scancode = 500;
+    try std.testing.expect(c.SDL_PushEvent(&event));
+    pump();
+    try std.testing.expectEqual(KeyEvent{ .key = 39, .down = true }, keys.pop().?);
+    try std.testing.expectEqual(KeyEvent{ .key = 0, .down = true }, keys.pop().?);
 }

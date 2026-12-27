@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const Block = @import("Block.zig");
 const BlockContainer = @import("BlockContainer.zig");
 const Material = @import("Material.zig");
@@ -18,7 +16,7 @@ pub fn init(self: *BlockMobSpawner, kind: Block.Kind, id: i32, texture: i32) voi
 
 /// java: BlockMobSpawner.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockMobSpawner) ?*BlockContainer.TileEntity {
-    const tile = TileEntityMobSpawner.init(std.heap.smp_allocator) catch @panic("OOM");
+    const tile = TileEntityMobSpawner.init(@import("java").allocator) catch @panic("OOM");
     return &tile.base;
 }
 

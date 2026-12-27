@@ -17,7 +17,7 @@ gpa: std.mem.Allocator,
 
 /// java: FurnaceRecipes.<clinit>()V
 fn clinit() void {
-    smelting_base = init(std.heap.smp_allocator) catch @panic("OOM");
+    smelting_base = init(java.allocator) catch @panic("OOM");
 }
 
 /// java: FurnaceRecipes.smelting()LFurnaceRecipes;

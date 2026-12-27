@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 const java = @import("java");
 
@@ -28,6 +29,7 @@ pub const Work = union(enum) {
 pub var launch: *const fn (*StatsSyncher, Work) anyerror!void = startThread;
 
 fn startThread(self: *StatsSyncher, work: Work) anyerror!void {
+    if (builtin.single_threaded) return work.run(self);
     self.join();
     self.thread = try std.Thread.spawn(.{}, Work.run, .{ work, self });
 }

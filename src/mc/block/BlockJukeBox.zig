@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const oop = @import("java").oop;
 
 const EntityItem = @import("../entity/EntityItem.zig");
@@ -87,6 +85,6 @@ pub fn dropBlockAsItemWithChance(self: *BlockJukeBox, world: *World, x: i32, y: 
 
 /// java: BlockJukeBox.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockJukeBox) ?*TileEntity {
-    const tile = TileEntityRecordPlayer.init(std.heap.smp_allocator) catch @panic("OOM");
+    const tile = TileEntityRecordPlayer.init(@import("java").allocator) catch @panic("OOM");
     return &tile.base;
 }

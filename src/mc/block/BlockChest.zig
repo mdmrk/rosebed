@@ -240,6 +240,6 @@ fn largeChest(gpa: std.mem.Allocator, name: []const u8, upper: ?IInventory, lowe
 
 /// java: BlockChest.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockChest) ?*TileEntity {
-    const tile = TileEntityChest.init(std.heap.smp_allocator) catch @panic("OOM");
+    const tile = TileEntityChest.init(java.allocator) catch @panic("OOM");
     return &tile.base;
 }

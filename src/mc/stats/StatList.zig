@@ -52,7 +52,7 @@ var field_25166_D: bool = false;
 var field_25164_E: bool = false;
 
 var initialised = false;
-var arena: std.heap.ArenaAllocator = .init(std.heap.smp_allocator);
+var arena: std.heap.ArenaAllocator = .init(java.allocator);
 
 pub fn allocator() std.mem.Allocator {
     return arena.allocator();

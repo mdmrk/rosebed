@@ -3,3 +3,5 @@ zig-out/
 zig-pkg/
 assets/
 port/logs/
+android/sdl/
+ios/sdl/

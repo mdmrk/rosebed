@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const java = @import("java");
 const oop = java.oop;
 
@@ -75,7 +73,7 @@ pub fn onBlockClicked(self: *BlockNote, world: *World, x: i32, y: i32, z: i32, _
 
 /// java: BlockNote.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockNote) ?*BlockContainer.TileEntity {
-    const tile = TileEntityNote.init(std.heap.smp_allocator) catch @panic("OOM");
+    const tile = TileEntityNote.init(java.allocator) catch @panic("OOM");
     return &tile.base;
 }
 

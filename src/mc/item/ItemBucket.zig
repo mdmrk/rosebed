@@ -127,7 +127,7 @@ pub fn onItemRightClick(self: *ItemBucket, stack: *ItemStack, world: *World, pla
 }
 
 fn newStack(item_id: i32) *ItemStack {
-    const stack = std.heap.smp_allocator.create(ItemStack) catch @panic("OOM");
+    const stack = java.allocator.create(ItemStack) catch @panic("OOM");
     stack.* = .init(item_id, 1, 0);
     return stack;
 }

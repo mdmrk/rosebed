@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const java = @import("java");
 const oop = java.oop;
 
@@ -85,7 +83,7 @@ pub fn isOpaqueCube(_: *BlockSign) bool {
 
 /// java: BlockSign.getBlockEntity()LTileEntity;
 pub fn getBlockEntity(_: *BlockSign) ?*BlockContainer.TileEntity {
-    const tile = TileEntitySign.init(std.heap.smp_allocator) catch @panic("OOM");
+    const tile = TileEntitySign.init(java.allocator) catch @panic("OOM");
     return &tile.base;
 }
 
