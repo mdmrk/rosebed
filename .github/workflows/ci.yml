@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: setup zig
         uses: mlugg/setup-zig@v2
         with:
@@ -72,6 +74,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: setup zig
         uses: mlugg/setup-zig@v2
         with:
@@ -116,6 +120,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: setup zig
         uses: mlugg/setup-zig@v2
         with:
@@ -155,6 +161,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: setup zig
         uses: mlugg/setup-zig@v2
         with:

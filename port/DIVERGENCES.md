@@ -5,6 +5,7 @@ difference on purpose, and say why and where it lives.
 
 ## Platform (`src/app`, `replaced` in status.tsv)
 - SDL3 stands for LWJGL's window, keyboard and mouse, and SDL_mixer for paulscode.
+- The window is called "Rosebed" and its version, not "Minecraft".
 - The game's folder is the program's own (or `$ROSEBED_DIR`), not `~/.minecraft`.
 - The sounds come embedded or from `resources/` (`zig build fetch-assets`), not from minecraft.net.
 - On the web and on phones `src/app/gles.zig` stands for the fixed functions of OpenGL 2.1, and there are touch controls

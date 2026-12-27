@@ -93,7 +93,6 @@ pub fn install() void {
         .setFullscreen = setFullscreen,
         .getDisplayMode = getDisplayMode,
         .getDesktopDisplayMode = getDisplayMode,
-        .setTitle = setTitle,
     };
 }
 
@@ -114,7 +113,7 @@ fn displayCreate() anyerror!void {
     sdl_gl.setAttribute(.double_buffer, 1) catch {};
     const canvas = minecraft.mc_canvas.?;
     errdefer displayDestroy();
-    const w: sdl3.video.Window = try .init("Minecraft Minecraft Beta 1.7.3", @intCast(canvas.width), @intCast(canvas.height), .{
+    const w: sdl3.video.Window = try .init("Rosebed " ++ @import("options").version, @intCast(canvas.width), @intCast(canvas.height), .{
         .open_gl = true,
         .resizable = true,
         .high_pixel_density = true,
@@ -182,7 +181,7 @@ fn displayUpdate() void {
     swapBuffers();
     pump();
     if (touch.possible) touch.tick();
-    if (web.active and grabbed and web.lostPointer() and !keys_down[1]) {
+    if (web.active and web.lostPointer() and grabbed and !keys_down[1]) {
         press(1, true);
         press(1, false);
     }
@@ -411,10 +410,6 @@ fn getDisplayMode() DisplayMode {
 fn desktopMode() !sdl3.video.Display.Mode {
     const w = window orelse return error.Lwjgl;
     return (try w.getDisplayForWindow()).getDesktopMode();
-}
-fn setTitle(title: []const u8) void {
-    var buffer: [256]u8 = undefined;
-    if (window) |w| w.setTitle(std.fmt.bufPrintSentinel(&buffer, "{s}", .{title}, 0) catch return) catch {};
 }
 
 fn lwjglKey(scancode: ?Scancode) i32 {

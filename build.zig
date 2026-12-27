@@ -105,6 +105,9 @@ fn clientModule(b: *std.Build, modules: Modules, target: std.Build.ResolvedTarge
             .{ .name = "java", .module = modules.java_mod },
         },
     });
+    const options = b.addOptions();
+    options.addOption([]const u8, "version", gitOutput(b, &.{ "git", "describe", "--tags", "--match", "v*", "--always" }));
+    module.addOptions("options", options);
     module.addAnonymousImport("touch_png", .{ .root_source_file = b.path("android/hud.png") });
     return module;
 }
@@ -262,9 +265,9 @@ pub fn build(b: *std.Build) void {
     }
 }
 
-fn webBuildId(b: *std.Build) []const u8 {
-    return switch (b.runFallible(&.{ "git", "rev-parse", "--short", "HEAD" }, .{ .stderr_behavior = .ignore })) {
-        .success => |revision| std.mem.trim(u8, revision, " \r\n"),
+fn gitOutput(b: *std.Build, argv: []const []const u8) []const u8 {
+    return switch (b.runFallible(argv, .{ .stderr_behavior = .ignore })) {
+        .success => |output| std.mem.trim(u8, output, " \r\n"),
         else => "dev",
     };
 }
@@ -345,7 +348,7 @@ fn buildWeb(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.lang.
     run_emcc.addFileArg(b.addWriteFiles().add("cache.js", b.fmt(
         \\Module['locateFile'] = (path, prefix) => prefix + path + '?v={s}';
         \\
-    , .{webBuildId(b)})));
+    , .{gitOutput(b, &.{ "git", "rev-parse", "--short", "HEAD" })})));
     run_emcc.addArg("--shell-file");
     run_emcc.addFileArg(b.path("web/shell.html"));
 
