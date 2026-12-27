@@ -106,7 +106,7 @@ fn clientModule(b: *std.Build, modules: Modules, target: std.Build.ResolvedTarge
         },
     });
     const options = b.addOptions();
-    options.addOption([]const u8, "version", gitOutput(b, &.{ "git", "describe", "--tags", "--match", "v*", "--always" }));
+    options.addOption([]const u8, "version", std.mem.trimStart(u8, gitOutput(b, &.{ "git", "describe", "--tags", "--match", "v*", "--abbrev=0" }), "v"));
     module.addOptions("options", options);
     module.addAnonymousImport("touch_png", .{ .root_source_file = b.path("android/hud.png") });
     return module;
