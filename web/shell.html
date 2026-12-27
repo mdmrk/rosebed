@@ -265,6 +265,19 @@
                 };
             })();
         </script>
-        {{{ SCRIPT }}}
+        <script>
+            fetch(location.href, { cache: "reload" })
+                .then((response) => response.text())
+                .then((page) => {
+                    const newest = /index\.js\?v=(\w+)/.exec(page)?.[1];
+                    if (!newest || newest === "REVISION") return;
+                    if (sessionStorage.getItem("revision") === newest) return;
+                    sessionStorage.setItem("revision", newest);
+                    location.reload();
+                })
+                .catch(() => {});
+        </script>
+        <script async src="index.js?v=REVISION"></script>
+        <!-- {{{ SCRIPT }}} -->
     </body>
 </html>

@@ -344,13 +344,15 @@ fn buildWeb(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.lang.
         \\    });
         \\});
     )));
+    const revision = gitOutput(b, &.{ "git", "rev-parse", "--short", "HEAD" });
     run_emcc.addArg("--pre-js");
     run_emcc.addFileArg(b.addWriteFiles().add("cache.js", b.fmt(
         \\Module['locateFile'] = (path, prefix) => prefix + path + '?v={s}';
         \\
-    , .{gitOutput(b, &.{ "git", "rev-parse", "--short", "HEAD" })})));
+    , .{revision})));
     run_emcc.addArg("--shell-file");
-    run_emcc.addFileArg(b.path("web/shell.html"));
+    const shell = std.mem.replaceOwned(u8, b.allocator, @embedFile("web/shell.html"), "REVISION", revision) catch @panic("OOM");
+    run_emcc.addFileArg(b.addWriteFiles().add("shell.html", shell));
 
     run_emcc.addArg("-o");
 
