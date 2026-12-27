@@ -164,15 +164,58 @@ fn height() f32 {
     return @floatFromInt(minecraft.mc_canvas.?.height);
 }
 
+const MemoryCounters = extern struct {
+    size: u32 = @sizeOf(MemoryCounters),
+    page_faults: u32 = 0,
+    peak_working_set: usize = 0,
+    working_set: usize = 0,
+    quotas: [4]usize = @splat(0),
+    pagefile: usize = 0,
+    peak_pagefile: usize = 0,
+};
+
+extern "kernel32" fn K32GetProcessMemoryInfo(process: std.os.windows.HANDLE, counters: *MemoryCounters, size: u32) callconv(.winapi) std.os.windows.BOOL;
+
+const HeapInfo = extern struct {
+    before: [7]usize,
+    used: usize,
+    after: [2]usize,
+};
+
+extern fn mallinfo() HeapInfo;
+extern fn emscripten_get_heap_size() usize;
+extern fn emscripten_get_heap_max() usize;
+
 fn memory() void {
-    mc.GuiIngame.runtime.max_memory = 1024 << 20;
-    if (@import("builtin").os.tag != .linux) return;
-    var buffer: [128]u8 = undefined;
-    const text = std.Io.Dir.cwd().readFile(minecraft.io, "/proc/self/statm", &buffer) catch return;
-    var fields = std.mem.tokenizeScalar(u8, text, ' ');
-    _ = fields.next();
-    const pages = std.fmt.parseInt(i64, fields.next() orelse return, 10) catch return;
-    mc.GuiIngame.runtime.total_memory = pages * @as(i64, @intCast(std.heap.pageSize()));
+    const runtime = &mc.GuiIngame.runtime;
+    runtime.max_memory = 1024 << 20;
+    switch (builtin.os.tag) {
+        .linux => {
+            var buffer: [128]u8 = undefined;
+            const text = std.Io.Dir.cwd().readFile(minecraft.io, "/proc/self/statm", &buffer) catch return;
+            var fields = std.mem.tokenizeScalar(u8, text, ' ');
+            _ = fields.next();
+            const pages = std.fmt.parseInt(i64, fields.next() orelse return, 10) catch return;
+            runtime.total_memory = pages * @as(i64, @intCast(std.heap.pageSize()));
+        },
+        .windows => {
+            var counters: MemoryCounters = .{};
+            if (K32GetProcessMemoryInfo(std.os.windows.GetCurrentProcess(), &counters, counters.size) == .FALSE) return;
+            runtime.total_memory = @intCast(counters.working_set);
+        },
+        .macos, .ios => {
+            var info: std.c.task_vm_info_data_t = undefined;
+            var count: std.c.mach_msg_type_number_t = std.c.TASK.VM.INFO_COUNT;
+            if (std.c.task_info(std.c.mach_task_self(), std.c.TASK.VM.INFO, @ptrCast(&info), &count) != 0) return;
+            runtime.total_memory = @intCast(info.resident_size);
+        },
+        .emscripten => {
+            runtime.max_memory = @intCast(emscripten_get_heap_max());
+            runtime.total_memory = @intCast(emscripten_get_heap_size());
+            runtime.free_memory = runtime.total_memory - @as(i64, @intCast(mallinfo().used));
+        },
+        else => {},
+    }
 }
 
 fn displayUpdate() void {
