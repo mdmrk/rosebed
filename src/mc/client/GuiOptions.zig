@@ -81,7 +81,7 @@ pub fn actionPerformed(self: *GuiOptions, button: *GuiButton) anyerror!void {
     const mc = self.base.mc;
     if (button.enabled) {
         if (button.id < 100 and oop.instanceOf(GuiSmallButton, button)) {
-            self.options.setOptionValue(oop.cast(GuiSmallButton, button).returnEnumOptions().?, 1);
+            try self.options.setOptionValue(oop.cast(GuiSmallButton, button).returnEnumOptions().?, 1);
             button.display_string = try GuiSlider.optionLabel(self.options, &self.labels[@intCast(button.id)], EnumOptions.getEnumOptions(button.id).?);
         }
 

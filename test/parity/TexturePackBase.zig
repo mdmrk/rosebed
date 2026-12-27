@@ -24,7 +24,7 @@ test "texture pack base: empty hooks and classpath resources" {
             plain.closeTexturePackFile();
             try plain.func_6485_a(&mcs);
             plain.func_6484_b(&mcs);
-            plain.bindThumbnailTexture(&mcs);
+            try plain.bindThumbnailTexture(&mcs);
         } else if (r.is("getResourceAsStream")) {
             const path = r.arg([]const u8, 0);
             const expected_null = r.arg(bool, 1);

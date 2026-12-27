@@ -1,11 +1,12 @@
-//! `javax.imageio.ImageIO.read` followed by `getRGB`, for the PNGs of the jar: eight bits a
-//! channel RGB or RGBA, or a palette, not interlaced.
+//! `javax.imageio.ImageIO.read` of Java 8 followed by `getRGB`, for PNGs of every kind.
 
 const std = @import("std");
 
 const Inflater = @import("Inflater.zig");
 
-pub const Error = error{ IOException, OutOfMemory };
+/// `NoReader` is the null that Java gives for a file that is no picture; `IllegalArgument`, like the
+/// `NullPointerException` that such a null leads to, is not caught where an `IOException` is.
+pub const Error = error{ IOException, NoReader, IllegalArgument, OutOfMemory };
 
 pub const Image = struct {
     width: i32,
@@ -19,84 +20,208 @@ pub const Image = struct {
 };
 
 pub fn read(gpa: std.mem.Allocator, bytes: []const u8) Error!Image {
-    if (bytes.len < 33 or !std.mem.eql(u8, bytes[0..8], "\x89PNG\r\n\x1a\n")) return error.IOException;
+    if (!std.mem.startsWith(u8, bytes, "\x89PNG\r\n\x1a\n")) {
+        // Java reads these kinds too; here they only fail as a broken picture does (port/DIVERGENCES.md).
+        for ([_][]const u8{ "\xff\xd8", "GIF87a", "GIF89a", "BM" }) |magic| {
+            if (std.mem.startsWith(u8, bytes, magic)) return error.IOException;
+        }
+        return error.NoReader;
+    }
+    if (bytes.len < 33 or std.mem.readInt(u32, bytes[8..12], .big) != 13) return error.IOException;
     if (!std.mem.eql(u8, bytes[12..16], "IHDR")) return error.IOException;
     const width = std.mem.readInt(u32, bytes[16..20], .big);
     const height = std.mem.readInt(u32, bytes[20..24], .big);
-    if (width == 0 or height == 0 or width > 4096 or height > 4096) return error.IOException;
+    if (width == 0 or height == 0) return error.IOException;
     const depth: u32 = bytes[24];
-    const indexed = bytes[25] == 3;
-    if (indexed) {
-        if (depth != 1 and depth != 2 and depth != 4 and depth != 8) return error.IOException;
-    } else if (depth != 8 or (bytes[25] != 2 and bytes[25] != 6)) return error.IOException;
-    if (bytes[28] != 0) return error.IOException;
-    // The bytes a filter looks back over; one for indexed pixels of any depth.
-    const channels: usize = if (indexed) 1 else if (bytes[25] == 6) 4 else 3;
+    const kind = std.enums.fromInt(Kind, bytes[25]) orelse return error.IOException;
+    switch (depth) {
+        1, 2, 4 => if (kind != .grey and kind != .palette) return error.IOException,
+        8 => {},
+        16 => if (kind == .palette) return error.IOException,
+        else => return error.IOException,
+    }
+    if (bytes[26] != 0 or bytes[27] != 0 or bytes[28] > 1) return error.IOException;
+    const interlaced = bytes[28] == 1;
 
     var data: std.ArrayList(u8) = .empty;
     defer data.deinit(gpa);
-    var palette: []const u8 = &.{};
+    var palette: ?[]const u8 = null;
     var transparency: []const u8 = &.{};
-    var at: usize = 8;
-    while (at + 12 <= bytes.len) {
+    // The chunks up to the pixels, and then those of the pixels, which have to come together. What
+    // follows is never read, so it may be broken or missing.
+    var at: usize = 33;
+    while (true) {
+        if (at + 8 > bytes.len) {
+            if (data.items.len == 0) return error.IOException;
+            break;
+        }
         const len = std.mem.readInt(u32, bytes[at..][0..4], .big);
-        if (len > bytes.len - at - 12) return error.IOException;
-        const kind = bytes[at + 4 ..][0..4];
-        const chunk = bytes[at + 8 ..][0..len];
-        if (std.mem.eql(u8, kind, "IDAT")) try data.appendSlice(gpa, chunk);
-        if (std.mem.eql(u8, kind, "PLTE")) palette = chunk;
-        if (std.mem.eql(u8, kind, "tRNS")) transparency = chunk;
-        at += 12 + len;
+        const name = bytes[at + 4 ..][0..4];
+        const rest = bytes[at + 8 ..];
+        if (std.mem.eql(u8, name, "IDAT")) {
+            try data.appendSlice(gpa, rest[0..@min(len, rest.len)]);
+        } else {
+            if (data.items.len > 0) break;
+            if (len > rest.len) return error.IOException;
+            if (std.mem.eql(u8, name, "PLTE")) palette = rest[0..len];
+            if (std.mem.eql(u8, name, "tRNS")) transparency = rest[0..len];
+        }
+        at += 12 + @as(usize, len);
     }
+    if (kind == .palette and palette == null) return error.IOException;
+    // Java has no image for a size below 0. A huge one is wrong too: it would lack most of its pixels.
+    if (width > std.math.maxInt(i32) or height > std.math.maxInt(i32)) return error.IllegalArgument;
+    if (width > max_size or height > max_size) return error.IOException;
 
-    const stride = if (indexed) (width * depth + 7) / 8 else width * channels;
-    const raw = try gpa.alloc(u8, (stride + 1) * height);
+    const channels: usize = kind.channels();
+    const passes: []const Pass = if (interlaced) &adam7 else &.{.{ .x = 0, .y = 0, .dx = 1, .dy = 1 }};
+    var size: usize = 0;
+    for (passes) |p| {
+        const w, const h = p.size(width, height);
+        if (w > 0) size += (rowBytes(w, channels, depth) + 1) * h;
+    }
+    const raw = try gpa.alloc(u8, size);
     defer gpa.free(raw);
     const n = Inflater.inflate(data.items, raw) catch return error.IOException;
     if (n != raw.len) return error.IOException;
 
-    for (0..height) |y| {
-        const start = y * (stride + 1);
-        const filter = raw[start];
-        if (filter > 4) return error.IOException;
-        const line = raw[start + 1 ..][0..stride];
-        for (line, 0..) |*byte, i| {
-            const a: u8 = if (i >= channels) line[i - channels] else 0;
-            const b: u8 = if (y > 0) raw[start - stride + i] else 0;
-            const c: u8 = if (y > 0 and i >= channels) raw[start - stride + i - channels] else 0;
-            byte.* +%= switch (filter) {
-                0 => 0,
-                1 => a,
-                2 => b,
-                3 => @intCast((@as(u16, a) + b) / 2),
-                else => paeth(a, b, c),
-            };
-        }
-    }
-
-    const rgb = try gpa.alloc(i32, width * height);
+    const colors: Colors = .{ .kind = kind, .depth = depth, .palette = palette orelse &.{}, .transparency = transparency };
+    const rgb = try gpa.alloc(i32, @as(usize, width) * height);
     errdefer gpa.free(rgb);
-    if (indexed) {
-        const per_byte = 8 / depth;
-        const mask = (@as(u32, 1) << @intCast(depth)) - 1;
-        for (rgb, 0..) |*pixel, i| {
-            const x = i % width;
-            const byte = raw[(i / width) * (stride + 1) + 1 + x / per_byte];
-            const index = (@as(u32, byte) >> @intCast(8 - depth * (x % per_byte + 1))) & mask;
-            if (index * 3 + 3 > palette.len) return error.IOException;
-            const p = palette[index * 3 ..];
-            const alpha: u32 = if (index < transparency.len) transparency[index] else 255;
-            pixel.* = @bitCast((alpha << 24) | (@as(u32, p[0]) << 16) | (@as(u32, p[1]) << 8) | p[2]);
+    // The bytes a filter looks back over; one for pixels that are smaller.
+    const back = @max(1, channels * depth / 8);
+    var from: usize = 0;
+    for (passes) |p| {
+        const w, const h = p.size(width, height);
+        if (w == 0) continue;
+        const stride = rowBytes(w, channels, depth);
+        for (0..h) |y| {
+            const start = from + y * (stride + 1);
+            const line = raw[start + 1 ..][0..stride];
+            try unfilter(raw[start], line, if (y > 0) raw[start - stride ..][0..stride] else raw[0..0], back);
+            for (0..w) |x| rgb[(p.y + y * p.dy) * width + p.x + x * p.dx] = colors.pixel(line, x);
         }
-        return .{ .width = @intCast(width), .height = @intCast(height), .rgb = rgb };
-    }
-    for (rgb, 0..) |*pixel, i| {
-        const p = raw[(i / width) * (stride + 1) + 1 + (i % width) * channels ..];
-        const alpha: u32 = if (channels == 4) p[3] else 255;
-        pixel.* = @bitCast((alpha << 24) | (@as(u32, p[0]) << 16) | (@as(u32, p[1]) << 8) | p[2]);
+        from += h * (stride + 1);
     }
     return .{ .width = @intCast(width), .height = @intCast(height), .rgb = rgb };
 }
+
+const max_size = 1 << 14;
+
+const Kind = enum(u8) {
+    grey = 0,
+    rgb = 2,
+    palette = 3,
+    grey_alpha = 4,
+    rgba = 6,
+
+    fn channels(k: Kind) usize {
+        return switch (k) {
+            .grey, .palette => 1,
+            .grey_alpha => 2,
+            .rgb => 3,
+            .rgba => 4,
+        };
+    }
+};
+
+const Pass = struct {
+    x: usize,
+    y: usize,
+    dx: usize,
+    dy: usize,
+
+    fn size(p: Pass, width: usize, height: usize) struct { usize, usize } {
+        return .{ (width + p.dx - 1 - p.x) / p.dx, (height + p.dy - 1 - p.y) / p.dy };
+    }
+};
+
+const adam7 = [7]Pass{
+    .{ .x = 0, .y = 0, .dx = 8, .dy = 8 },
+    .{ .x = 4, .y = 0, .dx = 8, .dy = 8 },
+    .{ .x = 0, .y = 4, .dx = 4, .dy = 8 },
+    .{ .x = 2, .y = 0, .dx = 4, .dy = 4 },
+    .{ .x = 0, .y = 2, .dx = 2, .dy = 4 },
+    .{ .x = 1, .y = 0, .dx = 2, .dy = 2 },
+    .{ .x = 0, .y = 1, .dx = 1, .dy = 2 },
+};
+
+fn rowBytes(width: usize, channels: usize, depth: usize) usize {
+    return (width * channels * depth + 7) / 8;
+}
+
+// `above` is empty for the first row. (As an optional slice, Zig 0.17 compiles this wrong in debug builds.)
+fn unfilter(filter: u8, line: []u8, above: []const u8, back: usize) error{IOException}!void {
+    if (filter > 4) return error.IOException;
+    for (line, 0..) |*byte, i| {
+        const a: u8 = if (i >= back) line[i - back] else 0;
+        const b: u8 = if (i < above.len) above[i] else 0;
+        const c: u8 = if (i < above.len and i >= back) above[i - back] else 0;
+        byte.* +%= switch (filter) {
+            0 => 0,
+            1 => a,
+            2 => b,
+            3 => @intCast((@as(u16, a) + b) / 2),
+            else => paeth(a, b, c),
+        };
+    }
+}
+
+/// `BufferedImage.getRGB` over the image that Java makes for each kind.
+const Colors = struct {
+    kind: Kind,
+    depth: u32,
+    palette: []const u8,
+    transparency: []const u8,
+
+    fn sample(c: Colors, line: []const u8, i: usize) u32 {
+        if (c.depth == 8) return line[i];
+        if (c.depth == 16) return std.mem.readInt(u16, line[i * 2 ..][0..2], .big);
+        const per_byte = 8 / c.depth;
+        const mask = (@as(u32, 1) << @intCast(c.depth)) - 1;
+        return (@as(u32, line[i / per_byte]) >> @intCast(8 - c.depth * (i % per_byte + 1))) & mask;
+    }
+
+    // A sample as eight bits.
+    fn byte(c: Colors, line: []const u8, i: usize) u32 {
+        const v = c.sample(line, i);
+        if (c.depth == 8) return v;
+        const max: f32 = @floatFromInt((@as(u32, 1) << @intCast(c.depth)) - 1);
+        return @trunc(@as(f32, @floatFromInt(v)) / max * 255.0 + 0.5);
+    }
+
+    // Java takes a grey of 8 or 16 bits for linear light, so it comes out lighter than it is.
+    fn grey(c: Colors, line: []const u8, i: usize) u32 {
+        if (c.depth < 8) return c.byte(line, i);
+        const v = @as(f64, @floatFromInt(c.sample(line, i))) / @as(f64, if (c.depth == 8) 255 else 65535);
+        const light = if (v <= 0.0031308) v * 12.92 else 1.055 * std.math.pow(f64, v, 1.0 / 2.4) - 0.055;
+        return @trunc(light * 255.0 + 0.5);
+    }
+
+    fn pixel(c: Colors, line: []const u8, x: usize) i32 {
+        return switch (c.kind) {
+            .grey => argb(255, @splat(c.grey(line, x))),
+            .grey_alpha => argb(c.byte(line, x * 2 + 1), @splat(c.grey(line, x * 2))),
+            .rgb => argb(255, .{ c.byte(line, x * 3), c.byte(line, x * 3 + 1), c.byte(line, x * 3 + 2) }),
+            .rgba => argb(c.byte(line, x * 4 + 3), .{ c.byte(line, x * 4), c.byte(line, x * 4 + 1), c.byte(line, x * 4 + 2) }),
+            .palette => c.entry(c.sample(line, x)),
+        };
+    }
+
+    // Java fills a short palette up with black, to 2, 4, 16 or 256 colours, and takes the last of
+    // them for any index past it.
+    fn entry(c: Colors, wanted: u32) i32 {
+        const count = c.palette.len / 3;
+        const padded: u32 = if (count > 16) 256 else if (count > 4) 16 else if (count > 2) 4 else 2;
+        const index = @min(wanted, padded - 1);
+        if (index >= count) return argb(255, @splat(0));
+        return argb(if (index < c.transparency.len) c.transparency[index] else 255, .{ c.palette[index * 3], c.palette[index * 3 + 1], c.palette[index * 3 + 2] });
+    }
+
+    fn argb(alpha: u32, rgb: [3]u32) i32 {
+        return @bitCast((alpha << 24) | (rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
+    }
+};
 
 /// `ImageIO.write(image, "png", file)` for a TYPE_INT_RGB image of `rgb` pixels.
 pub fn writePng(gpa: std.mem.Allocator, io: std.Io, path: []const u8, width: i32, height: i32, rgb: []const i32) !void {

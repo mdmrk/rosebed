@@ -66,12 +66,13 @@ fn writeStoredZip(path: []const u8, ents: []const ZipEnt) !void {
         try put32(&buf, off);
         try buf.appendSlice(gpa, e.name);
     }
+    const cd_size = buf.items.len - cd;
     try buf.appendSlice(gpa, "PK\x05\x06");
     try put16(&buf, 0);
     try put16(&buf, 0);
     try put16(&buf, @intCast(n));
     try put16(&buf, @intCast(n));
-    try put32(&buf, @intCast(buf.items.len - cd));
+    try put32(&buf, @intCast(cd_size));
     try put32(&buf, @intCast(cd));
     try put16(&buf, 0);
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = buf.items });

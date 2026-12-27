@@ -152,7 +152,7 @@ test "textures are loaded, uploaded and refreshed as in b1.7.3" {
         } else if (r.is("allocateAndSetupTexture")) {
             const image = try decode(r.arg([]const u8, 0));
             defer image.deinit(gpa);
-            try r.expect(i32, 0, engine.allocateAndSetupTexture(image));
+            try r.expect(i32, 0, try engine.allocateAndSetupTexture(image));
             try expectLog(r, 1);
         } else if (r.is("deleteTexture")) {
             engine.deleteTexture(r.arg(i32, 0));
@@ -196,7 +196,7 @@ test "textures are loaded, uploaded and refreshed as in b1.7.3" {
             try r.expect(bool, 0, engine.texture_list.items[0].anaglyph_enabled);
             try expectLog(r, 1);
         } else if (r.is("refreshTextures")) {
-            engine.refreshTextures();
+            try engine.refreshTextures();
             try expectLog(r, 0);
         } else try cov.skip(gpa, &rec);
     }

@@ -11,6 +11,8 @@ pub const InputStream = struct {
     bytes: []const u8,
     pos: usize = 0,
     gpa: ?std.mem.Allocator = null,
+    // Reading past `bytes` throws an IOException. ImageIO makes of it what it does of a file cut off there.
+    broken: bool = false,
 
     pub fn readByte(self: *InputStream) !?u8 {
         if (self.pos >= self.bytes.len) return null;
@@ -127,7 +129,7 @@ pub fn func_6485_a(_: *TexturePackBase, _: *Minecraft) !void {}
 pub fn func_6484_b(_: *TexturePackBase, _: *Minecraft) void {}
 
 /// java: TexturePackBase.bindThumbnailTexture(LMinecraft;)V
-pub fn bindThumbnailTexture(_: *TexturePackBase, _: *Minecraft) void {}
+pub fn bindThumbnailTexture(_: *TexturePackBase, _: *Minecraft) error{ OutOfMemory, BufferOverflow }!void {}
 
 /// java: TexturePackBase.getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStream;
 pub fn getResourceAsStream(_: *TexturePackBase, path: []const u8) ?InputStream {

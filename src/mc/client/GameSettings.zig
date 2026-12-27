@@ -119,7 +119,7 @@ pub fn setOptionFloatValue(self: *GameSettings, option: EnumOptions, value: f32)
 }
 
 /// java: GameSettings.setOptionValue(LEnumOptions;I)V
-pub fn setOptionValue(self: *GameSettings, option: EnumOptions, step: i32) void {
+pub fn setOptionValue(self: *GameSettings, option: EnumOptions, step: i32) !void {
     if (option == .INVERT_MOUSE) {
         self.invert_mouse = !self.invert_mouse;
     }
@@ -143,7 +143,7 @@ pub fn setOptionValue(self: *GameSettings, option: EnumOptions, step: i32) void 
 
     if (option == .ANAGLYPH) {
         self.anaglyph = !self.anaglyph;
-        self.mc.?.render_engine.refreshTextures();
+        try self.mc.?.render_engine.refreshTextures();
     }
 
     if (option == .FRAMERATE_LIMIT) {

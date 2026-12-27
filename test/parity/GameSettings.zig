@@ -210,7 +210,7 @@ test "options are read, written, shown and changed as in b1.7.3" {
                 changed = try .init(gpa, io, &game, root);
                 sounds = 0;
             }
-            changed.?.setOptionValue(option(r), r.arg(i32, 1));
+            try changed.?.setOptionValue(option(r), r.arg(i32, 1));
             try r.expect(i32, 0, load_renderers_calls);
             try r.expect(i32, 1, refresh_calls);
             try expectFile(r, 2, tmp.dir);

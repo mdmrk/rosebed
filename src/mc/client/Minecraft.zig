@@ -1399,7 +1399,7 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
             if (lwjgl.getEventKey() == Keys.key_1 + slot) self.the_player.?.inventory.current_item = slot;
         }
         if (lwjgl.getEventKey() == self.game_settings.key_bind_toggle_fog.key_code) {
-            self.game_settings.setOptionValue(.RENDER_DISTANCE, if (!lwjgl.isKeyDown(Keys.lshift) and !lwjgl.isKeyDown(Keys.rshift)) 1 else -1);
+            try self.game_settings.setOptionValue(.RENDER_DISTANCE, if (!lwjgl.isKeyDown(Keys.lshift) and !lwjgl.isKeyDown(Keys.rshift)) 1 else -1);
         }
     }
     if (self.current_screen == null) {

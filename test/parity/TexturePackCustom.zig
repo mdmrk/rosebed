@@ -67,30 +67,26 @@ fn writeStoredZip(path: []const u8, ents: []const ZipEnt) !void {
         try put32(&buf, off);
         try buf.appendSlice(gpa, e.name);
     }
+    const cd_size = buf.items.len - cd;
     try buf.appendSlice(gpa, "PK\x05\x06");
     try put16(&buf, 0);
     try put16(&buf, 0);
     try put16(&buf, @intCast(n));
     try put16(&buf, @intCast(n));
-    try put32(&buf, @intCast(buf.items.len - cd));
+    try put32(&buf, @intCast(cd_size));
     try put32(&buf, @intCast(cd));
     try put16(&buf, 0);
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = buf.items });
 }
 
-fn syntheticPng(w: i32, h: i32) [24]u8 {
-    var b: [24]u8 = .{ 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 'I', 'H', 'D', 'R', 0, 0, 0, 0, 0, 0, 0, 0 };
-    const wu: u32 = @bitCast(w);
-    const hu: u32 = @bitCast(h);
-    b[16] = @truncate(wu >> 24);
-    b[17] = @truncate(wu >> 16);
-    b[18] = @truncate(wu >> 8);
-    b[19] = @truncate(wu);
-    b[20] = @truncate(hu >> 24);
-    b[21] = @truncate(hu >> 16);
-    b[22] = @truncate(hu >> 8);
-    b[23] = @truncate(hu);
-    return b;
+fn blackPng(dir: []const u8, w: i32, h: i32) ![]u8 {
+    const path = try std.fs.path.join(gpa, &.{ dir, "pack.png" });
+    defer gpa.free(path);
+    const rgb = try gpa.alloc(i32, @intCast(w * h));
+    defer gpa.free(rgb);
+    @memset(rgb, 0);
+    try java.ImageIO.writePng(gpa, io, path, w, h, rgb);
+    return std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
 }
 
 fn collectUnits(s: []const u8, buf: []i32) []i32 {
@@ -132,6 +128,9 @@ test "texture pack custom: zip reading, truncation and fallback resources" {
     var root_buf: [std.fs.max_path_bytes]u8 = undefined;
     const root = try std.fmt.bufPrint(&root_buf, ".zig-cache/tmp/{s}", .{tmp.sub_path});
 
+    const png = try blackPng(root, 4, 3);
+    defer gpa.free(png);
+
     var mcs: mc.Minecraft = .{};
     var current: *mc.TexturePackCustom = undefined;
     var customs: std.ArrayList(*mc.TexturePackCustom) = .empty;
@@ -155,8 +154,7 @@ test "texture pack custom: zip reading, truncation and fallback resources" {
                     n += 1;
                     ents[n] = .{ .name = "mod.txt", .data = "mod content\n" };
                     n += 1;
-                    const png = syntheticPng(4, 3);
-                    ents[n] = .{ .name = "pack.png", .data = &png };
+                    ents[n] = .{ .name = "pack.png", .data = png };
                     n += 1;
                 } else if (std.mem.eql(u8, name, "beta.zip")) {
                     ents[n] = .{ .name = "pack.txt", .data = "Only one line" };
@@ -203,6 +201,12 @@ test "texture pack custom: zip reading, truncation and fallback resources" {
         } else if (r.is("func_6485_a")) {
             try current.func_6485_a(&mcs);
             try std.testing.expectEqualStrings(r.arg([]const u8, 0), current.base.texture_pack_file_name orelse "<null>");
+        } else if (r.is("outOfMemory")) {
+            var failing: std.testing.FailingAllocator = .init(gpa, .{ .fail_index = 0 });
+            current.gpa = failing.allocator();
+            defer current.gpa = gpa;
+            const thrown = if (current.func_6485_a(&mcs)) |_| false else |e| e == error.OutOfMemory;
+            try r.expect(bool, 0, thrown);
         } else if (r.is("first") or r.is("second")) {
             const line = if (r.is("first")) current.base.first_description_line else current.base.second_description_line;
             const is_null = r.arg(bool, 0);

@@ -68,7 +68,7 @@ pub fn actionPerformed(self: *GuiTexturePacks, button: *GuiButton) anyerror!void
             defer mc.gpa.free(url);
             Minecraft.lwjgl.openURL(url);
         } else if (button.id == 6) {
-            mc.render_engine.refreshTextures();
+            try mc.render_engine.refreshTextures();
             try mc.displayGuiScreen(self.gui_screen);
         } else {
             self.gui_texture_pack_slot.?.base.actionPerformed(button);

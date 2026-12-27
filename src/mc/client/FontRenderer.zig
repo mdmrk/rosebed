@@ -125,7 +125,7 @@ pub fn init(gpa: std.mem.Allocator, settings: *const GameSettings, path: []const
         self.char_width[index] = var11 + 2;
     }
 
-    self.font_texture_name = engine.allocateAndSetupTexture(var4);
+    self.font_texture_name = try engine.allocateAndSetupTexture(var4);
     self.font_display_lists = try GLAllocation.generateDisplayLists(gpa, 288);
     const var19 = &Tessellator.instance;
 

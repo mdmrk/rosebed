@@ -75,7 +75,7 @@ pub fn actionPerformed(self: *GuiVideoSettings, button: *GuiButton) anyerror!voi
     const mc = self.base.mc;
     if (button.enabled) {
         if (button.id < 100 and oop.instanceOf(GuiSmallButton, button)) {
-            self.gui_game_settings.setOptionValue(oop.cast(GuiSmallButton, button).returnEnumOptions().?, 1);
+            try self.gui_game_settings.setOptionValue(oop.cast(GuiSmallButton, button).returnEnumOptions().?, 1);
             button.display_string = try GuiSlider.optionLabel(self.gui_game_settings, &self.labels[@intCast(button.id)], EnumOptions.getEnumOptions(button.id).?);
         }
 

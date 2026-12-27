@@ -978,7 +978,7 @@ fn file(name: []const u8, digits: []const u8) !void {
     try cwd.writeFile(real_io, .{ .sub_path = path, .data = try hex(digits) });
 }
 
-const Command = enum { inactive, cross, interrupt, nofullscreen, mode, glerror, fail, print, firstframe, queue, file, hold, hear, check, f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
+const Command = enum { inactive, cross, interrupt, nofullscreen, mode, glerror, fail, print, firstframe, queue, file, remove, hold, hear, check, f, key, move, turn, btn, wheel, button, slot, active, resize, hash, wire, net, quiet, hangup, close, aim, face, give, wear, hp, time, tp, top, put, fill, spawn, rain };
 
 fn command(words: []const u8) !void {
     var it = std.mem.splitScalar(u8, words, ' ');
@@ -1044,6 +1044,11 @@ fn command(words: []const u8) !void {
         .firstframe => game.prev_frame_time = -1,
         .queue => try out.print("queue {}\n", .{game.getSendQueue() != null}),
         .file => try file(name, second),
+        .remove => {
+            const path = try std.fs.path.join(gpa, &.{ game_folder, name });
+            std.mem.replaceScalar(u8, path, '+', ' ');
+            try std.Io.Dir.cwd().deleteFile(real_io, path);
+        },
         // The threads of the statistics wait, or do what they had waiting.
         .hold => if (n[1] != 0) {
             Stats.holding = true;

@@ -12,11 +12,6 @@ const TexturePackList = @This();
 const oop = java.oop;
 const Map = java.HashMap([]const u8, *TexturePackBase, java.StringContext);
 
-const DirEntry = struct {
-    name: []const u8,
-    is_file: bool,
-};
-
 // Java: name.toLowerCase().endsWith(".zip"); only the tail matters, ASCII lowering.
 fn endsWithZip(name: []const u8) bool {
     const suffix = ".zip";
@@ -34,16 +29,16 @@ fn dirIsDirectory(io: std.Io, dir: []const u8) bool {
     return stat.kind == .directory;
 }
 
-fn listDir(gpa: std.mem.Allocator, io: std.Io, dir: []const u8) ?[]DirEntry {
+fn listDir(gpa: std.mem.Allocator, io: std.Io, dir: []const u8) ?[][]const u8 {
     std.Io.Dir.cwd().access(io, dir, .{}) catch return null;
     var d = std.Io.Dir.cwd().openDir(io, dir, .{ .iterate = true }) catch return null;
     defer d.close(io);
-    var entries: std.ArrayList(DirEntry) = .empty;
+    var entries: std.ArrayList([]const u8) = .empty;
     errdefer entries.deinit(gpa);
     var it = d.iterate();
     while (it.next(io) catch return null) |entry| {
         const name = gpa.dupe(u8, entry.name) catch return null;
-        entries.append(gpa, .{ .name = name, .is_file = entry.kind == .file }) catch return null;
+        entries.append(gpa, name) catch return null;
     }
     return entries.toOwnedSlice(gpa) catch null;
 }
@@ -108,10 +103,7 @@ fn addPack(self: *TexturePackList, path: []const u8, name: []const u8, size: i64
         const custom = try TexturePackCustom.init(self.gpa, self.io, path);
         custom.base.field_6488_d = key;
         _ = try self.field_6538_d.put(self.gpa, key, oop.cast(TexturePackBase, custom));
-        custom.func_6485_a(self.mc) catch |e| {
-            std.debug.print("{s}\n", .{@errorName(e)});
-            return;
-        };
+        try custom.func_6485_a(self.mc);
     }
     const pack = self.field_6538_d.get(key).?;
     if (!fresh) self.gpa.free(key);
@@ -130,23 +122,17 @@ pub fn updateAvaliableTexturePacks(self: *TexturePackList) !void {
     if (dirIsDirectory(self.io, self.texture_pack_dir)) {
         if (listDir(self.gpa, self.io, self.texture_pack_dir)) |entries| {
             defer {
-                for (entries) |e| self.gpa.free(e.name);
+                for (entries) |name| self.gpa.free(name);
                 self.gpa.free(entries);
             }
-            for (entries) |entry| {
-                if (!entry.is_file) continue;
-                if (!endsWithZip(entry.name)) continue;
-                const path = try std.fs.path.join(self.gpa, &.{ self.texture_pack_dir, entry.name });
-                var size: i64 = 0;
-                var mtime: i64 = 0;
-                if (std.Io.Dir.cwd().statFile(self.io, path, .{})) |stat| {
-                    size = @as(i64, @intCast(stat.size));
-                    mtime = @intCast(@divTrunc(stat.mtime.nanoseconds, std.time.ns_per_ms));
-                } else |_| {}
-                self.addPack(path, entry.name, size, mtime, &found) catch |e| {
-                    std.debug.print("{s}\n", .{@errorName(e)});
-                };
-                self.gpa.free(path);
+            for (entries) |name| {
+                if (!endsWithZip(name)) continue;
+                const path = try std.fs.path.join(self.gpa, &.{ self.texture_pack_dir, name });
+                defer self.gpa.free(path);
+                // File.isFile looks through links.
+                const stat = std.Io.Dir.cwd().statFile(self.io, path, .{}) catch continue;
+                if (stat.kind != .file) continue;
+                try self.addPack(path, name, @intCast(stat.size), @intCast(@divTrunc(stat.mtime.nanoseconds, std.time.ns_per_ms)), &found);
             }
         }
     }

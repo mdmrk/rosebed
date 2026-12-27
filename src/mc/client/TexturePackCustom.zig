@@ -13,7 +13,9 @@ pub const Zip = struct {
     pub const Entry = struct {
         name: []const u8,
         method: u16,
-        compressed: []const u8,
+        // Of its data in the file, and where its local header is.
+        size: usize,
+        offset: usize,
     };
 
     bytes: []const u8,
@@ -31,6 +33,15 @@ pub const Zip = struct {
         return std.mem.readInt(u32, &b, .little);
     }
 
+    // The end record: its comment closes the file, or it leads to a directory and a first file.
+    fn isEnd(bytes: []const u8, i: usize) bool {
+        if (!std.mem.eql(u8, bytes[i..][0..4], "PK\x05\x06")) return false;
+        if (i + 22 + u16Le(bytes, i + 20) == bytes.len) return true;
+        const directory = std.math.sub(usize, i, u32Le(bytes, i + 12)) catch return false;
+        const first = std.math.sub(usize, directory, u32Le(bytes, i + 16)) catch return false;
+        return std.mem.startsWith(u8, bytes[directory..], "PK\x01\x02") and std.mem.startsWith(u8, bytes[first..], "PK\x03\x04");
+    }
+
     pub fn open(gpa: std.mem.Allocator, io: std.Io, path: []const u8) !Zip {
         const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
         errdefer gpa.free(bytes);
@@ -42,7 +53,7 @@ pub const Zip = struct {
             const start: usize = if (bytes.len > 65557) bytes.len - 65557 else 0;
             var i: usize = bytes.len - 22;
             while (true) {
-                if (std.mem.eql(u8, bytes[i .. i + 4], "PK\x05\x06")) {
+                if (isEnd(bytes, i)) {
                     eocd = i;
                     break;
                 }
@@ -50,64 +61,75 @@ pub const Zip = struct {
                 i -= 1;
             }
         }
-        const e = eocd orelse return error.NotZip;
-        const total = u16Le(bytes, e + 10);
-        const cd_offset = u32Le(bytes, e + 16);
-        var pos: usize = cd_offset;
-        var n: usize = 0;
-        while (n < total) {
-            if (pos + 46 > bytes.len) return error.NotZip;
-            if (!std.mem.eql(u8, bytes[pos .. pos + 4], "PK\x01\x02")) return error.NotZip;
+        // As zip_util.c of Java 8 reads it: the directory ends where the end record begins, and what
+        // comes before the first file, if anything, moves every offset.
+        const end = eocd orelse return error.NotZip;
+        const directory_size = u32Le(bytes, end + 12);
+        if (directory_size > end) return error.NotZip;
+        var pos: usize = end - directory_size;
+        const directory_offset = u32Le(bytes, end + 16);
+        if (directory_offset > pos) return error.NotZip;
+        const before = pos - directory_offset;
+        while (pos + 46 <= end) {
+            if (!std.mem.eql(u8, bytes[pos..][0..4], "PK\x01\x02")) return error.NotZip;
+            if (u16Le(bytes, pos + 8) & 1 != 0) return error.NotZip; // encrypted
             const method = u16Le(bytes, pos + 10);
-            const comp_size = u32Le(bytes, pos + 20);
+            if (method != 0 and method != 8) return error.NotZip;
             const name_len = u16Le(bytes, pos + 28);
-            const extra_len = u16Le(bytes, pos + 30);
-            const comment_len = u16Le(bytes, pos + 32);
-            const local_offset = u32Le(bytes, pos + 42);
-            if (pos + 46 + name_len > bytes.len) return error.NotZip;
-            const name = bytes[pos + 46 .. pos + 46 + name_len];
+            if (pos + 46 + name_len > end) return error.NotZip;
             // Sizes come from the central directory; a writer using data descriptors
             // leaves zeros in the local header.
-            if (local_offset + 30 > bytes.len) return error.NotZip;
-            if (!std.mem.eql(u8, bytes[local_offset .. local_offset + 4], "PK\x03\x04")) return error.NotZip;
-            const l_name_len = u16Le(bytes, local_offset + 26);
-            const l_extra_len = u16Le(bytes, local_offset + 28);
-            const data_start = local_offset + 30 + l_name_len + l_extra_len;
-            if (data_start + comp_size > bytes.len) return error.NotZip;
             try entries.append(gpa, .{
-                .name = name,
+                .name = bytes[pos + 46 ..][0..name_len],
                 .method = method,
-                .compressed = bytes[data_start .. data_start + comp_size],
+                .size = if (method == 0) u32Le(bytes, pos + 24) else u32Le(bytes, pos + 20),
+                .offset = before + u32Le(bytes, pos + 42),
             });
-            pos += 46 + name_len + extra_len + comment_len;
-            n += 1;
+            pos += 46 + @as(usize, name_len) + u16Le(bytes, pos + 30) + u16Le(bytes, pos + 32);
         }
+        if (pos != end) return error.NotZip;
         return .{ .bytes = bytes, .gpa = gpa, .entries = entries };
     }
 
+    /// Of two entries with a name the last one counts, and a folder answers without its slash.
     pub fn entry(self: *Zip, name: []const u8) ?Entry {
         if (self.closed) return null;
-        for (self.entries.items) |e| {
+        var folder: ?Entry = null;
+        var i = self.entries.items.len;
+        while (i > 0) {
+            i -= 1;
+            const e = self.entries.items[i];
             if (std.mem.eql(u8, e.name, name)) return e;
+            if (folder == null and e.name.len == name.len + 1 and e.name[name.len] == '/' and std.mem.startsWith(u8, e.name, name)) folder = e;
         }
-        return null;
+        return folder;
     }
 
-    pub fn stream(self: *Zip, e: Entry) !TexturePackBase.InputStream {
-        if (self.closed) return error.ClosedZip;
-        switch (e.method) {
-            0 => return .{ .bytes = try self.gpa.dupe(u8, e.compressed), .gpa = self.gpa },
-            8 => {
-                var in: std.Io.Reader = .fixed(e.compressed);
-                var window: [std.compress.flate.max_window_len]u8 = undefined;
-                var d: std.compress.flate.Decompress = .init(&in, .raw, &window);
-                var out: std.Io.Writer.Allocating = .init(self.gpa);
-                defer out.deinit();
-                _ = d.reader.streamRemaining(&out.writer) catch return error.ZipCorrupt;
-                return .{ .bytes = try out.toOwnedSlice(), .gpa = self.gpa };
-            },
-            else => return error.ZipMethod,
-        }
+    /// An entry that cannot be read has a stream all the same, with what comes before the error: only
+    /// reading further fails.
+    pub fn stream(self: *Zip, e: Entry) error{OutOfMemory}!TexturePackBase.InputStream {
+        const data = self.contents(e) orelse return .{ .bytes = &.{}, .broken = true };
+        if (e.method == 0) return .{ .bytes = try self.gpa.dupe(u8, data), .gpa = self.gpa };
+        var in: std.Io.Reader = .fixed(data);
+        var window: [std.compress.flate.max_window_len]u8 = undefined;
+        var d: std.compress.flate.Decompress = .init(&in, .raw, &window);
+        var out: std.Io.Writer.Allocating = .init(self.gpa);
+        defer out.deinit();
+        var broken = false;
+        _ = d.reader.streamRemaining(&out.writer) catch {
+            broken = true;
+            out.writer.writeAll(d.reader.buffered()) catch return error.OutOfMemory;
+        };
+        return .{ .bytes = try out.toOwnedSlice(), .gpa = self.gpa, .broken = broken };
+    }
+
+    fn contents(self: *const Zip, e: Entry) ?[]const u8 {
+        if (e.offset + 30 > self.bytes.len) return null;
+        const header = self.bytes[e.offset..];
+        if (!std.mem.startsWith(u8, header, "PK\x03\x04")) return null;
+        const start = 30 + @as(usize, u16Le(header, 26)) + u16Le(header, 28);
+        if (start + e.size > header.len) return null;
+        return header[start..][0..e.size];
     }
 
     pub fn close(self: *Zip) void {
@@ -128,7 +150,7 @@ io: std.Io,
 texture_pack_file: []const u8,
 texture_pack_zip_file: ?Zip = null,
 texture_pack_name: i32 = -1,
-texture_pack_thumbnail: ?TexturePackBase.Thumbnail = null,
+texture_pack_thumbnail: ?java.ImageIO.Image = null,
 
 /// java: TexturePackCustom.<init>(Ljava/io/File;)V
 pub fn init(gpa: std.mem.Allocator, io: std.Io, file: []const u8) !*TexturePackCustom {
@@ -157,7 +179,7 @@ pub fn deinit(self: *TexturePackCustom) void {
 }
 
 fn freeThumbnail(self: *TexturePackCustom) void {
-    if (self.texture_pack_thumbnail) |t| self.gpa.free(t.png);
+    if (self.texture_pack_thumbnail) |t| t.deinit(self.gpa);
     self.texture_pack_thumbnail = null;
 }
 
@@ -248,29 +270,30 @@ pub fn func_6485_a(self: *TexturePackCustom, mc: *Minecraft) !void {
         if (zip) |*z| z.deinit();
     }
     zip = Zip.open(self.gpa, self.io, self.texture_pack_file) catch |e| {
-        std.debug.print("{s}\n", .{@errorName(e)});
+        if (e == error.OutOfMemory) return error.OutOfMemory;
+        std.log.scoped(.stack_trace).warn("{s}: {t}", .{ self.texture_pack_file, e });
         return;
     };
     if (zip) |*z| {
         if (z.entry("pack.txt")) |e| {
-            if (z.stream(e) catch null) |st| {
-                stream = st;
-                if (stream) |*s| {
+            stream = try z.stream(e);
+            if (stream) |*s| {
+                if (!s.broken) {
                     self.base.first_description_line = try self.truncateString(try s.readLine(self.gpa));
                     self.base.second_description_line = try self.truncateString(try s.readLine(self.gpa));
                 }
-                if (stream) |*s| s.close();
+                s.close();
             }
         }
-    }
-    if (zip) |*z| {
         if (z.entry("pack.png")) |e| {
-            if (z.stream(e) catch null) |st| {
-                stream = st;
+            stream = try z.stream(e);
+            if (stream) |*s| {
                 self.freeThumbnail();
-                self.texture_pack_thumbnail = TexturePackBase.readThumbnail(st.bytes);
-                if (self.texture_pack_thumbnail) |*t| t.png = try self.gpa.dupe(u8, t.png);
-                if (stream) |*s| s.close();
+                self.texture_pack_thumbnail = java.ImageIO.read(self.gpa, s.bytes) catch |err| switch (err) {
+                    error.OutOfMemory => return error.OutOfMemory,
+                    else => null,
+                };
+                s.close();
             }
         }
     }
@@ -285,15 +308,9 @@ pub fn func_6484_b(self: *TexturePackCustom, mc: *Minecraft) void {
 }
 
 /// java: TexturePackCustom.bindThumbnailTexture(LMinecraft;)V
-pub fn bindThumbnailTexture(self: *TexturePackCustom, mc: *Minecraft) void {
+pub fn bindThumbnailTexture(self: *TexturePackCustom, mc: *Minecraft) !void {
     if (self.texture_pack_thumbnail != null and self.texture_pack_name < 0) {
-        if (self.texture_pack_thumbnail.?.decode(mc.render_engine.gpa)) |image| {
-            defer image.deinit(mc.render_engine.gpa);
-            self.texture_pack_name = mc.render_engine.allocateAndSetupTexture(image);
-        } else |_| {
-            // Java's ImageIO would have left the thumbnail null.
-            self.freeThumbnail();
-        }
+        self.texture_pack_name = try mc.render_engine.allocateAndSetupTexture(self.texture_pack_thumbnail.?);
     }
     if (self.texture_pack_thumbnail != null) {
         mc.render_engine.bindTexture(self.texture_pack_name);

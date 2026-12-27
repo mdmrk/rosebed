@@ -45,7 +45,7 @@ pub fn elementClicked(self: *GuiTexturePackSlot, var1: i32, _: bool) anyerror!vo
     defer self.freePacks(var3);
     const mc = self.parent_texture_pack_gui.base.mc;
     _ = try mc.texture_pack_list.setTexturePack(var3[@intCast(var1)]);
-    mc.render_engine.refreshTextures();
+    try mc.render_engine.refreshTextures();
 }
 
 /// java: GuiTexturePackSlot.isSelected(I)Z
@@ -75,7 +75,7 @@ pub fn drawSlot(self: *GuiTexturePackSlot, var1: i32, var2: i32, var3: i32, var4
     const list = self.packs();
     defer self.freePacks(list);
     const var6 = list[@intCast(var1)];
-    oop.virtual(TexturePackBase, "bindThumbnailTexture", var6, .{gui.base.mc});
+    try oop.virtual(TexturePackBase, "bindThumbnailTexture", var6, .{gui.base.mc});
     GuiSlot.GL11.glColor4f(1.0, 1.0, 1.0, 1.0);
     var5.startDrawingQuads();
     var5.setColorOpaque_I(16777215);

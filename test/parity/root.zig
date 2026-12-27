@@ -124,6 +124,7 @@ test {
     _ = @import("PlayerControllerTest.zig");
     _ = @import("PlayerManager.zig");
     _ = @import("PlayerNBTManager.zig");
+    _ = @import("PngKinds.zig");
     _ = @import("PropertyManager.zig");
     _ = @import("RailLogic.zig");
     _ = @import("RedstoneUpdateInfo.zig");

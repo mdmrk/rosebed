@@ -41,7 +41,10 @@ pub fn init(gpa: std.mem.Allocator, mc: *Minecraft) std.mem.Allocator.Error!Text
 // `ImageIO.read(Minecraft.class.getResource(path)).getRGB(x, y, 16, 16, out, 0, 16)`: the jar
 // itself, never the texture pack.
 pub fn readIcon(gpa: std.mem.Allocator, path: []const u8, x: i32, y: i32, out: *[256]i32) error{ IOException, OutOfMemory }!void {
-    const image = try java.ImageIO.read(gpa, TexturePackBase.resource(path).?);
+    const image = java.ImageIO.read(gpa, TexturePackBase.resource(path).?) catch |err| return switch (err) {
+        error.OutOfMemory => error.OutOfMemory,
+        else => error.IOException,
+    };
     defer image.deinit(gpa);
     for (0..16) |row| {
         const start: usize = @intCast((y + @as(i32, @intCast(row))) * image.width + x);

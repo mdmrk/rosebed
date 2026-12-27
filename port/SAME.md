@@ -306,8 +306,7 @@ exits 0**; the script then plays everything again and has the last word.
 - `Tessellator` (2026-12-27): from 15 gaps to 0. No difference in what it draws was found. New records at the end of its fixture: calls out
   of order (`draw` and `startDrawing` that throw, also after a flush by itself, and `setNormal` outside a drawing).
   - "But.." went straight to stderr; it has the scope `.stdout` now, so a session with `print` would compare it. Nothing in the
-    sessions prints it. `std.debug.print` still stands for `System.out` or a stack trace in `TexturePackCustom`,
-    `TexturePackList`, `EntityMinecart`, `Item`, `NetServerHandler`, `MetadataChunkBlock`, `PlayerInstance`, `RegionFile` and `World`:
+    sessions prints it. `std.debug.print` still stands for `System.out` or a stack trace in `EntityMinecart`, `Item`, `NetServerHandler`, `MetadataChunkBlock`, `PlayerInstance`, `RegionFile` and `World`:
     give each its scope when its turn comes.
   - An exception that Java never catches is a panic here. `expectSaid` in `test/parity/Tessellator.zig` makes the call in a process of its own
     and looks for the text of the panic (only on Linux): reuse it for other gaps of this kind. Two wrong conditions put in on purpose were noticed.
@@ -347,6 +346,25 @@ exits 0**; the script then plays everything again and has the last word.
   - `session.py` now refuses a kind it does not know, which before came out as a plain world, "the same".
   - Read, not played: `src/app/client.zig` asks for the time zone's offset once, when the program starts. Java's `Calendar` asks for
     that of each date, so the hours differ for a world saved on the other side of a change of the clocks, or after one while playing.
+- `TexturePackCustom` (2026-12-27): from 12 gaps to 0. New sessions `packs-1` to `10`, all the same, where each number is a case:
+  every kind of `pack.txt` and `pack.png` (1), broken zips and pictures (2), packs replaced and removed (3), a pack chosen before the
+  start, with anaglyph (4), a chosen pack that is gone (5), and five that end in Java's crash screen (6 to 10): pictures over the size of
+  the buffer, a `gui.png` that is not a picture, an entry whose header cannot be read.
+  - Differences fixed: `java.ImageIO` only read 8-bit RGB, RGBA and palettes, not interlaced. It reads every kind of PNG now, checked by
+    the new fixture `PngKinds` (426 pictures). Grey ones of 8 and 16 bits go through Java's linear grey, so they come out lighter.
+  - The zip reader follows `zip_util.c`: the directory is found from the end, of two entries with a name the last counts, a folder answers
+    without its slash, and a broken stream still gives the bytes before the error. Packs that are links are listed.
+  - A picture too large for the buffer or an entry without a readable header panicked; now it is an error that reaches the crash screen.
+    Running out of memory while a pack is read is no longer swallowed.
+  - The exceptions of `TexturePackCustom`, `TexturePackList` and `RenderEngine` log with the scope `.stack_trace`.
+  - Script line `remove <path>` (both games) deletes a file. `picture` and `zipped` in `session.py` make PNGs and zips, broken ones too.
+  - **Zig 0.17's debug backend compiled an optional slice in `ImageIO.unfilter` wrongly**: 121 pictures wrong in a debug build and 2 in
+    a safe one. It takes an empty slice now. If a parity test fails only in debug, think of this.
+  - Two mistakes put in on purpose (the first of two entries counts, a removed pack keeps its texture) were noticed.
+  - One line went to `cover-except.tsv` (a second `close`). **A second session has yet to review it** too.
+  - Read, not played: `getTexture` and `func_28149_a` still panic when a picture of the chosen pack is broken or too large and is first
+    asked for while playing or at the start; so does a `foliagecolor.png` or `grasscolor.png` that is too small at the start (Java
+    crashes there in `ColorizerFoliage`). In a `pack.txt` over 8 KB that breaks off, Java may read a line before the error; here none.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -354,11 +372,11 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 576 (2.3%) in 211 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `TexturePackCustom` (12), `NetServerHandler` (12), `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9).
-   - `TexturePackCustom`: the picture of a pack (`bindThumbnailTexture`, all of it), its removal (`func_6484_b`) and the `catch`es of
-     `func_6485_a`. No session has a pack yet: put zip files in `texturepacks` with `boot file` (with a `pack.png`, without, broken, not
-     a zip), open the screen of the packs (button 3 of the title) and choose each. Its `std.debug.print` needs a scope (see `Tessellator`).
+2. **The gaps of `cover.py`**: 560 (2.2%) in 209 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `NetServerHandler` (12), `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9), `NetworkManager` (9).
+   - `NetServerHandler`: its `std.debug.print` needs a scope (see `Tessellator`).
+   - Cheap ones beside the texture packs, for a `packs-11`: `GuiTexturePacks.actionPerformed` 2, 3 and 6, the panics of `RenderEngine`
+     named above (`getTexture` 11, `func_28149_a` 11), and `TexturePackList.updateAvaliableTexturePacks` 2, 4 and 15.
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.
@@ -386,7 +404,7 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
      server's is `lightningEntities`); `NetLoginHandler.server` was asked for in the same run and has not been
      tried alone. Put both right, and run them from `server.zig`.
    Sessions still lack: life in the Nether on a server (`server-trip-1` goes and comes back, but does little there, and without monsters), dispensers, doors with redstone, ice and snow, screenshots,
-   texture packs, the sky dimension, note blocks.
+   the sky dimension, note blocks.
 3. **Server log**: Java prints `2026-12-25 21:03:58 [INFO] …` and appends it to `server.log`; `src/app/server.zig`
    prints `[INFO] …`, writes no file, and does not set the loggers of `NetServerHandler`,
    `NetLoginHandler`, `ServerConfigurationManager` and the other classes. It also calls `run` and not

@@ -13,6 +13,8 @@ const TexturePackList = @import("TexturePackList.zig");
 
 const RenderEngine = @This();
 
+const stack_trace = std.log.scoped(.stack_trace);
+
 const gl11 = @import("GL11.zig");
 
 pub const GL11 = struct {
@@ -194,7 +196,7 @@ pub fn func_28149_a(self: *RenderEngine, var1: []const u8) []i32 {
     if (self.field_28151_c.get(var1)) |var3| return var3;
     const var3 = self.loadPixels(var2, var1) catch |err| switch (err) {
         error.IOException => blk: {
-            std.log.warn("{s}: {s}", .{ var1, @errorName(err) });
+            stack_trace.warn("{s}: {s}", .{ var1, @errorName(err) });
             break :blk self.func_28148_b(self.missing_texture_image) catch |e| crash(e);
         },
         else => crash(err),
@@ -253,7 +255,7 @@ pub fn getTexture(self: *RenderEngine, var1: []const u8) i32 {
     if (self.texture_map.get(var1)) |var3| return var3;
     const var6 = self.loadTexture(var2, var1) catch |err| switch (err) {
         error.IOException => blk: {
-            std.log.warn("{s}: {s}", .{ var1, @errorName(err) });
+            stack_trace.warn("{s}: {s}", .{ var1, @errorName(err) });
             GLAllocation.generateTextureNames(self.gpa, &self.single_int_buffer) catch |e| crash(e);
             const var4 = self.single_int_buffer.get(0);
             self.setupTexture(self.missing_texture_image, var4) catch |e| crash(e);
@@ -342,16 +344,17 @@ fn unwrapImageByColumns(self: *RenderEngine, var1: Image) error{ IllegalArgument
 }
 
 /// java: RenderEngine.allocateAndSetupTexture(Ljava/awt/image/BufferedImage;)I
-pub fn allocateAndSetupTexture(self: *RenderEngine, var1: Image) i32 {
+pub fn allocateAndSetupTexture(self: *RenderEngine, var1: Image) error{ OutOfMemory, BufferOverflow }!i32 {
     if (self.hooks) |h| if (h.allocateAndSetupTexture) |f| return f(self, var1);
     self.single_int_buffer.clear();
-    GLAllocation.generateTextureNames(self.gpa, &self.single_int_buffer) catch |e| crash(e);
+    try GLAllocation.generateTextureNames(self.gpa, &self.single_int_buffer);
     const var2 = self.single_int_buffer.get(0);
-    self.setupTexture(var1, var2) catch |e| crash(e);
+    try self.setupTexture(var1, var2);
     // The map holds its own copy: Java's reference keeps the caller's image alive.
     var copy = var1;
-    copy.rgb = self.gpa.dupe(i32, var1.rgb) catch |e| crash(e);
-    const old = self.texture_name_to_image_map.put(self.gpa, var2, copy) catch |e| crash(e);
+    copy.rgb = try self.gpa.dupe(i32, var1.rgb);
+    errdefer copy.deinit(self.gpa);
+    const old = try self.texture_name_to_image_map.put(self.gpa, var2, copy);
     if (old) |image| image.deinit(self.gpa);
     return var2;
 }
@@ -496,7 +499,7 @@ pub fn getTextureForDownloadableImage(self: *RenderEngine, var1: []const u8, var
     if (found) |var3| {
         if (var3.image != null and !var3.texture_setup_complete) {
             if (var3.texture_name < 0) {
-                var3.texture_name = self.allocateAndSetupTexture(var3.image.?);
+                var3.texture_name = self.allocateAndSetupTexture(var3.image.?) catch |e| crash(e);
             } else {
                 self.setupTexture(var3.image.?, var3.texture_name) catch |e| crash(e);
             }
@@ -629,13 +632,13 @@ pub fn weightedAverageColor(_: *const RenderEngine, var1: i32, var2: i32) i32 {
 }
 
 /// java: RenderEngine.refreshTextures()V
-pub fn refreshTextures(self: *RenderEngine) void {
+pub fn refreshTextures(self: *RenderEngine) !void {
     if (self.hooks) |h| if (h.refreshTextures) |f| return f(self);
     const var1 = self.selectedTexturePack();
 
     var images = self.texture_name_to_image_map.iterator();
     while (images.next()) |node| {
-        self.setupTexture(node.value, node.key) catch |e| crash(e);
+        try self.setupTexture(node.value, node.key);
     }
 
     var downloads = self.url_to_image_data_map.iterator();
@@ -644,16 +647,16 @@ pub fn refreshTextures(self: *RenderEngine) void {
     var textures = self.texture_map.iterator();
     while (textures.next()) |node| {
         self.refreshTexture(var1, node.key) catch |err| switch (err) {
-            error.IOException => std.log.warn("{s}: {s}", .{ node.key, @errorName(err) }),
-            else => crash(err),
+            error.IOException => stack_trace.warn("{s}: {s}", .{ node.key, @errorName(err) }),
+            else => return err,
         };
     }
 
     var pixels = self.field_28151_c.iterator();
     while (pixels.next()) |node| {
         self.refreshPixels(var1, node.key) catch |err| switch (err) {
-            error.IOException => std.log.warn("{s}: {s}", .{ node.key, @errorName(err) }),
-            else => crash(err),
+            error.IOException => stack_trace.warn("{s}: {s}", .{ node.key, @errorName(err) }),
+            else => return err,
         };
     }
 }
@@ -675,9 +678,17 @@ fn reload(self: *RenderEngine, var1: ?*TexturePackBase, var9: []const u8) !Image
 }
 
 fn refreshTexture(self: *RenderEngine, pack: ?*TexturePackBase, key: []const u8) !void {
-    const var4 = try self.reload(pack, key);
+    const var5 = self.texture_map.get(key).?;
+    const var4 = self.reload(pack, key) catch |err| {
+        // A file that is no picture is null in Java, which setupTexture finds out once it has bound the texture.
+        if (err == error.NoReader and !std.mem.startsWith(u8, key, "##")) {
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, var5);
+            self.setParameters();
+        }
+        return err;
+    };
     defer var4.deinit(self.gpa);
-    try self.setupTexture(var4, self.texture_map.get(key).?);
+    try self.setupTexture(var4, var5);
     self.blur_texture = false;
     self.clamp_texture = false;
 }
@@ -691,7 +702,7 @@ fn refreshPixels(self: *RenderEngine, pack: ?*TexturePackBase, key: []const u8) 
 }
 
 /// java: RenderEngine.readTextureImage(Ljava/io/InputStream;)Ljava/awt/image/BufferedImage;
-fn readTextureImage(self: *RenderEngine, var1: ?TexturePackBase.InputStream) error{ IllegalArgument, IOException, OutOfMemory }!Image {
+fn readTextureImage(self: *RenderEngine, var1: ?TexturePackBase.InputStream) java.ImageIO.Error!Image {
     var stream = var1 orelse return error.IllegalArgument;
     defer stream.close();
     return java.ImageIO.read(self.gpa, stream.bytes);

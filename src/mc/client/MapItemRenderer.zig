@@ -77,7 +77,7 @@ pub fn init(font: *FontRenderer, settings: *const GameSettings, engine: *RenderE
     return .{
         .field_28161_c = settings,
         .field_28160_d = font,
-        .field_28158_b = engine.allocateAndSetupTexture(.{ .width = 128, .height = 128, .rgb = &blank }),
+        .field_28158_b = engine.allocateAndSetupTexture(.{ .width = 128, .height = 128, .rgb = &blank }) catch @panic("OOM"),
         .field_28159_a = @splat(0),
     };
 }
