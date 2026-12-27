@@ -305,7 +305,7 @@ exits 0**; the script then plays everything again and has the last word.
 - `Tessellator` (2026-12-27): from 15 gaps to 0. No difference in what it draws was found. New records at the end of its fixture: calls out
   of order (`draw` and `startDrawing` that throw, also after a flush by itself, and `setNormal` outside a drawing).
   - "But.." went straight to stderr; it has the scope `.stdout` now, so a session with `print` would compare it. Nothing in the
-    sessions prints it. `std.debug.print` still stands for `System.out` or a stack trace in `EntityMinecart`, `Item`, `NetServerHandler`, `MetadataChunkBlock`, `PlayerInstance`, `RegionFile` and `World`:
+    sessions prints it. `std.debug.print` still stands for `System.out` or a stack trace in `EntityMinecart`, `Item`, `MetadataChunkBlock`, `PlayerInstance`, `RegionFile` and `World`:
     give each its scope when its turn comes.
   - An exception that Java never catches is a panic here. `expectSaid` in `test/parity/Tessellator.zig` makes the call in a process of its own
     and looks for the text of the panic (only on Linux): reuse it for other gaps of this kind. Two wrong conditions put in on purpose were noticed.
@@ -386,18 +386,29 @@ exits 0**; the script then plays everything again and has the last word.
     proved nothing. Look in the `.err` of Java for the exception that a session is meant to reach.
   - Read, not played: `Entity.updateRidden` has the same call and would still panic, since it cannot give an error. No way to it was found:
     the server's world does not tick a vehicle with a player in it, and `World.updateEntities` cuts a bond that only one side has.
+- `NetServerHandler` (2026-12-27): from 11 gaps to 0. No difference in what it does was found. New session `server-odd-1`, the same: what no real
+  client sends (places that are no number, half of the sign of a ride, the answer to a refused click for another window), a player put off
+  a boat by their own tick in the middle of a packet, and digging in the Nether.
+  - "Got position" and "Expected" went straight to stderr; they have the scope `.stdout` now, and the session compares them (`boot print`).
+  - A place that is NaN is refused by nothing. At the end of the tick the world makes it 0, so to get the player back use `tp`: a packet
+    with a sound place far from 0 is "moved too quickly".
+  - The way to be put off in one's own tick is a portal: be in it, take it away and get on in the same tick (its blocks hide the boat from
+    the click). It takes 20 packets before a portal counts. A mount that dies puts its rider off elsewhere, in the world's tick of it.
+  - Two mistakes put in on purpose (the world in `handleBlockDig`, the window in `func_20008_a`) were noticed.
+  - Four lines went to `cover-except.tsv` (a counter that nothing sets, a sleeper past the return for sleepers). **A second session has yet
+    to review them** too.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
-1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open: `server-f232`
-   and `server-f233` are still listed there until the fuzzer plays them again with these commits, but `compare-game.sh` gives both as the
-   same (if `f232` stays after that, the fuzzer's Java side does not use `Serve.Zlib`). Look there first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 555 (2.2%) in 209 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `NetServerHandler` (11), `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9), `NetworkManager` (9).
-   - `NetServerHandler`: its `std.debug.print` needs a scope (see `Tessellator`). Of its gaps, `handleFlying` 22 is a player who is no longer
-     riding after their own tick, so `server-ride-<n>` is the place for it.
+1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open: `server-f233` is still listed
+   there until the fuzzer plays it again with its fix, but `compare-game.sh` gives it as the same (the fuzzer has closed `server-f232`).
+   Look there first for new ones; if there are none, go on with item 2.
+2. **The gaps of `cover.py`**: 544 (2.1%) in 208 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9), `NetworkManager` (9), `RailLogic` (9), `NetLoginHandler` (9).
+   - `BlockChest`: all nine are the client's: double chests in each direction (their texture, one placed beside a pair) and a click on one
+     with a solid block over its other half. A session like `bed-1`, with `put` and clicks, should reach most.
    - Cheap ones beside the texture packs, for a `packs-11`: `GuiTexturePacks.actionPerformed` 2, 3 and 6, the panics of `RenderEngine`
      named above (`getTexture` 11, `func_28149_a` 11), and `TexturePackList.updateAvaliableTexturePacks` 2, 4 and 15.
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.

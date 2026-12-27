@@ -57,7 +57,7 @@ pub var logger: *const fn (MinecraftServer.Level, []const u8) void = logMinecraf
 pub var print_line: *const fn ([]const u8) void = printDefault;
 
 fn printDefault(line: []const u8) void {
-    std.debug.print("{s}\n", .{line});
+    std.log.scoped(.stdout).info("{s}", .{line});
 }
 
 gpa: std.mem.Allocator,
