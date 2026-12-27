@@ -5,6 +5,7 @@ const oop = java.oop;
 
 const TileEntitySign = @import("../block/TileEntitySign.zig");
 const Entity = @import("../entity/Entity.zig");
+const EntityBoat = @import("../entity/EntityBoat.zig");
 const EntityLiving = @import("../entity/EntityLiving.zig");
 const EntityPlayer = @import("../entity/EntityPlayer.zig");
 const InventoryPlayer = @import("../entity/InventoryPlayer.zig");
@@ -252,7 +253,7 @@ pub fn handleFlying(self: *Class, packet: *Packet10Flying) !void {
         if (entity.ridingEntity() != null) {
             var yaw = entity.rotation_yaw;
             var pitch = entity.rotation_pitch;
-            oop.virtual(Entity, "updateRiderPosition", entity.ridingEntity().?, .{});
+            try placeRider(entity.ridingEntity().?);
             const x = entity.pos_x;
             const y = entity.pos_y;
             const z = entity.pos_z;
@@ -279,7 +280,7 @@ pub fn handleFlying(self: *Class, packet: *Packet10Flying) !void {
             }
 
             if (entity.ridingEntity()) |mount| {
-                oop.virtual(Entity, "updateRiderPosition", mount, .{});
+                try placeRider(mount);
             }
 
             try self.config().func_613_b(self.player_entity);
@@ -397,6 +398,12 @@ pub fn handleFlying(self: *Class, packet: *Packet10Flying) !void {
         try self.config().func_613_b(self.player_entity);
         try self.player_entity.handleFalling(entityOf(self.player_entity).pos_y - start_y, packet.on_ground);
     }
+}
+
+// A minecart forgets a rider who has died, though the rider still sits in it: Java then stops at a null. A boat looks first.
+fn placeRider(mount: *Entity) !void {
+    if (mount.ridden_by_entity == null and !oop.instanceOf(EntityBoat, mount)) return error.NullPointer;
+    oop.virtual(Entity, "updateRiderPosition", mount, .{});
 }
 
 // func_22057_E

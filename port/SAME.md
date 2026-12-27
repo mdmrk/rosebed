@@ -377,17 +377,27 @@ exits 0**; the script then plays everything again and has the last word.
     `server-f221` and `f232` are recorded again. All 144 server sessions were compared after the change, and are the same.
   - Compare one batch of sessions at a time. With two or three at once some server sessions pass the 170 s of `compare-game.sh`,
     and that looks like a difference in frame `(start)` with nothing on our side.
+- `server-f233` (2026-12-27): the server panicked when a player died in a minecart and went on sending packets. The cart's own tick forgets a
+  rider who is dead, but the rider still points at the cart; Java stops at a null in `Entity.updateRiderPosition`, logs it and kicks the
+  player ("Internal server error"). `NetServerHandler.placeRider` gives that error now. A boat looks for its rider first, and `World` cuts the
+  bond with a pig on both sides, so only the cart does this.
+  - New session `server-ride-1`, the same: a player dies in a boat, on a pig and in a minecart, and somebody else joins afterwards.
+  - To get on is a teleport: the server hears no move of that player until a `settle`. Without it the session came out the same and
+    proved nothing. Look in the `.err` of Java for the exception that a session is meant to reach.
+  - Read, not played: `Entity.updateRidden` has the same call and would still panic, since it cannot give an error. No way to it was found:
+    the server's world does not tick a vehicle with a player in it, and `World.updateEntities` cuts a bond that only one side has.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
 ## Open, in order
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open: `server-f232`
-   is still listed there until the fuzzer plays it again with these commits (if it stays after that, its Java side does not use
-   `Serve.Zlib`). Look there first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 559 (2.2%) in 209 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `NetServerHandler` (12), `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9), `NetworkManager` (9).
-   - `NetServerHandler`: its `std.debug.print` needs a scope (see `Tessellator`).
+   and `server-f233` are still listed there until the fuzzer plays them again with these commits, but `compare-game.sh` gives both as the
+   same (if `f232` stays after that, the fuzzer's Java side does not use `Serve.Zlib`). Look there first for new ones; if there are none, go on with item 2.
+2. **The gaps of `cover.py`**: 555 (2.2%) in 209 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `NetServerHandler` (11), `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9), `NetworkManager` (9).
+   - `NetServerHandler`: its `std.debug.print` needs a scope (see `Tessellator`). Of its gaps, `handleFlying` 22 is a player who is no longer
+     riding after their own tick, so `server-ride-<n>` is the place for it.
    - Cheap ones beside the texture packs, for a `packs-11`: `GuiTexturePacks.actionPerformed` 2, 3 and 6, the panics of `RenderEngine`
      named above (`getTexture` 11, `func_28149_a` 11), and `TexturePackList.updateAvaliableTexturePacks` 2, 4 and 15.
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
