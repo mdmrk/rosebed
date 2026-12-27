@@ -2,6 +2,6 @@
 zig-out/
 zig-pkg/
 assets/
-port/logs/
+docs/port/logs/
 android/sdl/
 ios/sdl/

@@ -156,7 +156,7 @@ fn md5String(gpa: std.mem.Allocator, salt: []const u8, text: []const u8) std.mem
 }
 
 // Java's parser calls itself for each array or object inside another, and std.json does not.
-// About where the stack ends in Java 8 when it reads its first file (port/DIVERGENCES.md).
+// About where the stack ends in Java 8 when it reads its first file (docs/port/DIVERGENCES.md).
 const max_depth = 1000;
 
 fn overflowsStack(gpa: std.mem.Allocator, text: []const u8) std.mem.Allocator.Error!bool {

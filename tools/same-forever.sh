@@ -2,8 +2,8 @@
 # tools/same-forever.sh [options of same-loop.sh]    same-loop.sh, waiting out Claude's usage limits
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
-loop=tools/same-loop.sh; out=port/logs/same-forever.log; noanswer=0; main=$$
-mkdir -p port/logs
+loop=tools/same-loop.sh; out=docs/port/logs/same-forever.log; noanswer=0; main=$$
+mkdir -p docs/port/logs
 say() { echo "== $(date '+%F %T') $*" | tee -ia "$out"; }
 reset_epoch() {
   local now t e; now=$(date +%s)

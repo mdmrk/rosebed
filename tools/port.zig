@@ -3,11 +3,11 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
-const manifest_path = "port/manifest.tsv";
-const classes_path = "port/classes.tsv";
-const units_path = "port/units.tsv";
-const status_path = "port/status.tsv";
-const report_path = "port/REPORT.md";
+const manifest_path = "docs/port/manifest.tsv";
+const classes_path = "docs/port/classes.tsv";
+const units_path = "docs/port/units.tsv";
+const status_path = "docs/port/status.tsv";
+const report_path = "docs/port/REPORT.md";
 const scan_roots = [_][]const u8{ "src", "test" };
 const default_ref_dir = "../build-artifacts";
 
@@ -575,7 +575,7 @@ fn usage() noreturn {
     std.debug.print(
         \\usage: zig build port -- <command>
         \\  check                               validate manifest/status/markers/units
-        \\  report                              write port/REPORT.md
+        \\  report                              write docs/port/REPORT.md
         \\  next [--verify] [--skip a,b]        print next unit (exit 3 when none left)
         \\  show <unit|Class>                   worklist for a unit or class
         \\  units                               list units with state

@@ -27,9 +27,9 @@ It runs natively on Linux, Windows, macOS, Android and iOS, and as WebAssembly i
 
 ## How close it is to the original
 
-The original has 5504 methods. For 4019 of them, results recorded from the Java code are compared with Rosebed's on every commit; the [report](port/REPORT.md) lists the state of each class. Whole play sessions are also run in both games and compared.
+The original has 5504 methods. For 4019 of them, results recorded from the Java code are compared with Rosebed's on every commit; the [report](docs/port/REPORT.md) lists the state of each class. Whole play sessions are also run in both games and compared.
 
-Bugs of b1.7.3 are kept. The few differences made on purpose are in [`port/DIVERGENCES.md`](port/DIVERGENCES.md).
+Bugs of b1.7.3 are kept. The few differences made on purpose are in [`docs/port/DIVERGENCES.md`](docs/port/DIVERGENCES.md).
 
 If something behaves differently from the real b1.7.3 and is not on that list, please [open an issue](https://github.com/mdmrk/rosebed/issues) with what you did and what the original does.
 
@@ -71,7 +71,7 @@ zig build run                # run the client
 zig build run-server         # run the server
 zig build test               # run the tests
 zig build parity             # parity tests against fixtures recorded from the real game
-zig build port -- check      # porting tracker (see port/PORTING.md)
+zig build port -- check      # porting tracker (see docs/port/PORTING.md)
 zig build run -- Steve       # pass arguments after --
 ```
 
@@ -114,7 +114,7 @@ The iPhoneOS SDK is found with `xcrun`; pass `-Dios-sdk=<path>` if that fails.
 
 ## How it was made
 
-The original was decompiled with [RetroMCP-Java](https://github.com/MCPHackers/RetroMCP-Java) and ported one method at a time. Every ported function is marked with the Java method it comes from. The rules are in [`port/PORTING.md`](port/PORTING.md), and [`port/SAME.md`](port/SAME.md) records what has been compared so far.
+The original was decompiled with [RetroMCP-Java](https://github.com/MCPHackers/RetroMCP-Java) and ported one method at a time. Every ported function is marked with the Java method it comes from. The rules are in [`docs/port/PORTING.md`](docs/port/PORTING.md), and [`docs/port/SAME.md`](docs/port/SAME.md) records what has been compared so far.
 
 ## License
 

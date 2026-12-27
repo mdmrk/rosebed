@@ -29,7 +29,7 @@ To resume, from the folder above this repo, with clean trees here and in `../ora
 ```
 - `tools/same-loop.sh [--max N] [--model M]`: one fresh Claude session per open item below, then the four checks and
   a commit here and in `../oracle`. It never pushes. A second session reviews new lines of `cover-except.tsv`. Work that fails goes to `git stash` in
-  both repos, and two failures in a row stop it. Logs: `port/logs/same-*.log`.
+  both repos, and two failures in a row stop it. Logs: `docs/port/logs/same-*.log`.
 - `tools/same-forever.sh` runs it again after each usage limit. It has no end time.
 - `../oracle/fuzz.py` is the fuzzer; it works in `../fuzz` (its clones, corpus and state), so start it by the script.
 - `../oracle/out` (recorded sessions, coverage, findings) and `../fuzz` are in no git: deleting them loses hours of

@@ -190,7 +190,7 @@ pub fn build(b: *std.Build) void {
     port_run.setCwd(b.path("."));
     port_run.addPassthruArgs();
     port_run.has_side_effects = true;
-    const port_step = b.step("port", "Porting tracker: check | report | next | show <unit> | mark (see port/PORTING.md)");
+    const port_step = b.step("port", "Porting tracker: check | report | next | show <unit> | mark (see docs/port/PORTING.md)");
     port_step.dependOn(&port_run.step);
 
     const test_step = b.step("test", "Run unit tests");

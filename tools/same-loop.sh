@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/same-loop.sh [--max N] [--model M]    see "The loop" in port/SAME.md
+# tools/same-loop.sh [--max N] [--model M]    see "The loop" in docs/port/SAME.md
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,7 +30,7 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 [[ "$(git branch --show-current)" == main ]] || { echo "the port works on main" >&2; exit 2; }
-mkdir -p port/logs
+mkdir -p docs/port/logs
 
 allowed=(
   "Read" "Edit" "Write" "Glob" "Grep"
@@ -42,9 +42,9 @@ allowed=(
   "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(sed -n:*)" "Bash(grep:*)"
   "Bash(find:*)" "Bash(wc:*)" "Bash(sort:*)" "Bash(diff:*)" "Bash(cmp:*)"
 )
-prompt='Read port/SAME.md and CLAUDE.md. Do the first open item of the note, one only, as the note says.
+prompt='Read docs/port/SAME.md and CLAUDE.md. Do the first open item of the note, one only, as the note says.
 Work alone, without subagents. Do not commit, push or stash: the script that started you does it.
-Before you end, update port/SAME.md: what you found, what is left, what to do next.
+Before you end, update docs/port/SAME.md: what you found, what is left, what to do next.
 End your answer with two lines: `COMMIT: <conventional commit subject, in English>` and then
 `SAME: DONE` (the item advanced and the checks pass), `SAME: FINISHED` (no open item is left) or
 `SAME: STUCK` (say why above).'
@@ -64,7 +64,7 @@ trap 'trap - INT TERM; echo; keep interrupted; exit 130' INT TERM
 failed=0
 for ((n = 1; n <= max; n++)); do
   require_clean
-  log="port/logs/same-$(date +%Y%m%d-%H%M%S).log"
+  log="docs/port/logs/same-$(date +%Y%m%d-%H%M%S).log"
   echo "== $(date +%T) session $n of $max → $log"
   claude -p "$prompt" --model "$model" --permission-mode acceptEdits --strict-mcp-config \
     --add-dir ../build-artifacts ../oracle --allowedTools "${allowed[@]}" >"$log" 2>&1

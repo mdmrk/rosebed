@@ -14,11 +14,11 @@ and the decisions behind them. `REPORT.md` shows where we are (it is generated).
 
 | file | who writes it | what |
 |---|---|---|
-| `port/manifest.tsv` | `../oracle/manifest.sh` | every Java method (5504): id, side, client==server, overrides, line, size, server name |
-| `port/classes.tsv` | `../oracle/manifest.sh` | every Java class (720): side, super, file, dependencies |
-| `port/units.tsv` | hand | work units in porting order (layer, unit, classes). Regroup freely; each class in exactly one unit |
-| `port/status.tsv` | `zig build port -- mark` | status of each method that is not `todo` |
-| `port/REPORT.md` | `zig build port -- report` | progress by layer and unit |
+| `docs/port/manifest.tsv` | `../oracle/manifest.sh` | every Java method (5504): id, side, client==server, overrides, line, size, server name |
+| `docs/port/classes.tsv` | `../oracle/manifest.sh` | every Java class (720): side, super, file, dependencies |
+| `docs/port/units.tsv` | hand | work units in porting order (layer, unit, classes). Regroup freely; each class in exactly one unit |
+| `docs/port/status.tsv` | `zig build port -- mark` | status of each method that is not `todo` |
+| `docs/port/REPORT.md` | `zig build port -- report` | progress by layer and unit |
 
 Never edit the generated files by hand. If the decompiled source changes, rerun
 `../oracle/manifest.sh`.
@@ -128,7 +128,7 @@ integrated server, so the client binary only ever needs the client side.
 ### 3.2 Style and naming (match the existing rosebed code)
 - Comments only when indispensable: a trap that would make the next editor break something, or a b1.7.3 bug
   that looks like a mistake (`// The capacity is compared with width * height: a b1.7.3 bug.`). No `//!` headers
-  and no `///` except the required `/// java:` markers. Explanations belong in `port/*.md`.
+  and no `///` except the required `/// java:` markers. Explanations belong in `docs/port/*.md`.
 - File layout: `const std = @import("std");`, a blank line, module imports (`java`, `math`, …,
   alphabetical), a blank line, relative imports, then `const Class = @This();`, constants in
   snake_case, fields, functions.
