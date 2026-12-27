@@ -44,39 +44,66 @@ pub fn init(gpa: std.mem.Allocator, io: std.Io, mc_server: *MinecraftServer, ip:
 
 const backlog = 50;
 
-// What ServerSocket does. The reuse_address of std.Io also sets SO_REUSEPORT, and with it a second server
-// starts on the port of the first; Java's only passes over connections that linger.
+const windows = builtin.os.tag == .windows;
+
+const winsock = struct {
+    const fd_t = std.posix.fd_t;
+    extern "ws2_32" fn WSAStartup(version: u16, data: *align(8) [512]u8) callconv(.winapi) c_int;
+    extern "ws2_32" fn WSAGetLastError() callconv(.winapi) c_int;
+    extern "ws2_32" fn closesocket(fd: fd_t) callconv(.winapi) c_int;
+    extern "ws2_32" fn socket(family: c_int, kind: c_int, protocol: c_int) callconv(.winapi) isize;
+    extern "ws2_32" fn setsockopt(fd: fd_t, level: c_int, name: c_int, value: *const anyopaque, len: c_int) callconv(.winapi) c_int;
+    extern "ws2_32" fn bind(fd: fd_t, name: *const anyopaque, len: c_int) callconv(.winapi) c_int;
+    extern "ws2_32" fn getsockname(fd: fd_t, name: *anyopaque, len: *c_int) callconv(.winapi) c_int;
+    extern "ws2_32" fn listen(fd: fd_t, count: c_int) callconv(.winapi) c_int;
+    const close = closesocket;
+};
+
+// What ServerSocket does. With std.Io a second server starts on the port of the first: its reuse_address also sets
+// SO_REUSEPORT, and on Windows it always shares the port. Java's only passes over connections that linger.
 fn listen(io: std.Io, address: IpAddress) !std.Io.net.Server {
-    if (builtin.os.tag == .windows or builtin.os.tag == .emscripten) return address.listen(io, .{ .kernel_backlog = backlog });
+    if (builtin.os.tag == .emscripten) return address.listen(io, .{ .kernel_backlog = backlog });
     const posix = std.posix;
-    const system = posix.system;
+    const system = if (windows) winsock else posix.system;
+    if (windows) {
+        var data: [512]u8 align(8) = undefined;
+        if (winsock.WSAStartup(0x0202, &data) != 0) return error.NetworkDown;
+    }
     const cloexec = if (builtin.os.tag == .linux) posix.SOCK.CLOEXEC else 0;
-    const fd: posix.fd_t = @intCast(try call(system.socket(if (address == .ip4) posix.AF.INET else posix.AF.INET6, posix.SOCK.STREAM | cloexec, 0)));
+    const opened = try call(system.socket(if (address == .ip4) posix.AF.INET else posix.AF.INET6, posix.SOCK.STREAM | cloexec, 0));
+    const fd: posix.fd_t = if (windows) @ptrFromInt(opened) else @intCast(opened);
     errdefer _ = system.close(fd);
     const on: c_int = 1;
-    _ = try call(system.setsockopt(fd, posix.SOL.SOCKET, posix.SO.REUSEADDR, @ptrCast(&on), @sizeOf(c_int)));
+    const exclusive_address_use = -5;
+    _ = try call(system.setsockopt(fd, posix.SOL.SOCKET, if (windows) exclusive_address_use else posix.SO.REUSEADDR, @ptrCast(&on), @sizeOf(c_int)));
     var bound = address;
     switch (bound) {
         .ip4 => |*a| {
             var name: posix.sockaddr.in = .{ .port = std.mem.nativeToBig(u16, a.port), .addr = @bitCast(a.bytes) };
-            var len: posix.socklen_t = @sizeOf(posix.sockaddr.in);
+            var len: if (windows) c_int else posix.socklen_t = @sizeOf(posix.sockaddr.in);
             _ = try call(system.bind(fd, @ptrCast(&name), len));
             _ = try call(system.getsockname(fd, @ptrCast(&name), &len));
             a.port = std.mem.bigToNative(u16, name.port);
         },
         .ip6 => |*a| {
             var name: posix.sockaddr.in6 = .{ .port = std.mem.nativeToBig(u16, a.port), .flowinfo = a.flow, .addr = a.bytes, .scope_id = a.interface.index };
-            var len: posix.socklen_t = @sizeOf(posix.sockaddr.in6);
+            var len: if (windows) c_int else posix.socklen_t = @sizeOf(posix.sockaddr.in6);
             _ = try call(system.bind(fd, @ptrCast(&name), len));
             _ = try call(system.getsockname(fd, @ptrCast(&name), &len));
             a.port = std.mem.bigToNative(u16, name.port);
         },
     }
     _ = try call(system.listen(fd, backlog));
-    return .{ .socket = .{ .handle = fd, .address = bound }, .options = {} };
+    return .{ .socket = .{ .handle = fd, .address = bound }, .options = if (windows) .{ .mode = .stream, .protocol = .tcp } else {} };
 }
 
 fn call(result: anytype) !usize {
+    if (windows) return if (result != -1) @intCast(result) else switch (winsock.WSAGetLastError()) {
+        10048 => error.AddressInUse,
+        10049 => error.AddressUnavailable,
+        10013 => error.AccessDenied,
+        else => error.Unexpected,
+    };
     return switch (std.posix.errno(result)) {
         .SUCCESS => @intCast(result),
         .ADDRINUSE => error.AddressInUse,
