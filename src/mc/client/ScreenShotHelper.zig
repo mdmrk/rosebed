@@ -20,12 +20,16 @@ pub var utc_offset_seconds: i64 = 0;
 const DateFormat = struct {
     fn formatNow(_: DateFormat, io: std.Io, out: *[32]u8) []const u8 {
         const now: i64 = @intCast(@divFloor(std.Io.Clock.now(.real, io).nanoseconds, std.time.ns_per_s));
-        const seconds: std.time.epoch.EpochSeconds = .{ .secs = @intCast(now + utc_offset_seconds) };
+        // The calendar repeats every 400 years: a clock before 1970 is read in the next round.
+        const round = 146097 * std.time.s_per_day;
+        const local = now + utc_offset_seconds;
+        const seconds: std.time.epoch.EpochSeconds = .{ .secs = @intCast(@mod(local, round)) };
         const year_day = seconds.getEpochDay().calculateYearDay();
+        const year: u32 = @intCast(year_day.year + 400 * @divFloor(local, round));
         const month_day = year_day.calculateMonthDay();
         const time = seconds.getDaySeconds();
         return std.fmt.bufPrint(out, "{d:0>4}-{d:0>2}-{d:0>2}_{d:0>2}.{d:0>2}.{d:0>2}", .{
-            year_day.year,          month_day.month.numeric(), month_day.day_index + 1,
+            year,                   month_day.month.numeric(), month_day.day_index + 1,
             time.getHoursIntoDay(), time.getMinutesIntoHour(), time.getSecondsIntoMinute(),
         }) catch unreachable;
     }

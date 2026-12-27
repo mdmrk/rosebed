@@ -303,7 +303,6 @@ exits 0**; the script then plays everything again and has the last word.
   - Script line `boot badsound`: the sound system cannot be made. `slide` in `sound` of `session.py` presses and drags a slider of the
     first row of the options to an exact place (`button` only presses the middle).
   - The fixture `SoundManager` has two new records at the end: no options at all, which no game does.
-  - `session.py` takes an unknown kind for the seed of a plain world and says nothing: a new kind that is misspelt comes out "the same".
 - `Tessellator` (2026-12-27): from 15 gaps to 0. No difference in what it draws was found. New records at the end of its fixture: calls out
   of order (`draw` and `startDrawing` that throw, also after a flush by itself, and `setNormal` outside a drawing).
   - "But.." went straight to stderr; it has the scope `.stdout` now, so a session with `print` would compare it. Nothing in the
@@ -337,6 +336,17 @@ exits 0**; the script then plays everything again and has the last word.
     fade of the footstep, gives the same byte of colour, so nothing can notice it.
     That of the footstep (1.03) only since the fixture draws at an age of 140: `cover.py` already gave no gap there before.
   - Not tried: a scale below 1/8, whose lifetime can be 0. Java then divides by zero; no game gives such a scale to these.
+- `GuiMainMenu` (2026-12-27): from 12 gaps to 0. Nothing went to `cover-except.tsv`. New sessions `title-1` to `15`, all the same,
+  where each number is a case: the four days that the title greets and the day after each (1 to 8), midnight with the title open (9 to
+  11), a clock before 1970 (12), and lists of splashes with empty lines, without any line and with blank ones only (13 to 15).
+  - Script lines `boot date <seconds since 1970>` (when the clock starts) and `boot splashes <hex>` (the list, in place of the game's).
+  - Found by reading, and fixed before it was played: a clock before 1970 panicked in the title and in the name of a screenshot.
+    `PropertyManager` (the date in the comment of `server.properties`) still takes such a clock for 1970: not played.
+  - Escape in the list of worlds gives a new title, the options go back to the old one: `again` and `same` in `title` of `session.py`.
+  - Three mistakes put in on purpose (two days, a line of spaces that counts) were noticed.
+  - `session.py` now refuses a kind it does not know, which before came out as a plain world, "the same".
+  - Read, not played: `src/app/client.zig` asks for the time zone's offset once, when the program starts. Java's `Calendar` asks for
+    that of each date, so the hours differ for a world saved on the other side of a change of the clocks, or after one while playing.
 - A parity test no longer passes over a record because it checked another of the same name (`fixture.Coverage`).
 - `compare_game.py` leaves out the date in `server.properties` (the JDK's own clock) and `server.log` (item 3).
 
@@ -344,10 +354,11 @@ exits 0**; the script then plays everything again and has the last word.
 Item 1 first, since what differs does not count as coverage. Then item 2, again and again until no gap is left.
 1. **The fuzzer's open findings**: `../oracle/out/fuzz/FINDINGS.md` (see `../CLAUDE.md`). None is open. Look there
    first for new ones; if there are none, go on with item 2.
-2. **The gaps of `cover.py`**: 588 (2.3%) in 212 classes. Take the class at the top of `--next` that nobody has
-   marked here as stuck; now `GuiMainMenu` (12), `TexturePackCustom` (12), `NetServerHandler` (12), `BlockChest` (9), `BlockFluid` (9).
-   - `GuiMainMenu`: most are the dates of its special lines (`initGui`), so the clock of a session has to start on other days;
-     then a list of splashes with an empty line, and one without any (`<init>` 4 and 5: the exception is swallowed).
+2. **The gaps of `cover.py`**: 576 (2.3%) in 211 classes. Take the class at the top of `--next` that nobody has
+   marked here as stuck; now `TexturePackCustom` (12), `NetServerHandler` (12), `BlockChest` (9), `BlockFluid` (9), `EntityRenderer` (9).
+   - `TexturePackCustom`: the picture of a pack (`bindThumbnailTexture`, all of it), its removal (`func_6484_b`) and the `catch`es of
+     `func_6485_a`. No session has a pack yet: put zip files in `texturepacks` with `boot file` (with a `pack.png`, without, broken, not
+     a zip), open the screen of the packs (button 3 of the title) and choose each. Its `std.debug.print` needs a scope (see `Tessellator`).
    The fuzzer's sessions move these figures by themselves: ask `--next` again before choosing.
    - Left of `ItemMap` (6): `onCreated` (a map made at a bench), one carried by what is not a player
      (`onUpdate` 4: perhaps impossible), and four of the ground it draws.

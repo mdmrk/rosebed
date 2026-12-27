@@ -36,7 +36,7 @@ var out: *std.Io.Writer = undefined;
 // The clock.
 var nanos: i64 = 0;
 var real_io: std.Io = undefined;
-const epoch_ms = 1300000000000;
+var epoch_ms: i64 = 1300000000000;
 
 fn now(_: ?*anyopaque, clock: std.Io.Clock) std.Io.Timestamp {
     return .{ .nanoseconds = if (clock == .real) @as(i96, epoch_ms) * std.time.ns_per_ms + nanos else nanos + 1000000000 };
@@ -898,7 +898,7 @@ const Boot = struct {
     }
 
     fn make(io: std.Io, folder: []const u8) !*Minecraft {
-        const Option = enum { nocanvas, fullscreen, applet, mode, server, nodisplay, interrupt, nocontroller, nosound, badsound, noresources, painted, home, appdata, main, thread, file, print, hold };
+        const Option = enum { nocanvas, fullscreen, applet, mode, server, nodisplay, interrupt, nocontroller, nosound, badsound, noresources, painted, home, appdata, main, thread, file, print, hold, date, splashes };
         var canvas = true;
         var fullscreen = false;
         var applet: ?*Minecraft.MinecraftApplet = null;
@@ -944,6 +944,9 @@ const Boot = struct {
                 .file => try file(w[2], w[3]),
                 .print => Printed.on = true,
                 .hold => Stats.holding = true,
+                // When the clock starts, in seconds since 1970; and the list of splashes, in hexadecimal.
+                .date => epoch_ms = try std.fmt.parseInt(i64, w[2], 10) * 1000,
+                .splashes => mc.GuiMainMenu.splashes = try hex(w[2]),
             }
         }
         if (made) |g| return g;

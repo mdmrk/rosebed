@@ -35,6 +35,9 @@ const Tessellator = @import("Tessellator.zig");
 // Null until the class is first used.
 pub var rand: ?java.Random = null;
 
+// The list the splash is taken from; a test can give another.
+pub var splashes: []const u8 = assets.title.splashes_txt.bytes;
+
 base: GuiScreen,
 update_counter: f32 = 0.0,
 splash_text: []const u8 = "missingno",
@@ -54,7 +57,7 @@ pub fn init() GuiMainMenu {
     var self: GuiMainMenu = .{ .base = base };
 
     var count: i32 = 0;
-    var lines = std.mem.tokenizeAny(u8, assets.title.splashes_txt.bytes, "\r\n");
+    var lines = std.mem.tokenizeAny(u8, splashes, "\r\n");
     while (lines.next()) |line| {
         if (trim(line).len > 0) count += 1;
     }
@@ -115,7 +118,8 @@ pub fn initGui(self: *GuiMainMenu) anyerror!void {
     const mc = self.base.mc;
     const now = std.Io.Clock.now(.real, mc.io).nanoseconds;
     const seconds = @divFloor(now, std.time.ns_per_s) + Minecraft.utc_offset_seconds;
-    const epoch: std.time.epoch.EpochSeconds = .{ .secs = @intCast(seconds) };
+    // The calendar repeats every 400 years, so a clock before 1970 finds its day in the next round.
+    const epoch: std.time.epoch.EpochSeconds = .{ .secs = @intCast(@mod(seconds, 146097 * std.time.s_per_day)) };
     const month_day = epoch.getEpochDay().calculateYearDay().calculateMonthDay();
     if (dateSplash(month_day.month.numeric(), @as(i32, month_day.day_index) + 1)) |text| {
         self.splash_text = text;
