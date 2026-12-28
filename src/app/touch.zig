@@ -27,6 +27,7 @@ const button_screen_fraction = 0.126;
 const dead_zone = 0.3;
 const dig_delay_ms = 180;
 const drag_slop = 12.0;
+const sneak_tap_ms = 250;
 
 const Control = enum {
     move,
@@ -38,12 +39,11 @@ const Control = enum {
     debug,
     perspective,
     inventory,
-    chat,
     menu,
 
     fn strip(control: Control) ?f32 {
         return switch (control) {
-            .debug, .perspective, .inventory, .chat, .menu => @floatFromInt(@backingInt(control) - @backingInt(Control.debug)),
+            .debug, .perspective, .inventory, .menu => @floatFromInt(@backingInt(control) - @backingInt(Control.debug)),
             else => null,
         };
     }
@@ -56,7 +56,6 @@ const Control = enum {
             .attack => .{ 22, 130 },
             .interact => .{ 44, 130 },
             .drop => .{ 66, 130 },
-            .chat => .{ 0, 152 },
             .menu => .{ 18, 152 },
             .perspective => .{ 36, 152 },
             .inventory => .{ 54, 152 },
@@ -73,7 +72,6 @@ const Control = enum {
             .sneak => settings.key_bind_sneak.key_code,
             .drop => settings.key_bind_drop.key_code,
             .inventory => settings.key_bind_inventory.key_code,
-            .chat => settings.key_bind_chat.key_code,
             .menu => 1,
             .debug => 61,
             .perspective => 63,
@@ -112,7 +110,7 @@ const Screen = struct {
         const u = s.unit();
         const size = control.sprite().w * u;
         if (control.strip()) |slot| {
-            const span = 5.0 * small_px + 4.0 * gap_px;
+            const span = 4.0 * small_px + 3.0 * gap_px;
             return .{ .x = @floor((s.w - span * u) / 2) + slot * (small_px + gap_px) * u, .y = margin_px * u, .w = size, .h = size };
         }
         const floor = s.h - hotbar_height - margin_px * u;
@@ -149,16 +147,29 @@ const Finger = struct {
     still_since: u64 = 0,
     travel: f32 = 0,
     digging: bool = false,
+    ends_sneak: bool = false,
 };
 
 var fingers: [10]?Finger = @splat(null);
 var stick: [2]f32 = .{ 0, 0 };
 var walking: [4]bool = @splat(false);
+var sneak_locked = false;
 pub var seen = phone;
 var texture: ?i32 = null;
 
 pub fn playing() bool {
     return Window.minecraft.in_game_has_focus;
+}
+
+pub fn textArea() [2]f32 {
+    const screen: Screen = .current();
+    const top: f32, const bottom: f32 = switch (Window.minecraft.current_screen.?.base.kind) {
+        .chat, .sleep_mp => .{ screen.h - 14, screen.h },
+        .edit_sign => .{ 40, 130 },
+        .multiplayer => .{ @floor(screen.h / 4) + 58, @floor(screen.h / 4) + 78 },
+        else => .{ 60, 80 },
+    };
+    return .{ top * screen.factor, bottom * screen.factor };
 }
 
 pub fn down(finger: sdl3.events.TouchFinger) void {
@@ -175,10 +186,14 @@ pub fn down(finger: sdl3.events.TouchFinger) void {
     free.* = .{ .id = finger.finger_id.value, .control = control, .still_since = sdl3.timer.getMillisecondsSinceInit() };
     switch (control orelse return) {
         .move => push(screen, x, y),
-        .jump, .sneak => |held| Window.press(held.keyCode(), true),
+        .jump => Window.press(Control.jump.keyCode(), true),
+        .sneak => {
+            free.*.?.ends_sneak = sneak_locked;
+            sneak_locked = false;
+            Window.press(Control.sneak.keyCode(), true);
+        },
         .attack => Window.click(0, true),
         .interact => Window.click(1, true),
-        .chat => if (Window.minecraft.isMultiplayerWorld()) tap(Control.chat.keyCode()),
         else => |other| tap(other.keyCode()),
     }
 }
@@ -216,6 +231,10 @@ pub fn tick() void {
             slot.* = null;
             release(held);
         };
+        if (sneak_locked) {
+            sneak_locked = false;
+            Window.press(Control.sneak.keyCode(), false);
+        }
         return;
     }
     const now = sdl3.timer.getMillisecondsSinceInit();
@@ -235,11 +254,19 @@ fn release(held: Finger) void {
     if (held.digging) Window.click(0, false);
     switch (held.control orelse return) {
         .move => walk(.{ 0, 0 }),
-        .jump, .sneak => |control| Window.press(control.keyCode(), false),
+        .jump => Window.press(Control.jump.keyCode(), false),
+        .sneak => {
+            sneak_locked = locksSneak(held, sdl3.timer.getMillisecondsSinceInit());
+            if (!sneak_locked) Window.press(Control.sneak.keyCode(), false);
+        },
         .attack => Window.click(0, false),
         .interact => Window.click(1, false),
         else => {},
     }
+}
+
+fn locksSneak(held: Finger, now: u64) bool {
+    return !held.ends_sneak and now - held.still_since < sneak_tap_ms;
 }
 
 fn tap(code: i32) void {
@@ -267,6 +294,7 @@ fn walk(to: [2]f32) void {
 }
 
 fn isHeld(control: Control) bool {
+    if (control == .sneak and sneak_locked) return true;
     for (fingers) |slot| if (slot) |held| {
         if (held.control == control or (control == .attack and held.digging)) return true;
     };
@@ -331,4 +359,10 @@ test "the controls are on the screen, clear of the hotbar, and never overlap" {
             try std.testing.expect(box.x + box.w <= b.x or b.x + b.w <= box.x or box.y + box.h <= b.y or b.y + b.h <= box.y);
         }
     };
+}
+
+test "a tap on sneak keeps it on, and holding it or tapping again ends it" {
+    try std.testing.expect(locksSneak(.{ .id = 0, .control = .sneak, .still_since = 1000 }, 1100));
+    try std.testing.expect(!locksSneak(.{ .id = 0, .control = .sneak, .still_since = 1000 }, 1000 + sneak_tap_ms));
+    try std.testing.expect(!locksSneak(.{ .id = 0, .control = .sneak, .still_since = 1000, .ends_sneak = true }, 1100));
 }

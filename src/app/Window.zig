@@ -385,6 +385,16 @@ fn enableRepeatEvents(on: bool) void {
     repeat = on;
     if (!touch.possible) return;
     const w = window orelse return;
+    if (on) {
+        const top, const bottom = touch.textArea();
+        const scale = 1 / density();
+        sdl3.keyboard.setTextInputArea(w, .{
+            .x = 0,
+            .y = @intFromFloat(top * scale),
+            .w = @intFromFloat(@as(f32, @floatFromInt(minecraft.mc_canvas.?.width)) * scale),
+            .h = @intFromFloat((bottom - top) * scale),
+        }, 0) catch {};
+    }
     (if (on) sdl3.keyboard.startTextInput(w) else sdl3.keyboard.stopTextInput(w)) catch {};
 }
 fn keyboardNext() bool {
