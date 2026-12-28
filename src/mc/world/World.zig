@@ -94,7 +94,7 @@ scheduled_updates_are_immediate: bool = false,
 lighting_to_update: std.ArrayList(MetadataChunkBlock) = .empty,
 loaded_entity_list: std.ArrayList(*Entity) = .empty,
 unloaded_entity_list: std.ArrayList(*Entity) = .empty,
-scheduled_tick_tree_set: std.ArrayList(*NextTickListEntry) = .empty,
+scheduled_tick_tree_set: std.PriorityQueue(*NextTickListEntry, void, compareTicks) = .empty,
 scheduled_tick_set: java.HashSet(*NextTickListEntry, TickContext) = .empty,
 loaded_tile_entity_list: std.ArrayList(*TileEntity) = .empty,
 field_30900_e: std.ArrayList(*TileEntity) = .empty,
@@ -1294,6 +1294,10 @@ pub fn scheduleBlockUpdate(self: *World, x: i32, y: i32, z: i32, id: i32, delay:
     self.superScheduleBlockUpdate(x, y, z, id, delay);
 }
 
+fn compareTicks(_: void, a: *NextTickListEntry, b: *NextTickListEntry) std.math.Order {
+    return std.math.order(a.comparer(b.*), 0);
+}
+
 /// java: World.scheduleBlockUpdate(IIIII)V
 pub fn superScheduleBlockUpdate(self: *World, x: i32, y: i32, z: i32, id: i32, delay: i32) void {
     if (self.hooks) |h| return h.vtable.scheduleBlockUpdate(h.ptr, x, y, z, id, delay);
@@ -1310,9 +1314,7 @@ pub fn superScheduleBlockUpdate(self: *World, x: i32, y: i32, z: i32, id: i32, d
             const owned = self.gpa.create(NextTickListEntry) catch @panic("OOM");
             owned.* = entry;
             _ = self.scheduled_tick_set.add(self.gpa, owned) catch @panic("OOM");
-            var at = self.scheduled_tick_tree_set.items.len;
-            while (at > 0 and self.scheduled_tick_tree_set.items[at - 1].comparer(owned.*) < 0) at -= 1;
-            self.scheduled_tick_tree_set.insert(self.gpa, at, owned) catch @panic("OOM");
+            self.scheduled_tick_tree_set.push(self.gpa, owned) catch @panic("OOM");
         }
     }
 }
@@ -2054,7 +2056,7 @@ pub fn TickUpdates(self: *World, all: bool) bool {
     if (count > 1000) count = 1000;
 
     for (0..count) |_| {
-        const first = self.scheduled_tick_tree_set.items[self.scheduled_tick_tree_set.items.len - 1];
+        const first = self.scheduled_tick_tree_set.peek().?;
         if (!all and first.scheduled_time > self.worldInfo().getWorldTime()) break;
 
         _ = self.scheduled_tick_tree_set.pop();

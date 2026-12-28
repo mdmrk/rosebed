@@ -8,6 +8,7 @@ const fixture = @import("fixture.zig");
 const Chunk = mc.Chunk;
 const Entity = mc.Entity;
 const EntityPlayer = mc.EntityPlayer;
+const NextTickListEntry = mc.NextTickListEntry;
 const TileEntity = mc.TileEntity;
 const World = mc.World;
 const Record = fixture.Record;
@@ -341,12 +342,15 @@ const Harness = struct {
         w.scheduled_updates_are_immediate = r.arg(bool, 5);
         w.scheduleBlockUpdate(x, y, z, r.arg(i32, 3), r.arg(i32, 4));
         w.scheduled_updates_are_immediate = false;
-        const tree = w.scheduled_tick_tree_set.items;
+        const tree = gpa.dupe(*NextTickListEntry, w.scheduled_tick_tree_set.items) catch @panic("OOM");
+        defer gpa.free(tree);
+        std.mem.sort(*NextTickListEntry, tree, {}, struct {
+            fn before(_: void, a: *NextTickListEntry, b: *NextTickListEntry) bool {
+                return a.comparer(b.*) < 0;
+            }
+        }.before);
         h.note(&.{@intCast(tree.len)});
-        var i = tree.len;
-        while (i > 0) {
-            i -= 1;
-            const e = tree[i];
+        for (tree) |e| {
             h.note(&.{ e.x_coord, e.y_coord, e.z_coord, e.block_id, @truncate(e.scheduled_time) });
         }
         h.note(&.{w.getBlockId(x, y, z)});
