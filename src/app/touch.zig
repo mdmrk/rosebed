@@ -7,6 +7,7 @@ const sdl3 = @import("sdl3");
 const GL11 = mc.GL11;
 const Tessellator = mc.Tessellator;
 
+const gamepad = @import("gamepad.zig");
 const Window = @import("Window.zig");
 
 pub const phone = builtin.abi.isAndroid() or builtin.os.tag == .ios;
@@ -273,7 +274,7 @@ fn isHeld(control: Control) bool {
 }
 
 pub fn draw() void {
-    if (!seen or !playing()) return;
+    if (!seen or gamepad.active or !playing()) return;
     const minecraft = Window.minecraft;
     const id = texture orelse load() catch return;
     texture = id;

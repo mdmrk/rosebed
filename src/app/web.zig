@@ -3,6 +3,7 @@ const linux = std.os.linux;
 
 const Minecraft = @import("mc").Minecraft;
 
+const gamepad = @import("gamepad.zig");
 const touch = @import("touch.zig");
 
 pub const active = @import("builtin").os.tag == .emscripten;
@@ -29,7 +30,10 @@ pub fn run(game: *Minecraft) void {
 }
 
 fn frame() callconv(.c) void {
-    if (minecraft.frame(&loop)) return touch.draw();
+    if (minecraft.frame(&loop)) {
+        touch.draw();
+        return gamepad.draw();
+    }
     emscripten_cancel_main_loop();
     minecraft.shutdownMinecraftApplet();
 }

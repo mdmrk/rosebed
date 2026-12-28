@@ -18,7 +18,7 @@ Minecraft Beta 1.7.3, client and server, ported to Zig
 
 Rosebed is a port of the decompiled b1.7.3 client and dedicated server, done method by method. A seed gives the same world as in the original, b1.7.3 saves and texture packs load, and either side can play online with the original client or server.
 
-It runs natively on Linux, Windows, macOS, Android and iOS, and as WebAssembly in the browser. Phones get touch controls. The client is a single file of about 10 MB and does not need Java.
+It runs natively on Linux, Windows, macOS, Android and iOS, and as WebAssembly in the browser. Phones get touch controls, and gamepads are supported. The client is a single file of about 10 MB and does not need Java.
 
 |  |  |
 | --- | --- |
@@ -52,6 +52,22 @@ The [browser version](https://mdmrk.github.io/rosebed/) is single player only an
 ```
 
 The client keeps its worlds, options and texture packs in its own folder (or in `$ROSEBED_DIR`); `./rosebed <name>` sets the player's name.
+
+With a gamepad (Xbox names):
+
+| Button | In the world | In menus |
+| --- | --- | --- |
+| Left stick | Walk | Move the cursor |
+| Right stick | Look | |
+| RT / LT | Attack / use | |
+| A | Jump | Left click |
+| B | Sneak | Back |
+| X | Drop an item | Right click |
+| Y | Inventory | Close the inventory |
+| LB / RB, D-pad left / right | Change the held item | |
+| D-pad up | Chat (multiplayer) | |
+| Back | Third person | |
+| Start | Menu | Back |
 
 The server is set up as the original: `server.properties` in the folder it is run from, and commands on its console (`help` lists them).
 

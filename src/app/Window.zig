@@ -9,6 +9,7 @@ const DisplayMode = Minecraft.Lwjgl.DisplayMode;
 const Scancode = std.meta.Child(@FieldType(sdl3.events.Keyboard, "scancode"));
 const Keycode = sdl3.keycode.Keycode;
 
+const gamepad = @import("gamepad.zig");
 const touch = @import("touch.zig");
 const web = @import("web.zig");
 
@@ -102,6 +103,7 @@ fn getProcAddress(name: [*:0]const u8) ?gl.PROC {
 
 fn displayCreate() anyerror!void {
     try sdl3.init(.{ .video = true });
+    gamepad.init();
     const version: sdl3.Version = .get();
     std.log.info("SDL {d}.{d}.{d}", .{ version.getMajor(), version.getMinor(), version.getMicro() });
     const sdl_gl = sdl3.video.gl;
@@ -221,9 +223,11 @@ fn memory() void {
 fn displayUpdate() void {
     if (minecraft.game_settings.show_debug_info) memory();
     if (touch.phone) touch.draw();
+    if (!web.active) gamepad.draw();
     swapBuffers();
     pump();
     if (touch.possible) touch.tick();
+    gamepad.tick();
     if (web.active and web.lostPointer() and grabbed and !keys_down[1]) {
         press(1, true);
         press(1, false);
@@ -260,11 +264,20 @@ fn handle(event: sdl3.events.Event) void {
             buttons_down = @splat(false);
         },
         .text_input => |text| typed(text.text),
-        .finger_down => |finger| if (touch.possible) touch.down(finger),
+        .gamepad_added => |device| gamepad.added(device.id),
+        .gamepad_removed => |device| gamepad.removed(device.id),
+        .gamepad_axis_motion => |motion| gamepad.axis(motion),
+        .gamepad_button_down, .gamepad_button_up => |pressed| gamepad.button(pressed),
+        .finger_down => |finger| if (touch.possible) {
+            gamepad.setActive(false);
+            touch.down(finger);
+        },
         .finger_motion => |finger| if (touch.possible) touch.motion(finger),
         .finger_up, .finger_canceled => |finger| if (touch.possible) touch.up(finger),
         .mouse_motion => |motion| {
             if (fromFinger(motion.id) and touch.playing()) return;
+            if (motion.x_rel != 0 or motion.y_rel != 0) gamepad.setActive(false);
+            if (gamepad.active) return;
             const scale = density();
             dx += motion.x_rel * scale;
             dy -= motion.y_rel * scale;
@@ -283,6 +296,8 @@ fn handle(event: sdl3.events.Event) void {
             };
             if (button < 0 or button >= buttons_down.len) return;
             if (!fromFinger(pressed.id)) touch.seen = touch.phone else if (pressed.down and touch.playing()) return;
+            gamepad.setActive(false);
+            if (touch.possible and grabbed) capture();
             if (!grabbed) {
                 x = pressed.x * density();
                 y = height() - 1 - pressed.y * density();
@@ -311,6 +326,27 @@ pub fn click(button: i32, down: bool) void {
 pub fn look(x_rel: f32, y_rel: f32) void {
     dx += x_rel;
     dy -= y_rel;
+}
+
+pub fn scroll(notches: i32) void {
+    pushMouse(-1, false, notches * 120);
+}
+
+pub fn point(x_rel: f32, y_rel: f32) void {
+    const canvas = minecraft.mc_canvas.?;
+    x = std.math.clamp(x + x_rel, 0, @as(f32, @floatFromInt(canvas.width - 1)));
+    y = std.math.clamp(y - y_rel, 0, @as(f32, @floatFromInt(canvas.height - 1)));
+    pushMouse(-1, false, 0);
+}
+
+pub fn centerCursor() void {
+    if (grabbed or x != 0 or y != 0) return;
+    x = @floatFromInt(@divTrunc(minecraft.mc_canvas.?.width, 2));
+    y = @floatFromInt(@divTrunc(minecraft.mc_canvas.?.height, 2));
+}
+
+pub fn cursor() [2]f32 {
+    return .{ x / @as(f32, @floatFromInt(minecraft.mc_canvas.?.width)), 1 - (y + 1) / height() };
 }
 
 fn pushMouse(button: i32, down: bool, wheel: i32) void {
@@ -408,14 +444,18 @@ fn getDY() i32 {
 }
 fn setGrabbed(on: bool) void {
     grabbed = on;
-    if (window) |w| sdl3.mouse.setWindowRelativeMode(w, on and !(touch.possible and touch.seen)) catch {};
+    capture();
     dx = 0;
     dy = 0;
+}
+fn capture() void {
+    const w = window orelse return;
+    sdl3.mouse.setWindowRelativeMode(w, grabbed and !(touch.possible and (touch.seen or gamepad.active))) catch {};
 }
 fn setCursorPosition(new_x: i32, new_y: i32) void {
     x = @floatFromInt(new_x);
     y = @floatFromInt(new_y);
-    sdl3.mouse.warpInWindow(window, x / density(), (height() - 1 - y) / density());
+    if (!gamepad.active) sdl3.mouse.warpInWindow(window, x / density(), (height() - 1 - y) / density());
 }
 fn getClipboardString() ?[]const u8 {
     if (clipboard) |old| sdl3.free(old);

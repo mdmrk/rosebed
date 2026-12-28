@@ -10,6 +10,8 @@ difference on purpose, and say why and where it lives.
 - The sounds come embedded or from `resources/` (`zig build fetch-assets`), not from minecraft.net.
 - On the web and on phones `src/app/gles.zig` stands for the fixed functions of OpenGL 2.1, and there are touch controls
   (`src/app/touch.zig`). The game's folder is `/rosebed` in the browser's storage, or the app's own.
+- A gamepad plays as the keyboard and the mouse (`src/app/gamepad.zig`); b1.7.3 has no gamepads. It draws its own cursor
+  in the menus.
 - The web is single player: a browser has no sockets or threads. There is no Quit button, and the loading screens do not
   move, because a page is drawn only between frames.
 
