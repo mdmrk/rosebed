@@ -40,31 +40,27 @@ pub fn onItemRightClick(_: *ItemBoat, stack: *ItemStack, world: *World, player: 
     const look_z = yaw_cos * pitch_cos;
     const reach: f64 = 5.0;
     const to = from.addVector(@as(f64, look_x) * reach, @as(f64, pitch_sin) * reach, @as(f64, look_z) * reach);
-    const hit = world.rayTraceBlocks_do(from, to, true);
-    if (hit == null) {
-        return stack;
-    } else {
-        if (hit.?.type_of_hit == .tile) {
-            const bx = hit.?.block_x;
-            var by = hit.?.block_y;
-            const bz = hit.?.block_z;
-            if (!world.isMultiplayerWorld()) {
-                if (world.getBlockId(bx, by, bz) == Blocks.id.snow) {
-                    by -%= 1;
-                }
-
-                const boat = EntityBoat.init(
-                    world,
-                    @as(f32, @floatFromInt(bx)) + 0.5,
-                    @as(f32, @floatFromInt(by)) + 1.0,
-                    @as(f32, @floatFromInt(bz)) + 0.5,
-                );
-                _ = world.entityJoinedWorld(&boat.base);
+    const hit = world.rayTraceBlocks_do(from, to, true) orelse return stack;
+    if (hit.type_of_hit == .tile) {
+        const bx = hit.block_x;
+        var by = hit.block_y;
+        const bz = hit.block_z;
+        if (!world.isMultiplayerWorld()) {
+            if (world.getBlockId(bx, by, bz) == Blocks.id.snow) {
+                by -%= 1;
             }
 
-            stack.stack_size -%= 1;
+            const boat = EntityBoat.init(
+                world,
+                @as(f32, @floatFromInt(bx)) + 0.5,
+                @as(f32, @floatFromInt(by)) + 1.0,
+                @as(f32, @floatFromInt(bz)) + 0.5,
+            );
+            _ = world.entityJoinedWorld(&boat.base);
         }
 
-        return stack;
+        stack.stack_size -%= 1;
     }
+
+    return stack;
 }

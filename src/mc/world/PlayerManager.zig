@@ -162,7 +162,7 @@ pub fn removePlayer(self: *PlayerManager, player: *EntityPlayerMP) !void {
 fn func_544_a(self: *PlayerManager, x: i32, z: i32, center_x: i32, center_z: i32) bool {
     const var5 = x -% center_x;
     const var6 = z -% center_z;
-    return if (var5 >= -self.player_view_radius and var5 <= self.player_view_radius) var6 >= -self.player_view_radius and var6 <= self.player_view_radius else false;
+    return var5 >= -self.player_view_radius and var5 <= self.player_view_radius and var6 >= -self.player_view_radius and var6 <= self.player_view_radius;
 }
 
 /// java: PlayerManager.func_543_c(LEntityPlayerMP;)V

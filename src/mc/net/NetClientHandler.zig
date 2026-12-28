@@ -634,14 +634,12 @@ pub fn handleChat(self: *NetClientHandler, packet: *Packet3Chat) !void {
 /// java: NetClientHandler.handleArmAnimation(LPacket18Animation;)V
 pub fn handleArmAnimation(self: *NetClientHandler, packet: *Packet18Animation) !void {
     const entity = self.getEntityByID(packet.entity_id) orelse return;
-    if (packet.animate == 1) {
-        oop.virtual(EntityPlayer, "swingItem", try castPlayer(entity), .{});
-    } else if (packet.animate == 2) {
-        oop.virtual(Entity, "performHurtAnimation", entity, .{});
-    } else if (packet.animate == 3) {
-        oop.virtual(EntityPlayer, "wakeUpPlayer", try castPlayer(entity), .{ false, false, false });
-    } else if (packet.animate == 4) {
-        _ = try castPlayer(entity);
+    switch (packet.animate) {
+        1 => oop.virtual(EntityPlayer, "swingItem", try castPlayer(entity), .{}),
+        2 => oop.virtual(Entity, "performHurtAnimation", entity, .{}),
+        3 => oop.virtual(EntityPlayer, "wakeUpPlayer", try castPlayer(entity), .{ false, false, false }),
+        4 => _ = try castPlayer(entity),
+        else => {},
     }
 }
 
@@ -779,23 +777,29 @@ pub fn func_12245_a(self: *NetClientHandler, packet: *Packet60Explosion) !void {
 /// java: NetClientHandler.func_20087_a(LPacket100OpenWindow;)V
 pub fn func_20087_a(self: *NetClientHandler, packet: *Packet100OpenWindow) !void {
     if (packet.inventory_type >= 0 and packet.inventory_type <= 3) try self.needPlayer();
-    if (packet.inventory_type == 0) {
-        const title = try self.gpa.dupe(u8, packet.window_title.?);
-        const chest = try InventoryBasic.init(self.gpa, title, packet.slots_count);
-        oop.virtual(EntityPlayer, "displayGUIChest", self.player(), .{IInventory.from(InventoryBasic, chest)});
-        self.player().crafting_inventory.?.window_id = packet.window_id;
-    } else if (packet.inventory_type == 2) {
-        const furnace = try TileEntityFurnace.init(self.gpa);
-        oop.virtual(EntityPlayer, "displayGUIFurnace", self.player(), .{furnace});
-        self.player().crafting_inventory.?.window_id = packet.window_id;
-    } else if (packet.inventory_type == 3) {
-        const dispenser = try TileEntityDispenser.init(self.gpa);
-        oop.virtual(EntityPlayer, "displayGUIDispenser", self.player(), .{dispenser});
-        self.player().crafting_inventory.?.window_id = packet.window_id;
-    } else if (packet.inventory_type == 1) {
-        const at = asEntity(self.player());
-        oop.virtual(EntityPlayer, "displayWorkbenchGUI", self.player(), .{ MathHelper.floorDouble(at.pos_x), MathHelper.floorDouble(at.pos_y), MathHelper.floorDouble(at.pos_z) });
-        self.player().crafting_inventory.?.window_id = packet.window_id;
+    switch (packet.inventory_type) {
+        0 => {
+            const title = try self.gpa.dupe(u8, packet.window_title.?);
+            const chest = try InventoryBasic.init(self.gpa, title, packet.slots_count);
+            oop.virtual(EntityPlayer, "displayGUIChest", self.player(), .{IInventory.from(InventoryBasic, chest)});
+            self.player().crafting_inventory.?.window_id = packet.window_id;
+        },
+        2 => {
+            const furnace = try TileEntityFurnace.init(self.gpa);
+            oop.virtual(EntityPlayer, "displayGUIFurnace", self.player(), .{furnace});
+            self.player().crafting_inventory.?.window_id = packet.window_id;
+        },
+        3 => {
+            const dispenser = try TileEntityDispenser.init(self.gpa);
+            oop.virtual(EntityPlayer, "displayGUIDispenser", self.player(), .{dispenser});
+            self.player().crafting_inventory.?.window_id = packet.window_id;
+        },
+        1 => {
+            const at = asEntity(self.player());
+            oop.virtual(EntityPlayer, "displayWorkbenchGUI", self.player(), .{ MathHelper.floorDouble(at.pos_x), MathHelper.floorDouble(at.pos_y), MathHelper.floorDouble(at.pos_z) });
+            self.player().crafting_inventory.?.window_id = packet.window_id;
+        },
+        else => {},
     }
 }
 

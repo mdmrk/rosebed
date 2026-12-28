@@ -220,8 +220,8 @@ pub fn keyTyped(self: *GuiContainer, _: u16, var2: i32) anyerror!void {
 /// java: GuiContainer.onGuiClosed()V
 pub fn onGuiClosed(self: *GuiContainer) anyerror!void {
     const mc = self.base.mc;
-    if (mc.the_player != null) {
-        oop.virtual(PlayerController, "func_20086_a", mc.player_controller.?, .{ self.inventory_slots.window_id, mc.the_player.? });
+    if (mc.the_player) |player| {
+        oop.virtual(PlayerController, "func_20086_a", mc.player_controller.?, .{ self.inventory_slots.window_id, player });
     }
 }
 

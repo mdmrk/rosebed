@@ -240,8 +240,7 @@ pub fn randomDisplayTick(self: *BlockFire, world: *World, x: i32, y: i32, z: i32
     const access = world.blockAccess();
     if (!world.isBlockNormalCube(x, y - 1, z) and !self.canBlockCatchFire(access, x, y - 1, z)) {
         if (self.canBlockCatchFire(access, x - 1, y, z)) {
-            var i: i32 = 0;
-            while (i < 2) : (i += 1) {
+            for (0..2) |_| {
                 const px: f32 = @as(f32, @floatFromInt(x)) + rand.nextFloat() * @as(f32, 0.1);
                 const py: f32 = @as(f32, @floatFromInt(y)) + rand.nextFloat();
                 const pz: f32 = @as(f32, @floatFromInt(z)) + rand.nextFloat();
@@ -250,8 +249,7 @@ pub fn randomDisplayTick(self: *BlockFire, world: *World, x: i32, y: i32, z: i32
         }
 
         if (self.canBlockCatchFire(access, x + 1, y, z)) {
-            var i: i32 = 0;
-            while (i < 2) : (i += 1) {
+            for (0..2) |_| {
                 const px: f32 = @as(f32, @floatFromInt(x + 1)) - rand.nextFloat() * @as(f32, 0.1);
                 const py: f32 = @as(f32, @floatFromInt(y)) + rand.nextFloat();
                 const pz: f32 = @as(f32, @floatFromInt(z)) + rand.nextFloat();
@@ -260,8 +258,7 @@ pub fn randomDisplayTick(self: *BlockFire, world: *World, x: i32, y: i32, z: i32
         }
 
         if (self.canBlockCatchFire(access, x, y, z - 1)) {
-            var i: i32 = 0;
-            while (i < 2) : (i += 1) {
+            for (0..2) |_| {
                 const px: f32 = @as(f32, @floatFromInt(x)) + rand.nextFloat();
                 const py: f32 = @as(f32, @floatFromInt(y)) + rand.nextFloat();
                 const pz: f32 = @as(f32, @floatFromInt(z)) + rand.nextFloat() * @as(f32, 0.1);
@@ -270,8 +267,7 @@ pub fn randomDisplayTick(self: *BlockFire, world: *World, x: i32, y: i32, z: i32
         }
 
         if (self.canBlockCatchFire(access, x, y, z + 1)) {
-            var i: i32 = 0;
-            while (i < 2) : (i += 1) {
+            for (0..2) |_| {
                 const px: f32 = @as(f32, @floatFromInt(x)) + rand.nextFloat();
                 const py: f32 = @as(f32, @floatFromInt(y)) + rand.nextFloat();
                 const pz: f32 = @as(f32, @floatFromInt(z + 1)) - rand.nextFloat() * @as(f32, 0.1);
@@ -280,8 +276,7 @@ pub fn randomDisplayTick(self: *BlockFire, world: *World, x: i32, y: i32, z: i32
         }
 
         if (self.canBlockCatchFire(access, x, y + 1, z)) {
-            var i: i32 = 0;
-            while (i < 2) : (i += 1) {
+            for (0..2) |_| {
                 const px: f32 = @as(f32, @floatFromInt(x)) + rand.nextFloat();
                 const py: f32 = @as(f32, @floatFromInt(y + 1)) - rand.nextFloat() * @as(f32, 0.1);
                 const pz: f32 = @as(f32, @floatFromInt(z)) + rand.nextFloat();
@@ -289,8 +284,7 @@ pub fn randomDisplayTick(self: *BlockFire, world: *World, x: i32, y: i32, z: i32
             }
         }
     } else {
-        var i: i32 = 0;
-        while (i < 3) : (i += 1) {
+        for (0..3) |_| {
             const px: f32 = @as(f32, @floatFromInt(x)) + rand.nextFloat();
             const py: f32 = @as(f32, @floatFromInt(y)) + rand.nextFloat() * @as(f32, 0.5) + @as(f32, 0.5);
             const pz: f32 = @as(f32, @floatFromInt(z)) + rand.nextFloat();

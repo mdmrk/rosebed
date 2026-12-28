@@ -25,15 +25,20 @@ pub fn func_27297_a(self: *SorterStatsBlock, var1: *StatCrafting, var2: *StatCra
     var var5: ?*StatBase = null;
     var var6: ?*StatBase = null;
     const slot = self.field_27298_b;
-    if (slot.base.field_27271_e == 2) {
-        var5 = StatList.mineBlockStatArray[@intCast(var3)];
-        var6 = StatList.mineBlockStatArray[@intCast(var4)];
-    } else if (slot.base.field_27271_e == 0) {
-        var5 = StatList.field_25158_z[@intCast(var3)];
-        var6 = StatList.field_25158_z[@intCast(var4)];
-    } else if (slot.base.field_27271_e == 1) {
-        var5 = StatList.field_25172_A[@intCast(var3)];
-        var6 = StatList.field_25172_A[@intCast(var4)];
+    switch (slot.base.field_27271_e) {
+        2 => {
+            var5 = StatList.mineBlockStatArray[@intCast(var3)];
+            var6 = StatList.mineBlockStatArray[@intCast(var4)];
+        },
+        0 => {
+            var5 = StatList.field_25158_z[@intCast(var3)];
+            var6 = StatList.field_25158_z[@intCast(var4)];
+        },
+        1 => {
+            var5 = StatList.field_25172_A[@intCast(var3)];
+            var6 = StatList.field_25172_A[@intCast(var4)];
+        },
+        else => {},
     }
 
     if (var5 != null or var6 != null) {

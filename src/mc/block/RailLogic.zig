@@ -54,36 +54,48 @@ pub fn setConnections(self: *RailLogic, shape: i32) void {
     const y = self.track_y;
     const z = self.track_z;
     self.tracks_len = 0;
-    if (shape == 0) {
-        self.addTrack(x, y, z -% 1);
-        self.addTrack(x, y, z +% 1);
-    } else if (shape == 1) {
-        self.addTrack(x -% 1, y, z);
-        self.addTrack(x +% 1, y, z);
-    } else if (shape == 2) {
-        self.addTrack(x -% 1, y, z);
-        self.addTrack(x +% 1, y +% 1, z);
-    } else if (shape == 3) {
-        self.addTrack(x -% 1, y +% 1, z);
-        self.addTrack(x +% 1, y, z);
-    } else if (shape == 4) {
-        self.addTrack(x, y +% 1, z -% 1);
-        self.addTrack(x, y, z +% 1);
-    } else if (shape == 5) {
-        self.addTrack(x, y, z -% 1);
-        self.addTrack(x, y +% 1, z +% 1);
-    } else if (shape == 6) {
-        self.addTrack(x +% 1, y, z);
-        self.addTrack(x, y, z +% 1);
-    } else if (shape == 7) {
-        self.addTrack(x -% 1, y, z);
-        self.addTrack(x, y, z +% 1);
-    } else if (shape == 8) {
-        self.addTrack(x -% 1, y, z);
-        self.addTrack(x, y, z -% 1);
-    } else if (shape == 9) {
-        self.addTrack(x +% 1, y, z);
-        self.addTrack(x, y, z -% 1);
+    switch (shape) {
+        0 => {
+            self.addTrack(x, y, z -% 1);
+            self.addTrack(x, y, z +% 1);
+        },
+        1 => {
+            self.addTrack(x -% 1, y, z);
+            self.addTrack(x +% 1, y, z);
+        },
+        2 => {
+            self.addTrack(x -% 1, y, z);
+            self.addTrack(x +% 1, y +% 1, z);
+        },
+        3 => {
+            self.addTrack(x -% 1, y +% 1, z);
+            self.addTrack(x +% 1, y, z);
+        },
+        4 => {
+            self.addTrack(x, y +% 1, z -% 1);
+            self.addTrack(x, y, z +% 1);
+        },
+        5 => {
+            self.addTrack(x, y, z -% 1);
+            self.addTrack(x, y +% 1, z +% 1);
+        },
+        6 => {
+            self.addTrack(x +% 1, y, z);
+            self.addTrack(x, y, z +% 1);
+        },
+        7 => {
+            self.addTrack(x -% 1, y, z);
+            self.addTrack(x, y, z +% 1);
+        },
+        8 => {
+            self.addTrack(x -% 1, y, z);
+            self.addTrack(x, y, z -% 1);
+        },
+        9 => {
+            self.addTrack(x +% 1, y, z);
+            self.addTrack(x, y, z -% 1);
+        },
+        else => {},
     }
 }
 

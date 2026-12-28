@@ -149,8 +149,8 @@ pub fn getBlockMetadata(self: *TileEntity) i32 {
 
 /// java: TileEntity.onInventoryChanged()V
 pub fn onInventoryChanged(self: *TileEntity) void {
-    if (self.world_obj != null) {
-        self.world_obj.?.func_698_b(self.x_coord, self.y_coord, self.z_coord, self);
+    if (self.world_obj) |world| {
+        world.func_698_b(self.x_coord, self.y_coord, self.z_coord, self);
     }
 }
 

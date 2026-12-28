@@ -115,14 +115,11 @@ fn dispenseItem(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand:
     const meta = world.getBlockMetadata(x, y, z);
     var dir_x: i8 = 0;
     var dir_z: i8 = 0;
-    if (meta == 3) {
-        dir_z = 1;
-    } else if (meta == 2) {
-        dir_z = -1;
-    } else if (meta == 5) {
-        dir_x = 1;
-    } else {
-        dir_x = -1;
+    switch (meta) {
+        3 => dir_z = 1,
+        2 => dir_z = -1,
+        5 => dir_x = 1,
+        else => dir_x = -1,
     }
 
     const tile = oop.cast(TileEntityDispenser, world.getBlockTileEntity(x, y, z).?);
@@ -134,33 +131,38 @@ fn dispenseItem(_: *BlockDispenser, world: *World, x: i32, y: i32, z: i32, rand:
         world.playAuxSFX(1001, x, y, z, 0);
     } else {
         const item_id = stack.?.item_id;
-        if (item_id == Items.id.arrow) {
-            const arrow = EntityArrow.initAt(world, pos_x, pos_y, pos_z);
-            arrow.setArrowHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
-            arrow.does_arrow_belong_to_player = true;
-            _ = world.entityJoinedWorld(&arrow.base);
-            world.playAuxSFX(1002, x, y, z, 0);
-        } else if (item_id == Items.id.egg) {
-            const egg = EntityEgg.initAt(world, pos_x, pos_y, pos_z);
-            egg.setEggHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
-            _ = world.entityJoinedWorld(&egg.base);
-            world.playAuxSFX(1002, x, y, z, 0);
-        } else if (item_id == Items.id.snowball) {
-            const snowball = EntitySnowball.initAt(world, pos_x, pos_y, pos_z);
-            snowball.setSnowballHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
-            _ = world.entityJoinedWorld(&snowball.base);
-            world.playAuxSFX(1002, x, y, z, 0);
-        } else {
-            const entity_item = EntityItem.create(world, pos_x, pos_y - 0.3, pos_z, stack.?.*);
-            const spread: f64 = rand.nextDouble() * 0.1 + 0.2;
-            entity_item.base.motion_x = @as(f64, @floatFromInt(dir_x)) * spread;
-            entity_item.base.motion_y = @as(f64, @as(f32, 0.2));
-            entity_item.base.motion_z = @as(f64, @floatFromInt(dir_z)) * spread;
-            entity_item.base.motion_x += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
-            entity_item.base.motion_y += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
-            entity_item.base.motion_z += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
-            _ = world.entityJoinedWorld(&entity_item.base);
-            world.playAuxSFX(1000, x, y, z, 0);
+        switch (item_id) {
+            Items.id.arrow => {
+                const arrow = EntityArrow.initAt(world, pos_x, pos_y, pos_z);
+                arrow.setArrowHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
+                arrow.does_arrow_belong_to_player = true;
+                _ = world.entityJoinedWorld(&arrow.base);
+                world.playAuxSFX(1002, x, y, z, 0);
+            },
+            Items.id.egg => {
+                const egg = EntityEgg.initAt(world, pos_x, pos_y, pos_z);
+                egg.setEggHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
+                _ = world.entityJoinedWorld(&egg.base);
+                world.playAuxSFX(1002, x, y, z, 0);
+            },
+            Items.id.snowball => {
+                const snowball = EntitySnowball.initAt(world, pos_x, pos_y, pos_z);
+                snowball.setSnowballHeading(@floatFromInt(dir_x), @as(f32, 0.1), @floatFromInt(dir_z), 1.1, 6.0);
+                _ = world.entityJoinedWorld(&snowball.base);
+                world.playAuxSFX(1002, x, y, z, 0);
+            },
+            else => {
+                const entity_item = EntityItem.create(world, pos_x, pos_y - 0.3, pos_z, stack.?.*);
+                const spread: f64 = rand.nextDouble() * 0.1 + 0.2;
+                entity_item.base.motion_x = @as(f64, @floatFromInt(dir_x)) * spread;
+                entity_item.base.motion_y = @as(f64, @as(f32, 0.2));
+                entity_item.base.motion_z = @as(f64, @floatFromInt(dir_z)) * spread;
+                entity_item.base.motion_x += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
+                entity_item.base.motion_y += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
+                entity_item.base.motion_z += rand.nextGaussian() * @as(f64, @as(f32, 0.0075)) * 6.0;
+                _ = world.entityJoinedWorld(&entity_item.base);
+                world.playAuxSFX(1000, x, y, z, 0);
+            },
         }
 
         world.playAuxSFX(2000, x, y, z, @as(i32, dir_x) + 1 + (@as(i32, dir_z) + 1) * 3);

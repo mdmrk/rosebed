@@ -138,14 +138,12 @@ pub fn setBlockBoundsBasedOnState(self: *BlockButton, access: IBlockAccess, x: i
         var11 = 1.0 / 16.0;
     }
 
-    if (orientation == 1) {
-        self.base.setBlockBounds(0.0, var8, 0.5 - var10, var11, var9, 0.5 + var10);
-    } else if (orientation == 2) {
-        self.base.setBlockBounds(1.0 - var11, var8, 0.5 - var10, 1.0, var9, 0.5 + var10);
-    } else if (orientation == 3) {
-        self.base.setBlockBounds(0.5 - var10, var8, 0.0, 0.5 + var10, var9, var11);
-    } else if (orientation == 4) {
-        self.base.setBlockBounds(0.5 - var10, var8, 1.0 - var11, 0.5 + var10, var9, 1.0);
+    switch (orientation) {
+        1 => self.base.setBlockBounds(0.0, var8, 0.5 - var10, var11, var9, 0.5 + var10),
+        2 => self.base.setBlockBounds(1.0 - var11, var8, 0.5 - var10, 1.0, var9, 0.5 + var10),
+        3 => self.base.setBlockBounds(0.5 - var10, var8, 0.0, 0.5 + var10, var9, var11),
+        4 => self.base.setBlockBounds(0.5 - var10, var8, 1.0 - var11, 0.5 + var10, var9, 1.0),
+        else => {},
     }
 }
 
@@ -174,16 +172,12 @@ pub fn blockActivated(self: *BlockButton, world: *World, x: i32, y: i32, z: i32,
     );
     world.notifyBlocksOfNeighborChange(x, y, z, self.base.block_id);
 
-    if (orientation == 1) {
-        world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id);
-    } else if (orientation == 2) {
-        world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id);
-    } else if (orientation == 3) {
-        world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id);
-    } else if (orientation == 4) {
-        world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id);
-    } else {
-        world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id);
+    switch (orientation) {
+        1 => world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id),
+        2 => world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id),
+        3 => world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id),
+        4 => world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id),
+        else => world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id),
     }
 
     world.scheduleBlockUpdate(x, y, z, self.base.block_id, self.tickRate());
@@ -196,16 +190,12 @@ pub fn onBlockRemoval(self: *BlockButton, world: *World, x: i32, y: i32, z: i32)
     if ((meta & 8) > 0) {
         world.notifyBlocksOfNeighborChange(x, y, z, self.base.block_id);
         const orientation = meta & 7;
-        if (orientation == 1) {
-            world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id);
-        } else if (orientation == 2) {
-            world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id);
-        } else if (orientation == 3) {
-            world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id);
-        } else if (orientation == 4) {
-            world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id);
-        } else {
-            world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id);
+        switch (orientation) {
+            1 => world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id),
+            2 => world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id),
+            3 => world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id),
+            4 => world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id),
+            else => world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id),
         }
     }
     oop.super(BlockButton, "onBlockRemoval", self, .{ world, x, y, z });
@@ -241,16 +231,12 @@ pub fn updateTick(self: *BlockButton, world: *World, x: i32, y: i32, z: i32, _: 
             world.setBlockMetadataWithNotify(x, y, z, meta & 7);
             world.notifyBlocksOfNeighborChange(x, y, z, self.base.block_id);
             const orientation = meta & 7;
-            if (orientation == 1) {
-                world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id);
-            } else if (orientation == 2) {
-                world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id);
-            } else if (orientation == 3) {
-                world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id);
-            } else if (orientation == 4) {
-                world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id);
-            } else {
-                world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id);
+            switch (orientation) {
+                1 => world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id),
+                2 => world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id),
+                3 => world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id),
+                4 => world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id),
+                else => world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id),
             }
             world.playSoundEffect(
                 @as(f64, @floatFromInt(x)) + 0.5,

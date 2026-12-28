@@ -543,17 +543,20 @@ pub fn collisionRayTrace(self: *Block, world: *World, x: i32, y: i32, z: i32, fr
 
 /// java: Block.isVecInsideYZBounds(LVec3D;)Z
 fn isVecInsideYZBounds(self: *Block, v: ?Vec3D) bool {
-    return if (v == null) false else v.?.y_coord >= self.min_y and v.?.y_coord <= self.max_y and v.?.z_coord >= self.min_z and v.?.z_coord <= self.max_z;
+    const p = v orelse return false;
+    return p.y_coord >= self.min_y and p.y_coord <= self.max_y and p.z_coord >= self.min_z and p.z_coord <= self.max_z;
 }
 
 /// java: Block.isVecInsideXZBounds(LVec3D;)Z
 fn isVecInsideXZBounds(self: *Block, v: ?Vec3D) bool {
-    return if (v == null) false else v.?.x_coord >= self.min_x and v.?.x_coord <= self.max_x and v.?.z_coord >= self.min_z and v.?.z_coord <= self.max_z;
+    const p = v orelse return false;
+    return p.x_coord >= self.min_x and p.x_coord <= self.max_x and p.z_coord >= self.min_z and p.z_coord <= self.max_z;
 }
 
 /// java: Block.isVecInsideXYBounds(LVec3D;)Z
 fn isVecInsideXYBounds(self: *Block, v: ?Vec3D) bool {
-    return if (v == null) false else v.?.x_coord >= self.min_x and v.?.x_coord <= self.max_x and v.?.y_coord >= self.min_y and v.?.y_coord <= self.max_y;
+    const p = v orelse return false;
+    return p.x_coord >= self.min_x and p.x_coord <= self.max_x and p.y_coord >= self.min_y and p.y_coord <= self.max_y;
 }
 
 /// java: Block.onBlockDestroyedByExplosion(LWorld;III)V

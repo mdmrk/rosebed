@@ -56,5 +56,5 @@ pub fn canHarvestBlock(self: *ItemPickaxe, block: *Block) bool {
     if (is(block, Blocks.id.blockSteel) or is(block, Blocks.id.oreIron)) return level >= 1;
     if (is(block, Blocks.id.blockLapis) or is(block, Blocks.id.oreLapis)) return level >= 1;
     if (is(block, Blocks.id.oreRedstone) or is(block, Blocks.id.oreRedstoneGlowing)) return level >= 2;
-    return if (block.block_material == Material.rock) true else block.block_material == Material.iron;
+    return block.block_material == Material.rock or block.block_material == Material.iron;
 }

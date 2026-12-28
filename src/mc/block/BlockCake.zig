@@ -122,7 +122,7 @@ fn eatCakeSlice(_: *BlockCake, world: *World, x: i32, y: i32, z: i32, player: *E
 
 /// java: BlockCake.canPlaceBlockAt(LWorld;III)Z
 pub fn canPlaceBlockAt(self: *BlockCake, world: *World, x: i32, y: i32, z: i32) bool {
-    return if (!oop.super(BlockCake, "canPlaceBlockAt", self, .{ world, x, y, z })) false else oop.virtual(BlockCake, "canBlockStay", self, .{ world, x, y, z });
+    return oop.super(BlockCake, "canPlaceBlockAt", self, .{ world, x, y, z }) and oop.virtual(BlockCake, "canBlockStay", self, .{ world, x, y, z });
 }
 
 /// java: BlockCake.onNeighborBlockChange(LWorld;IIII)V

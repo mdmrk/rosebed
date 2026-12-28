@@ -229,8 +229,7 @@ pub fn func_4108_c(self: *Teleporter, world: *World, entity: *Entity) bool {
         }
     }
 
-    var pass: i32 = 0;
-    while (pass < 4) : (pass += 1) {
+    for (0..4) |_| {
         world.editing_blocks = true;
 
         var along: i32 = 0;

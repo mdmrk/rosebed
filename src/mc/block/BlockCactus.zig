@@ -86,7 +86,7 @@ pub fn getRenderType(_: *BlockCactus) i32 {
 
 /// java: BlockCactus.canPlaceBlockAt(LWorld;III)Z
 pub fn canPlaceBlockAt(self: *BlockCactus, world: *World, x: i32, y: i32, z: i32) bool {
-    return if (!oop.super(BlockCactus, "canPlaceBlockAt", self, .{ world, x, y, z })) false else oop.virtual(BlockCactus, "canBlockStay", self, .{ world, x, y, z });
+    return oop.super(BlockCactus, "canPlaceBlockAt", self, .{ world, x, y, z }) and oop.virtual(BlockCactus, "canBlockStay", self, .{ world, x, y, z });
 }
 
 /// java: BlockCactus.onNeighborBlockChange(LWorld;IIII)V

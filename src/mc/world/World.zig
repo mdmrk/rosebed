@@ -1760,14 +1760,14 @@ pub fn removeBlockTileEntity(self: *World, x: i32, y: i32, z: i32) void {
 
 /// java: World.isBlockOpaqueCube(III)Z (client only)
 pub fn isBlockOpaqueCube(self: *World, x: i32, y: i32, z: i32) bool {
-    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))];
-    return if (block == null) false else oop.virtual(Block, "isOpaqueCube", block.?, .{});
+    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))] orelse return false;
+    return oop.virtual(Block, "isOpaqueCube", block, .{});
 }
 
 /// java: World.isBlockNormalCube(III)Z
 pub fn isBlockNormalCube(self: *World, x: i32, y: i32, z: i32) bool {
-    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))];
-    return if (block == null) false else block.?.block_material.getIsTranslucent() and oop.virtual(Block, "renderAsNormalBlock", block.?, .{});
+    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))] orelse return false;
+    return block.block_material.getIsTranslucent() and oop.virtual(Block, "renderAsNormalBlock", block, .{});
 }
 
 /// java: World.saveWorldIndirectly(LIProgressUpdate;)V (client only)

@@ -422,7 +422,7 @@ pub fn kill(self: *Entity) void {
 /// java: Entity.isOffsetPositionInLiquid(DDD)Z
 pub fn isOffsetPositionInLiquid(self: *Entity, x: f64, y: f64, z: f64) bool {
     const box = self.bounding_box.getOffsetBoundingBox(x, y, z);
-    return if (self.collides(box)) false else !self.theWorld().getIsAnyLiquid(box);
+    return !self.collides(box) and !self.theWorld().getIsAnyLiquid(box);
 }
 
 fn collides(self: *Entity, box: *AxisAlignedBB) bool {

@@ -58,13 +58,7 @@ fn substring15(gpa: std.mem.Allocator, text: []const u8) []const u8 {
 
 /// java: TileEntitySign.getDescriptionPacket()LPacket; (server only)
 pub fn getDescriptionPacket(self: *TileEntitySign) ?*Packet {
-    var var1: [4][]const u8 = undefined;
-
-    for (0..4) |var2| {
-        var1[var2] = self.sign_text[var2];
-    }
-
-    const packet = Packet130UpdateSign.initSign(self.gpa, self.base.x_coord, self.base.y_coord, self.base.z_coord, var1) catch @panic("OOM");
+    const packet = Packet130UpdateSign.initSign(self.gpa, self.base.x_coord, self.base.y_coord, self.base.z_coord, self.sign_text) catch @panic("OOM");
     return &packet.base;
 }
 

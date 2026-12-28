@@ -125,17 +125,15 @@ pub fn setBlockBoundsBasedOnState(self: *BlockLever, access: IBlockAccess, x: i3
     const meta = access.getBlockMetadata(x, y, z) & 7;
     var width: f32 = 3.0 / 16.0;
 
-    if (meta == 1) {
-        self.base.setBlockBounds(0.0, 0.2, 0.5 - width, width * 2.0, 0.8, 0.5 + width);
-    } else if (meta == 2) {
-        self.base.setBlockBounds(1.0 - width * 2.0, 0.2, 0.5 - width, 1.0, 0.8, 0.5 + width);
-    } else if (meta == 3) {
-        self.base.setBlockBounds(0.5 - width, 0.2, 0.0, 0.5 + width, 0.8, width * 2.0);
-    } else if (meta == 4) {
-        self.base.setBlockBounds(0.5 - width, 0.2, 1.0 - width * 2.0, 0.5 + width, 0.8, 1.0);
-    } else {
-        width = 0.25;
-        self.base.setBlockBounds(0.5 - width, 0.0, 0.5 - width, 0.5 + width, 0.6, 0.5 + width);
+    switch (meta) {
+        1 => self.base.setBlockBounds(0.0, 0.2, 0.5 - width, width * 2.0, 0.8, 0.5 + width),
+        2 => self.base.setBlockBounds(1.0 - width * 2.0, 0.2, 0.5 - width, 1.0, 0.8, 0.5 + width),
+        3 => self.base.setBlockBounds(0.5 - width, 0.2, 0.0, 0.5 + width, 0.8, width * 2.0),
+        4 => self.base.setBlockBounds(0.5 - width, 0.2, 1.0 - width * 2.0, 0.5 + width, 0.8, 1.0),
+        else => {
+            width = 0.25;
+            self.base.setBlockBounds(0.5 - width, 0.0, 0.5 - width, 0.5 + width, 0.6, 0.5 + width);
+        },
     }
 }
 
@@ -169,16 +167,12 @@ pub fn blockActivated(self: *BlockLever, world: *World, x: i32, y: i32, z: i32, 
 
     world.notifyBlocksOfNeighborChange(x, y, z, self.base.block_id);
 
-    if (base_meta == 1) {
-        world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id);
-    } else if (base_meta == 2) {
-        world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id);
-    } else if (base_meta == 3) {
-        world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id);
-    } else if (base_meta == 4) {
-        world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id);
-    } else {
-        world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id);
+    switch (base_meta) {
+        1 => world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id),
+        2 => world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id),
+        3 => world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id),
+        4 => world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id),
+        else => world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id),
     }
 
     return true;
@@ -190,16 +184,12 @@ pub fn onBlockRemoval(self: *BlockLever, world: *World, x: i32, y: i32, z: i32) 
     if ((meta & 8) > 0) {
         world.notifyBlocksOfNeighborChange(x, y, z, self.base.block_id);
         const base_meta = meta & 7;
-        if (base_meta == 1) {
-            world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id);
-        } else if (base_meta == 2) {
-            world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id);
-        } else if (base_meta == 3) {
-            world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id);
-        } else if (base_meta == 4) {
-            world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id);
-        } else {
-            world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id);
+        switch (base_meta) {
+            1 => world.notifyBlocksOfNeighborChange(x - 1, y, z, self.base.block_id),
+            2 => world.notifyBlocksOfNeighborChange(x + 1, y, z, self.base.block_id),
+            3 => world.notifyBlocksOfNeighborChange(x, y, z - 1, self.base.block_id),
+            4 => world.notifyBlocksOfNeighborChange(x, y, z + 1, self.base.block_id),
+            else => world.notifyBlocksOfNeighborChange(x, y - 1, z, self.base.block_id),
         }
     }
     oop.super(BlockLever, "onBlockRemoval", self, .{ world, x, y, z });

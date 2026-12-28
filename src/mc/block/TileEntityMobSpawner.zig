@@ -114,8 +114,7 @@ pub fn updateEntity(self: *TileEntityMobSpawner) void {
                 if (oop.virtual(EntityLiving, "getCanSpawnHere", var9, .{})) {
                     _ = world.entityJoinedWorld(entity);
 
-                    var var17: i32 = 0;
-                    while (var17 < 20) : (var17 += 1) {
+                    for (0..20) |_| {
                         var1 = @as(f64, @floatFromInt(x)) + 0.5 + (@as(f64, world.rand.nextFloat()) - 0.5) * 2.0;
                         var3 = @as(f64, @floatFromInt(y)) + 0.5 + (@as(f64, world.rand.nextFloat()) - 0.5) * 2.0;
                         var5 = @as(f64, @floatFromInt(z)) + 0.5 + (@as(f64, world.rand.nextFloat()) - 0.5) * 2.0;

@@ -412,8 +412,7 @@ fn renderStars() void {
     var var1: java.Random = .init(10842);
     tessellator.startDrawingQuads();
 
-    var var3: i32 = 0;
-    while (var3 < 1500) : (var3 += 1) {
+    for (0..1500) |_| {
         var var4: f64 = var1.nextFloat() * 2.0 - 1.0;
         var var6: f64 = var1.nextFloat() * 2.0 - 1.0;
         var var8: f64 = var1.nextFloat() * 2.0 - 1.0;
@@ -715,8 +714,7 @@ fn markRenderersForNewPosition(self: *RenderGlobal, x: i32, y: i32, z: i32) void
 /// java: RenderGlobal.sortAndRender(LEntityLiving;ID)I
 pub fn sortAndRender(self: *RenderGlobal, var1: *EntityLiving, var2: i32, var3: f64) i32 {
     if (sink) |s| return s(.{ .sort_and_render = .{ .viewer = var1, .pass = var2, .partial = var3 } });
-    var var5: i32 = 0;
-    while (var5 < 10) : (var5 += 1) {
+    for (0..10) |_| {
         self.world_renderers_check_index = int.irem(self.world_renderers_check_index +% 1, @intCast(self.world_renderers.len));
         const var6 = self.world_renderers[@intCast(self.world_renderers_check_index)];
         if (var6.needs_update and std.mem.findScalar(?*WorldRenderer, self.world_renderers_to_update.items, var6) == null) {
@@ -1759,8 +1757,7 @@ pub fn playAuxSFX(self: *RenderGlobal, _: ?*EntityPlayer, var2: i32, var3: i32, 
             const var12 = d(var4) + 0.5;
             const var14 = d(var5) + d(var9) * 0.6 + 0.5;
 
-            var var16: i32 = 0;
-            while (var16 < 10) : (var16 += 1) {
+            for (0..10) |_| {
                 const var31 = var7.nextDouble() * 0.2 + 0.01;
                 const var19 = var10 + d(var8) * 0.01 + (var7.nextDouble() - 0.5) * d(var9) * 0.5;
                 const var21 = var12 + (var7.nextDouble() - 0.5) * 0.5;

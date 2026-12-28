@@ -196,15 +196,13 @@ pub fn performSpawning(gpa: std.mem.Allocator, world: *World, hostile: bool, pea
 
                 var spawned: i32 = 0;
 
-                var group: i32 = 0;
-                while (group < 3) : (group += 1) {
+                for (0..3) |_| {
                     var x = point.x;
                     var y = point.y;
                     var z = point.z;
                     const spread: i32 = 6;
 
-                    var attempt: i32 = 0;
-                    while (attempt < 4) : (attempt += 1) {
+                    for (0..4) |_| {
                         const xa = world.rand.nextIntBound(spread);
                         x +%= xa -% world.rand.nextIntBound(spread);
                         const ya = world.rand.nextIntBound(1);

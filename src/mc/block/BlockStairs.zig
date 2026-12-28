@@ -63,26 +63,32 @@ pub fn shouldSideBeRendered(self: *BlockStairs, access: IBlockAccess, x: i32, y:
 /// java: BlockStairs.getCollidingBoundingBoxes(LWorld;IIILAxisAlignedBB;Ljava/util/ArrayList;)V
 pub fn getCollidingBoundingBoxes(self: *BlockStairs, gpa: std.mem.Allocator, world: *World, x: i32, y: i32, z: i32, mask: *AxisAlignedBB, list: *std.ArrayList(*AxisAlignedBB)) void {
     const meta = world.getBlockMetadata(x, y, z);
-    if (meta == 0) {
-        self.base.setBlockBounds(0.0, 0.0, 0.0, 0.5, 0.5, 1.0);
-        oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
-        self.base.setBlockBounds(0.5, 0.0, 0.0, 1.0, 1.0, 1.0);
-        oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
-    } else if (meta == 1) {
-        self.base.setBlockBounds(0.0, 0.0, 0.0, 0.5, 1.0, 1.0);
-        oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
-        self.base.setBlockBounds(0.5, 0.0, 0.0, 1.0, 0.5, 1.0);
-        oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
-    } else if (meta == 2) {
-        self.base.setBlockBounds(0.0, 0.0, 0.0, 1.0, 0.5, 0.5);
-        oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
-        self.base.setBlockBounds(0.0, 0.0, 0.5, 1.0, 1.0, 1.0);
-        oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
-    } else if (meta == 3) {
-        self.base.setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 0.5);
-        oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
-        self.base.setBlockBounds(0.0, 0.0, 0.5, 1.0, 0.5, 1.0);
-        oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+    switch (meta) {
+        0 => {
+            self.base.setBlockBounds(0.0, 0.0, 0.0, 0.5, 0.5, 1.0);
+            oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+            self.base.setBlockBounds(0.5, 0.0, 0.0, 1.0, 1.0, 1.0);
+            oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+        },
+        1 => {
+            self.base.setBlockBounds(0.0, 0.0, 0.0, 0.5, 1.0, 1.0);
+            oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+            self.base.setBlockBounds(0.5, 0.0, 0.0, 1.0, 0.5, 1.0);
+            oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+        },
+        2 => {
+            self.base.setBlockBounds(0.0, 0.0, 0.0, 1.0, 0.5, 0.5);
+            oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+            self.base.setBlockBounds(0.0, 0.0, 0.5, 1.0, 1.0, 1.0);
+            oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+        },
+        3 => {
+            self.base.setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 0.5);
+            oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+            self.base.setBlockBounds(0.0, 0.0, 0.5, 1.0, 0.5, 1.0);
+            oop.super(BlockStairs, "getCollidingBoundingBoxes", self, .{ gpa, world, x, y, z, mask, list });
+        },
+        else => {},
     }
 
     self.base.setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);

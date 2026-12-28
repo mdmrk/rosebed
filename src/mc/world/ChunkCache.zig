@@ -63,8 +63,8 @@ pub fn getBlockId(self: *ChunkCache, x: i32, y: i32, z: i32) i32 {
         const i = (x >> 4) -% self.chunk_x;
         const k = (z >> 4) -% self.chunk_z;
         if (i >= 0 and i < self.size_x and k >= 0 and k < self.size_z) {
-            const chunk = self.slot(i, k).*;
-            return if (chunk == null) 0 else oop.virtual(Chunk, "getBlockID", chunk.?, .{ x & 15, y, z & 15 });
+            const chunk = self.slot(i, k).* orelse return 0;
+            return oop.virtual(Chunk, "getBlockID", chunk, .{ x & 15, y, z & 15 });
         } else {
             return 0;
         }
@@ -175,12 +175,12 @@ pub fn getWorldChunkManager(self: *ChunkCache) *WorldChunkManager {
 
 /// java: ChunkCache.isBlockOpaqueCube(III)Z
 pub fn isBlockOpaqueCube(self: *ChunkCache, x: i32, y: i32, z: i32) bool {
-    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))];
-    return if (block == null) false else oop.virtual(Block, "isOpaqueCube", block.?, .{});
+    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))] orelse return false;
+    return oop.virtual(Block, "isOpaqueCube", block, .{});
 }
 
 /// java: ChunkCache.isBlockNormalCube(III)Z
 pub fn isBlockNormalCube(self: *ChunkCache, x: i32, y: i32, z: i32) bool {
-    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))];
-    return if (block == null) false else oop.virtual(Material, "getIsSolid", block.?.block_material, .{}) and oop.virtual(Block, "renderAsNormalBlock", block.?, .{});
+    const block = Block.blocksList[@intCast(self.getBlockId(x, y, z))] orelse return false;
+    return oop.virtual(Material, "getIsSolid", block.block_material, .{}) and oop.virtual(Block, "renderAsNormalBlock", block, .{});
 }

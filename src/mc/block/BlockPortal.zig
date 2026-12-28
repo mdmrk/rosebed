@@ -138,7 +138,7 @@ pub fn shouldSideBeRendered(self: *BlockPortal, access: IBlockAccess, x: i32, y:
     const var9 = access.getBlockId(x, y, z + 1) == self.base.base.block_id and access.getBlockId(x, y, z + 2) != self.base.base.block_id;
     const var10 = var6 or var7;
     const var11 = var8 or var9;
-    return if (var10 and face == 4) true else if (var10 and face == 5) true else if (var11 and face == 2) true else var11 and face == 3;
+    return (var10 and (face == 4 or face == 5)) or (var11 and (face == 2 or face == 3));
 }
 
 /// java: BlockPortal.quantityDropped(Ljava/util/Random;)I
@@ -170,8 +170,7 @@ pub fn randomDisplayTick(self: *BlockPortal, world: *World, x: i32, y: i32, z: i
             rand.nextFloat() * 0.4 + 0.8,
         );
     }
-    var var6: i32 = 0;
-    while (var6 < 4) : (var6 += 1) {
+    for (0..4) |_| {
         var var7: f64 = @floatCast(@as(f32, @floatFromInt(x)) + rand.nextFloat());
         const var9: f64 = @floatCast(@as(f32, @floatFromInt(y)) + rand.nextFloat());
         var var11: f64 = @floatCast(@as(f32, @floatFromInt(z)) + rand.nextFloat());

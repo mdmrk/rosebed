@@ -154,28 +154,25 @@ pub fn initButtons(self: *GuiSelectWorld) std.mem.Allocator.Error!void {
 pub fn actionPerformed(self: *GuiSelectWorld, var1: *GuiButton) anyerror!void {
     const mc = self.base.mc;
     if (var1.enabled) {
-        if (var1.id == 2) {
-            const var2 = try self.getSaveName(mc.gpa, self.selected_world);
-            defer mc.gpa.free(var2);
-            self.deleting = true;
-            const var3 = StringTranslate.getInstance();
-            const var4 = var3.translateKey("selectWorld.deleteQuestion");
-            const var5 = try std.fmt.allocPrint(mc.gpa, "'{s}' {s}", .{ var2, var3.translateKey("selectWorld.deleteWarning") });
-            mc.gpa.free(self.delete_warning);
-            self.delete_warning = var5;
-            const var6 = var3.translateKey("selectWorld.deleteButton");
-            const var7 = var3.translateKey("gui.cancel");
-            try mc.displayGuiScreen(mc.newYesNo(&self.base, var4, var5, var6, var7, self.selected_world));
-        } else if (var1.id == 1) {
-            try self.selectWorld(self.selected_world);
-        } else if (var1.id == 3) {
-            try mc.displayGuiScreen(mc.newCreateWorld(&self.base));
-        } else if (var1.id == 6) {
-            try mc.displayGuiScreen(mc.newRenameWorld(&self.base, self.getSaveFileName(self.selected_world)));
-        } else if (var1.id == 0) {
-            try mc.displayGuiScreen(self.parent_screen);
-        } else {
-            self.world_slot_container.?.base.actionPerformed(var1);
+        switch (var1.id) {
+            2 => {
+                const var2 = try self.getSaveName(mc.gpa, self.selected_world);
+                defer mc.gpa.free(var2);
+                self.deleting = true;
+                const var3 = StringTranslate.getInstance();
+                const var4 = var3.translateKey("selectWorld.deleteQuestion");
+                const var5 = try std.fmt.allocPrint(mc.gpa, "'{s}' {s}", .{ var2, var3.translateKey("selectWorld.deleteWarning") });
+                mc.gpa.free(self.delete_warning);
+                self.delete_warning = var5;
+                const var6 = var3.translateKey("selectWorld.deleteButton");
+                const var7 = var3.translateKey("gui.cancel");
+                try mc.displayGuiScreen(mc.newYesNo(&self.base, var4, var5, var6, var7, self.selected_world));
+            },
+            1 => try self.selectWorld(self.selected_world),
+            3 => try mc.displayGuiScreen(mc.newCreateWorld(&self.base)),
+            6 => try mc.displayGuiScreen(mc.newRenameWorld(&self.base, self.getSaveFileName(self.selected_world))),
+            0 => try mc.displayGuiScreen(self.parent_screen),
+            else => self.world_slot_container.?.base.actionPerformed(var1),
         }
     }
 }

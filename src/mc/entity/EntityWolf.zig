@@ -509,16 +509,15 @@ pub fn showHeartsOrSmokeFX(self: *EntityWolf, hearts: bool) void {
 
 /// java: EntityWolf.handleHealthUpdate(B)V (client only)
 pub fn handleHealthUpdate(self: *EntityWolf, status: i8) void {
-    if (status == 7) {
-        self.showHeartsOrSmokeFX(true);
-    } else if (status == 6) {
-        self.showHeartsOrSmokeFX(false);
-    } else if (status == 8) {
-        self.field_25052_g = true;
-        self.time_wolf_is_shaking = 0.0;
-        self.prev_time_wolf_is_shaking = 0.0;
-    } else {
-        oop.super(EntityWolf, "handleHealthUpdate", self, .{status});
+    switch (status) {
+        7 => self.showHeartsOrSmokeFX(true),
+        6 => self.showHeartsOrSmokeFX(false),
+        8 => {
+            self.field_25052_g = true;
+            self.time_wolf_is_shaking = 0.0;
+            self.prev_time_wolf_is_shaking = 0.0;
+        },
+        else => oop.super(EntityWolf, "handleHealthUpdate", self, .{status}),
     }
 }
 

@@ -248,25 +248,30 @@ fn renderBlockBed(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) bool {
     var var48 = tur;
     var var50 = tv1;
     var var52 = tv1;
-    if (direction == 0) {
-        var40 = tul;
-        var42 = tv1;
-        var46 = tur;
-        var52 = tv0;
-    } else if (direction == 2) {
-        var38 = tur;
-        var44 = tv1;
-        var48 = tul;
-        var50 = tv0;
-    } else if (direction == 3) {
-        var38 = tur;
-        var44 = tv1;
-        var48 = tul;
-        var50 = tv0;
-        var40 = tul;
-        var42 = tv1;
-        var46 = tur;
-        var52 = tv0;
+    switch (direction) {
+        0 => {
+            var40 = tul;
+            var42 = tv1;
+            var46 = tur;
+            var52 = tv0;
+        },
+        2 => {
+            var38 = tur;
+            var44 = tv1;
+            var48 = tul;
+            var50 = tv0;
+        },
+        3 => {
+            var38 = tur;
+            var44 = tv1;
+            var48 = tul;
+            var50 = tv0;
+            var40 = tul;
+            var42 = tv1;
+            var46 = tur;
+            var52 = tv0;
+        },
+        else => {},
     }
 
     const x0 = d(x) + b.min_x;
@@ -339,16 +344,12 @@ pub fn renderBlockTorch(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) 
     const lean = dd(@as(f32, 0.4));
     const offset = 0.5 - lean;
     const lift = dd(@as(f32, 0.2));
-    if (meta == 1) {
-        self.renderTorchAtAngle(b, d(x) - offset, d(y) + lift, d(z), -lean, 0.0);
-    } else if (meta == 2) {
-        self.renderTorchAtAngle(b, d(x) + offset, d(y) + lift, d(z), lean, 0.0);
-    } else if (meta == 3) {
-        self.renderTorchAtAngle(b, d(x), d(y) + lift, d(z) - offset, 0.0, -lean);
-    } else if (meta == 4) {
-        self.renderTorchAtAngle(b, d(x), d(y) + lift, d(z) + offset, 0.0, lean);
-    } else {
-        self.renderTorchAtAngle(b, d(x), d(y), d(z), 0.0, 0.0);
+    switch (meta) {
+        1 => self.renderTorchAtAngle(b, d(x) - offset, d(y) + lift, d(z), -lean, 0.0),
+        2 => self.renderTorchAtAngle(b, d(x) + offset, d(y) + lift, d(z), lean, 0.0),
+        3 => self.renderTorchAtAngle(b, d(x), d(y) + lift, d(z) - offset, 0.0, -lean),
+        4 => self.renderTorchAtAngle(b, d(x), d(y) + lift, d(z) + offset, 0.0, lean),
+        else => self.renderTorchAtAngle(b, d(x), d(y), d(z), 0.0, 0.0),
     }
 
     return true;
@@ -409,33 +410,38 @@ fn renderBlockRepeater(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) b
     var var38 = f(z +% 1);
     var var39 = f(z +% 0);
     const var40 = f(y) + height;
-    if (direction == 2) {
-        var33 = f(x +% 0);
-        var32 = var33;
-        var35 = f(x +% 1);
-        var34 = var35;
-        var39 = f(z +% 1);
-        var36 = var39;
-        var38 = f(z +% 0);
-        var37 = var38;
-    } else if (direction == 3) {
-        var35 = f(x +% 0);
-        var32 = var35;
-        var34 = f(x +% 1);
-        var33 = var34;
-        var37 = f(z +% 0);
-        var36 = var37;
-        var39 = f(z +% 1);
-        var38 = var39;
-    } else if (direction == 1) {
-        var35 = f(x +% 1);
-        var32 = var35;
-        var34 = f(x +% 0);
-        var33 = var34;
-        var37 = f(z +% 1);
-        var36 = var37;
-        var39 = f(z +% 0);
-        var38 = var39;
+    switch (direction) {
+        2 => {
+            var33 = f(x +% 0);
+            var32 = var33;
+            var35 = f(x +% 1);
+            var34 = var35;
+            var39 = f(z +% 1);
+            var36 = var39;
+            var38 = f(z +% 0);
+            var37 = var38;
+        },
+        3 => {
+            var35 = f(x +% 0);
+            var32 = var35;
+            var34 = f(x +% 1);
+            var33 = var34;
+            var37 = f(z +% 0);
+            var36 = var37;
+            var39 = f(z +% 1);
+            var38 = var39;
+        },
+        1 => {
+            var35 = f(x +% 1);
+            var32 = var35;
+            var34 = f(x +% 0);
+            var33 = var34;
+            var37 = f(z +% 1);
+            var36 = var37;
+            var39 = f(z +% 0);
+            var38 = var39;
+        },
+        else => {},
     }
 
     t.addVertexWithUV(var35, var40, var39, ul, v0);
@@ -683,18 +689,14 @@ pub fn renderBlockLever(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) 
     const depth: f32 = 3.0 / 16.0;
     const half: f32 = 0.5;
     const one: f32 = 1.0;
-    if (side == 5) {
-        b.setBlockBounds(half - h, 0.0, half - w, half + h, depth, half + w);
-    } else if (side == 6) {
-        b.setBlockBounds(half - w, 0.0, half - h, half + w, depth, half + h);
-    } else if (side == 4) {
-        b.setBlockBounds(half - h, half - w, one - depth, half + h, half + w, 1.0);
-    } else if (side == 3) {
-        b.setBlockBounds(half - h, half - w, 0.0, half + h, half + w, depth);
-    } else if (side == 2) {
-        b.setBlockBounds(one - depth, half - w, half - h, 1.0, half + w, half + h);
-    } else if (side == 1) {
-        b.setBlockBounds(0.0, half - w, half - h, depth, half + w, half + h);
+    switch (side) {
+        5 => b.setBlockBounds(half - h, 0.0, half - w, half + h, depth, half + w),
+        6 => b.setBlockBounds(half - w, 0.0, half - h, half + w, depth, half + h),
+        4 => b.setBlockBounds(half - h, half - w, one - depth, half + h, half + w, 1.0),
+        3 => b.setBlockBounds(half - h, half - w, 0.0, half + h, half + w, depth),
+        2 => b.setBlockBounds(one - depth, half - w, half - h, 1.0, half + w, half + h),
+        1 => b.setBlockBounds(0.0, half - w, half - h, depth, half + w, half + h),
+        else => {},
     }
 
     _ = self.renderStandardBlock(b, x, y, z);
@@ -1526,34 +1528,39 @@ pub fn renderBlockFluids(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32)
             var xb: f32 = undefined;
             var za: f32 = undefined;
             var zb: f32 = undefined;
-            if (i == 0) {
-                ha = h00;
-                hb = h10;
-                xa = f(x);
-                xb = f(x +% 1);
-                za = f(z);
-                zb = f(z);
-            } else if (i == 1) {
-                ha = h11;
-                hb = h01;
-                xa = f(x +% 1);
-                xb = f(x);
-                za = f(z +% 1);
-                zb = f(z +% 1);
-            } else if (i == 2) {
-                ha = h01;
-                hb = h00;
-                xa = f(x);
-                xb = f(x);
-                za = f(z +% 1);
-                zb = f(z);
-            } else {
-                ha = h10;
-                hb = h11;
-                xa = f(x +% 1);
-                xb = f(x +% 1);
-                za = f(z);
-                zb = f(z +% 1);
+            switch (i) {
+                0 => {
+                    ha = h00;
+                    hb = h10;
+                    xa = f(x);
+                    xb = f(x +% 1);
+                    za = f(z);
+                    zb = f(z);
+                },
+                1 => {
+                    ha = h11;
+                    hb = h01;
+                    xa = f(x +% 1);
+                    xb = f(x);
+                    za = f(z +% 1);
+                    zb = f(z +% 1);
+                },
+                2 => {
+                    ha = h01;
+                    hb = h00;
+                    xa = f(x);
+                    xb = f(x);
+                    za = f(z +% 1);
+                    zb = f(z);
+                },
+                else => {
+                    ha = h10;
+                    hb = h11;
+                    xa = f(x +% 1);
+                    xb = f(x +% 1);
+                    za = f(z);
+                    zb = f(z +% 1);
+                },
             }
 
             rendered = true;
@@ -2351,22 +2358,28 @@ fn renderBox(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32, box: [6]f32
 pub fn renderBlockStairs(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) bool {
     var rendered = false;
     const meta = self.metadata(x, y, z);
-    if (meta == 0) {
-        self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.0, 0.5, 0.5, 1.0 });
-        self.renderBox(b, x, y, z, .{ 0.5, 0.0, 0.0, 1.0, 1.0, 1.0 });
-        rendered = true;
-    } else if (meta == 1) {
-        self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.0, 0.5, 1.0, 1.0 });
-        self.renderBox(b, x, y, z, .{ 0.5, 0.0, 0.0, 1.0, 0.5, 1.0 });
-        rendered = true;
-    } else if (meta == 2) {
-        self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.0, 1.0, 0.5, 0.5 });
-        self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.5, 1.0, 1.0, 1.0 });
-        rendered = true;
-    } else if (meta == 3) {
-        self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.0, 1.0, 1.0, 0.5 });
-        self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.5, 1.0, 0.5, 1.0 });
-        rendered = true;
+    switch (meta) {
+        0 => {
+            self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.0, 0.5, 0.5, 1.0 });
+            self.renderBox(b, x, y, z, .{ 0.5, 0.0, 0.0, 1.0, 1.0, 1.0 });
+            rendered = true;
+        },
+        1 => {
+            self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.0, 0.5, 1.0, 1.0 });
+            self.renderBox(b, x, y, z, .{ 0.5, 0.0, 0.0, 1.0, 0.5, 1.0 });
+            rendered = true;
+        },
+        2 => {
+            self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.0, 1.0, 0.5, 0.5 });
+            self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.5, 1.0, 1.0, 1.0 });
+            rendered = true;
+        },
+        3 => {
+            self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.0, 1.0, 1.0, 0.5 });
+            self.renderBox(b, x, y, z, .{ 0.0, 0.0, 0.5, 1.0, 0.5, 1.0 });
+            rendered = true;
+        },
+        else => {},
     }
 
     b.setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
@@ -2496,37 +2509,42 @@ pub fn renderBottomFace(self: *RenderBlocks, b: *Block, x: f64, y: f64, z: f64, 
     var var22 = var12;
     var var24 = var16;
     var var26 = var18;
-    if (self.field_31082_l == 2) {
-        var12 = (d(tu) + b.min_z * 16.0) / 256.0;
-        var16 = (d(tv +% 16) - b.max_x * 16.0) / 256.0;
-        var14 = (d(tu) + b.max_z * 16.0) / 256.0;
-        var18 = (d(tv +% 16) - b.min_x * 16.0) / 256.0;
-        var24 = var16;
-        var26 = var18;
-        var20 = var12;
-        var22 = var14;
-        var16 = var18;
-        var18 = var24;
-    } else if (self.field_31082_l == 1) {
-        var12 = (d(tu +% 16) - b.max_z * 16.0) / 256.0;
-        var16 = (d(tv) + b.min_x * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.min_z * 16.0) / 256.0;
-        var18 = (d(tv) + b.max_x * 16.0) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var12 = var14;
-        var14 = var22;
-        var24 = var18;
-        var26 = var16;
-    } else if (self.field_31082_l == 3) {
-        var12 = (d(tu +% 16) - b.min_x * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.max_x * 16.0 - 0.01) / 256.0;
-        var16 = (d(tv +% 16) - b.min_z * 16.0) / 256.0;
-        var18 = (d(tv +% 16) - b.max_z * 16.0 - 0.01) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var24 = var16;
-        var26 = var18;
+    switch (self.field_31082_l) {
+        2 => {
+            var12 = (d(tu) + b.min_z * 16.0) / 256.0;
+            var16 = (d(tv +% 16) - b.max_x * 16.0) / 256.0;
+            var14 = (d(tu) + b.max_z * 16.0) / 256.0;
+            var18 = (d(tv +% 16) - b.min_x * 16.0) / 256.0;
+            var24 = var16;
+            var26 = var18;
+            var20 = var12;
+            var22 = var14;
+            var16 = var18;
+            var18 = var24;
+        },
+        1 => {
+            var12 = (d(tu +% 16) - b.max_z * 16.0) / 256.0;
+            var16 = (d(tv) + b.min_x * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.min_z * 16.0) / 256.0;
+            var18 = (d(tv) + b.max_x * 16.0) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var12 = var14;
+            var14 = var22;
+            var24 = var18;
+            var26 = var16;
+        },
+        3 => {
+            var12 = (d(tu +% 16) - b.min_x * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.max_x * 16.0 - 0.01) / 256.0;
+            var16 = (d(tv +% 16) - b.min_z * 16.0) / 256.0;
+            var18 = (d(tv +% 16) - b.max_z * 16.0 - 0.01) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var24 = var16;
+            var26 = var18;
+        },
+        else => {},
     }
 
     const x0 = x + b.min_x;
@@ -2567,37 +2585,42 @@ pub fn renderTopFace(self: *RenderBlocks, b: *Block, x: f64, y: f64, z: f64, tex
     var var22 = var12;
     var var24 = var16;
     var var26 = var18;
-    if (self.field_31083_k == 1) {
-        var12 = (d(tu) + b.min_z * 16.0) / 256.0;
-        var16 = (d(tv +% 16) - b.max_x * 16.0) / 256.0;
-        var14 = (d(tu) + b.max_z * 16.0) / 256.0;
-        var18 = (d(tv +% 16) - b.min_x * 16.0) / 256.0;
-        var24 = var16;
-        var26 = var18;
-        var20 = var12;
-        var22 = var14;
-        var16 = var18;
-        var18 = var24;
-    } else if (self.field_31083_k == 2) {
-        var12 = (d(tu +% 16) - b.max_z * 16.0) / 256.0;
-        var16 = (d(tv) + b.min_x * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.min_z * 16.0) / 256.0;
-        var18 = (d(tv) + b.max_x * 16.0) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var12 = var14;
-        var14 = var22;
-        var24 = var18;
-        var26 = var16;
-    } else if (self.field_31083_k == 3) {
-        var12 = (d(tu +% 16) - b.min_x * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.max_x * 16.0 - 0.01) / 256.0;
-        var16 = (d(tv +% 16) - b.min_z * 16.0) / 256.0;
-        var18 = (d(tv +% 16) - b.max_z * 16.0 - 0.01) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var24 = var16;
-        var26 = var18;
+    switch (self.field_31083_k) {
+        1 => {
+            var12 = (d(tu) + b.min_z * 16.0) / 256.0;
+            var16 = (d(tv +% 16) - b.max_x * 16.0) / 256.0;
+            var14 = (d(tu) + b.max_z * 16.0) / 256.0;
+            var18 = (d(tv +% 16) - b.min_x * 16.0) / 256.0;
+            var24 = var16;
+            var26 = var18;
+            var20 = var12;
+            var22 = var14;
+            var16 = var18;
+            var18 = var24;
+        },
+        2 => {
+            var12 = (d(tu +% 16) - b.max_z * 16.0) / 256.0;
+            var16 = (d(tv) + b.min_x * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.min_z * 16.0) / 256.0;
+            var18 = (d(tv) + b.max_x * 16.0) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var12 = var14;
+            var14 = var22;
+            var24 = var18;
+            var26 = var16;
+        },
+        3 => {
+            var12 = (d(tu +% 16) - b.min_x * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.max_x * 16.0 - 0.01) / 256.0;
+            var16 = (d(tv +% 16) - b.min_z * 16.0) / 256.0;
+            var18 = (d(tv +% 16) - b.max_z * 16.0 - 0.01) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var24 = var16;
+            var26 = var18;
+        },
+        else => {},
     }
 
     const x0 = x + b.min_x;
@@ -2644,37 +2667,42 @@ pub fn renderEastFace(self: *RenderBlocks, b: *Block, x: f64, y: f64, z: f64, te
     var var22 = var12;
     var var24 = var16;
     var var26 = var18;
-    if (self.field_31087_g == 2) {
-        var12 = (d(tu) + b.min_y * 16.0) / 256.0;
-        var16 = (d(tv +% 16) - b.min_x * 16.0) / 256.0;
-        var14 = (d(tu) + b.max_y * 16.0) / 256.0;
-        var18 = (d(tv +% 16) - b.max_x * 16.0) / 256.0;
-        var24 = var16;
-        var26 = var18;
-        var20 = var12;
-        var22 = var14;
-        var16 = var18;
-        var18 = var24;
-    } else if (self.field_31087_g == 1) {
-        var12 = (d(tu +% 16) - b.max_y * 16.0) / 256.0;
-        var16 = (d(tv) + b.max_x * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.min_y * 16.0) / 256.0;
-        var18 = (d(tv) + b.min_x * 16.0) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var12 = var14;
-        var14 = var22;
-        var24 = var18;
-        var26 = var16;
-    } else if (self.field_31087_g == 3) {
-        var12 = (d(tu +% 16) - b.min_x * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.max_x * 16.0 - 0.01) / 256.0;
-        var16 = (d(tv) + b.max_y * 16.0) / 256.0;
-        var18 = (d(tv) + b.min_y * 16.0 - 0.01) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var24 = var16;
-        var26 = var18;
+    switch (self.field_31087_g) {
+        2 => {
+            var12 = (d(tu) + b.min_y * 16.0) / 256.0;
+            var16 = (d(tv +% 16) - b.min_x * 16.0) / 256.0;
+            var14 = (d(tu) + b.max_y * 16.0) / 256.0;
+            var18 = (d(tv +% 16) - b.max_x * 16.0) / 256.0;
+            var24 = var16;
+            var26 = var18;
+            var20 = var12;
+            var22 = var14;
+            var16 = var18;
+            var18 = var24;
+        },
+        1 => {
+            var12 = (d(tu +% 16) - b.max_y * 16.0) / 256.0;
+            var16 = (d(tv) + b.max_x * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.min_y * 16.0) / 256.0;
+            var18 = (d(tv) + b.min_x * 16.0) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var12 = var14;
+            var14 = var22;
+            var24 = var18;
+            var26 = var16;
+        },
+        3 => {
+            var12 = (d(tu +% 16) - b.min_x * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.max_x * 16.0 - 0.01) / 256.0;
+            var16 = (d(tv) + b.max_y * 16.0) / 256.0;
+            var18 = (d(tv) + b.min_y * 16.0 - 0.01) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var24 = var16;
+            var26 = var18;
+        },
+        else => {},
     }
 
     const x0 = x + b.min_x;
@@ -2721,37 +2749,42 @@ pub fn renderWestFace(self: *RenderBlocks, b: *Block, x: f64, y: f64, z: f64, te
     var var22 = var12;
     var var24 = var16;
     var var26 = var18;
-    if (self.field_31086_h == 1) {
-        var12 = (d(tu) + b.min_y * 16.0) / 256.0;
-        var18 = (d(tv +% 16) - b.min_x * 16.0) / 256.0;
-        var14 = (d(tu) + b.max_y * 16.0) / 256.0;
-        var16 = (d(tv +% 16) - b.max_x * 16.0) / 256.0;
-        var24 = var16;
-        var26 = var18;
-        var20 = var12;
-        var22 = var14;
-        var16 = var18;
-        var18 = var24;
-    } else if (self.field_31086_h == 2) {
-        var12 = (d(tu +% 16) - b.max_y * 16.0) / 256.0;
-        var16 = (d(tv) + b.min_x * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.min_y * 16.0) / 256.0;
-        var18 = (d(tv) + b.max_x * 16.0) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var12 = var14;
-        var14 = var22;
-        var24 = var18;
-        var26 = var16;
-    } else if (self.field_31086_h == 3) {
-        var12 = (d(tu +% 16) - b.min_x * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.max_x * 16.0 - 0.01) / 256.0;
-        var16 = (d(tv) + b.max_y * 16.0) / 256.0;
-        var18 = (d(tv) + b.min_y * 16.0 - 0.01) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var24 = var16;
-        var26 = var18;
+    switch (self.field_31086_h) {
+        1 => {
+            var12 = (d(tu) + b.min_y * 16.0) / 256.0;
+            var18 = (d(tv +% 16) - b.min_x * 16.0) / 256.0;
+            var14 = (d(tu) + b.max_y * 16.0) / 256.0;
+            var16 = (d(tv +% 16) - b.max_x * 16.0) / 256.0;
+            var24 = var16;
+            var26 = var18;
+            var20 = var12;
+            var22 = var14;
+            var16 = var18;
+            var18 = var24;
+        },
+        2 => {
+            var12 = (d(tu +% 16) - b.max_y * 16.0) / 256.0;
+            var16 = (d(tv) + b.min_x * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.min_y * 16.0) / 256.0;
+            var18 = (d(tv) + b.max_x * 16.0) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var12 = var14;
+            var14 = var22;
+            var24 = var18;
+            var26 = var16;
+        },
+        3 => {
+            var12 = (d(tu +% 16) - b.min_x * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.max_x * 16.0 - 0.01) / 256.0;
+            var16 = (d(tv) + b.max_y * 16.0) / 256.0;
+            var18 = (d(tv) + b.min_y * 16.0 - 0.01) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var24 = var16;
+            var26 = var18;
+        },
+        else => {},
     }
 
     const x0 = x + b.min_x;
@@ -2798,37 +2831,42 @@ pub fn renderNorthFace(self: *RenderBlocks, b: *Block, x: f64, y: f64, z: f64, t
     var var22 = var12;
     var var24 = var16;
     var var26 = var18;
-    if (self.field_31084_j == 1) {
-        var12 = (d(tu) + b.min_y * 16.0) / 256.0;
-        var16 = (d(tv +% 16) - b.max_z * 16.0) / 256.0;
-        var14 = (d(tu) + b.max_y * 16.0) / 256.0;
-        var18 = (d(tv +% 16) - b.min_z * 16.0) / 256.0;
-        var24 = var16;
-        var26 = var18;
-        var20 = var12;
-        var22 = var14;
-        var16 = var18;
-        var18 = var24;
-    } else if (self.field_31084_j == 2) {
-        var12 = (d(tu +% 16) - b.max_y * 16.0) / 256.0;
-        var16 = (d(tv) + b.min_z * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.min_y * 16.0) / 256.0;
-        var18 = (d(tv) + b.max_z * 16.0) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var12 = var14;
-        var14 = var22;
-        var24 = var18;
-        var26 = var16;
-    } else if (self.field_31084_j == 3) {
-        var12 = (d(tu +% 16) - b.min_z * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.max_z * 16.0 - 0.01) / 256.0;
-        var16 = (d(tv) + b.max_y * 16.0) / 256.0;
-        var18 = (d(tv) + b.min_y * 16.0 - 0.01) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var24 = var16;
-        var26 = var18;
+    switch (self.field_31084_j) {
+        1 => {
+            var12 = (d(tu) + b.min_y * 16.0) / 256.0;
+            var16 = (d(tv +% 16) - b.max_z * 16.0) / 256.0;
+            var14 = (d(tu) + b.max_y * 16.0) / 256.0;
+            var18 = (d(tv +% 16) - b.min_z * 16.0) / 256.0;
+            var24 = var16;
+            var26 = var18;
+            var20 = var12;
+            var22 = var14;
+            var16 = var18;
+            var18 = var24;
+        },
+        2 => {
+            var12 = (d(tu +% 16) - b.max_y * 16.0) / 256.0;
+            var16 = (d(tv) + b.min_z * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.min_y * 16.0) / 256.0;
+            var18 = (d(tv) + b.max_z * 16.0) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var12 = var14;
+            var14 = var22;
+            var24 = var18;
+            var26 = var16;
+        },
+        3 => {
+            var12 = (d(tu +% 16) - b.min_z * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.max_z * 16.0 - 0.01) / 256.0;
+            var16 = (d(tv) + b.max_y * 16.0) / 256.0;
+            var18 = (d(tv) + b.min_y * 16.0 - 0.01) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var24 = var16;
+            var26 = var18;
+        },
+        else => {},
     }
 
     const x0 = x + b.min_x;
@@ -2875,37 +2913,42 @@ pub fn renderSouthFace(self: *RenderBlocks, b: *Block, x: f64, y: f64, z: f64, t
     var var22 = var12;
     var var24 = var16;
     var var26 = var18;
-    if (self.field_31085_i == 2) {
-        var12 = (d(tu) + b.min_y * 16.0) / 256.0;
-        var16 = (d(tv +% 16) - b.min_z * 16.0) / 256.0;
-        var14 = (d(tu) + b.max_y * 16.0) / 256.0;
-        var18 = (d(tv +% 16) - b.max_z * 16.0) / 256.0;
-        var24 = var16;
-        var26 = var18;
-        var20 = var12;
-        var22 = var14;
-        var16 = var18;
-        var18 = var24;
-    } else if (self.field_31085_i == 1) {
-        var12 = (d(tu +% 16) - b.max_y * 16.0) / 256.0;
-        var16 = (d(tv) + b.max_z * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.min_y * 16.0) / 256.0;
-        var18 = (d(tv) + b.min_z * 16.0) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var12 = var14;
-        var14 = var22;
-        var24 = var18;
-        var26 = var16;
-    } else if (self.field_31085_i == 3) {
-        var12 = (d(tu +% 16) - b.min_z * 16.0) / 256.0;
-        var14 = (d(tu +% 16) - b.max_z * 16.0 - 0.01) / 256.0;
-        var16 = (d(tv) + b.max_y * 16.0) / 256.0;
-        var18 = (d(tv) + b.min_y * 16.0 - 0.01) / 256.0;
-        var20 = var14;
-        var22 = var12;
-        var24 = var16;
-        var26 = var18;
+    switch (self.field_31085_i) {
+        2 => {
+            var12 = (d(tu) + b.min_y * 16.0) / 256.0;
+            var16 = (d(tv +% 16) - b.min_z * 16.0) / 256.0;
+            var14 = (d(tu) + b.max_y * 16.0) / 256.0;
+            var18 = (d(tv +% 16) - b.max_z * 16.0) / 256.0;
+            var24 = var16;
+            var26 = var18;
+            var20 = var12;
+            var22 = var14;
+            var16 = var18;
+            var18 = var24;
+        },
+        1 => {
+            var12 = (d(tu +% 16) - b.max_y * 16.0) / 256.0;
+            var16 = (d(tv) + b.max_z * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.min_y * 16.0) / 256.0;
+            var18 = (d(tv) + b.min_z * 16.0) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var12 = var14;
+            var14 = var22;
+            var24 = var18;
+            var26 = var16;
+        },
+        3 => {
+            var12 = (d(tu +% 16) - b.min_z * 16.0) / 256.0;
+            var14 = (d(tu +% 16) - b.max_z * 16.0 - 0.01) / 256.0;
+            var16 = (d(tv) + b.max_y * 16.0) / 256.0;
+            var18 = (d(tv) + b.min_y * 16.0 - 0.01) / 256.0;
+            var20 = var14;
+            var22 = var12;
+            var24 = var16;
+            var26 = var18;
+        },
+        else => {},
     }
 
     const x1 = x + b.max_x;
@@ -2962,68 +3005,76 @@ pub fn renderBlockOnInventory(self: *RenderBlocks, b: *Block, meta_in: i32, shad
 
     const render_type = oop.virtual(Block, "getRenderType", b, .{});
     if (render_type != 0 and render_type != 16) {
-        if (render_type == 1) {
-            startFace(0);
-            self.renderCrossedSquares(b, meta, -0.5, -0.5, -0.5);
-            t.draw();
-        } else if (render_type == 13) {
-            oop.virtual(Block, "setBlockBoundsForItemRender", b, .{});
-            GL11.glTranslatef(-0.5, -0.5, -0.5);
-            const inset: f32 = 1.0 / 16.0;
-            const shifts = [6][3]f32{ .{ 0.0, 0.0, 0.0 }, .{ 0.0, 0.0, 0.0 }, .{ 0.0, 0.0, inset }, .{ 0.0, 0.0, -inset }, .{ inset, 0.0, 0.0 }, .{ -inset, 0.0, 0.0 } };
-            var face: i32 = 0;
-            while (face < 6) : (face += 1) {
-                const i: usize = @intCast(face);
-                const s = shifts[i];
-                startFace(i);
-                if (face >= 2) t.setTranslationF(s[0], s[1], s[2]);
-                const tex = textureFromSide(b, face);
-                switch (face) {
-                    0 => self.renderBottomFace(b, 0.0, 0.0, 0.0, tex),
-                    1 => self.renderTopFace(b, 0.0, 0.0, 0.0, tex),
-                    2 => self.renderEastFace(b, 0.0, 0.0, 0.0, tex),
-                    3 => self.renderWestFace(b, 0.0, 0.0, 0.0, tex),
-                    4 => self.renderNorthFace(b, 0.0, 0.0, 0.0, tex),
-                    else => self.renderSouthFace(b, 0.0, 0.0, 0.0, tex),
-                }
-                // Java passes 0.0F literals for the two other axes, not negated zeros.
-                if (face >= 2) t.setTranslationF(if (s[0] != 0.0) -s[0] else 0.0, 0.0, if (s[2] != 0.0) -s[2] else 0.0);
+        switch (render_type) {
+            1 => {
+                startFace(0);
+                self.renderCrossedSquares(b, meta, -0.5, -0.5, -0.5);
                 t.draw();
-            }
-            GL11.glTranslatef(0.5, 0.5, 0.5);
-        } else if (render_type == 6) {
-            startFace(0);
-            self.func_1245_b(b, meta, -0.5, -0.5, -0.5);
-            t.draw();
-        } else if (render_type == 2) {
-            startFace(0);
-            self.renderTorchAtAngle(b, -0.5, -0.5, -0.5, 0.0, 0.0);
-            t.draw();
-        } else if (render_type == 10) {
-            var i: i32 = 0;
-            while (i < 2) : (i += 1) {
-                if (i == 0) b.setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 0.5);
-                if (i == 1) b.setBlockBounds(0.0, 0.0, 0.5, 1.0, 0.5, 1.0);
+            },
+            13 => {
+                oop.virtual(Block, "setBlockBoundsForItemRender", b, .{});
+                GL11.glTranslatef(-0.5, -0.5, -0.5);
+                const inset: f32 = 1.0 / 16.0;
+                const shifts = [6][3]f32{ .{ 0.0, 0.0, 0.0 }, .{ 0.0, 0.0, 0.0 }, .{ 0.0, 0.0, inset }, .{ 0.0, 0.0, -inset }, .{ inset, 0.0, 0.0 }, .{ -inset, 0.0, 0.0 } };
+                var face: i32 = 0;
+                while (face < 6) : (face += 1) {
+                    const i: usize = @intCast(face);
+                    const s = shifts[i];
+                    startFace(i);
+                    if (face >= 2) t.setTranslationF(s[0], s[1], s[2]);
+                    const tex = textureFromSide(b, face);
+                    switch (face) {
+                        0 => self.renderBottomFace(b, 0.0, 0.0, 0.0, tex),
+                        1 => self.renderTopFace(b, 0.0, 0.0, 0.0, tex),
+                        2 => self.renderEastFace(b, 0.0, 0.0, 0.0, tex),
+                        3 => self.renderWestFace(b, 0.0, 0.0, 0.0, tex),
+                        4 => self.renderNorthFace(b, 0.0, 0.0, 0.0, tex),
+                        else => self.renderSouthFace(b, 0.0, 0.0, 0.0, tex),
+                    }
+                    // Java passes 0.0F literals for the two other axes, not negated zeros.
+                    if (face >= 2) t.setTranslationF(if (s[0] != 0.0) -s[0] else 0.0, 0.0, if (s[2] != 0.0) -s[2] else 0.0);
+                    t.draw();
+                }
+                GL11.glTranslatef(0.5, 0.5, 0.5);
+            },
+            6 => {
+                startFace(0);
+                self.func_1245_b(b, meta, -0.5, -0.5, -0.5);
+                t.draw();
+            },
+            2 => {
+                startFace(0);
+                self.renderTorchAtAngle(b, -0.5, -0.5, -0.5, 0.0, 0.0);
+                t.draw();
+            },
+            10 => {
+                var i: i32 = 0;
+                while (i < 2) : (i += 1) {
+                    if (i == 0) b.setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 0.5);
+                    if (i == 1) b.setBlockBounds(0.0, 0.0, 0.5, 1.0, 0.5, 1.0);
 
-                self.inventoryCube(b);
-            }
-        } else if (render_type == 11) {
-            var i: i32 = 0;
-            while (i < 4) : (i += 1) {
-                var r: f32 = 2.0 / 16.0;
-                const half: f32 = 0.5;
-                const one: f32 = 1.0;
-                if (i == 0) b.setBlockBounds(half - r, 0.0, 0.0, half + r, 1.0, r * 2.0);
-                if (i == 1) b.setBlockBounds(half - r, 0.0, one - r * 2.0, half + r, 1.0, 1.0);
+                    self.inventoryCube(b);
+                }
+            },
+            11 => {
+                var i: i32 = 0;
+                while (i < 4) : (i += 1) {
+                    var r: f32 = 2.0 / 16.0;
+                    const half: f32 = 0.5;
+                    const one: f32 = 1.0;
+                    if (i == 0) b.setBlockBounds(half - r, 0.0, 0.0, half + r, 1.0, r * 2.0);
+                    if (i == 1) b.setBlockBounds(half - r, 0.0, one - r * 2.0, half + r, 1.0, 1.0);
 
-                r = 1.0 / 16.0;
-                if (i == 2) b.setBlockBounds(half - r, one - r * 3.0, -r * 2.0, half + r, one - r, one + r * 2.0);
-                if (i == 3) b.setBlockBounds(half - r, half - r * 3.0, -r * 2.0, half + r, half - r, one + r * 2.0);
+                    r = 1.0 / 16.0;
+                    if (i == 2) b.setBlockBounds(half - r, one - r * 3.0, -r * 2.0, half + r, one - r, one + r * 2.0);
+                    if (i == 3) b.setBlockBounds(half - r, half - r * 3.0, -r * 2.0, half + r, half - r, one + r * 2.0);
 
-                self.inventoryCube(b);
-            }
+                    self.inventoryCube(b);
+                }
 
-            b.setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+                b.setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+            },
+            else => {},
         }
     } else {
         if (render_type == 16) meta = 1;

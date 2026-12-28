@@ -40,22 +40,16 @@ fn award(self: *SlotCrafting, achievement: ?*Achievement) void {
 pub fn onPickupFromSlot(self: *SlotCrafting, stack: *ItemStack) void {
     const entity = oop.cast(Entity, self.the_player);
     stack.onCrafting(entity.world_obj.?, self.the_player);
-    if (stack.item_id == Blocks.id.workbench) {
-        self.award(AchievementList.buildWorkBench);
-    } else if (stack.item_id == Items.id.pickaxeWood) {
-        self.award(AchievementList.buildPickaxe);
-    } else if (stack.item_id == Blocks.id.stoneOvenIdle) {
-        self.award(AchievementList.buildFurnace);
-    } else if (stack.item_id == Items.id.hoeWood) {
-        self.award(AchievementList.buildHoe);
-    } else if (stack.item_id == Items.id.bread) {
-        self.award(AchievementList.makeBread);
-    } else if (stack.item_id == Items.id.cake) {
-        self.award(AchievementList.bakeCake);
-    } else if (stack.item_id == Items.id.pickaxeStone) {
-        self.award(AchievementList.buildBetterPickaxe);
-    } else if (stack.item_id == Items.id.swordWood) {
-        self.award(AchievementList.buildSword);
+    switch (stack.item_id) {
+        Blocks.id.workbench => self.award(AchievementList.buildWorkBench),
+        Items.id.pickaxeWood => self.award(AchievementList.buildPickaxe),
+        Blocks.id.stoneOvenIdle => self.award(AchievementList.buildFurnace),
+        Items.id.hoeWood => self.award(AchievementList.buildHoe),
+        Items.id.bread => self.award(AchievementList.makeBread),
+        Items.id.cake => self.award(AchievementList.bakeCake),
+        Items.id.pickaxeStone => self.award(AchievementList.buildBetterPickaxe),
+        Items.id.swordWood => self.award(AchievementList.buildSword),
+        else => {},
     }
 
     var i: i32 = 0;

@@ -73,7 +73,7 @@ pub fn func_861_a(self: *RenderList, x: i32, y: i32, z: i32, view_x: f64, view_y
 
 /// java: RenderList.func_862_a(III)Z
 pub fn func_862_a(self: *const RenderList, x: i32, y: i32, z: i32) bool {
-    return if (!self.field_1235_h) false else x == self.field_1242_a and y == self.field_1241_b and z == self.field_1240_c;
+    return self.field_1235_h and x == self.field_1242_a and y == self.field_1241_b and z == self.field_1240_c;
 }
 
 /// java: RenderList.func_858_a(I)V

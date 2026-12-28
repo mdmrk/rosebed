@@ -114,16 +114,12 @@ pub fn func_27130_k(self: *GuiStats) !void {
 /// java: GuiStats.actionPerformed(LGuiButton;)V
 pub fn actionPerformed(self: *GuiStats, button: *GuiButton) anyerror!void {
     if (button.enabled) {
-        if (button.id == 0) {
-            try self.base.mc.displayGuiScreen(self.field_27152_a);
-        } else if (button.id == 1) {
-            self.field_27155_p = &self.field_27151_l.base;
-        } else if (button.id == 3) {
-            self.field_27155_p = &self.field_27150_m.?.base.base;
-        } else if (button.id == 2) {
-            self.field_27155_p = &self.field_27157_n.?.base.base;
-        } else {
-            self.field_27155_p.?.actionPerformed(button);
+        switch (button.id) {
+            0 => try self.base.mc.displayGuiScreen(self.field_27152_a),
+            1 => self.field_27155_p = &self.field_27151_l.base,
+            3 => self.field_27155_p = &self.field_27150_m.?.base.base,
+            2 => self.field_27155_p = &self.field_27157_n.?.base.base,
+            else => self.field_27155_p.?.actionPerformed(button),
         }
     }
 }

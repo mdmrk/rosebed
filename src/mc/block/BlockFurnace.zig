@@ -96,18 +96,24 @@ pub fn randomDisplayTick(self: *BlockFurnace, world: *World, x: i32, y: i32, z: 
         const pz = @as(f32, @floatFromInt(z)) + 0.5;
         const inset: f32 = 0.52;
         const jitter = rand.nextFloat() * 0.6 - 0.3;
-        if (meta == 4) {
-            world.spawnParticle("smoke", @as(f64, px - inset), @as(f64, py), @as(f64, pz + jitter), 0.0, 0.0, 0.0);
-            world.spawnParticle("flame", @as(f64, px - inset), @as(f64, py), @as(f64, pz + jitter), 0.0, 0.0, 0.0);
-        } else if (meta == 5) {
-            world.spawnParticle("smoke", @as(f64, px + inset), @as(f64, py), @as(f64, pz + jitter), 0.0, 0.0, 0.0);
-            world.spawnParticle("flame", @as(f64, px + inset), @as(f64, py), @as(f64, pz + jitter), 0.0, 0.0, 0.0);
-        } else if (meta == 2) {
-            world.spawnParticle("smoke", @as(f64, px + jitter), @as(f64, py), @as(f64, pz - inset), 0.0, 0.0, 0.0);
-            world.spawnParticle("flame", @as(f64, px + jitter), @as(f64, py), @as(f64, pz - inset), 0.0, 0.0, 0.0);
-        } else if (meta == 3) {
-            world.spawnParticle("smoke", @as(f64, px + jitter), @as(f64, py), @as(f64, pz + inset), 0.0, 0.0, 0.0);
-            world.spawnParticle("flame", @as(f64, px + jitter), @as(f64, py), @as(f64, pz + inset), 0.0, 0.0, 0.0);
+        switch (meta) {
+            4 => {
+                world.spawnParticle("smoke", @as(f64, px - inset), @as(f64, py), @as(f64, pz + jitter), 0.0, 0.0, 0.0);
+                world.spawnParticle("flame", @as(f64, px - inset), @as(f64, py), @as(f64, pz + jitter), 0.0, 0.0, 0.0);
+            },
+            5 => {
+                world.spawnParticle("smoke", @as(f64, px + inset), @as(f64, py), @as(f64, pz + jitter), 0.0, 0.0, 0.0);
+                world.spawnParticle("flame", @as(f64, px + inset), @as(f64, py), @as(f64, pz + jitter), 0.0, 0.0, 0.0);
+            },
+            2 => {
+                world.spawnParticle("smoke", @as(f64, px + jitter), @as(f64, py), @as(f64, pz - inset), 0.0, 0.0, 0.0);
+                world.spawnParticle("flame", @as(f64, px + jitter), @as(f64, py), @as(f64, pz - inset), 0.0, 0.0, 0.0);
+            },
+            3 => {
+                world.spawnParticle("smoke", @as(f64, px + jitter), @as(f64, py), @as(f64, pz + inset), 0.0, 0.0, 0.0);
+                world.spawnParticle("flame", @as(f64, px + jitter), @as(f64, py), @as(f64, pz + inset), 0.0, 0.0, 0.0);
+            },
+            else => {},
         }
     }
 }

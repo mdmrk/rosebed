@@ -382,7 +382,7 @@ pub fn getItemStack(self: *const InventoryPlayer) ?*ItemStack {
 /// java: InventoryPlayer.canInteractWith(LEntityPlayer;)Z
 pub fn canInteractWith(self: *InventoryPlayer, player: *EntityPlayer) bool {
     const mine = oop.cast(Entity, self.owner());
-    return if (mine.is_dead) false else !(oop.cast(Entity, player).getDistanceSqToEntity(mine) > 64.0);
+    return !mine.is_dead and !(oop.cast(Entity, player).getDistanceSqToEntity(mine) > 64.0);
 }
 
 /// java: InventoryPlayer.func_28018_c(LItemStack;)Z

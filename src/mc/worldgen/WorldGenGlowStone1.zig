@@ -25,8 +25,7 @@ pub fn generate(_: *WorldGenGlowStone1, world: *World, rand: *java.Random, x: i3
     } else {
         _ = world.setBlockWithNotify(x, y, z, Blocks.id.glowStone);
 
-        var i: i32 = 0;
-        while (i < 1500) : (i += 1) {
+        for (0..1500) |_| {
             const gx = x +% rand.nextIntBound(8) -% rand.nextIntBound(8);
             const gy = y -% rand.nextIntBound(12);
             const gz = z +% rand.nextIntBound(8) -% rand.nextIntBound(8);

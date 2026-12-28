@@ -267,7 +267,7 @@ pub fn getSmallestFlowDecay(self: *BlockFlowing, world: *World, x: i32, y: i32, 
 /// java: BlockFlowing.liquidCanDisplaceBlock(LWorld;III)Z
 fn liquidCanDisplaceBlock(self: *BlockFlowing, world: *World, x: i32, y: i32, z: i32) bool {
     const material = world.getBlockMaterial(x, y, z);
-    return if (material == self.base.base.block_material) false else (if (material == Material.lava) false else !self.blockBlocksFlow(world, x, y, z));
+    return material != self.base.base.block_material and material != Material.lava and !self.blockBlocksFlow(world, x, y, z);
 }
 
 /// java: BlockFlowing.onBlockAdded(LWorld;III)V

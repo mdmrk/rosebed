@@ -164,7 +164,7 @@ pub fn isPoweringTo(_: *BlockPressurePlate, access: IBlockAccess, x: i32, y: i32
 
 /// java: BlockPressurePlate.isIndirectlyPoweringTo(LWorld;IIII)Z
 pub fn isIndirectlyPoweringTo(_: *BlockPressurePlate, world: *World, x: i32, y: i32, z: i32, face: i32) bool {
-    return if (world.getBlockMetadata(x, y, z) == 0) false else face == 1;
+    return world.getBlockMetadata(x, y, z) != 0 and face == 1;
 }
 
 /// java: BlockPressurePlate.canProvidePower()Z

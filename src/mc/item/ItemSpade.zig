@@ -26,5 +26,5 @@ pub fn init(self: *ItemSpade, id: i32, material: EnumToolMaterial) void {
 
 /// java: ItemSpade.canHarvestBlock(LBlock;)Z
 pub fn canHarvestBlock(_: *ItemSpade, block: *Block) bool {
-    return if (block == Block.blocksList[@intCast(Blocks.id.snow)].?) true else block == Block.blocksList[@intCast(Blocks.id.blockSnow)].?;
+    return block == Block.blocksList[@intCast(Blocks.id.snow)].? or block == Block.blocksList[@intCast(Blocks.id.blockSnow)].?;
 }

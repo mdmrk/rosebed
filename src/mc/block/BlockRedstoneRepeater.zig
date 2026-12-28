@@ -36,12 +36,12 @@ pub fn renderAsNormalBlock(_: *BlockRedstoneRepeater) bool {
 
 /// java: BlockRedstoneRepeater.canPlaceBlockAt(LWorld;III)Z
 pub fn canPlaceBlockAt(self: *BlockRedstoneRepeater, world: *World, x: i32, y: i32, z: i32) bool {
-    return if (!world.isBlockNormalCube(x, y -% 1, z)) false else oop.super(BlockRedstoneRepeater, "canPlaceBlockAt", self, .{ world, x, y, z });
+    return world.isBlockNormalCube(x, y -% 1, z) and oop.super(BlockRedstoneRepeater, "canPlaceBlockAt", self, .{ world, x, y, z });
 }
 
 /// java: BlockRedstoneRepeater.canBlockStay(LWorld;III)Z
 pub fn canBlockStay(self: *BlockRedstoneRepeater, world: *World, x: i32, y: i32, z: i32) bool {
-    return if (!world.isBlockNormalCube(x, y -% 1, z)) false else oop.super(BlockRedstoneRepeater, "canBlockStay", self, .{ world, x, y, z });
+    return world.isBlockNormalCube(x, y -% 1, z) and oop.super(BlockRedstoneRepeater, "canBlockStay", self, .{ world, x, y, z });
 }
 
 /// java: BlockRedstoneRepeater.updateTick(LWorld;IIILjava/util/Random;)V

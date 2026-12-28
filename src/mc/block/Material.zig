@@ -219,7 +219,7 @@ pub fn getIsGroundCover(self: *Material) bool {
 
 /// java: Material.getIsTranslucent()Z
 pub fn getIsTranslucent(self: *Material) bool {
-    return if (self.is_opaque) false else oop.virtual(Material, "getIsSolid", self, .{});
+    return !self.is_opaque and oop.virtual(Material, "getIsSolid", self, .{});
 }
 
 /// java: Material.getIsHarvestable()Z

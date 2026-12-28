@@ -156,7 +156,7 @@ pub fn onNeighborBlockChange(self: *BlockRedstoneTorch, world: *World, x: i32, y
 
 /// java: BlockRedstoneTorch.isIndirectlyPoweringTo(LWorld;IIII)Z
 pub fn isIndirectlyPoweringTo(self: *BlockRedstoneTorch, world: *World, x: i32, y: i32, z: i32, face: i32) bool {
-    return if (face == 0) self.isPoweringTo(world.blockAccess(), x, y, z, face) else false;
+    return face == 0 and self.isPoweringTo(world.blockAccess(), x, y, z, face);
 }
 
 /// java: BlockRedstoneTorch.idDropped(ILjava/util/Random;)I
@@ -178,16 +178,12 @@ pub fn randomDisplayTick(self: *BlockRedstoneTorch, world: *World, x: i32, y: i3
         const pz = @as(f64, @as(f32, @floatFromInt(z)) + 0.5) + @as(f64, rand.nextFloat() - 0.5) * 0.2;
         const rise: f64 = @as(f32, 0.22);
         const lean: f64 = @as(f32, 0.27);
-        if (meta == 1) {
-            world.spawnParticle("reddust", px - lean, py + rise, pz, 0.0, 0.0, 0.0);
-        } else if (meta == 2) {
-            world.spawnParticle("reddust", px + lean, py + rise, pz, 0.0, 0.0, 0.0);
-        } else if (meta == 3) {
-            world.spawnParticle("reddust", px, py + rise, pz - lean, 0.0, 0.0, 0.0);
-        } else if (meta == 4) {
-            world.spawnParticle("reddust", px, py + rise, pz + lean, 0.0, 0.0, 0.0);
-        } else {
-            world.spawnParticle("reddust", px, py, pz, 0.0, 0.0, 0.0);
+        switch (meta) {
+            1 => world.spawnParticle("reddust", px - lean, py + rise, pz, 0.0, 0.0, 0.0),
+            2 => world.spawnParticle("reddust", px + lean, py + rise, pz, 0.0, 0.0, 0.0),
+            3 => world.spawnParticle("reddust", px, py + rise, pz - lean, 0.0, 0.0, 0.0),
+            4 => world.spawnParticle("reddust", px, py + rise, pz + lean, 0.0, 0.0, 0.0),
+            else => world.spawnParticle("reddust", px, py, pz, 0.0, 0.0, 0.0),
         }
     }
 }

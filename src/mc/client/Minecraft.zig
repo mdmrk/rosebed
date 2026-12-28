@@ -524,8 +524,8 @@ pub fn startGame(self: *Minecraft) anyerror!void {
     } else |_| {}
     self.checkGLError("Post startup");
     self.ingame_gui = .init(self);
-    if (self.server_name != null) {
-        try self.displayGuiScreen(try self.newConnecting(self.server_name.?, self.server_port));
+    if (self.server_name) |server_name| {
+        try self.displayGuiScreen(try self.newConnecting(server_name, self.server_port));
     } else {
         try self.displayGuiScreen(self.newMainMenu());
     }
@@ -1346,8 +1346,8 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
                 }
                 if (lwjgl.getEventButton() == 2 and lwjgl.getEventButtonState()) self.clickMiddleMouseButton();
             }
-        } else if (self.current_screen != null) {
-            try oop.virtual(GuiScreen, "handleMouseInput", self.current_screen.?, .{});
+        } else if (self.current_screen) |screen| {
+            try oop.virtual(GuiScreen, "handleMouseInput", screen, .{});
         }
     }
     if (self.left_click_counter > 0) self.left_click_counter -= 1;
@@ -1358,8 +1358,8 @@ fn handleInputEvents(self: *Minecraft) anyerror!void {
             self.toggleFullscreen();
             continue;
         }
-        if (self.current_screen != null) {
-            try oop.virtual(GuiScreen, "handleKeyboardInput", self.current_screen.?, .{});
+        if (self.current_screen) |screen| {
+            try oop.virtual(GuiScreen, "handleKeyboardInput", screen, .{});
         } else {
             if (lwjgl.getEventKey() == Keys.escape) try self.displayInGameMenu();
             if (lwjgl.getEventKey() == Keys.s and lwjgl.isKeyDown(Keys.f3)) try self.forceReload();

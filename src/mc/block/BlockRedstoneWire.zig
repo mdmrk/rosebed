@@ -313,7 +313,7 @@ pub fn idDropped(_: *BlockRedstoneWire, _: i32, _: *java.Random) i32 {
 
 /// java: BlockRedstoneWire.isIndirectlyPoweringTo(LWorld;IIII)Z
 pub fn isIndirectlyPoweringTo(self: *BlockRedstoneWire, world: *World, x: i32, y: i32, z: i32, face: i32) bool {
-    return if (!self.wires_provide_power) false else oop.virtual(BlockRedstoneWire, "isPoweringTo", self, .{ world.blockAccess(), x, y, z, face });
+    return self.wires_provide_power and oop.virtual(BlockRedstoneWire, "isPoweringTo", self, .{ world.blockAccess(), x, y, z, face });
 }
 
 /// java: BlockRedstoneWire.isPoweringTo(LIBlockAccess;IIII)Z

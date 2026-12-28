@@ -48,7 +48,11 @@ fn canStandOn(_: *BlockTorch, world: *World, x: i32, y: i32, z: i32) bool {
 
 /// java: BlockTorch.canPlaceBlockAt(LWorld;III)Z
 pub fn canPlaceBlockAt(self: *BlockTorch, world: *World, x: i32, y: i32, z: i32) bool {
-    return if (world.isBlockNormalCube(x -% 1, y, z)) true else if (world.isBlockNormalCube(x +% 1, y, z)) true else if (world.isBlockNormalCube(x, y, z -% 1)) true else if (world.isBlockNormalCube(x, y, z +% 1)) true else self.canStandOn(world, x, y -% 1, z);
+    return world.isBlockNormalCube(x -% 1, y, z) or
+        world.isBlockNormalCube(x +% 1, y, z) or
+        world.isBlockNormalCube(x, y, z -% 1) or
+        world.isBlockNormalCube(x, y, z +% 1) or
+        self.canStandOn(world, x, y -% 1, z);
 }
 
 /// java: BlockTorch.onBlockPlaced(LWorld;IIII)V
@@ -149,17 +153,15 @@ fn dropTorchIfCantStay(self: *BlockTorch, world: *World, x: i32, y: i32, z: i32)
 pub fn collisionRayTrace(self: *BlockTorch, world: *World, x: i32, y: i32, z: i32, from: Vec3D, to: Vec3D) ?MovingObjectPosition {
     const meta = world.getBlockMetadata(x, y, z) & 7;
     var half: f32 = 0.15;
-    if (meta == 1) {
-        self.base.setBlockBounds(0.0, 0.2, 0.5 - half, half * 2.0, 0.8, 0.5 + half);
-    } else if (meta == 2) {
-        self.base.setBlockBounds(1.0 - half * 2.0, 0.2, 0.5 - half, 1.0, 0.8, 0.5 + half);
-    } else if (meta == 3) {
-        self.base.setBlockBounds(0.5 - half, 0.2, 0.0, 0.5 + half, 0.8, half * 2.0);
-    } else if (meta == 4) {
-        self.base.setBlockBounds(0.5 - half, 0.2, 1.0 - half * 2.0, 0.5 + half, 0.8, 1.0);
-    } else {
-        half = 0.1;
-        self.base.setBlockBounds(0.5 - half, 0.0, 0.5 - half, 0.5 + half, 0.6, 0.5 + half);
+    switch (meta) {
+        1 => self.base.setBlockBounds(0.0, 0.2, 0.5 - half, half * 2.0, 0.8, 0.5 + half),
+        2 => self.base.setBlockBounds(1.0 - half * 2.0, 0.2, 0.5 - half, 1.0, 0.8, 0.5 + half),
+        3 => self.base.setBlockBounds(0.5 - half, 0.2, 0.0, 0.5 + half, 0.8, half * 2.0),
+        4 => self.base.setBlockBounds(0.5 - half, 0.2, 1.0 - half * 2.0, 0.5 + half, 0.8, 1.0),
+        else => {
+            half = 0.1;
+            self.base.setBlockBounds(0.5 - half, 0.0, 0.5 - half, 0.5 + half, 0.6, 0.5 + half);
+        },
     }
 
     return oop.super(BlockTorch, "collisionRayTrace", self, .{ world, x, y, z, from, to });
@@ -173,20 +175,26 @@ pub fn randomDisplayTick(_: *BlockTorch, world: *World, x: i32, y: i32, z: i32, 
     const pz: f64 = @as(f32, @floatFromInt(z)) + 0.5;
     const rise: f64 = @as(f32, 0.22);
     const lean: f64 = @as(f32, 0.27);
-    if (meta == 1) {
-        world.spawnParticle("smoke", px - lean, py + rise, pz, 0.0, 0.0, 0.0);
-        world.spawnParticle("flame", px - lean, py + rise, pz, 0.0, 0.0, 0.0);
-    } else if (meta == 2) {
-        world.spawnParticle("smoke", px + lean, py + rise, pz, 0.0, 0.0, 0.0);
-        world.spawnParticle("flame", px + lean, py + rise, pz, 0.0, 0.0, 0.0);
-    } else if (meta == 3) {
-        world.spawnParticle("smoke", px, py + rise, pz - lean, 0.0, 0.0, 0.0);
-        world.spawnParticle("flame", px, py + rise, pz - lean, 0.0, 0.0, 0.0);
-    } else if (meta == 4) {
-        world.spawnParticle("smoke", px, py + rise, pz + lean, 0.0, 0.0, 0.0);
-        world.spawnParticle("flame", px, py + rise, pz + lean, 0.0, 0.0, 0.0);
-    } else {
-        world.spawnParticle("smoke", px, py, pz, 0.0, 0.0, 0.0);
-        world.spawnParticle("flame", px, py, pz, 0.0, 0.0, 0.0);
+    switch (meta) {
+        1 => {
+            world.spawnParticle("smoke", px - lean, py + rise, pz, 0.0, 0.0, 0.0);
+            world.spawnParticle("flame", px - lean, py + rise, pz, 0.0, 0.0, 0.0);
+        },
+        2 => {
+            world.spawnParticle("smoke", px + lean, py + rise, pz, 0.0, 0.0, 0.0);
+            world.spawnParticle("flame", px + lean, py + rise, pz, 0.0, 0.0, 0.0);
+        },
+        3 => {
+            world.spawnParticle("smoke", px, py + rise, pz - lean, 0.0, 0.0, 0.0);
+            world.spawnParticle("flame", px, py + rise, pz - lean, 0.0, 0.0, 0.0);
+        },
+        4 => {
+            world.spawnParticle("smoke", px, py + rise, pz + lean, 0.0, 0.0, 0.0);
+            world.spawnParticle("flame", px, py + rise, pz + lean, 0.0, 0.0, 0.0);
+        },
+        else => {
+            world.spawnParticle("smoke", px, py, pz, 0.0, 0.0, 0.0);
+            world.spawnParticle("flame", px, py, pz, 0.0, 0.0, 0.0);
+        },
     }
 }

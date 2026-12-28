@@ -109,5 +109,5 @@ pub fn updateTick(self: *BlockSnow, world: *World, x: i32, y: i32, z: i32, _: *j
 /// java: BlockSnow.shouldSideBeRendered(LIBlockAccess;IIII)Z (client only)
 pub fn shouldSideBeRendered(self: *BlockSnow, access: IBlockAccess, x: i32, y: i32, z: i32, face: i32) bool {
     if (comptime side != .client) return oop.super(BlockSnow, "shouldSideBeRendered", self, .{ access, x, y, z, face });
-    return if (face == 1) true else oop.super(BlockSnow, "shouldSideBeRendered", self, .{ access, x, y, z, face });
+    return face == 1 or oop.super(BlockSnow, "shouldSideBeRendered", self, .{ access, x, y, z, face });
 }

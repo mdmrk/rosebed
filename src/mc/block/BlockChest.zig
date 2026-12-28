@@ -151,13 +151,21 @@ pub fn canPlaceBlockAt(self: *BlockChest, world: *World, x: i32, y: i32, z: i32)
         neighbors += 1;
     }
 
-    return if (neighbors > 1) false else (if (self.isThereANeighborChest(world, x - 1, y, z)) false else (if (self.isThereANeighborChest(world, x + 1, y, z)) false else (if (self.isThereANeighborChest(world, x, y, z - 1)) false else !self.isThereANeighborChest(world, x, y, z + 1))));
+    return neighbors <= 1 and
+        !self.isThereANeighborChest(world, x - 1, y, z) and
+        !self.isThereANeighborChest(world, x + 1, y, z) and
+        !self.isThereANeighborChest(world, x, y, z - 1) and
+        !self.isThereANeighborChest(world, x, y, z + 1);
 }
 
 /// java: BlockChest.isThereANeighborChest(LWorld;III)Z
 fn isThereANeighborChest(self: *BlockChest, world: *World, x: i32, y: i32, z: i32) bool {
     const block_id = self.base.base.block_id;
-    return if (world.getBlockId(x, y, z) != block_id) false else (if (world.getBlockId(x - 1, y, z) == block_id) true else (if (world.getBlockId(x + 1, y, z) == block_id) true else (if (world.getBlockId(x, y, z - 1) == block_id) true else world.getBlockId(x, y, z + 1) == block_id)));
+    return world.getBlockId(x, y, z) == block_id and
+        (world.getBlockId(x - 1, y, z) == block_id or
+            world.getBlockId(x + 1, y, z) == block_id or
+            world.getBlockId(x, y, z - 1) == block_id or
+            world.getBlockId(x, y, z + 1) == block_id);
 }
 
 /// java: BlockChest.onBlockRemoval(LWorld;III)V

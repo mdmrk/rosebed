@@ -68,8 +68,7 @@ pub fn renderArrow(self: *RenderArrow, var1: *EntityArrow, var2: f64, var4: f64,
         var10.addVertexWithUV(-7.0, -2.0, -2.0, var16, var19);
         var10.draw();
 
-        var var23: i32 = 0;
-        while (var23 < 4) : (var23 += 1) {
+        for (0..4) |_| {
             GL11.glRotatef(90.0, 1.0, 0.0, 0.0);
             GL11.glNormal3f(0.0, 0.0, var20);
             var10.startDrawingQuads();

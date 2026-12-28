@@ -152,9 +152,7 @@ pub fn updateRenderer(self: *WorldRenderer, gpa: std.mem.Allocator) std.mem.Allo
         const y1 = self.pos_y +% self.size_height;
         const z1 = self.pos_z +% self.size_depth;
 
-        for (0..2) |i| {
-            self.skip_render_pass[i] = true;
-        }
+        self.skip_render_pass = @splat(true);
 
         Chunk.is_lit = false;
         const old = try gpa.dupe(*TileEntity, self.tile_entity_renderers.items);
@@ -266,9 +264,7 @@ pub fn distanceToEntitySquared(self: *const WorldRenderer, entity: *const Entity
 
 /// java: WorldRenderer.setDontDraw()V
 pub fn setDontDraw(self: *WorldRenderer) void {
-    for (0..2) |i| {
-        self.skip_render_pass[i] = true;
-    }
+    self.skip_render_pass = @splat(true);
 
     self.is_in_frustum = false;
     self.is_initialized = false;
@@ -297,7 +293,7 @@ pub fn callOcclusionQueryList(self: *const WorldRenderer) void {
 
 /// java: WorldRenderer.skipAllRenderPasses()Z
 pub fn skipAllRenderPasses(self: *const WorldRenderer) bool {
-    return if (!self.is_initialized) false else self.skip_render_pass[0] and self.skip_render_pass[1];
+    return self.is_initialized and self.skip_render_pass[0] and self.skip_render_pass[1];
 }
 
 /// java: WorldRenderer.markDirty()V

@@ -819,32 +819,37 @@ pub fn onInventoryChanged(_: *EntityMinecart) void {}
 pub fn interact(self: *EntityMinecart, player: *EntityPlayer) bool {
     const e = &self.base;
     const who = oop.cast(Entity, player);
-    if (self.minecart_type == 0) {
-        if (e.ridden_by_entity) |rider| {
-            if (oop.instanceOf(EntityPlayer, rider) and rider != who) return true;
-        }
-
-        if (!e.world_obj.?.isMultiplayerWorld()) {
-            oop.virtual(Entity, "mountEntity", who, .{e});
-        }
-    } else if (self.minecart_type == 1) {
-        if (!e.world_obj.?.isMultiplayerWorld()) {
-            oop.virtual(EntityPlayer, "displayGUIChest", player, .{IInventory.from(EntityMinecart, self)});
-        }
-    } else if (self.minecart_type == 2) {
-        if (player.inventory.getCurrentItem()) |held| {
-            if (held.item_id == Items.id.coal) {
-                held.stack_size -%= 1;
-                if (held.stack_size == 0) {
-                    player.inventory.setInventorySlotContents(player.inventory.current_item, null);
-                }
-
-                self.fuel +%= 1200;
+    switch (self.minecart_type) {
+        0 => {
+            if (e.ridden_by_entity) |rider| {
+                if (oop.instanceOf(EntityPlayer, rider) and rider != who) return true;
             }
-        }
 
-        self.push_x = e.pos_x - who.pos_x;
-        self.push_z = e.pos_z - who.pos_z;
+            if (!e.world_obj.?.isMultiplayerWorld()) {
+                oop.virtual(Entity, "mountEntity", who, .{e});
+            }
+        },
+        1 => {
+            if (!e.world_obj.?.isMultiplayerWorld()) {
+                oop.virtual(EntityPlayer, "displayGUIChest", player, .{IInventory.from(EntityMinecart, self)});
+            }
+        },
+        2 => {
+            if (player.inventory.getCurrentItem()) |held| {
+                if (held.item_id == Items.id.coal) {
+                    held.stack_size -%= 1;
+                    if (held.stack_size == 0) {
+                        player.inventory.setInventorySlotContents(player.inventory.current_item, null);
+                    }
+
+                    self.fuel +%= 1200;
+                }
+            }
+
+            self.push_x = e.pos_x - who.pos_x;
+            self.push_z = e.pos_z - who.pos_z;
+        },
+        else => {},
     }
 
     return true;
@@ -875,5 +880,5 @@ pub fn setVelocity(self: *EntityMinecart, x: f64, y: f64, z: f64) void {
 
 /// java: EntityMinecart.canInteractWith(LEntityPlayer;)Z
 pub fn canInteractWith(self: *EntityMinecart, player: *EntityPlayer) bool {
-    return if (self.base.is_dead) false else !(oop.cast(Entity, player).getDistanceSqToEntity(&self.base) > 64.0);
+    return !self.base.is_dead and !(oop.cast(Entity, player).getDistanceSqToEntity(&self.base) > 64.0);
 }

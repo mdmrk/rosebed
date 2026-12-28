@@ -457,21 +457,26 @@ pub fn handleBlockDig(self: *Class, packet: *Packet14BlockDig) !void {
             from_spawn = from_x;
         }
 
-        if (packet.status == 0) {
-            if (from_spawn <= 16 and !trusted) {
-                try self.sendToPlayer(try Packet53BlockChange.initBlock(self.gpa, x, y, z, &world.base));
-            } else {
-                try self.player_entity.item_in_world_manager.?.func_324_a(x, y, z, packet.face);
-            }
-        } else if (packet.status == 2) {
-            try self.player_entity.item_in_world_manager.?.func_22045_b(x, y, z);
-            if (world.base.getBlockId(x, y, z) != 0) {
-                try self.sendToPlayer(try Packet53BlockChange.initBlock(self.gpa, x, y, z, &world.base));
-            }
-        } else if (packet.status == 3) {
-            if (distanceSq(entityOf(self.player_entity), x, y, z) < 256.0) {
-                try self.sendToPlayer(try Packet53BlockChange.initBlock(self.gpa, x, y, z, &world.base));
-            }
+        switch (packet.status) {
+            0 => {
+                if (from_spawn <= 16 and !trusted) {
+                    try self.sendToPlayer(try Packet53BlockChange.initBlock(self.gpa, x, y, z, &world.base));
+                } else {
+                    try self.player_entity.item_in_world_manager.?.func_324_a(x, y, z, packet.face);
+                }
+            },
+            2 => {
+                try self.player_entity.item_in_world_manager.?.func_22045_b(x, y, z);
+                if (world.base.getBlockId(x, y, z) != 0) {
+                    try self.sendToPlayer(try Packet53BlockChange.initBlock(self.gpa, x, y, z, &world.base));
+                }
+            },
+            3 => {
+                if (distanceSq(entityOf(self.player_entity), x, y, z) < 256.0) {
+                    try self.sendToPlayer(try Packet53BlockChange.initBlock(self.gpa, x, y, z, &world.base));
+                }
+            },
+            else => {},
         }
 
         world.field_819_z = false;
@@ -651,13 +656,14 @@ pub fn handleArmAnimation(self: *Class, packet: *Packet18Animation) !void {
 
 /// java: NetServerHandler.func_21001_a(LPacket19EntityAction;)V
 pub fn func_21001_a(self: *Class, packet: *Packet19EntityAction) !void {
-    if (packet.state == 1) {
-        entityOf(self.player_entity).setSneaking(true);
-    } else if (packet.state == 2) {
-        entityOf(self.player_entity).setSneaking(false);
-    } else if (packet.state == 3) {
-        oop.virtual(EntityPlayer, "wakeUpPlayer", &self.player_entity.base, .{ false, true, true });
-        self.has_moved = false;
+    switch (packet.state) {
+        1 => entityOf(self.player_entity).setSneaking(true),
+        2 => entityOf(self.player_entity).setSneaking(false),
+        3 => {
+            oop.virtual(EntityPlayer, "wakeUpPlayer", &self.player_entity.base, .{ false, true, true });
+            self.has_moved = false;
+        },
+        else => {},
     }
 }
 

@@ -25,5 +25,5 @@ pub fn isOpaqueCube(_: *BlockBreakable) bool {
 /// java: BlockBreakable.shouldSideBeRendered(LIBlockAccess;IIII)Z
 pub fn shouldSideBeRendered(self: *BlockBreakable, access: IBlockAccess, x: i32, y: i32, z: i32, face: i32) bool {
     const block_id = access.getBlockId(x, y, z);
-    return if (!self.local_flag and block_id == self.base.block_id) false else oop.super(BlockBreakable, "shouldSideBeRendered", self, .{ access, x, y, z, face });
+    return (self.local_flag or block_id != self.base.block_id) and oop.super(BlockBreakable, "shouldSideBeRendered", self, .{ access, x, y, z, face });
 }

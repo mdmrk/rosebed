@@ -58,7 +58,7 @@ pub fn isPoweringTo(_: *BlockDetectorRail, access: IBlockAccess, x: i32, y: i32,
 
 /// java: BlockDetectorRail.isIndirectlyPoweringTo(LWorld;IIII)Z
 pub fn isIndirectlyPoweringTo(_: *BlockDetectorRail, world: *World, x: i32, y: i32, z: i32, face: i32) bool {
-    return if ((world.getBlockMetadata(x, y, z) & 8) == 0) false else face == 1;
+    return (world.getBlockMetadata(x, y, z) & 8) != 0 and face == 1;
 }
 
 /// java: BlockDetectorRail.setStateIfMinecartInteractsWithRail(LWorld;IIII)V

@@ -41,10 +41,7 @@ fn checkKeyForMovementInput(self: *MovementInput, key_code: i32, pressed: bool) 
 /// java: MovementInputFromOptions.resetKeyState()V
 fn resetKeyState(self: *MovementInput) void {
     const sub: *MovementInputFromOptions = @fieldParentPtr("base", self);
-    var i: i32 = 0;
-    while (i < 10) : (i += 1) {
-        sub.movement_key_states[@intCast(i)] = false;
-    }
+    sub.movement_key_states = @splat(false);
 }
 
 /// java: MovementInputFromOptions.updatePlayerMoveState(LEntityPlayer;)V

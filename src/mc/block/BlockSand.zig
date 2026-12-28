@@ -79,6 +79,6 @@ pub fn canFallBelow(world: *World, x: i32, y: i32, z: i32) bool {
         return true;
     } else {
         const material = Block.blocksList[@intCast(id)].?.block_material;
-        return if (material == Material.water) true else material == Material.lava;
+        return material == Material.water or material == Material.lava;
     }
 }

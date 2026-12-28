@@ -106,17 +106,13 @@ pub fn newTileEntity(stored_block_id: i32, stored_metadata: i32, facing: i32, ex
 
 /// java: BlockPistonMoving.getCollisionBoundingBoxFromPool(LWorld;III)LAxisAlignedBB;
 pub fn getCollisionBoundingBoxFromPool(self: *BlockPistonMoving, world: *World, x: i32, y: i32, z: i32) ?*AxisAlignedBB {
-    const piston = self.getTileEntityPiston(world.blockAccess(), x, y, z);
-    if (piston == null) {
-        return null;
-    } else {
-        var progress = piston.?.func_31008_a(0.0);
-        if (piston.?.func_31015_b()) {
-            progress = 1.0 - progress;
-        }
-
-        return self.func_31035_a(world, x, y, z, piston.?.getStoredBlockID(), progress, piston.?.func_31009_d());
+    const piston = self.getTileEntityPiston(world.blockAccess(), x, y, z) orelse return null;
+    var progress = piston.func_31008_a(0.0);
+    if (piston.func_31015_b()) {
+        progress = 1.0 - progress;
     }
+
+    return self.func_31035_a(world, x, y, z, piston.getStoredBlockID(), progress, piston.func_31009_d());
 }
 
 /// java: BlockPistonMoving.setBlockBoundsBasedOnState(LIBlockAccess;III)V
@@ -143,24 +139,16 @@ pub fn setBlockBoundsBasedOnState(self: *BlockPistonMoving, access: IBlockAccess
 
 /// java: BlockPistonMoving.func_31035_a(LWorld;IIIIFI)LAxisAlignedBB;
 pub fn func_31035_a(self: *BlockPistonMoving, world: *World, x: i32, y: i32, z: i32, block_id: i32, progress: f32, facing: i32) ?*AxisAlignedBB {
-    if (block_id != 0 and block_id != self.base.base.block_id) {
-        const result = oop.virtual(Block, "getCollisionBoundingBoxFromPool", Block.blocksList[@intCast(block_id)].?, .{ world, x, y, z });
-        if (result == null) {
-            return null;
-        } else {
-            const box = result.?;
-            const f: usize = @intCast(facing);
-            box.min_x -= offset(PistonBlockTextures.field_31056_b[f], progress);
-            box.max_x -= offset(PistonBlockTextures.field_31056_b[f], progress);
-            box.min_y -= offset(PistonBlockTextures.field_31059_c[f], progress);
-            box.max_y -= offset(PistonBlockTextures.field_31059_c[f], progress);
-            box.min_z -= offset(PistonBlockTextures.field_31058_d[f], progress);
-            box.max_z -= offset(PistonBlockTextures.field_31058_d[f], progress);
-            return box;
-        }
-    } else {
-        return null;
-    }
+    if (block_id == 0 or block_id == self.base.base.block_id) return null;
+    const box = oop.virtual(Block, "getCollisionBoundingBoxFromPool", Block.blocksList[@intCast(block_id)].?, .{ world, x, y, z }) orelse return null;
+    const f: usize = @intCast(facing);
+    box.min_x -= offset(PistonBlockTextures.field_31056_b[f], progress);
+    box.max_x -= offset(PistonBlockTextures.field_31056_b[f], progress);
+    box.min_y -= offset(PistonBlockTextures.field_31059_c[f], progress);
+    box.max_y -= offset(PistonBlockTextures.field_31059_c[f], progress);
+    box.min_z -= offset(PistonBlockTextures.field_31058_d[f], progress);
+    box.max_z -= offset(PistonBlockTextures.field_31058_d[f], progress);
+    return box;
 }
 
 // The product is rounded to float before Java widens it.

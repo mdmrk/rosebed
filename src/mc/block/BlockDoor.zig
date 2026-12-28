@@ -199,7 +199,7 @@ pub fn getState(_: *BlockDoor, meta: i32) i32 {
 
 /// java: BlockDoor.canPlaceBlockAt(LWorld;III)Z
 pub fn canPlaceBlockAt(self: *BlockDoor, world: *World, x: i32, y: i32, z: i32) bool {
-    return if (y >= 127) false else world.isBlockNormalCube(x, y - 1, z) and oop.super(BlockDoor, "canPlaceBlockAt", self, .{ world, x, y, z }) and oop.super(BlockDoor, "canPlaceBlockAt", self, .{ world, x, y + 1, z });
+    return y < 127 and world.isBlockNormalCube(x, y - 1, z) and oop.super(BlockDoor, "canPlaceBlockAt", self, .{ world, x, y, z }) and oop.super(BlockDoor, "canPlaceBlockAt", self, .{ world, x, y + 1, z });
 }
 
 /// java: BlockDoor.isOpen(I)Z
