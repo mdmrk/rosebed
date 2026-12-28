@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.mdmrk.rosebed"
     android:versionCode="1"
-    android:versionName="2.0.0">
+    android:versionName="2.1.0">
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <uses-permission android:name="android.permission.INTERNET" />
