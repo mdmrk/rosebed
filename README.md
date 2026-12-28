@@ -37,7 +37,7 @@ The [browser version](https://mdmrk.github.io/rosebed/) is single player only. F
 | macOS (arm64)    | [tar.gz](https://github.com/mdmrk/rosebed/releases/latest/download/rosebed-aarch64-macos.tar.gz)     | [tar.gz](https://github.com/mdmrk/rosebed/releases/download/nightly/rosebed-aarch64-macos.tar.gz)     |
 | Web              | [tar.gz](https://github.com/mdmrk/rosebed/releases/latest/download/rosebed-wasm32-emscripten.tar.gz) | [tar.gz](https://github.com/mdmrk/rosebed/releases/download/nightly/rosebed-wasm32-emscripten.tar.gz) |
 | Android (arm64)  | [apk](https://github.com/mdmrk/rosebed/releases/latest/download/rosebed-aarch64-linux-android.apk)   | [apk](https://github.com/mdmrk/rosebed/releases/download/nightly/rosebed-aarch64-linux-android.apk)   |
-| Android (32-bit) |                                                                                                      | [apk](https://github.com/mdmrk/rosebed/releases/download/nightly/rosebed-arm-linux-androideabi.apk)   |
+| Android (32-bit) | [apk](https://github.com/mdmrk/rosebed/releases/latest/download/rosebed-arm-linux-androideabi.apk)   | [apk](https://github.com/mdmrk/rosebed/releases/download/nightly/rosebed-arm-linux-androideabi.apk)   |
 | iOS (arm64)      | [ipa](https://github.com/mdmrk/rosebed/releases/latest/download/rosebed-aarch64-ios.ipa)             | [ipa](https://github.com/mdmrk/rosebed/releases/download/nightly/rosebed-aarch64-ios.ipa)             |
 
 Run `./rosebed <name>` to play with that name, or `./rosebed-server` to host. The server reads `server.properties` from the folder it runs in. Worlds, options and texture packs are kept in the program's folder, or in `$ROSEBED_DIR`.
