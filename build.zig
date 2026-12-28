@@ -484,6 +484,64 @@ fn linkedLibrary(module: *std.Build.Module, name: []const u8) *std.Build.Step.Co
     std.process.exit(1);
 }
 
+// Zig computes floats in software on every ARM target whose ABI passes them in integer registers, as Android's does.
+// So Zig only gives the LLVM IR, and its clang compiles that for the FPU.
+fn armClientModule(
+    b: *std.Build,
+    client_mod: *std.Build.Module,
+    modules: Modules,
+    target: std.Build.ResolvedTarget,
+    optimize: std.lang.Optimize,
+    sdl_lib_dir: std.Build.LazyPath,
+    libc_file: std.Build.LazyPath,
+) *std.Build.Module {
+    const soft = b.addObject(.{ .name = "main", .root_module = client_mod });
+    soft.setLibCFile(libc_file);
+
+    const patch = b.addRunArtifact(b.addExecutable(.{
+        .name = "hard-float",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/hard_float.zig"),
+            .target = b.graph.host,
+        }),
+    }));
+    patch.addFileArg(soft.getEmittedLlvmIr());
+    const ir = patch.addOutputFileArg2("main.ll", .{});
+
+    const clang = b.addSystemCommand(&.{
+        b.graph.zig_exe,        "clang",
+        "-target",              "armv7a-linux-androideabi",
+        "-mfloat-abi=softfp",   "-mfpu=neon",
+        "-fPIC",                if (optimize == .debug) "-O0" else "-O2",
+        "-Wno-override-module", "-c",
+    });
+    clang.addFileArg(ir);
+    clang.addArg("-o");
+    const object = clang.addOutputFileArg2("main.o", .{});
+
+    const module = b.createModule(.{
+        .target = target,
+        .optimize = optimize,
+        .strip = optimize != .debug,
+        .link_libc = true,
+    });
+    module.addObjectFile(object);
+    module.addLibraryPath(sdl_lib_dir);
+    module.linkSystemLibrary("SDL3", .{ .use_pkg_config = .no });
+    module.linkLibrary(linkedLibrary(modules.sdl3_mod, "SDL3_mixer"));
+    return module;
+}
+
+fn hardFloatC(b: *std.Build, module: *std.Build.Module) void {
+    // clang crashes on the NEON intrinsics of dr_libs for this target.
+    const flags: []const []const u8 = &.{ "-mfloat-abi=softfp", "-DDR_FLAC_NO_SIMD", "-DDR_MP3_NO_SIMD" };
+    for (module.link_objects.items) |object| switch (object) {
+        .c_source_file => |file| file.flags = std.mem.concat(b.allocator, []const u8, &.{ file.flags, flags }) catch @panic("OOM"),
+        .c_source_files => |files| files.flags = std.mem.concat(b.allocator, []const u8, &.{ files.flags, flags }) catch @panic("OOM"),
+        else => {},
+    };
+}
+
 fn buildAndroid(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.lang.Optimize) void {
     const arch = target.result.cpu.arch;
     const abi_name = androidAbiName(arch);
@@ -505,7 +563,7 @@ fn buildAndroid(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.l
     const client = b.addLibrary(.{
         .linkage = .dynamic,
         .name = "main",
-        .root_module = client_mod,
+        .root_module = if (arch == .arm) armClientModule(b, client_mod, modules, target, optimize, sdl_lib_dir, libc_file) else client_mod,
     });
 
     androidPatchSdl(modules.sdl3_mod, libc_file);
@@ -518,7 +576,10 @@ fn buildAndroid(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.l
     mixer.version = null;
     mixer.out_filename = "libSDL3_mixer.so";
 
-    for (client.getCompileDependencies(true)) |compile| compile.setLibCFile(libc_file);
+    for (client.getCompileDependencies(true)) |compile| {
+        compile.setLibCFile(libc_file);
+        if (arch == .arm) hardFloatC(b, compile.root_module);
+    }
 
     const apk = androidApk(b, .{
         .sdk = sdk,

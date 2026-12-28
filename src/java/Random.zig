@@ -50,7 +50,21 @@ const Count = if (builtin.single_threaded) struct {
         defer self.raw +%= value;
         return self.raw;
     }
-} else std.atomic.Value(u64);
+} else if (@sizeOf(usize) >= 8) std.atomic.Value(u64) else struct {
+    base: u64,
+    added: std.atomic.Value(u32) = .init(0),
+
+    fn init(value: u64) @This() {
+        return .{ .base = value };
+    }
+    pub fn store(self: *@This(), value: u64, comptime order: std.lang.AtomicOrder) void {
+        self.base = value;
+        self.added.store(0, order);
+    }
+    pub fn fetchAdd(self: *@This(), value: u32, comptime order: std.lang.AtomicOrder) u64 {
+        return self.base +% self.added.fetchAdd(value, order);
+    }
+};
 
 pub var unseeded_count: Count = .init(1);
 

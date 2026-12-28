@@ -115,7 +115,11 @@ jobs:
         with:
           path: zig-out/www
   android:
-    name: build (ubuntu-latest, aarch64-linux-android)
+    name: build (ubuntu-latest, ${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-linux-android, arm-linux-androideabi]
     runs-on: ubuntu-latest
     steps:
       - name: checkout
@@ -140,7 +144,7 @@ jobs:
       - name: build
         run: |
           zig build \
-            -Dtarget=aarch64-linux-android \
+            -Dtarget=${{ matrix.target }} \
             -Doptimize=fast \
             -Dandroid-ndk="$ANDROID_NDK_ROOT" \
             -Dandroid-sdk="$ANDROID_HOME" \
@@ -149,11 +153,11 @@ jobs:
       - name: package
         run: |
           mkdir -p dist
-          cp zig-out/rosebed.apk dist/rosebed-aarch64-linux-android.apk
+          cp zig-out/rosebed.apk dist/rosebed-${{ matrix.target }}.apk
       - name: upload
         uses: actions/upload-artifact@v7
         with:
-          name: rosebed-aarch64-linux-android
+          name: rosebed-${{ matrix.target }}
           path: dist/*
   ios:
     name: build (macos-latest, aarch64-ios)

@@ -45,7 +45,7 @@ time_since_last_read: i32 = 0,
 send_queue_byte_length: i32 = 0,
 chunkDataSendCounter: i32 = 0,
 field_20100_w: i32 = 50,
-read_started_millis: std.atomic.Value(i64) = .init(0),
+read_started_millis: std.atomic.Value(i32) = .init(0),
 stream_reader: std.Io.net.Stream.Reader = undefined,
 stream_writer: std.Io.net.Stream.Writer = undefined,
 read_buffer: [4096]u8 = undefined,
@@ -194,10 +194,16 @@ fn readPacket(self: *NetworkManager) bool {
     };
 }
 
+// 32 bits, because 32-bit ARM has no wider atomics in Zig. 0 stands for no read.
+fn readClock(io: std.Io) i32 {
+    const now: i32 = @truncate(currentTimeMillis(io));
+    return if (now == 0) 1 else now;
+}
+
 fn tryReadPacket(self: *NetworkManager) !bool {
     var got = false;
     const in = self.socket_input_stream.load(.acquire) orelse return error.StreamClosed;
-    self.read_started_millis.store(currentTimeMillis(self.io), .release);
+    self.read_started_millis.store(readClock(self.io), .release);
     defer self.read_started_millis.store(0, .release);
     if (try Packet.readPacket(self.gpa, in, self.net_handler.isServerHandler())) |packet| {
         errdefer packet.release();
@@ -378,7 +384,7 @@ fn writeLoop(self: *NetworkManager) void {
             if (!self.func_28138_e()) self.func_30005_a(e);
         };
         const started = self.read_started_millis.load(.acquire);
-        if (started != 0 and currentTimeMillis(self.io) -% started >= read_timeout_millis and !self.func_28138_e()) {
+        if (started != 0 and readClock(self.io) -% started >= read_timeout_millis and !self.func_28138_e()) {
             self.func_30005_a(error.SocketTimeoutException);
         }
     }
