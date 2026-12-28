@@ -99,6 +99,7 @@ pub const ChunkFile = @import("world/ChunkFile.zig");
 pub const ChunkFilePattern = @import("world/ChunkFilePattern.zig");
 pub const ChunkFolderPattern = @import("world/ChunkFolderPattern.zig");
 pub const ChunkLoader = @import("world/ChunkLoader.zig");
+pub const ChunkMap = @import("world/ChunkMap.zig").ChunkMap;
 pub const ChunkPosition = @import("util/ChunkPosition.zig");
 pub const ChunkProvider = @import("world/ChunkProvider.zig");
 pub const ChunkProviderClient = @import("world/ChunkProviderClient.zig");

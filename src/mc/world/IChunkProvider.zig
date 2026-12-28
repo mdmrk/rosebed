@@ -7,6 +7,7 @@ const IChunkProvider = @This();
 
 ptr: *anyopaque,
 vtable: *const VTable,
+loaded: ?*const fn (*anyopaque, i32, i32) ?*Chunk = null,
 
 pub const VTable = struct {
     chunkExists: *const fn (*anyopaque, i32, i32) bool,
@@ -26,6 +27,9 @@ pub fn from(comptime T: type, impl: *T) IChunkProvider {
         }
         fn exists(p: *anyopaque, x: i32, z: i32) bool {
             return cast(p).chunkExists(x, z);
+        }
+        fn loaded(p: *anyopaque, x: i32, z: i32) ?*Chunk {
+            return cast(p).loadedChunk(x, z);
         }
         fn provide(p: *anyopaque, gpa: std.mem.Allocator, x: i32, z: i32) anyerror!*Chunk {
             return cast(p).provideChunk(gpa, x, z);
@@ -50,12 +54,19 @@ pub fn from(comptime T: type, impl: *T) IChunkProvider {
         }
         const vtable: VTable = .{ .chunkExists = exists, .provideChunk = provide, .prepareChunk = prepare, .populate = fill, .saveChunks = save, .unload100OldestChunks = unload, .canSave = saves, .makeString = name };
     };
-    return .{ .ptr = impl, .vtable = &gen.vtable };
+    return .{ .ptr = impl, .vtable = &gen.vtable, .loaded = if (@hasDecl(T, "loadedChunk")) gen.loaded else null };
 }
 
 /// java: IChunkProvider.chunkExists(II)Z
 pub fn chunkExists(self: IChunkProvider, x: i32, z: i32) bool {
     return self.vtable.chunkExists(self.ptr, x, z);
+}
+
+// What provideChunk would give, or null when only provideChunk can tell. An error union goes through
+// memory, which costs more than the lookup.
+pub fn loadedChunk(self: IChunkProvider, x: i32, z: i32) ?*Chunk {
+    const loaded = self.loaded orelse return null;
+    return loaded(self.ptr, x, z);
 }
 
 /// java: IChunkProvider.provideChunk(II)LChunk;

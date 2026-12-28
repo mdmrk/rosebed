@@ -6,6 +6,7 @@ const oop = java.oop;
 const ChunkCoordIntPair = @import("../util/ChunkCoordIntPair.zig");
 const IProgressUpdate = @import("../util/IProgressUpdate.zig");
 const Chunk = @import("Chunk.zig");
+const ChunkMap = @import("ChunkMap.zig").ChunkMap;
 const EmptyChunk = @import("EmptyChunk.zig");
 const IChunkProvider = @import("IChunkProvider.zig");
 const World = @import("World.zig");
@@ -23,7 +24,7 @@ const Context = struct {
 
 gpa: std.mem.Allocator,
 blank_chunk: *Chunk,
-chunk_mapping: java.HashMap(ChunkCoordIntPair, *Chunk, Context) = .empty,
+chunk_mapping: ChunkMap(ChunkCoordIntPair, Context) = .empty,
 field_889_c: std.ArrayList(*Chunk) = .empty,
 world_obj: *World,
 string_buffer: [48]u8 = undefined,
@@ -86,6 +87,10 @@ pub fn prepareChunk(self: *ChunkProviderClient, _: std.mem.Allocator, x: i32, z:
     if (replaced) |old| old.deinit();
     var5.is_chunk_loaded = true;
     return var5;
+}
+
+pub fn loadedChunk(self: *ChunkProviderClient, x: i32, z: i32) ?*Chunk {
+    return self.chunk_mapping.get(.init(x, z));
 }
 
 /// java: ChunkProviderClient.provideChunk(II)LChunk;

@@ -6,6 +6,7 @@ const oop = java.oop;
 const ChunkCoordIntPair = @import("../util/ChunkCoordIntPair.zig");
 const IProgressUpdate = @import("../util/IProgressUpdate.zig");
 const Chunk = @import("Chunk.zig");
+const ChunkMap = @import("ChunkMap.zig").ChunkMap;
 const EmptyChunk = @import("EmptyChunk.zig");
 const IChunkLoader = @import("IChunkLoader.zig");
 const IChunkProvider = @import("IChunkProvider.zig");
@@ -14,14 +15,13 @@ const World = @import("World.zig");
 const ChunkProvider = @This();
 
 const DroppedSet = java.HashSet(i32, java.IntegerContext);
-const ChunkMap = java.HashMap(i32, *Chunk, java.IntegerContext);
 
 gpa: std.mem.Allocator,
 dropped_chunks_set: DroppedSet = .empty,
 field_28064_b: *Chunk,
 chunk_provider: ?IChunkProvider,
 chunk_loader: ?IChunkLoader,
-chunk_map: ChunkMap = .empty,
+chunk_map: ChunkMap(i32, java.IntegerContext) = .empty,
 chunk_list: std.ArrayList(*Chunk) = .empty,
 field_28066_g: *World,
 string_buffer: [64]u8 = undefined,
@@ -91,6 +91,10 @@ pub fn prepareChunk(self: *ChunkProvider, gpa: std.mem.Allocator, x: i32, z: i32
     }
 
     return chunk;
+}
+
+pub fn loadedChunk(self: *ChunkProvider, x: i32, z: i32) ?*Chunk {
+    return self.chunk_map.get(ChunkCoordIntPair.chunkXZ2Int(x, z));
 }
 
 /// java: ChunkProvider.provideChunk(II)LChunk;

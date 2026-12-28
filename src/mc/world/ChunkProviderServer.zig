@@ -6,6 +6,7 @@ const oop = java.oop;
 const ChunkCoordIntPair = @import("../util/ChunkCoordIntPair.zig");
 const IProgressUpdate = @import("../util/IProgressUpdate.zig");
 const Chunk = @import("Chunk.zig");
+const ChunkMap = @import("ChunkMap.zig").ChunkMap;
 const EmptyChunk = @import("EmptyChunk.zig");
 const IChunkLoader = @import("IChunkLoader.zig");
 const IChunkProvider = @import("IChunkProvider.zig");
@@ -15,7 +16,6 @@ const WorldServer = @import("WorldServer.zig");
 const ChunkProviderServer = @This();
 
 const DroppedSet = java.HashSet(i32, java.IntegerContext);
-const ChunkMap = java.HashMap(i32, *Chunk, java.IntegerContext);
 
 gpa: std.mem.Allocator,
 field_725_a: DroppedSet = .empty,
@@ -23,7 +23,7 @@ dummy_chunk: *Chunk,
 server_chunk_generator: ?IChunkProvider,
 field_729_d: ?IChunkLoader,
 chunk_load_override: bool = false,
-id2_chunk_map: ChunkMap = .empty,
+id2_chunk_map: ChunkMap(i32, java.IntegerContext) = .empty,
 field_727_f: std.ArrayList(*Chunk) = .empty,
 world: *WorldServer,
 
@@ -107,6 +107,10 @@ pub fn loadChunk(self: *ChunkProviderServer, gpa: std.mem.Allocator, x: i32, z: 
 
 pub fn prepareChunk(self: *ChunkProviderServer, gpa: std.mem.Allocator, x: i32, z: i32) anyerror!*Chunk {
     return self.loadChunk(gpa, x, z);
+}
+
+pub fn loadedChunk(self: *ChunkProviderServer, x: i32, z: i32) ?*Chunk {
+    return self.id2_chunk_map.get(ChunkCoordIntPair.chunkXZ2Int(x, z));
 }
 
 /// java: ChunkProviderServer.provideChunk(II)LChunk;

@@ -500,7 +500,7 @@ pub fn func_650_a(self: *World, stage: i32) anyerror!bool {
     }
 }
 
-fn inBounds(x: i32, z: i32) bool {
+pub fn inBounds(x: i32, z: i32) bool {
     return x >= -32000000 and z >= -32000000 and x < 32000000 and z <= 32000000;
 }
 
@@ -558,7 +558,9 @@ pub fn getChunkFromBlockCoords(self: *World, x: i32, z: i32) *Chunk {
 /// java: World.getChunkFromChunkCoords(II)LChunk;
 pub fn getChunkFromChunkCoords(self: *World, x: i32, z: i32) *Chunk {
     if (self.light_hooks) |h| return h.vtable.getChunkFromChunkCoords(h.ptr, x, z);
-    return self.chunk_provider.?.provideChunk(self.gpa, x, z) catch |e| std.debug.panic("provideChunk: {t}", .{e});
+    const chunks = self.chunk_provider.?;
+    if (chunks.loadedChunk(x, z)) |chunk| return chunk;
+    return chunks.provideChunk(self.gpa, x, z) catch |e| std.debug.panic("provideChunk: {t}", .{e});
 }
 
 pub fn setBlockAndMetadata(self: *World, x: i32, y: i32, z: i32, id: i32, meta: i32) bool {

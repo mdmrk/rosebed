@@ -40,10 +40,13 @@ pub fn updateLight(self: *MetadataChunkBlock, world: *World) void {
         while (z <= self.max_z) : (z +%= 1) {
             // b1.7.3 meant to cache this per chunk but never sets the cache's flag.
             var loaded = world.doChunksNearChunkExist(x, 0, z, 1);
+            var inner: ?*Chunk = null;
             if (loaded) {
                 const chunk = world.getChunkFromChunkCoords(x >> 4, z >> 4);
                 if (oop.virtual(Chunk, "isEmpty", chunk, .{})) {
                     loaded = false;
+                } else if (surrounds(world, chunk, x, z)) {
+                    inner = chunk;
                 }
             }
 
@@ -58,17 +61,27 @@ pub fn updateLight(self: *MetadataChunkBlock, world: *World) void {
 
                 var y = self.min_y;
                 while (y <= self.max_y) : (y +%= 1) {
-                    self.updateBlock(world, x, y, z);
+                    self.updateBlock(world, inner, x, y, z);
                 }
             }
         }
     }
 }
 
-fn updateBlock(self: *MetadataChunkBlock, world: *World, x: i32, y: i32, z: i32) void {
+fn surrounds(world: *World, chunk: *Chunk, x: i32, z: i32) bool {
+    return chunk.kind == .chunk and world.hooks == null and world.light_hooks == null and World.inBounds(x, z) and
+        x & 15 != 0 and x & 15 != 15 and z & 15 != 0 and z & 15 != 15;
+}
+
+fn savedLight(world: *World, inner: ?*Chunk, kind: EnumSkyBlock, x: i32, y: i32, z: i32) i32 {
+    const chunk = inner orelse return world.getSavedLightValue(kind, x, y, z);
+    return chunk.getSavedLightValue(kind, x & 15, std.math.clamp(y, 0, 127), z & 15);
+}
+
+fn updateBlock(self: *MetadataChunkBlock, world: *World, inner: ?*Chunk, x: i32, y: i32, z: i32) void {
     const kind = self.sky_block;
-    const saved = world.getSavedLightValue(kind, x, y, z);
-    const id: usize = @intCast(world.getBlockId(x, y, z));
+    const saved = savedLight(world, inner, kind, x, y, z);
+    const id: usize = @intCast(if (inner) |chunk| chunk.getBlockID(x & 15, y, z & 15) else world.getBlockId(x, y, z));
     var opacity = Block.lightOpacity[id];
     if (opacity == 0) {
         opacity = 1;
@@ -76,7 +89,7 @@ fn updateBlock(self: *MetadataChunkBlock, world: *World, x: i32, y: i32, z: i32)
 
     var emitted: i32 = 0;
     if (kind == .sky) {
-        if (world.canExistingBlockSeeTheSky(x, y, z)) {
+        if (if (inner) |chunk| chunk.canBlockSeeTheSky(x & 15, y, z & 15) else world.canExistingBlockSeeTheSky(x, y, z)) {
             emitted = 15;
         }
     } else if (kind == .block) {
@@ -87,12 +100,12 @@ fn updateBlock(self: *MetadataChunkBlock, world: *World, x: i32, y: i32, z: i32)
     if (opacity >= 15 and emitted == 0) {
         light = 0;
     } else {
-        const west = world.getSavedLightValue(kind, x -% 1, y, z);
-        const east = world.getSavedLightValue(kind, x +% 1, y, z);
-        const down = world.getSavedLightValue(kind, x, y -% 1, z);
-        const up = world.getSavedLightValue(kind, x, y +% 1, z);
-        const north = world.getSavedLightValue(kind, x, y, z -% 1);
-        const south = world.getSavedLightValue(kind, x, y, z +% 1);
+        const west = savedLight(world, inner, kind, x -% 1, y, z);
+        const east = savedLight(world, inner, kind, x +% 1, y, z);
+        const down = savedLight(world, inner, kind, x, y -% 1, z);
+        const up = savedLight(world, inner, kind, x, y +% 1, z);
+        const north = savedLight(world, inner, kind, x, y, z -% 1);
+        const south = savedLight(world, inner, kind, x, y, z +% 1);
         light = west;
         if (east > west) {
             light = east;

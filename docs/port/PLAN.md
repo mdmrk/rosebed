@@ -39,4 +39,5 @@ game, with three properties:
 2. **Cutover: done on 2026-12-25.** `src/app` runs `src/mc`; the legacy code is gone (local tag `codigo-antiguo`).
 3. **Same behaviour: paused on 2026-12-27.** Whole sessions of both games compared, branch coverage of the
    original and a fuzzer, in place of the trace runner first planned. State, open items and how to resume: `SAME.md`.
-4. **Performance: not started.** Only with phase 3 finished, and with bit-identical results.
+4. **Performance: started on 2026-12-28.** Bit-identical results only: a change must leave every session's trace as it was.
+   Done: chunk lookups (`ChunkMap.zig`) and lighting. Next in the profile: compressing chunks when saving.
