@@ -220,9 +220,8 @@ pub fn storeChunkInCompound(chunk: *Chunk, world: *World, tag: *NBTTagCompound) 
     const entities = try NBTTagList.init(gpa);
     {
         errdefer entities.destroy();
-        var i: usize = 0;
-        while (i < chunk.entities.len) : (i += 1) {
-            for (chunk.entities[i].items) |entity| {
+        for (chunk.entities) |section| {
+            for (section.items) |entity| {
                 chunk.has_entities = true;
                 const entry = try NBTTagCompound.init(gpa);
                 errdefer entry.destroy();
@@ -294,10 +293,10 @@ pub fn loadChunkIntoWorldFromCompound(gpa: std.mem.Allocator, world: *World, tag
     var i: i32 = 0;
     while (i < entities.tagCount()) : (i += 1) {
         const entry = try elementAt(entities, i);
-        const entity = EntityList.createEntityFromNBT(entry, world);
+        const created = EntityList.createEntityFromNBT(entry, world);
         chunk.has_entities = true;
-        if (entity != null) {
-            try chunk.addEntity(entity.?);
+        if (created) |entity| {
+            try chunk.addEntity(entity);
         }
     }
 

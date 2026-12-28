@@ -98,7 +98,13 @@ pub fn isPoweringTo(self: *BlockRedstoneRepeater, access: IBlockAccess, x: i32, 
         return false;
     } else {
         const dir = access.getBlockMetadata(x, y, z) & 3;
-        return if (dir == 0 and face == 3) true else if (dir == 1 and face == 4) true else if (dir == 2 and face == 2) true else dir == 3 and face == 5;
+        return switch (dir) {
+            0 => face == 3,
+            1 => face == 4,
+            2 => face == 2,
+            3 => face == 5,
+            else => false,
+        };
     }
 }
 

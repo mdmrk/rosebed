@@ -115,7 +115,11 @@ pub fn randomDisplayTick(self: *BlockFurnace, world: *World, x: i32, y: i32, z: 
 /// java: BlockFurnace.getBlockTextureFromSide(I)I
 pub fn getBlockTextureFromSide(self: *BlockFurnace, face: i32) i32 {
     const tex = self.base.base.block_index_in_texture;
-    return if (face == 1) tex + 17 else if (face == 0) tex + 17 else if (face == 3) tex - 1 else tex;
+    return switch (face) {
+        0, 1 => tex + 17,
+        3 => tex - 1,
+        else => tex,
+    };
 }
 
 /// java: BlockFurnace.blockActivated(LWorld;IIILEntityPlayer;)Z

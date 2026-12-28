@@ -42,9 +42,8 @@ pub fn writeTagContents(self: *NBTTagList, w: *std.Io.Writer) NBTBase.WriteError
     try w.writeInt(i8, self.tag_type, .big);
     try w.writeInt(i32, @intCast(self.tag_list.items.len), .big);
 
-    var i: usize = 0;
-    while (i < self.tag_list.items.len) : (i += 1) {
-        try java.oop.virtual(NBTBase, "writeTagContents", self.tag_list.items[i], .{w});
+    for (self.tag_list.items) |entry| {
+        try java.oop.virtual(NBTBase, "writeTagContents", entry, .{w});
     }
 }
 

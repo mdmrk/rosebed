@@ -92,7 +92,11 @@ pub fn getBlockTexture(self: *BlockDispenser, access: IBlockAccess, x: i32, y: i
 
 /// java: BlockDispenser.getBlockTextureFromSide(I)I
 pub fn getBlockTextureFromSide(self: *BlockDispenser, face: i32) i32 {
-    return if (face == 1) self.base.base.block_index_in_texture + 17 else if (face == 0) self.base.base.block_index_in_texture + 17 else if (face == 3) self.base.base.block_index_in_texture + 1 else self.base.base.block_index_in_texture;
+    return switch (face) {
+        0, 1 => self.base.base.block_index_in_texture + 17,
+        3 => self.base.base.block_index_in_texture + 1,
+        else => self.base.base.block_index_in_texture,
+    };
 }
 
 /// java: BlockDispenser.blockActivated(LWorld;IIILEntityPlayer;)Z

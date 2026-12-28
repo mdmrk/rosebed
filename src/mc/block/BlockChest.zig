@@ -124,7 +124,11 @@ fn isOpaqueId(id: i32) bool {
 /// java: BlockChest.getBlockTextureFromSide(I)I
 pub fn getBlockTextureFromSide(self: *BlockChest, face: i32) i32 {
     const tex = self.base.base.block_index_in_texture;
-    return if (face == 1) tex - 1 else if (face == 0) tex - 1 else if (face == 3) tex + 1 else tex;
+    return switch (face) {
+        0, 1 => tex - 1,
+        3 => tex + 1,
+        else => tex,
+    };
 }
 
 /// java: BlockChest.canPlaceBlockAt(LWorld;III)Z

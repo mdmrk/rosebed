@@ -88,9 +88,7 @@ pub fn drawScreen(self: *GuiContainer, var1: i32, var2: i32, var3: f32) anyerror
     GL11.glEnable(GL11.GL_RESCALE_NORMAL);
     var var6: ?*Slot = null;
 
-    var var7: usize = 0;
-    while (var7 < self.inventory_slots.slots.items.len) : (var7 += 1) {
-        const var8 = self.inventory_slots.slots.items[var7];
+    for (self.inventory_slots.slots.items) |var8| {
         self.drawSlotInventory(var8);
         if (self.getIsMouseOverSlot(var8, var1, var2)) {
             var6 = var8;
@@ -165,9 +163,7 @@ fn drawSlotInventory(self: *GuiContainer, var1: *Slot) void {
 
 /// java: GuiContainer.getSlotAtPosition(II)LSlot;
 pub fn getSlotAtPosition(self: *GuiContainer, var1: i32, var2: i32) ?*Slot {
-    var var3: usize = 0;
-    while (var3 < self.inventory_slots.slots.items.len) : (var3 += 1) {
-        const var4 = self.inventory_slots.slots.items[var3];
+    for (self.inventory_slots.slots.items) |var4| {
         if (self.getIsMouseOverSlot(var4, var1, var2)) {
             return var4;
         }

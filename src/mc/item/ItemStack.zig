@@ -215,9 +215,9 @@ pub fn copy(self: *const ItemStack) ItemStack {
 
 /// java: ItemStack.areItemStacksEqual(LItemStack;LItemStack;)Z
 pub fn areItemStacksEqual(a: ?*const ItemStack, b: ?*const ItemStack) bool {
-    if (a == null and b == null) return true;
-    if (a != null and b != null) return a.?.isItemStackEqual(b.?);
-    return false;
+    const x = a orelse return b == null;
+    const y = b orelse return false;
+    return x.isItemStackEqual(y);
 }
 
 /// java: ItemStack.isItemStackEqual(LItemStack;)Z

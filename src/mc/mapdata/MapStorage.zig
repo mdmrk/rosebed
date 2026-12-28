@@ -120,9 +120,7 @@ pub fn setData(self: *MapStorage, name: []const u8, data: *MapDataBase) std.mem.
 
 /// java: MapStorage.saveAllData()V
 pub fn saveAllData(self: *MapStorage) void {
-    var i: usize = 0;
-    while (i < self.loaded_data_list.items.len) : (i += 1) {
-        const data = self.loaded_data_list.items[i];
+    for (self.loaded_data_list.items) |data| {
         if (data.isDirty()) {
             self.saveData(data);
             data.setDirty(false);

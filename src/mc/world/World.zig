@@ -653,9 +653,8 @@ pub fn setBlockAndMetadataWithNotify(self: *World, x: i32, y: i32, z: i32, id: i
 /// java: World.markBlockNeedsUpdate(III)V
 pub fn markBlockNeedsUpdate(self: *World, x: i32, y: i32, z: i32) void {
     if (self.hooks) |h| return h.vtable.markBlockNeedsUpdate(h.ptr, x, y, z);
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].markBlockAndNeighborsNeedsUpdate(x, y, z);
+    for (self.world_accesses.items) |access| {
+        access.markBlockAndNeighborsNeedsUpdate(x, y, z);
     }
 }
 
@@ -673,18 +672,16 @@ pub fn markBlocksDirtyVertical(self: *World, x: i32, z: i32, y0: i32, y1: i32) v
 
 /// java: World.markBlockAsNeedsUpdate(III)V
 pub fn markBlockAsNeedsUpdate(self: *World, x: i32, y: i32, z: i32) void {
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].markBlockRangeNeedsUpdate(x, y, z, x, y, z);
+    for (self.world_accesses.items) |access| {
+        access.markBlockRangeNeedsUpdate(x, y, z, x, y, z);
     }
 }
 
 /// java: World.markBlocksDirty(IIIIII)V
 pub fn markBlocksDirty(self: *World, x0: i32, y0: i32, z0: i32, x1: i32, y1: i32, z1: i32) void {
     if (self.hooks) |h| return h.vtable.markBlocksDirty(h.ptr, x0, y0, z0, x1, y1, z1);
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].markBlockRangeNeedsUpdate(x0, y0, z0, x1, y1, z1);
+    for (self.world_accesses.items) |access| {
+        access.markBlockRangeNeedsUpdate(x0, y0, z0, x1, y1, z1);
     }
 }
 
@@ -815,9 +812,8 @@ pub fn setLightValue(self: *World, kind: EnumSkyBlock, x: i32, y: i32, z: i32, v
             const chunk = self.getChunkFromChunkCoords(x >> 4, z >> 4);
             oop.virtual(Chunk, "setLightValue", chunk, .{ kind, x & 15, y, z & 15, value });
 
-            var i: usize = 0;
-            while (i < self.world_accesses.items.len) : (i += 1) {
-                self.world_accesses.items[i].markBlockAndNeighborsNeedsUpdate(x, y, z);
+            for (self.world_accesses.items) |access| {
+                access.markBlockAndNeighborsNeedsUpdate(x, y, z);
             }
         }
     }
@@ -951,36 +947,32 @@ pub fn func_28105_a(self: *World, from_in: Vec3D, to: Vec3D, liquids: bool, soli
 /// java: World.playSoundAtEntity(LEntity;Ljava/lang/String;FF)V
 pub fn playSoundAtEntity(self: *World, entity: *Entity, name: []const u8, volume: f32, pitch: f32) void {
     if (self.hooks) |h| return h.vtable.playSoundAtEntity(h.ptr, entity, name, volume, pitch);
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].playSound(name, entity.pos_x, entity.pos_y - @as(f64, entity.y_offset), entity.pos_z, volume, pitch);
+    for (self.world_accesses.items) |access| {
+        access.playSound(name, entity.pos_x, entity.pos_y - @as(f64, entity.y_offset), entity.pos_z, volume, pitch);
     }
 }
 
 /// java: World.playSoundEffect(DDDLjava/lang/String;FF)V
 pub fn playSoundEffect(self: *World, x: f64, y: f64, z: f64, name: []const u8, volume: f32, pitch: f32) void {
     if (self.hooks) |h| return h.vtable.playSoundEffect(h.ptr, x, y, z, name, volume, pitch);
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].playSound(name, x, y, z, volume, pitch);
+    for (self.world_accesses.items) |access| {
+        access.playSound(name, x, y, z, volume, pitch);
     }
 }
 
 /// java: World.playRecord(Ljava/lang/String;III)V
 pub fn playRecord(self: *World, name: ?[]const u8, x: i32, y: i32, z: i32) void {
     if (self.hooks) |h| return h.vtable.playRecord(h.ptr, name, x, y, z);
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].playRecord(name, x, y, z);
+    for (self.world_accesses.items) |access| {
+        access.playRecord(name, x, y, z);
     }
 }
 
 /// java: World.spawnParticle(Ljava/lang/String;DDDDDD)V
 pub fn spawnParticle(self: *World, name: []const u8, x: f64, y: f64, z: f64, dx: f64, dy: f64, dz: f64) void {
     if (self.hooks) |h| return h.vtable.spawnParticle(h.ptr, name, x, y, z, dx, dy, dz);
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].spawnParticle(name, x, y, z, dx, dy, dz);
+    for (self.world_accesses.items) |access| {
+        access.spawnParticle(name, x, y, z, dx, dy, dz);
     }
 }
 
@@ -1017,17 +1009,15 @@ pub fn superEntityJoinedWorld(self: *World, entity: *Entity) bool {
 
 /// java: World.obtainEntitySkin(LEntity;)V
 pub fn obtainEntitySkin(self: *World, entity: *Entity) void {
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].obtainEntitySkin(entity);
+    for (self.world_accesses.items) |access| {
+        access.obtainEntitySkin(entity);
     }
 }
 
 /// java: World.releaseEntitySkin(LEntity;)V
 pub fn releaseEntitySkin(self: *World, entity: *Entity) void {
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].releaseEntitySkin(entity);
+    for (self.world_accesses.items) |access| {
+        access.releaseEntitySkin(entity);
     }
 }
 
@@ -1876,8 +1866,7 @@ pub fn superTick(self: *World) anyerror!void {
     if (subtracted != self.skylight_subtracted) {
         self.skylight_subtracted = subtracted;
 
-        var i: usize = 0;
-        while (i < self.world_accesses.items.len) : (i += 1) self.world_accesses.items[i].updateAllRenderers();
+        for (self.world_accesses.items) |access| access.updateAllRenderers();
     }
 
     const time = self.worldInfo().getWorldTime() +% 1;
@@ -2140,8 +2129,7 @@ pub fn func_698_b(self: *World, x: i32, y: i32, z: i32, tile: *TileEntity) void 
         oop.virtual(Chunk, "setChunkModified", self.getChunkFromBlockCoords(x, z), .{});
     }
 
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) self.world_accesses.items[i].doNothingWithTileEntity(x, y, z, tile);
+    for (self.world_accesses.items) |access| access.doNothingWithTileEntity(x, y, z, tile);
 }
 
 fn isCreature(kind: Entity.Kind, class: CreatureClass) bool {
@@ -2559,9 +2547,8 @@ pub fn playAuxSFX(self: *World, event: i32, x: i32, y: i32, z: i32, data: i32) v
 /// java: World.func_28107_a(LEntityPlayer;IIIII)V
 pub fn playAuxSFXFrom(self: *World, player: ?*EntityPlayer, event: i32, x: i32, y: i32, z: i32, data: i32) void {
     if (self.hooks) |h| return h.vtable.playAuxSFXFrom(h.ptr, player, event, x, y, z, data);
-    var i: usize = 0;
-    while (i < self.world_accesses.items.len) : (i += 1) {
-        self.world_accesses.items[i].playAuxSFX(player, event, x, y, z, data);
+    for (self.world_accesses.items) |access| {
+        access.playAuxSFX(player, event, x, y, z, data);
     }
 }
 

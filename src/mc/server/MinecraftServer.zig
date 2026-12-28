@@ -308,9 +308,7 @@ pub fn clearCurrentTask(self: *Class) void {
 pub fn saveServerWorld(self: *Class) !void {
     logger(.info, "Saving chunks");
 
-    var var1: usize = 0;
-    while (var1 < self.world_mngr.len) : (var1 += 1) {
-        const var2 = self.world_mngr[var1];
+    for (self.world_mngr) |var2| {
         try var2.base.saveWorld(true, null);
         self.func_30006_w(var2);
     }

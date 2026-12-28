@@ -124,8 +124,8 @@ pub fn func_31010_a(self: *TileEntityPiston, var1: f32, var2: f32) void {
     const dir: usize = @intCast(self.field_31025_c);
     const moving = oop.cast(BlockPistonMoving, Block.blocksList[Blocks.id.pistonMoving].?);
     const var3: ?*AxisAlignedBB = moving.func_31035_a(self.base.world_obj.?, self.base.x_coord, self.base.y_coord, self.base.z_coord, self.stored_block_id, partial, self.field_31025_c);
-    if (var3 != null) {
-        const var4 = self.base.world_obj.?.getEntitiesWithinAABBExcludingEntity(null, var3.?);
+    if (var3) |box| {
+        const var4 = self.base.world_obj.?.getEntitiesWithinAABBExcludingEntity(null, box);
         if (var4.len != 0) {
             field_31018_m.appendSlice(@import("java").allocator, var4) catch @panic("OOM");
             for (field_31018_m.items) |var6| {

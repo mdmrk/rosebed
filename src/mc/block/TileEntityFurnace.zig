@@ -198,12 +198,11 @@ fn canSmelt(self: *TileEntityFurnace) bool {
     if (self.furnace_item_stacks[0] == null) {
         return false;
     } else {
-        const var1 = FurnaceRecipes.smelting().getSmeltingResult(self.furnace_item_stacks[0].?.getItem().shifted_index);
-        if (var1 == null) return false;
+        const var1 = FurnaceRecipes.smelting().getSmeltingResult(self.furnace_item_stacks[0].?.getItem().shifted_index) orelse return false;
         const output = self.furnace_item_stacks[2] orelse return true;
-        if (!output.isItemEqual(var1.?)) return false;
+        if (!output.isItemEqual(var1)) return false;
         if (output.stack_size < self.getInventoryStackLimit() and output.stack_size < output.getMaxStackSize()) return true;
-        return output.stack_size < var1.?.getMaxStackSize();
+        return output.stack_size < var1.getMaxStackSize();
     }
 }
 

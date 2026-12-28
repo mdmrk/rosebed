@@ -105,7 +105,14 @@ pub fn isPoweringTo(self: *BlockRedstoneTorch, access: IBlockAccess, x: i32, y: 
 /// java: BlockRedstoneTorch.func_30002_h(LWorld;III)Z
 fn isAttachedBlockPowered(_: *BlockRedstoneTorch, world: *World, x: i32, y: i32, z: i32) bool {
     const meta = world.getBlockMetadata(x, y, z);
-    return if (meta == 5 and world.isBlockIndirectlyProvidingPowerTo(x, y -% 1, z, 0)) true else if (meta == 3 and world.isBlockIndirectlyProvidingPowerTo(x, y, z -% 1, 2)) true else if (meta == 4 and world.isBlockIndirectlyProvidingPowerTo(x, y, z +% 1, 3)) true else if (meta == 1 and world.isBlockIndirectlyProvidingPowerTo(x -% 1, y, z, 4)) true else meta == 2 and world.isBlockIndirectlyProvidingPowerTo(x +% 1, y, z, 5);
+    return switch (meta) {
+        1 => world.isBlockIndirectlyProvidingPowerTo(x -% 1, y, z, 4),
+        2 => world.isBlockIndirectlyProvidingPowerTo(x +% 1, y, z, 5),
+        3 => world.isBlockIndirectlyProvidingPowerTo(x, y, z -% 1, 2),
+        4 => world.isBlockIndirectlyProvidingPowerTo(x, y, z +% 1, 3),
+        5 => world.isBlockIndirectlyProvidingPowerTo(x, y -% 1, z, 0),
+        else => false,
+    };
 }
 
 /// java: BlockRedstoneTorch.updateTick(LWorld;IIILjava/util/Random;)V

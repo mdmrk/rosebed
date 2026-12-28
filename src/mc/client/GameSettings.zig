@@ -166,7 +166,12 @@ pub fn setOptionValue(self: *GameSettings, option: EnumOptions, step: i32) !void
 
 /// java: GameSettings.getOptionFloatValue(LEnumOptions;)F
 pub fn getOptionFloatValue(self: *const GameSettings, option: EnumOptions) f32 {
-    return if (option == .MUSIC) self.music_volume else if (option == .SOUND) self.sound_volume else if (option == .SENSITIVITY) self.mouse_sensitivity else 0.0;
+    return switch (option) {
+        .MUSIC => self.music_volume,
+        .SOUND => self.sound_volume,
+        .SENSITIVITY => self.mouse_sensitivity,
+        else => 0.0,
+    };
 }
 
 /// java: GameSettings.getOptionOrdinalValue(LEnumOptions;)Z

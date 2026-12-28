@@ -73,9 +73,7 @@ pub fn func_25087_a(self: *GuiParticle, partial: f32) void {
     const engine = &self.field_25089_b.render_engine;
     engine.bindTexture(engine.getTexture("/gui/particles.png"));
 
-    var i: usize = 0;
-    while (i < self.field_25090_a.items.len) : (i += 1) {
-        const p = self.field_25090_a.items[i];
+    for (self.field_25090_a.items) |p| {
         const x = int.d2i(lerp(p.field_25144_c, p.field_25146_a, partial) - 4.0);
         const y = int.d2i(lerp(p.field_25143_d, p.field_25145_b, partial) - 4.0);
         const a: f32 = @floatCast(lerp(p.field_25129_r, p.field_25133_n, partial));

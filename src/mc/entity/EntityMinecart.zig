@@ -507,9 +507,7 @@ pub fn onUpdate(self: *EntityMinecart) void {
     const grow: f64 = @as(f32, 0.2);
     const near = world.getEntitiesWithinAABBExcludingEntity(e, e.bounding_box.expand(grow, 0.0, grow));
     if (near.len > 0) {
-        var i: usize = 0;
-        while (i < near.len) : (i += 1) {
-            const other = near[i];
+        for (near) |other| {
             if (other != e.ridden_by_entity and oop.virtual(Entity, "canBePushed", other, .{}) and oop.instanceOf(EntityMinecart, other)) {
                 oop.virtual(Entity, "applyEntityCollision", other, .{e});
             }

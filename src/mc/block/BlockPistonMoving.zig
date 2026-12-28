@@ -86,9 +86,8 @@ pub fn idDropped(_: *BlockPistonMoving, _: i32, _: *java.Random) i32 {
 /// java: BlockPistonMoving.dropBlockAsItemWithChance(LWorld;IIIIF)V
 pub fn dropBlockAsItemWithChance(self: *BlockPistonMoving, world: *World, x: i32, y: i32, z: i32, _: i32, _: f32) void {
     if (!world.isMultiplayerWorld()) {
-        const piston = self.getTileEntityPiston(world.blockAccess(), x, y, z);
-        if (piston != null) {
-            Block.blocksList[@intCast(piston.?.getStoredBlockID())].?.dropBlockAsItem(world, x, y, z, piston.?.getBlockMetadata());
+        if (self.getTileEntityPiston(world.blockAccess(), x, y, z)) |piston| {
+            Block.blocksList[@intCast(piston.getStoredBlockID())].?.dropBlockAsItem(world, x, y, z, piston.getBlockMetadata());
         }
     }
 }
@@ -122,21 +121,17 @@ pub fn getCollisionBoundingBoxFromPool(self: *BlockPistonMoving, world: *World, 
 
 /// java: BlockPistonMoving.setBlockBoundsBasedOnState(LIBlockAccess;III)V
 pub fn setBlockBoundsBasedOnState(self: *BlockPistonMoving, access: IBlockAccess, x: i32, y: i32, z: i32) void {
-    const piston = self.getTileEntityPiston(access, x, y, z);
-    if (piston != null) {
-        const stored = Block.blocksList[@intCast(piston.?.getStoredBlockID())];
-        if (stored == null or stored.? == &self.base.base) {
-            return;
-        }
+    if (self.getTileEntityPiston(access, x, y, z)) |piston| {
+        const block = Block.blocksList[@intCast(piston.getStoredBlockID())] orelse return;
+        if (block == &self.base.base) return;
 
-        const block = stored.?;
         oop.virtual(Block, "setBlockBoundsBasedOnState", block, .{ access, x, y, z });
-        var progress = piston.?.func_31008_a(0.0);
-        if (piston.?.func_31015_b()) {
+        var progress = piston.func_31008_a(0.0);
+        if (piston.func_31015_b()) {
             progress = 1.0 - progress;
         }
 
-        const facing: usize = @intCast(piston.?.func_31009_d());
+        const facing: usize = @intCast(piston.func_31009_d());
         self.base.base.min_x = block.min_x - offset(PistonBlockTextures.field_31056_b[facing], progress);
         self.base.base.min_y = block.min_y - offset(PistonBlockTextures.field_31059_c[facing], progress);
         self.base.base.min_z = block.min_z - offset(PistonBlockTextures.field_31058_d[facing], progress);

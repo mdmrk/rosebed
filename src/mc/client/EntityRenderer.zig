@@ -357,9 +357,7 @@ pub fn getMouseOver(self: *EntityRenderer, var1: f32) void {
     const var10 = world.getEntitiesWithinAABBExcludingEntity(view_entity, box);
     var var11: f64 = 0.0;
 
-    var var13: usize = 0;
-    while (var13 < var10.len) : (var13 += 1) {
-        const var14 = var10[var13];
+    for (var10) |var14| {
         if (oop.virtual(Entity, "canBeCollidedWith", var14, .{})) {
             const var15 = oop.virtual(Entity, "getCollisionBorderSize", var14, .{});
             const var16 = var14.bounding_box.expand(var15, var15, var15);

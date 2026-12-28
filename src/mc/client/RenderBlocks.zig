@@ -3041,5 +3041,8 @@ pub fn renderBlockOnInventory(self: *RenderBlocks, b: *Block, meta_in: i32, shad
 
 /// java: RenderBlocks.renderItemIn3d(I)Z
 pub fn renderItemIn3d(render_type: i32) bool {
-    return if (render_type == 0) true else if (render_type == 13) true else if (render_type == 10) true else if (render_type == 11) true else render_type == 16;
+    return switch (render_type) {
+        0, 10, 11, 13, 16 => true,
+        else => false,
+    };
 }

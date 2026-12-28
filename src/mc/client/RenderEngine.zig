@@ -222,8 +222,7 @@ fn loadPixels(self: *RenderEngine, var2: ?*TexturePackBase, var1: []const u8) ![
         self.blur_texture = false;
         return var3;
     } else {
-        const var7 = self.resourceStream(var2, var1);
-        if (var7 == null) return self.func_28148_b(self.missing_texture_image);
+        const var7 = self.resourceStream(var2, var1) orelse return self.func_28148_b(self.missing_texture_image);
         const image = try self.readTextureImage(var7);
         defer image.deinit(self.gpa);
         return self.func_28148_b(image);

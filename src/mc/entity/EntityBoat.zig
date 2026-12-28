@@ -329,9 +329,7 @@ pub fn onUpdate(self: *EntityBoat) void {
         const grow: f64 = @as(f32, 0.2);
         const near = world.getEntitiesWithinAABBExcludingEntity(e, e.bounding_box.expand(grow, 0.0, grow));
         if (near.len > 0) {
-            var k: usize = 0;
-            while (k < near.len) : (k += 1) {
-                const other = near[k];
+            for (near) |other| {
                 if (other != e.ridden_by_entity and oop.virtual(Entity, "canBePushed", other, .{}) and oop.instanceOf(EntityBoat, other)) {
                     oop.virtual(Entity, "applyEntityCollision", other, .{e});
                 }

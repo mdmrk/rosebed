@@ -161,9 +161,7 @@ pub fn renderParticles(self: *EffectRenderer, var1: *Entity, var2: f32) void {
             const var10 = &Tessellator.instance;
             var10.startDrawingQuads();
 
-            var var11: usize = 0;
-            while (var11 < self.fx_layers[var8].items.len) : (var11 += 1) {
-                const var12 = self.fx_layers[var8].items[var11];
+            for (self.fx_layers[var8].items) |var12| {
                 var12.vtable.renderParticle(var12.ptr, var10, var2, var3, var7, var4, var5, var6);
             }
 
@@ -179,9 +177,7 @@ pub fn func_1187_b(self: *EffectRenderer, var1: *Entity, var2: f32) void {
     if (self.fx_layers[var3].items.len != 0) {
         const var4 = &Tessellator.instance;
 
-        var var5: usize = 0;
-        while (var5 < self.fx_layers[var3].items.len) : (var5 += 1) {
-            const var6 = self.fx_layers[var3].items[var5];
+        for (self.fx_layers[var3].items) |var6| {
             var6.vtable.renderParticle(var6.ptr, var4, var2, 0.0, 0.0, 0.0, 0.0, 0.0);
         }
     }

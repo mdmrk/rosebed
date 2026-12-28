@@ -34,7 +34,17 @@ pub fn init(self: *BlockStep, kind: Block.Kind, id: i32, block_type: bool) void 
 
 /// java: BlockStep.getBlockTextureFromSideAndMetadata(II)I
 pub fn getBlockTextureFromSideAndMetadata(_: *BlockStep, face: i32, meta: i32) i32 {
-    return if (meta == 0) (if (face <= 1) 6 else 5) else if (meta == 1) (if (face == 0) 208 else if (face == 1) 176 else 192) else if (meta == 2) 4 else if (meta == 3) 16 else 6;
+    return switch (meta) {
+        0 => if (face <= 1) 6 else 5,
+        1 => switch (face) {
+            0 => 208,
+            1 => 176,
+            else => 192,
+        },
+        2 => 4,
+        3 => 16,
+        else => 6,
+    };
 }
 
 /// java: BlockStep.getBlockTextureFromSide(I)I

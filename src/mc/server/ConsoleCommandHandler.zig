@@ -54,9 +54,7 @@ pub fn handleCommand(self: *Class, command: ServerCommand) !void {
             try self.sendNoticeToOps(var4, "Forcing save..");
             if (var5) |manager| try manager.savePlayerStates();
 
-            var var6: usize = 0;
-            while (var6 < self.minecraft_server.world_mngr.len) : (var6 += 1) {
-                const var7 = self.minecraft_server.world_mngr[var6];
+            for (self.minecraft_server.world_mngr) |var7| {
                 try var7.base.saveWorld(true, null);
             }
             try self.minecraft_server.checkWorlds();

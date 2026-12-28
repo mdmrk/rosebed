@@ -58,7 +58,11 @@ pub fn getBlockTexture(self: *BlockLockedChest, access: IBlockAccess, x: i32, y:
 
 /// java: BlockLockedChest.getBlockTextureFromSide(I)I
 pub fn getBlockTextureFromSide(self: *BlockLockedChest, face: i32) i32 {
-    return if (face == 1) self.base.block_index_in_texture - 1 else if (face == 0) self.base.block_index_in_texture - 1 else if (face == 3) self.base.block_index_in_texture + 1 else self.base.block_index_in_texture;
+    return switch (face) {
+        0, 1 => self.base.block_index_in_texture - 1,
+        3 => self.base.block_index_in_texture + 1,
+        else => self.base.block_index_in_texture,
+    };
 }
 
 /// java: BlockLockedChest.updateTick(LWorld;IIILjava/util/Random;)V

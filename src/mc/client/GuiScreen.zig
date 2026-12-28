@@ -56,9 +56,8 @@ pub fn deinit(self: *GuiScreen, gpa: std.mem.Allocator) void {
 /// java: GuiScreen.drawScreen(IIF)V
 pub fn drawScreen(self: *GuiScreen, mouse_x: i32, mouse_y: i32, partial: f32) anyerror!void {
     if (self.draw_screen_override) |f| return f(self, mouse_x, mouse_y, partial);
-    var i: usize = 0;
-    while (i < self.control_list.items.len) : (i += 1) {
-        self.control_list.items[i].drawButton(self.mc, mouse_x, mouse_y);
+    for (self.control_list.items) |control| {
+        control.drawButton(self.mc, mouse_x, mouse_y);
     }
 }
 

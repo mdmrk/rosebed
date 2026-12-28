@@ -337,7 +337,16 @@ pub fn getBlockBrightness(self: *Block, access: IBlockAccess, x: i32, y: i32, z:
 /// java: Block.shouldSideBeRendered(LIBlockAccess;IIII)Z
 pub fn shouldSideBeRendered(self: *Block, access: IBlockAccess, x: i32, y: i32, z: i32, face: i32) bool {
     if (comptime !client) return oop.virtual(Material, "isSolid", access.getBlockMaterial(x, y, z), .{});
-    return if (face == 0 and self.min_y > 0.0) true else if (face == 1 and self.max_y < 1.0) true else if (face == 2 and self.min_z > 0.0) true else if (face == 3 and self.max_z < 1.0) true else if (face == 4 and self.min_x > 0.0) true else if (face == 5 and self.max_x < 1.0) true else !access.isBlockOpaqueCube(x, y, z);
+    const exposed = switch (face) {
+        0 => self.min_y > 0.0,
+        1 => self.max_y < 1.0,
+        2 => self.min_z > 0.0,
+        3 => self.max_z < 1.0,
+        4 => self.min_x > 0.0,
+        5 => self.max_x < 1.0,
+        else => false,
+    };
+    return exposed or !access.isBlockOpaqueCube(x, y, z);
 }
 
 /// java: Block.getIsBlockSolid(LIBlockAccess;IIII)Z (client only)

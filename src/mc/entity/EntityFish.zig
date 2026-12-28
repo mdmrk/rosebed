@@ -245,9 +245,7 @@ pub fn onUpdate(self: *EntityFish) void {
     var nearest: f64 = 0.0;
     const angler_entity: ?*Entity = if (self.angler) |a| oop.cast(Entity, a) else null;
 
-    var i: usize = 0;
-    while (i < near.len) : (i += 1) {
-        const other = near[i];
+    for (near) |other| {
         if (oop.virtual(Entity, "canBeCollidedWith", other, .{}) and (other != angler_entity or self.ticks_in_air >= 5)) {
             const grow: f64 = @as(f32, 0.3);
             const box = other.bounding_box.expand(grow, grow, grow);

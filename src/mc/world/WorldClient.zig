@@ -86,9 +86,8 @@ pub fn tick(self: *WorldClient) anyerror!void {
     if (var1 != self.base.skylight_subtracted) {
         self.base.skylight_subtracted = var1;
 
-        var var2: usize = 0;
-        while (var2 < self.base.world_accesses.items.len) : (var2 += 1) {
-            self.base.world_accesses.items[var2].updateAllRenderers();
+        for (self.base.world_accesses.items) |access| {
+            access.updateAllRenderers();
         }
     }
 

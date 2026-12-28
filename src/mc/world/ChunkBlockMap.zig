@@ -14,9 +14,8 @@ pub fn init() ChunkBlockMap {
 /// java: ChunkBlockMap.func_26002_a([B)V
 pub fn removeUnknownBlocks(blocks: []i8) void {
     clinit();
-    var i: usize = 0;
-    while (i < blocks.len) : (i += 1) {
-        blocks[i] = block_map[@intCast(@as(i32, blocks[i]) & 255)];
+    for (blocks) |*block| {
+        block.* = block_map[@intCast(@as(i32, block.*) & 255)];
     }
 }
 

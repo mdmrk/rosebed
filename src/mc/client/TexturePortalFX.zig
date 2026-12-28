@@ -78,8 +78,7 @@ pub fn onTick(self: *TexturePortalFX) void {
     self.portal_tick_counter +%= 1;
     const var1 = &self.portal_texture_data[@intCast(self.portal_tick_counter & 31)];
 
-    var var2: usize = 0;
-    while (var2 < 256) : (var2 += 1) {
+    for (0..256) |var2| {
         var var3: i32 = var1[var2 * 4 + 0];
         var var4: i32 = var1[var2 * 4 + 1];
         var var5: i32 = var1[var2 * 4 + 2];

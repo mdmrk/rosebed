@@ -257,9 +257,8 @@ pub fn updatePlayerEntity(self: *EntityTrackerEntry, var1: *EntityPlayerMP) !voi
 
                 const var6 = oop.virtual(Entity, "getInventory", entity, .{});
                 if (var6) |inventory| {
-                    var var7: usize = 0;
-                    while (var7 < inventory.len) : (var7 += 1) {
-                        try send(var1, &(try Packet5PlayerInventory.initItem(self.gpa, entity.entity_id, @intCast(var7), inventory[var7])).base);
+                    for (inventory, 0..) |stack, var7| {
+                        try send(var1, &(try Packet5PlayerInventory.initItem(self.gpa, entity.entity_id, @intCast(var7), stack)).base);
                     }
                 }
 
@@ -279,9 +278,8 @@ pub fn updatePlayerEntity(self: *EntityTrackerEntry, var1: *EntityPlayerMP) !voi
 
 /// java: EntityTrackerEntry.updatePlayerEntities(Ljava/util/List;)V
 pub fn updatePlayerEntities(self: *EntityTrackerEntry, var1: []const *EntityPlayer) !void {
-    var var2: usize = 0;
-    while (var2 < var1.len) : (var2 += 1) {
-        try self.updatePlayerEntity(EntityTracker.playerMP(var1[var2]));
+    for (var1) |player| {
+        try self.updatePlayerEntity(EntityTracker.playerMP(player));
     }
 }
 
