@@ -6,6 +6,7 @@ const TileEntityDispenser = @import("../block/TileEntityDispenser.zig");
 const InventoryPlayer = @import("../entity/InventoryPlayer.zig");
 const ContainerDispenser = @import("../item/ContainerDispenser.zig");
 const IInventory = @import("../item/IInventory.zig");
+const Gui = @import("Gui.zig");
 const GuiContainer = @import("GuiContainer.zig");
 
 const int = java.int;
@@ -54,5 +55,5 @@ pub fn drawGuiContainerBackgroundLayer(self: *GuiDispenser, _: f32) void {
     mc.render_engine.bindTexture(var2);
     const var3 = int.idiv(self.base.base.width -% self.base.x_size, 2);
     const var4 = int.idiv(self.base.base.height -% self.base.y_size, 2);
-    self.base.base.base.drawTexturedModalRect(var3, var4, 0, 0, self.base.x_size, self.base.y_size);
+    oop.cast(Gui, self).drawTexturedModalRect(var3, var4, 0, 0, self.base.x_size, self.base.y_size);
 }

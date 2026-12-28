@@ -7,6 +7,7 @@ const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
 const EntityAnimal = @import("EntityAnimal.zig");
+const EntityLiving = @import("EntityLiving.zig");
 const EntityPlayer = @import("EntityPlayer.zig");
 
 const EntitySheep = @This();
@@ -28,14 +29,14 @@ pub fn init(world: *World) *EntitySheep {
     const self = world.gpa.create(EntitySheep) catch @panic("OOM");
     self.* = .{};
     self.base.init(.sheep, world);
-    const living = &self.base.base.base;
+    const living = oop.cast(EntityLiving, self);
     living.texture = "/mob/sheep.png";
     oop.virtual(Entity, "setSize", &living.base, .{ 0.9, 1.3 });
     return self;
 }
 
 pub fn destroy(self: *EntitySheep) void {
-    const gpa = self.base.base.base.base.gpa;
+    const gpa = oop.cast(Entity, self).gpa;
     self.base.base.deinit();
     gpa.destroy(self);
 }
@@ -43,7 +44,7 @@ pub fn destroy(self: *EntitySheep) void {
 /// java: EntitySheep.entityInit()V
 pub fn entityInit(self: *EntitySheep) void {
     oop.super(EntitySheep, "entityInit", self, .{});
-    const e = &self.base.base.base.base;
+    const e = oop.cast(Entity, self);
     e.data_watcher.addObject(e.gpa, 16, .{ .byte = 0 }) catch @panic("OOM");
 }
 
@@ -55,7 +56,7 @@ pub fn attackEntityFrom(self: *EntitySheep, attacker: ?*Entity, damage: i32) boo
 /// java: EntitySheep.dropFewItems()V
 pub fn dropFewItems(self: *EntitySheep) void {
     if (!self.getSheared()) {
-        _ = self.base.base.base.base.entityDropItem(.init(Blocks.id.cloth, 1, self.getFleeceColor()), 0.0);
+        _ = oop.cast(Entity, self).entityDropItem(.init(Blocks.id.cloth, 1, self.getFleeceColor()), 0.0);
     }
 }
 
@@ -68,7 +69,7 @@ pub fn getDropItemId(_: *EntitySheep) i32 {
 pub fn interact(self: *EntitySheep, player: *EntityPlayer) bool {
     const held = player.inventory.getCurrentItem();
     if (held != null and held.?.item_id == Items.id.shears and !self.getSheared()) {
-        const e = &self.base.base.base.base;
+        const e = oop.cast(Entity, self);
         if (!e.world_obj.?.multiplayer_world) {
             self.setSheared(true);
             const count = 2 + e.rand.nextIntBound(3);
@@ -123,11 +124,11 @@ pub fn getDeathSound(_: *EntitySheep) ?[]const u8 {
 }
 
 fn wool(self: *EntitySheep) i32 {
-    return self.base.base.base.base.data_watcher.getWatchableObjectByte(16);
+    return oop.cast(Entity, self).data_watcher.getWatchableObjectByte(16);
 }
 
 fn setWool(self: *EntitySheep, value: i32) void {
-    const e = &self.base.base.base.base;
+    const e = oop.cast(Entity, self);
     e.data_watcher.updateObject(e.gpa, 16, .{ .byte = java.int.i2b(value) }) catch @panic("OOM");
 }
 

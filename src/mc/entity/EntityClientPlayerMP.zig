@@ -21,6 +21,7 @@ const MathHelper = @import("../util/MathHelper.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
 const EntityItem = @import("EntityItem.zig");
+const EntityLiving = @import("EntityLiving.zig");
 const EntityPlayer = @import("EntityPlayer.zig");
 const EntityPlayerSP = @import("EntityPlayerSP.zig");
 
@@ -46,7 +47,7 @@ was_sneaking: bool = false,
 field_12242_bi: i32 = 0,
 
 fn asEntity(self: *EntityClientPlayerMP) *Entity {
-    return &self.base.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 fn gpaOf(self: *EntityClientPlayerMP) std.mem.Allocator {
@@ -197,7 +198,7 @@ pub fn respawnPlayer(self: *EntityClientPlayerMP) void {
 
 /// java: EntityClientPlayerMP.damageEntity(I)V
 pub fn damageEntity(self: *EntityClientPlayerMP, damage: i32) void {
-    self.base.base.base.health -%= damage;
+    oop.cast(EntityLiving, self).health -%= damage;
 }
 
 /// java: EntityClientPlayerMP.closeScreen()V
@@ -214,7 +215,7 @@ pub fn setHealth(self: *EntityClientPlayerMP, health: i32) void {
     if (self.field_21093_bh) {
         oop.super(EntityClientPlayerMP, "setHealth", self, .{health});
     } else {
-        self.base.base.base.health = health;
+        oop.cast(EntityLiving, self).health = health;
         self.field_21093_bh = true;
     }
 }

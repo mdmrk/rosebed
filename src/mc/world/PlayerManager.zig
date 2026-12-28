@@ -1,7 +1,9 @@
 const std = @import("std");
 
 const java = @import("java");
+const oop = java.oop;
 
+const Entity = @import("../entity/Entity.zig");
 const MinecraftServer = @import("../server/MinecraftServer.zig");
 const PlayerHash = @import("../util/PlayerHash.zig");
 const ItemInWorldManager = @import("ItemInWorldManager.zig");
@@ -97,7 +99,7 @@ pub fn markBlockNeedsUpdate(self: *PlayerManager, x: i32, y: i32, z: i32) !void 
 
 /// java: PlayerManager.addPlayer(LEntityPlayerMP;)V
 pub fn addPlayer(self: *PlayerManager, player: *EntityPlayerMP) !void {
-    const entity = &player.base.base.base;
+    const entity = oop.cast(Entity, player);
     const var2 = java.int.d2i(entity.pos_x) >> 4;
     const var3 = java.int.d2i(entity.pos_z) >> 4;
     player.field_9155_d = entity.pos_x;
@@ -151,7 +153,7 @@ pub fn removePlayer(self: *PlayerManager, player: *EntityPlayerMP) !void {
     }
 
     for (self.players.items, 0..) |other, i| {
-        if (other.base.base.base.equals(&player.base.base.base)) {
+        if (oop.cast(Entity, other).equals(oop.cast(Entity, player))) {
             _ = self.players.orderedRemove(i);
             break;
         }
@@ -167,7 +169,7 @@ fn func_544_a(self: *PlayerManager, x: i32, z: i32, center_x: i32, center_z: i32
 
 /// java: PlayerManager.func_543_c(LEntityPlayerMP;)V
 pub fn func_543_c(self: *PlayerManager, player: *EntityPlayerMP) !void {
-    const entity = &player.base.base.base;
+    const entity = oop.cast(Entity, player);
     const var2 = java.int.d2i(entity.pos_x) >> 4;
     const var3 = java.int.d2i(entity.pos_z) >> 4;
     const var4 = player.field_9155_d - entity.pos_x;

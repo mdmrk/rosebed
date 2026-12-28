@@ -21,7 +21,7 @@ pub fn init(self: *EntityAnimal, kind: Entity.Kind, world: ?*World) void {
 
 /// java: EntityAnimal.getBlockPathWeight(III)F
 pub fn getBlockPathWeight(self: *EntityAnimal, x: i32, y: i32, z: i32) f32 {
-    const world = self.base.base.base.world_obj.?;
+    const world = oop.cast(Entity, self).world_obj.?;
     return if (world.getBlockId(x, y -% 1, z) == Blocks.id.grass) 10.0 else world.getLightBrightness(x, y, z) - 0.5;
 }
 
@@ -37,7 +37,7 @@ pub fn readEntityFromNBT(self: *EntityAnimal, tag: *NBTTagCompound) void {
 
 /// java: EntityAnimal.getCanSpawnHere()Z
 pub fn getCanSpawnHere(self: *EntityAnimal) bool {
-    const e = &self.base.base.base;
+    const e = oop.cast(Entity, self);
     const world = e.world_obj.?;
     const x = MathHelper.floorDouble(e.pos_x);
     const y = MathHelper.floorDouble(e.bounding_box.min_y);

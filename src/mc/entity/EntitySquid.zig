@@ -52,11 +52,11 @@ pub fn destroy(self: *EntitySquid) void {
 }
 
 fn asLiving(self: *EntitySquid) *EntityLiving {
-    return &self.base.base.base;
+    return oop.cast(EntityLiving, self);
 }
 
 fn asEntity(self: *EntitySquid) *Entity {
-    return &self.base.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 /// java: EntitySquid.writeEntityToNBT(LNBTTagCompound;)V

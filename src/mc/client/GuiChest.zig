@@ -4,6 +4,7 @@ const java = @import("java");
 
 const ContainerChest = @import("../item/ContainerChest.zig");
 const IInventory = @import("../item/IInventory.zig");
+const Gui = @import("Gui.zig");
 const GuiContainer = @import("GuiContainer.zig");
 
 const int = java.int;
@@ -60,6 +61,6 @@ pub fn drawGuiContainerBackgroundLayer(self: *GuiChest, _: f32) void {
     mc.render_engine.bindTexture(var2);
     const var3 = int.idiv(self.base.base.width -% self.base.x_size, 2);
     const var4 = int.idiv(self.base.base.height -% self.base.y_size, 2);
-    self.base.base.base.drawTexturedModalRect(var3, var4, 0, 0, self.base.x_size, self.inventory_rows *% 18 +% 17);
-    self.base.base.base.drawTexturedModalRect(var3, var4 +% self.inventory_rows *% 18 +% 17, 0, 126, self.base.x_size, 96);
+    oop.cast(Gui, self).drawTexturedModalRect(var3, var4, 0, 0, self.base.x_size, self.inventory_rows *% 18 +% 17);
+    oop.cast(Gui, self).drawTexturedModalRect(var3, var4 +% self.inventory_rows *% 18 +% 17, 0, 126, self.base.x_size, 96);
 }

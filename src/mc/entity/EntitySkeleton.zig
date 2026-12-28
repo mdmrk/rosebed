@@ -27,7 +27,7 @@ pub fn init(world: *World) *EntitySkeleton {
     const self = world.gpa.create(EntitySkeleton) catch @panic("OOM");
     self.* = .{};
     self.base.initSuper(.skeleton, world);
-    self.base.base.base.base.kind = .skeleton;
+    oop.cast(Entity, self).kind = .skeleton;
     self.asLiving().texture = "/mob/skeleton.png";
     return self;
 }
@@ -39,11 +39,11 @@ pub fn destroy(self: *EntitySkeleton) void {
 }
 
 fn asLiving(self: *EntitySkeleton) *EntityLiving {
-    return &self.base.base.base;
+    return oop.cast(EntityLiving, self);
 }
 
 fn asEntity(self: *EntitySkeleton) *Entity {
-    return &self.base.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 /// java: EntitySkeleton.getLivingSound()Ljava/lang/String;

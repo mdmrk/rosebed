@@ -6,6 +6,7 @@ const Items = @import("../item/Items.zig");
 const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
+const EntityCreature = @import("EntityCreature.zig");
 const EntityLiving = @import("EntityLiving.zig");
 const EntityPlayer = @import("EntityPlayer.zig");
 const EntityZombie = @import("EntityZombie.zig");
@@ -26,7 +27,7 @@ pub fn init(world: *World) *EntityPigZombie {
     const self = world.gpa.create(EntityPigZombie) catch @panic("OOM");
     self.* = .{};
     self.base.initSuper(.pig_zombie, world);
-    self.base.base.base.base.base.kind = .pig_zombie;
+    oop.cast(Entity, self).kind = .pig_zombie;
     const living = self.asLiving();
     living.texture = "/mob/pigzombie.png";
     living.move_speed = 0.5;
@@ -37,23 +38,23 @@ pub fn init(world: *World) *EntityPigZombie {
 
 pub fn destroy(self: *EntityPigZombie) void {
     const gpa = self.asEntity().gpa;
-    self.base.base.base.deinit();
+    oop.cast(EntityCreature, self).deinit();
     gpa.destroy(self);
 }
 
 fn asLiving(self: *EntityPigZombie) *EntityLiving {
-    return &self.base.base.base.base;
+    return oop.cast(EntityLiving, self);
 }
 
 fn asEntity(self: *EntityPigZombie) *Entity {
-    return &self.base.base.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 /// java: EntityPigZombie.onUpdate()V
 pub fn onUpdate(self: *EntityPigZombie) void {
     const living = self.asLiving();
     const e = self.asEntity();
-    living.move_speed = if (self.base.base.base.player_to_attack != null) 0.95 else 0.5;
+    living.move_speed = if (oop.cast(EntityCreature, self).player_to_attack != null) 0.95 else 0.5;
     if (self.random_sound_delay > 0) {
         self.random_sound_delay -%= 1;
         if (self.random_sound_delay == 0) {
@@ -119,7 +120,7 @@ pub fn attackEntityFrom(self: *EntityPigZombie, attacker: ?*Entity, damage: i32)
 /// java: EntityPigZombie.becomeAngryAt(LEntity;)V
 fn becomeAngryAt(self: *EntityPigZombie, target: *Entity) void {
     const e = self.asEntity();
-    self.base.base.base.player_to_attack = target;
+    oop.cast(EntityCreature, self).player_to_attack = target;
     self.anger_level = 400 + e.rand.nextIntBound(400);
     self.random_sound_delay = e.rand.nextIntBound(40);
 }

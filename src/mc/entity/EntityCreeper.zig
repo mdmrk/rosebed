@@ -24,7 +24,7 @@ pub fn init(world: *World) *EntityCreeper {
     const self = world.gpa.create(EntityCreeper) catch @panic("OOM");
     self.* = .{};
     self.base.initSuper(.creeper, world);
-    self.base.base.base.base.kind = .creeper;
+    oop.cast(Entity, self).kind = .creeper;
     self.asLiving().texture = "/mob/creeper.png";
     return self;
 }
@@ -36,11 +36,11 @@ pub fn destroy(self: *EntityCreeper) void {
 }
 
 fn asLiving(self: *EntityCreeper) *EntityLiving {
-    return &self.base.base.base;
+    return oop.cast(EntityLiving, self);
 }
 
 fn asEntity(self: *EntityCreeper) *Entity {
-    return &self.base.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 fn theWorld(self: *EntityCreeper) *World {

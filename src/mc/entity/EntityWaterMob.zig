@@ -34,7 +34,7 @@ pub fn readEntityFromNBT(self: *EntityWaterMob, tag: *NBTTagCompound) void {
 
 /// java: EntityWaterMob.getCanSpawnHere()Z
 pub fn getCanSpawnHere(self: *EntityWaterMob) bool {
-    const e = &self.base.base.base;
+    const e = oop.cast(Entity, self);
     return e.world_obj.?.checkIfAABBIsClear(&e.bounding_box);
 }
 

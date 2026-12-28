@@ -38,22 +38,22 @@ pub fn init(world: *World) *EntityGhast {
 }
 
 pub fn destroy(self: *EntityGhast) void {
-    const gpa = self.base.base.base.gpa;
-    self.base.base.base.deinit();
+    const gpa = oop.cast(Entity, self).gpa;
+    oop.cast(Entity, self).deinit();
     gpa.destroy(self);
 }
 
 /// java: EntityGhast.entityInit()V
 pub fn entityInit(self: *EntityGhast) void {
     oop.super(EntityGhast, "entityInit", self, .{});
-    const e = &self.base.base.base;
+    const e = oop.cast(Entity, self);
     e.data_watcher.addObject(e.gpa, 16, .{ .byte = 0 }) catch @panic("OOM");
 }
 
 /// java: EntityGhast.onUpdate()V
 pub fn onUpdate(self: *EntityGhast) void {
     oop.super(EntityGhast, "onUpdate", self, .{});
-    const state = self.base.base.base.data_watcher.getWatchableObjectByte(16);
+    const state = oop.cast(Entity, self).data_watcher.getWatchableObjectByte(16);
     self.base.base.texture = if (state == 1) "/mob/ghast_fire.png" else "/mob/ghast.png";
 }
 
@@ -176,7 +176,7 @@ pub fn updatePlayerActionState(self: *EntityGhast) void {
 
 /// java: EntityGhast.isCourseTraversable(DDDD)Z
 fn isCourseTraversable(self: *EntityGhast, _: f64, _: f64, _: f64, distance: f64) bool {
-    const e = &self.base.base.base;
+    const e = oop.cast(Entity, self);
     const step_x = (self.waypoint_x - e.pos_x) / distance;
     const step_y = (self.waypoint_y - e.pos_y) / distance;
     const step_z = (self.waypoint_z - e.pos_z) / distance;
@@ -220,7 +220,7 @@ pub fn getSoundVolume(_: *EntityGhast) f32 {
 
 /// java: EntityGhast.getCanSpawnHere()Z
 pub fn getCanSpawnHere(self: *EntityGhast) bool {
-    const e = &self.base.base.base;
+    const e = oop.cast(Entity, self);
     return e.rand.nextIntBound(20) == 0 and oop.super(EntityGhast, "getCanSpawnHere", self, .{}) and e.world_obj.?.difficulty_setting > 0;
 }
 

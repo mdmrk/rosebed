@@ -36,11 +36,11 @@ pub fn destroy(self: *EntityPig) void {
 }
 
 fn asLiving(self: *EntityPig) *EntityLiving {
-    return &self.base.base.base;
+    return oop.cast(EntityLiving, self);
 }
 
 fn asEntity(self: *EntityPig) *Entity {
-    return &self.base.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 /// java: EntityPig.entityInit()V

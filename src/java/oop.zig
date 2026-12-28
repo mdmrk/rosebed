@@ -15,7 +15,13 @@ pub fn cast(comptime T: type, ptr: anytype) *T {
     const P = std.meta.Child(@TypeOf(ptr));
     if (T == P) return ptr;
     if (comptime isAncestor(T, P)) return cast(T, &ptr.base);
-    const parent = cast(T.Base, ptr);
+    if (std.debug.runtime_safety and @hasField(Root(P), "kind")) std.debug.assert(instanceOf(T, ptr));
+    return downcast(T, ptr);
+}
+
+fn downcast(comptime T: type, ptr: anytype) *T {
+    if (T == std.meta.Child(@TypeOf(ptr))) return ptr;
+    const parent = downcast(T.Base, ptr);
     // A root with small fields only is less aligned than a subclass; parent sits in a whole C.
     return @alignCast(@fieldParentPtr("base", parent));
 }

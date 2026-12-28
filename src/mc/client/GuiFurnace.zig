@@ -5,6 +5,7 @@ const java = @import("java");
 const TileEntityFurnace = @import("../block/TileEntityFurnace.zig");
 const InventoryPlayer = @import("../entity/InventoryPlayer.zig");
 const ContainerFurnace = @import("../item/ContainerFurnace.zig");
+const Gui = @import("Gui.zig");
 const GuiContainer = @import("GuiContainer.zig");
 
 const int = java.int;
@@ -54,13 +55,13 @@ pub fn drawGuiContainerBackgroundLayer(self: *GuiFurnace, _: f32) void {
     mc.render_engine.bindTexture(var2);
     const var3 = int.idiv(self.base.base.width -% self.base.x_size, 2);
     const var4 = int.idiv(self.base.base.height -% self.base.y_size, 2);
-    self.base.base.base.drawTexturedModalRect(var3, var4, 0, 0, self.base.x_size, self.base.y_size);
+    oop.cast(Gui, self).drawTexturedModalRect(var3, var4, 0, 0, self.base.x_size, self.base.y_size);
     var var5: i32 = undefined;
     if (self.furnace_inventory.isBurning()) {
         var5 = self.furnace_inventory.getBurnTimeRemainingScaled(12);
-        self.base.base.base.drawTexturedModalRect(var3 +% 56, var4 +% 36 +% 12 -% var5, 176, 12 -% var5, 14, var5 +% 2);
+        oop.cast(Gui, self).drawTexturedModalRect(var3 +% 56, var4 +% 36 +% 12 -% var5, 176, 12 -% var5, 14, var5 +% 2);
     }
 
     var5 = self.furnace_inventory.getCookProgressScaled(24);
-    self.base.base.base.drawTexturedModalRect(var3 +% 79, var4 +% 34, 176, 14, var5 +% 1, 16);
+    oop.cast(Gui, self).drawTexturedModalRect(var3 +% 79, var4 +% 34, 176, 14, var5 +% 1, 16);
 }

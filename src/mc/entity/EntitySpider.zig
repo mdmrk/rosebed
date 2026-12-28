@@ -20,7 +20,7 @@ pub fn init(world: *World) *EntitySpider {
     const self = world.gpa.create(EntitySpider) catch @panic("OOM");
     self.* = .{};
     self.base.initSuper(.spider, world);
-    self.base.base.base.base.kind = .spider;
+    oop.cast(Entity, self).kind = .spider;
     const living = self.asLiving();
     living.texture = "/mob/spider.png";
     oop.virtual(Entity, "setSize", &living.base, .{ 1.4, 0.9 });
@@ -35,11 +35,11 @@ pub fn destroy(self: *EntitySpider) void {
 }
 
 fn asLiving(self: *EntitySpider) *EntityLiving {
-    return &self.base.base.base;
+    return oop.cast(EntityLiving, self);
 }
 
 fn asEntity(self: *EntitySpider) *Entity {
-    return &self.base.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 /// java: EntitySpider.getMountedYOffset()D

@@ -40,7 +40,7 @@ field_21902_bl: MouseFilter = .{},
 chat_hook: ?*const fn (*EntityPlayerSP, []const u8) void = null,
 
 fn asEntity(self: *EntityPlayerSP) *Entity {
-    return &self.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 fn living(self: *EntityPlayerSP) *EntityLiving {

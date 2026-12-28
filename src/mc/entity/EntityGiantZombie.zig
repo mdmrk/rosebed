@@ -3,6 +3,7 @@ const oop = java.oop;
 
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
+const EntityLiving = @import("EntityLiving.zig");
 const EntityMob = @import("EntityMob.zig");
 
 const EntityGiantZombie = @This();
@@ -16,8 +17,8 @@ pub fn init(world: *World) *EntityGiantZombie {
     const self = world.gpa.create(EntityGiantZombie) catch @panic("OOM");
     self.* = .{};
     self.base.initSuper(.giant_zombie, world);
-    self.base.base.base.base.kind = .giant_zombie;
-    const living = &self.base.base.base;
+    oop.cast(Entity, self).kind = .giant_zombie;
+    const living = oop.cast(EntityLiving, self);
     const e = &living.base;
     living.texture = "/mob/zombie.png";
     living.move_speed = 0.5;
@@ -29,12 +30,12 @@ pub fn init(world: *World) *EntityGiantZombie {
 }
 
 pub fn destroy(self: *EntityGiantZombie) void {
-    const gpa = self.base.base.base.base.gpa;
+    const gpa = oop.cast(Entity, self).gpa;
     self.base.base.deinit();
     gpa.destroy(self);
 }
 
 /// java: EntityGiantZombie.getBlockPathWeight(III)F
 pub fn getBlockPathWeight(self: *EntityGiantZombie, x: i32, y: i32, z: i32) f32 {
-    return self.base.base.base.base.world_obj.?.getLightBrightness(x, y, z) - 0.5;
+    return oop.cast(Entity, self).world_obj.?.getLightBrightness(x, y, z) - 0.5;
 }

@@ -86,7 +86,7 @@ is_changing_quantity_only: bool = false,
 hooks: ?*const Hooks = null,
 
 fn asEntity(self: *Class) *Entity {
-    return &self.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 fn theWorld(self: *Class) *World {

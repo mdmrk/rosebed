@@ -25,12 +25,12 @@ pub fn initSuper(self: *EntityMob, kind: Entity.Kind, world: ?*World) void {
 pub fn init(world: *World) *EntityMob {
     const self = world.gpa.create(EntityMob) catch @panic("OOM");
     self.initSuper(.mob, world);
-    self.base.base.base.kind = .mob;
+    oop.cast(Entity, self).kind = .mob;
     return self;
 }
 
 pub fn destroy(self: *EntityMob) void {
-    const gpa = self.base.base.base.gpa;
+    const gpa = oop.cast(Entity, self).gpa;
     self.base.deinit();
     gpa.destroy(self);
 }
@@ -49,7 +49,7 @@ pub fn onLivingUpdate(self: *EntityMob) void {
 /// java: EntityMob.onUpdate()V
 pub fn onUpdate(self: *EntityMob) void {
     oop.super(EntityMob, "onUpdate", self, .{});
-    const e = &self.base.base.base;
+    const e = oop.cast(Entity, self);
     const world = e.world_obj.?;
     if (!world.multiplayer_world and world.difficulty_setting == 0) {
         oop.virtual(Entity, "setEntityDead", e, .{});
@@ -68,7 +68,7 @@ pub fn findPlayerToAttack(self: *EntityMob) ?*Entity {
 /// java: EntityMob.attackEntityFrom(LEntity;I)Z
 pub fn attackEntityFrom(self: *EntityMob, attacker: ?*Entity, damage: i32) bool {
     if (oop.super(EntityMob, "attackEntityFrom", self, .{ attacker, damage })) {
-        const e = &self.base.base.base;
+        const e = oop.cast(Entity, self);
         if (e.ridden_by_entity != attacker and e.riding_entity != attacker) {
             if (attacker != e) {
                 self.base.player_to_attack = attacker;
@@ -95,7 +95,7 @@ pub fn attackEntity(self: *EntityMob, target: *Entity, distance: f32) void {
 
 /// java: EntityMob.getBlockPathWeight(III)F
 pub fn getBlockPathWeight(self: *EntityMob, x: i32, y: i32, z: i32) f32 {
-    return 0.5 - self.base.base.base.world_obj.?.getLightBrightness(x, y, z);
+    return 0.5 - oop.cast(Entity, self).world_obj.?.getLightBrightness(x, y, z);
 }
 
 /// java: EntityMob.writeEntityToNBT(LNBTTagCompound;)V
@@ -110,7 +110,7 @@ pub fn readEntityFromNBT(self: *EntityMob, tag: *NBTTagCompound) void {
 
 /// java: EntityMob.getCanSpawnHere()Z
 pub fn getCanSpawnHere(self: *EntityMob) bool {
-    const e = &self.base.base.base;
+    const e = oop.cast(Entity, self);
     const world = e.world_obj.?;
     const x = MathHelper.floorDouble(e.pos_x);
     const y = MathHelper.floorDouble(e.bounding_box.min_y);

@@ -57,11 +57,11 @@ fn asCreature(self: *EntityWolf) *EntityCreature {
 }
 
 fn asLiving(self: *EntityWolf) *EntityLiving {
-    return &self.base.base.base;
+    return oop.cast(EntityLiving, self);
 }
 
 fn asEntity(self: *EntityWolf) *Entity {
-    return &self.base.base.base.base;
+    return oop.cast(Entity, self);
 }
 
 fn theWorld(self: *EntityWolf) *World {

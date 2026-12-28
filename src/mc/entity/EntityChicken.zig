@@ -6,6 +6,7 @@ const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
 const EntityAnimal = @import("EntityAnimal.zig");
+const EntityLiving = @import("EntityLiving.zig");
 
 const EntityChicken = @This();
 
@@ -25,7 +26,7 @@ pub fn init(world: *World) *EntityChicken {
     const self = world.gpa.create(EntityChicken) catch @panic("OOM");
     self.* = .{};
     self.base.init(.chicken, world);
-    const living = &self.base.base.base;
+    const living = oop.cast(EntityLiving, self);
     const e = &living.base;
     living.texture = "/mob/chicken.png";
     oop.virtual(Entity, "setSize", e, .{ 0.3, 0.4 });
@@ -35,7 +36,7 @@ pub fn init(world: *World) *EntityChicken {
 }
 
 pub fn destroy(self: *EntityChicken) void {
-    const gpa = self.base.base.base.base.gpa;
+    const gpa = oop.cast(Entity, self).gpa;
     self.base.base.deinit();
     gpa.destroy(self);
 }
@@ -43,7 +44,7 @@ pub fn destroy(self: *EntityChicken) void {
 /// java: EntityChicken.onLivingUpdate()V
 pub fn onLivingUpdate(self: *EntityChicken) void {
     oop.super(EntityChicken, "onLivingUpdate", self, .{});
-    const e = &self.base.base.base.base;
+    const e = oop.cast(Entity, self);
     self.field_756_e = self.field_752_b;
     self.field_757_d = self.dest_pos;
     self.dest_pos = @floatCast(@as(f64, self.dest_pos) + @as(f64, if (e.on_ground) -1.0 else 4.0) * 0.3);

@@ -228,7 +228,7 @@ test "paintings, thrown balls, signs, spawners and moving pistons are drawn as i
 
     var painter: mc.RenderPainting = .init();
     painter.base.setRenderManager(&manager);
-    var painting: mc.EntityPainting = .{ .base = .{} };
+    var painting: mc.EntityPainting = .{ .base = .{ .kind = .painting } };
 
     var signs: mc.TileEntitySignRenderer = .init(gpa);
     signs.base.setTileEntityRenderer(&tiles);

@@ -7,6 +7,7 @@ const NBTTagCompound = @import("../nbt/NBTTagCompound.zig");
 const World = @import("../world/World.zig");
 const Entity = @import("Entity.zig");
 const EntityAnimal = @import("EntityAnimal.zig");
+const EntityLiving = @import("EntityLiving.zig");
 const EntityPlayer = @import("EntityPlayer.zig");
 
 const EntityCow = @This();
@@ -20,14 +21,14 @@ pub fn init(world: *World) *EntityCow {
     const self = world.gpa.create(EntityCow) catch @panic("OOM");
     self.* = .{};
     self.base.init(.cow, world);
-    const living = &self.base.base.base;
+    const living = oop.cast(EntityLiving, self);
     living.texture = "/mob/cow.png";
     oop.virtual(Entity, "setSize", &living.base, .{ 0.9, 1.3 });
     return self;
 }
 
 pub fn destroy(self: *EntityCow) void {
-    const gpa = self.base.base.base.base.gpa;
+    const gpa = oop.cast(Entity, self).gpa;
     self.base.base.deinit();
     gpa.destroy(self);
 }
