@@ -23,10 +23,10 @@ pub const StringContext = struct {
 };
 
 pub const IntegerContext = struct {
-    pub fn hashCode(key: i32) i32 {
+    pub inline fn hashCode(key: i32) i32 {
         return key;
     }
-    pub fn equals(a: i32, b: i32) bool {
+    pub inline fn equals(a: i32, b: i32) bool {
         return a == b;
     }
 };

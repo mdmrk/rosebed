@@ -73,7 +73,7 @@ pub fn setSeed(self: *Random, seed: i64) void {
     self.have_next_next_gaussian = false;
 }
 
-pub fn next(self: *Random, bits: u6) i32 {
+pub inline fn next(self: *Random, bits: u6) i32 {
     self.seed = (self.seed *% multiplier +% addend) & mask;
     return @truncate(self.seed >> @intCast(48 - @as(u7, bits)));
 }

@@ -14,12 +14,12 @@ const sin_table: [65536]f32 = blk: {
 };
 
 /// java: MathHelper.sin(F)F
-pub fn sin(x: f32) f32 {
+pub inline fn sin(x: f32) f32 {
     return sin_table[@as(u16, @truncate(@as(u32, @bitCast(int.f2i(x * 10430.378)))))];
 }
 
 /// java: MathHelper.cos(F)F
-pub fn cos(x: f32) f32 {
+pub inline fn cos(x: f32) f32 {
     return sin_table[@as(u16, @truncate(@as(u32, @bitCast(int.f2i(x * 10430.378 + 16384.0)))))];
 }
 
@@ -34,19 +34,19 @@ pub fn sqrtDouble(x: f64) f32 {
 }
 
 /// java: MathHelper.floor_float(F)I
-pub fn floorFloat(x: f32) i32 {
+pub inline fn floorFloat(x: f32) i32 {
     const i = int.f2i(x);
     return if (x < @as(f32, @floatFromInt(i))) i -% 1 else i;
 }
 
 /// java: MathHelper.floor_double(D)I
-pub fn floorDouble(x: f64) i32 {
+pub inline fn floorDouble(x: f64) i32 {
     const i = int.d2i(x);
     return if (x < @as(f64, @floatFromInt(i))) i -% 1 else i;
 }
 
 /// java: MathHelper.abs(F)F
-pub fn abs(x: f32) f32 {
+pub inline fn abs(x: f32) f32 {
     return if (x >= 0.0) x else -x;
 }
 
