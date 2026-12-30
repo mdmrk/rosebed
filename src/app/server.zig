@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 const mc = @import("mc");
 const MinecraftServer = mc.MinecraftServer;
@@ -21,6 +22,9 @@ fn log(level: MinecraftServer.Level, message: []const u8) void {
 }
 
 pub fn main(init: std.process.Init) !void {
+    var debug_allocator: std.heap.DebugAllocator(.{ .stack_trace_frames = 0 }) = .init;
+    const gpa = if (builtin.mode == .debug) debug_allocator.allocator() else init.gpa;
+
     @import("java").Random.seedFromClock(init.io);
     mc.Items.clinit();
     mc.BiomeGenBase.clinit();
@@ -28,7 +32,7 @@ pub fn main(init: std.process.Init) !void {
     mc.StatList.init();
     MinecraftServer.logger = log;
 
-    var server: MinecraftServer = .init(init.gpa, init.io);
+    var server: MinecraftServer = .init(gpa, init.io);
     const reader = try std.Thread.spawn(.{}, readCommands, .{&server});
     reader.detach();
     server.run();
