@@ -40,4 +40,5 @@ game, with three properties:
 3. **Same behaviour: paused on 2026-12-27.** Whole sessions of both games compared, branch coverage of the
    original and a fuzzer, in place of the trace runner first planned. State, open items and how to resume: `SAME.md`.
 4. **Performance: started on 2026-12-28.** Bit-identical results only: a change must leave every session's trace as it was.
-   Done: chunk lookups (`ChunkMap.zig`) and lighting. Next in the profile: compressing chunks when saving.
+   Done: chunk lookups (`ChunkMap.zig`) and lighting; on 2026-12-30, for debug builds,
+   small functions made `inline`, `oop.virtual` without a second type check, and chunks saved with `java.Deflater`.
