@@ -6,6 +6,7 @@ const Items = @import("../item/Items.zig");
 const StatList = @import("../stats/StatList.zig");
 const ColorizerFoliage = @import("../world/ColorizerFoliage.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
+const Chunk = @import("../world/Chunk.zig");
 const World = @import("../world/World.zig");
 const Block = @import("Block.zig");
 const BlockLeavesBase = @import("BlockLeavesBase.zig");
@@ -94,11 +95,15 @@ pub fn updateTick(self: *BlockLeaves, world: *World, x: i32, y: i32, z: i32, _: 
             if (world.checkChunksExist(x -% range, y -% range, z -% range, x +% range, y +% range, z +% range)) {
                 var dx: i32 = -reach;
                 while (dx <= reach) : (dx += 1) {
-                    var dy: i32 = -reach;
-                    while (dy <= reach) : (dy += 1) {
-                        var dz: i32 = -reach;
-                        while (dz <= reach) : (dz += 1) {
-                            const id = world.getBlockId(x +% dx, y +% dy, z +% dz);
+                    var dz: i32 = -reach;
+                    while (dz <= reach) : (dz += 1) {
+                        const column = world.columnOf(x +% dx, z +% dz);
+                        var dy: i32 = -reach;
+                        while (dy <= reach) : (dy += 1) {
+                            const id = if (column) |chunk|
+                                if (y +% dy < 0 or y +% dy >= 128) 0 else oop.virtual(Chunk, "getBlockID", chunk, .{ (x +% dx) & 15, y +% dy, (z +% dz) & 15 })
+                            else
+                                world.getBlockId(x +% dx, y +% dy, z +% dz);
                             const cell: usize = @intCast((dx + half) * area + (dy + half) * size + dz + half);
                             if (id == Blocks.id.wood) {
                                 tree[cell] = 0;
@@ -117,31 +122,11 @@ pub fn updateTick(self: *BlockLeaves, world: *World, x: i32, y: i32, z: i32, _: 
                     while (i <= reach) : (i += 1) {
                         var j: i32 = -reach;
                         while (j <= reach) : (j += 1) {
-                            var k: i32 = -reach;
-                            while (k <= reach) : (k += 1) {
-                                if (tree[@intCast((i + half) * area + (j + half) * size + k + half)] == distance - 1) {
-                                    if (tree[@intCast((i + half - 1) * area + (j + half) * size + k + half)] == -2) {
-                                        tree[@intCast((i + half - 1) * area + (j + half) * size + k + half)] = distance;
-                                    }
-
-                                    if (tree[@intCast((i + half + 1) * area + (j + half) * size + k + half)] == -2) {
-                                        tree[@intCast((i + half + 1) * area + (j + half) * size + k + half)] = distance;
-                                    }
-
-                                    if (tree[@intCast((i + half) * area + (j + half - 1) * size + k + half)] == -2) {
-                                        tree[@intCast((i + half) * area + (j + half - 1) * size + k + half)] = distance;
-                                    }
-
-                                    if (tree[@intCast((i + half) * area + (j + half + 1) * size + k + half)] == -2) {
-                                        tree[@intCast((i + half) * area + (j + half + 1) * size + k + half)] = distance;
-                                    }
-
-                                    if (tree[@intCast((i + half) * area + (j + half) * size + (k + half - 1))] == -2) {
-                                        tree[@intCast((i + half) * area + (j + half) * size + (k + half - 1))] = distance;
-                                    }
-
-                                    if (tree[@intCast((i + half) * area + (j + half) * size + k + half + 1)] == -2) {
-                                        tree[@intCast((i + half) * area + (j + half) * size + k + half + 1)] = distance;
+                            const row: usize = @intCast((i + half) * area + (j + half) * size + half - reach);
+                            for (row..row + 2 * reach + 1) |cell| {
+                                if (tree[cell] == distance - 1) {
+                                    inline for (.{ cell - area, cell + area, cell - size, cell + size, cell - 1, cell + 1 }) |near| {
+                                        if (tree[near] == -2) tree[near] = distance;
                                     }
                                 }
                             }

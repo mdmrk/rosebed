@@ -550,6 +550,12 @@ inline fn chunkExists(self: *World, x: i32, z: i32) bool {
     return chunks.chunkExists(x, z);
 }
 
+pub fn columnOf(self: *World, x: i32, z: i32) ?*Chunk {
+    if (self.hooks != null or self.light_hooks != null or !inBounds(x, z)) return null;
+    const chunks = self.chunk_provider orelse return null;
+    return chunks.loadedChunk(x >> 4, z >> 4);
+}
+
 inline fn existingChunk(self: *World, x: i32, z: i32) ?*Chunk {
     if (self.light_hooks == null) if (self.chunk_provider) |chunks| if (chunks.loadedChunk(x, z)) |chunk| return chunk;
     return if (self.chunkExists(x, z)) self.getChunkFromChunkCoords(x, z) else null;
