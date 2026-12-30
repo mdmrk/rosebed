@@ -9,7 +9,59 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  deps:
+    runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: key
+        id: key
+        run: echo "key=codeberg-${{ hashFiles('build.zig.zon') }}" >> "$GITHUB_OUTPUT"
+      - name: restore codeberg packages
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          key: ${{ steps.key.outputs.key }}
+          path: |
+            zig-pkg/sdl3-*
+            zig-pkg/translate_c-*
+            zig-pkg/aro-*
+          enableCrossOsArchive: true
+      - name: setup zig
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: fetch packages
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          for url in \
+            https://github.com/Vexu/arocc/archive/d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b.tar.gz \
+            https://github.com/ziglang/translate-c/archive/02ff0c523fb92a38939b04d0145c4a9602a74d56.tar.gz \
+            https://github.com/ziglang/translate-c/archive/0da7a16c3235b935b82421646076e0657cda21f6.tar.gz \
+            https://codeberg.org/7Games/zig-sdl3/archive/2a2480585e76932c77b6680eedeedebfb2aa8b66.tar.gz
+          do
+            curl -fsSL --retry 20 --retry-delay 5 --retry-all-errors --max-time 20 "$url" -o package.tar.gz
+            pkg="zig-pkg/$(zig fetch package.tar.gz)"
+            mkdir -p "$pkg"
+            tar -xzf package.tar.gz --strip-components=1 -C "$pkg"
+            rm package.tar.gz
+          done
+          zig build --fetch
+      - name: save codeberg packages
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          key: ${{ steps.key.outputs.key }}
+          path: |
+            zig-pkg/sdl3-*
+            zig-pkg/translate_c-*
+            zig-pkg/aro-*
+          enableCrossOsArchive: true
   build:
+    needs: deps
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +85,16 @@ jobs:
         uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
+      - name: restore codeberg packages
+        uses: actions/cache/restore@v6
+        with:
+          key: ${{ needs.deps.outputs.key }}
+          fail-on-cache-miss: true
+          path: |
+            zig-pkg/sdl3-*
+            zig-pkg/translate_c-*
+            zig-pkg/aro-*
+          enableCrossOsArchive: true
       - name: seed freetype package
         run: |
           pkg=zig-pkg/N-V-__8AAJo-LAHFNfa0p0oMQqmwlBEAZMOeo03azXgrKLTT
@@ -69,6 +131,7 @@ jobs:
           name: rosebed-${{ matrix.name }}
           path: dist/*
   web:
+    needs: deps
     name: build (ubuntu-latest, wasm32-emscripten)
     runs-on: ubuntu-latest
     steps:
@@ -85,6 +148,16 @@ jobs:
         with:
           version: 7.0.5
           actions-cache-folder: emsdk-cache
+      - name: restore codeberg packages
+        uses: actions/cache/restore@v6
+        with:
+          key: ${{ needs.deps.outputs.key }}
+          fail-on-cache-miss: true
+          path: |
+            zig-pkg/sdl3-*
+            zig-pkg/translate_c-*
+            zig-pkg/aro-*
+          enableCrossOsArchive: true
       - name: seed freetype package
         run: |
           pkg=zig-pkg/N-V-__8AAJo-LAHFNfa0p0oMQqmwlBEAZMOeo03azXgrKLTT
@@ -115,6 +188,7 @@ jobs:
         with:
           path: zig-out/www
   android:
+    needs: deps
     name: build (ubuntu-latest, ${{ matrix.target }})
     strategy:
       fail-fast: false
@@ -130,6 +204,16 @@ jobs:
         uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
+      - name: restore codeberg packages
+        uses: actions/cache/restore@v6
+        with:
+          key: ${{ needs.deps.outputs.key }}
+          fail-on-cache-miss: true
+          path: |
+            zig-pkg/sdl3-*
+            zig-pkg/translate_c-*
+            zig-pkg/aro-*
+          enableCrossOsArchive: true
       - name: seed freetype package
         run: |
           pkg=zig-pkg/N-V-__8AAJo-LAHFNfa0p0oMQqmwlBEAZMOeo03azXgrKLTT
@@ -160,6 +244,7 @@ jobs:
           name: rosebed-${{ matrix.target }}
           path: dist/*
   ios:
+    needs: deps
     name: build (macos-latest, aarch64-ios)
     runs-on: macos-latest
     steps:
@@ -171,6 +256,16 @@ jobs:
         uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
+      - name: restore codeberg packages
+        uses: actions/cache/restore@v6
+        with:
+          key: ${{ needs.deps.outputs.key }}
+          fail-on-cache-miss: true
+          path: |
+            zig-pkg/sdl3-*
+            zig-pkg/translate_c-*
+            zig-pkg/aro-*
+          enableCrossOsArchive: true
       - name: seed freetype package
         run: |
           pkg=zig-pkg/N-V-__8AAJo-LAHFNfa0p0oMQqmwlBEAZMOeo03azXgrKLTT
