@@ -48,27 +48,23 @@ pub fn deinit(self: *ChunkCache, gpa: std.mem.Allocator) void {
     gpa.free(self.chunk_array);
 }
 
-fn slot(self: *ChunkCache, i: i32, k: i32) *?*Chunk {
+inline fn slot(self: *ChunkCache, i: i32, k: i32) *?*Chunk {
     std.debug.assert(i >= 0 and i < self.size_x and k >= 0 and k < self.size_z);
     return &self.chunk_array[@intCast(i * self.size_z + k)];
 }
 
 /// java: ChunkCache.getBlockId(III)I
 pub fn getBlockId(self: *ChunkCache, x: i32, y: i32, z: i32) i32 {
-    if (y < 0) {
-        return 0;
-    } else if (y >= 128) {
-        return 0;
-    } else {
-        const i = (x >> 4) -% self.chunk_x;
-        const k = (z >> 4) -% self.chunk_z;
-        if (i >= 0 and i < self.size_x and k >= 0 and k < self.size_z) {
-            const chunk = self.slot(i, k).* orelse return 0;
-            return oop.virtual(Chunk, "getBlockID", chunk, .{ x & 15, y, z & 15 });
-        } else {
-            return 0;
-        }
-    }
+    if (y < 0 or y >= 128) return 0;
+    const chunk = self.chunkAt(x, z) orelse return 0;
+    return oop.virtual(Chunk, "getBlockID", chunk, .{ x & 15, y, z & 15 });
+}
+
+pub inline fn chunkAt(self: *ChunkCache, x: i32, z: i32) ?*Chunk {
+    const i = (x >> 4) -% self.chunk_x;
+    const k = (z >> 4) -% self.chunk_z;
+    if (i < 0 or i >= self.size_x or k < 0 or k >= self.size_z) return null;
+    return self.chunk_array[@intCast(i *% self.size_z +% k)];
 }
 
 /// java: ChunkCache.getBlockTileEntity(III)LTileEntity;

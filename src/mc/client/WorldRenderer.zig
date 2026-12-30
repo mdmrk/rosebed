@@ -173,9 +173,10 @@ pub fn updateRenderer(self: *WorldRenderer, gpa: std.mem.Allocator) std.mem.Allo
             while (y < y1) : (y +%= 1) {
                 var z = z0;
                 while (z < z1) : (z +%= 1) {
+                    const chunk = if (y >= 0 and y < 128 and x0 & 15 == 0 and x1 -% x0 == 16) cache.chunkAt(x0, z) else null;
                     var x = x0;
                     while (x < x1) : (x +%= 1) {
-                        const id = cache.getBlockId(x, y, z);
+                        const id = if (chunk) |c| oop.virtual(Chunk, "getBlockID", c, .{ x & 15, y, z & 15 }) else cache.getBlockId(x, y, z);
                         if (id > 0) {
                             if (!started) {
                                 started = true;
