@@ -42,7 +42,12 @@ fn Return(comptime T: type, comptime name: []const u8) type {
     return @typeInfo(@TypeOf(@field(Declaring(T, name), name))).@"fn".return_type.?;
 }
 
-pub fn virtual(comptime C: type, comptime name: []const u8, obj: *C, args: anytype) Return(C, name) {
+pub inline fn virtual(comptime C: type, comptime name: []const u8, obj: *C, args: anytype) Return(C, name) {
+    const few = comptime @typeInfo(Root(C).Kind).@"enum".field_values.len <= 2;
+    return @call(if (few) .always_inline else .auto, dispatch, .{ C, name, obj, args });
+}
+
+fn dispatch(comptime C: type, comptime name: []const u8, obj: *C, args: anytype) Return(C, name) {
     const R = Root(C);
     const root = cast(R, obj);
     switch (root.kind) {
@@ -50,7 +55,7 @@ pub fn virtual(comptime C: type, comptime name: []const u8, obj: *C, args: anyty
             const T = k.Type();
             if (comptime !isAncestor(C, T)) unreachable;
             const D = Declaring(T, name);
-            return @call(.auto, @field(D, name), .{cast(D, root)} ++ args);
+            return @call(.auto, @field(D, name), .{downcast(D, root)} ++ args);
         },
     }
 }
