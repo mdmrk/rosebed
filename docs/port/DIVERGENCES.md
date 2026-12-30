@@ -53,9 +53,8 @@ difference on purpose, and say why and where it lives.
 
 - StringTranslate / ChatAllowedCharacters (base-3): the language tables are built at compile time from the embedded resources (`java.Properties.parse` rejects escapes and continuation lines, which the files do not use); `java.Format` only knows `%s`, `%d`, `%%`, `%n` and `%N$`. `CompressedStreamTools.func_1138_a` parses the gzip header like `GZIPInputStream` and, like Java, never reads the trailer. Strings are UTF-8 slices except `allowedCharacters` (UTF-16 code units).
 
-- Region files (regionfile): the layout is Java's, but `std.compress.flate` does not compress to
-  the same bytes as Java's `Deflater`, so a chunk's stored length (and, at a 4096-byte boundary,
-  its sector count) can differ. `RegionFileCache` holds its files strongly; Java's soft
+- Region files (regionfile): chunks are compressed with `java.Deflater`, which gives the bytes of the
+  classic zlib (see `Packet51MapChunk` below for a Java on zlib-ng). `RegionFileCache` holds its files strongly; Java's soft
   references may drop one under memory pressure.
 - `new Random()` and `Math.random()`: Java mixes the clock in at each call; the port does it once, when
   the program starts (`java.Random.seedFromClock`), so that the tests stay repeatable.

@@ -476,8 +476,8 @@ Item 1 first, since what differs does not count as coverage. Then item 2, again 
    condition turned round), build, play and run parity. A change that nothing notices shows a missing check.
    Sample some of each layer, put every change back, and write the script for it in `../oracle`.
 8. **Seeds never used**: five new seeds of each kind of session and theme. Any difference reopens the list.
-9. **Saved files with the bytes of zlib**: `RegionFile` and `CompressedStreamTools` still write with `std.compress.flate`, so the sizes in a
-   region file and the size of the world in the list of worlds differ from Java's. `java.Deflater` could do it: gather what is written and
-   compress it on close (check that Java's `DeflaterOutputStream` gives the same in pieces; gzip needs its own header and no zlib one).
+9. **Saved files with the bytes of zlib**: done for `RegionFile` on 2026-12-30 (`test/parity/zlib.zig` checks that writing in pieces, as
+   `DeflaterOutputStream` does, gives the same). `CompressedStreamTools` still writes its gzip files with `std.compress.flate`: it needs
+   its own header and no zlib one.
 10. Only the owner can check: sound by ear, playing with sdl3 0.2.8, the Nether portal (5c25067).
    Skins are not downloaded (`ThreadDownloadImageData` is `na`): the owner's decision.

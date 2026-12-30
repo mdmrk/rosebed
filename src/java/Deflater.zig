@@ -21,6 +21,10 @@ pub fn deflate(gpa: std.mem.Allocator, input: []const u8, output: []u8) std.mem.
     return s.len;
 }
 
+pub fn bound(len: usize) usize {
+    return len + len / 100 + 100;
+}
+
 const min_match = 3;
 const max_match = 258;
 const min_lookahead = max_match + min_match + 1;

@@ -277,20 +277,23 @@ fn readStream(self: *RegionFile, x: i32, z: i32) !?*DataInput {
 pub const DataOutput = struct {
     gpa: std.mem.Allocator,
     buffer: RegionFileChunkBuffer,
-    window: [flate.max_window_len]u8,
-    deflate: flate.Compress,
+    plain: std.Io.Writer.Allocating,
 
     pub fn writer(self: *DataOutput) *std.Io.Writer {
-        return &self.deflate.writer;
+        return &self.plain.writer;
     }
 
     pub fn close(self: *DataOutput) !void {
-        self.deflate.finish() catch return error.OutOfMemory;
+        const data = self.plain.written();
+        const out = &self.buffer.buf;
+        try out.ensureUnusedCapacity(java.Deflater.bound(data.len));
+        out.writer.advance(try java.Deflater.deflate(self.gpa, data, out.writer.unusedCapacitySlice()));
         try self.buffer.close();
     }
 
     pub fn destroy(self: *DataOutput) void {
         const gpa = self.gpa;
+        self.plain.deinit();
         self.buffer.deinit();
         gpa.destroy(self);
     }
@@ -304,7 +307,7 @@ pub fn getChunkDataOutputStream(self: *RegionFile, x: i32, z: i32) !?*DataOutput
     out.gpa = self.gpa;
     out.buffer = try .init(self.gpa, self, x, z);
     errdefer out.buffer.deinit();
-    out.deflate = flate.Compress.init(&out.buffer.buf.writer, &out.window, .zlib, .default) catch return error.OutOfMemory;
+    out.plain = try .initCapacity(self.gpa, 96 * 1024);
     return out;
 }
 
