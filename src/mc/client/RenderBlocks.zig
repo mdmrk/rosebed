@@ -15,6 +15,7 @@ const Blocks = @import("../block/Blocks.zig");
 const Material = @import("../block/Material.zig");
 const MathHelper = @import("../util/MathHelper.zig");
 const Vec3D = @import("../util/Vec3D.zig");
+const Chunk = @import("../world/Chunk.zig");
 const IBlockAccess = @import("../world/IBlockAccess.zig");
 const World = @import("../world/World.zig");
 const Minecraft = @import("Minecraft.zig");
@@ -1718,11 +1719,25 @@ fn canBlockGrass(self: *RenderBlocks, x: i32, y: i32, z: i32) bool {
     return Block.canBlockGrass[@intCast(self.blockId(x, y, z))];
 }
 
+fn visibleSides(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) @Vector(6, bool) {
+    if (self.render_all_faces) return @splat(true);
+    return .{
+        self.sideVisible(b, x, y -% 1, z, 0),
+        self.sideVisible(b, x, y +% 1, z, 1),
+        self.sideVisible(b, x, y, z -% 1, 2),
+        self.sideVisible(b, x, y, z +% 1, 3),
+        self.sideVisible(b, x -% 1, y, z, 4),
+        self.sideVisible(b, x +% 1, y, z, 5),
+    };
+}
+
 /// java: RenderBlocks.renderStandardBlockWithAmbientOcclusion(LBlock;IIIFFF)Z
 pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x_in: i32, y_in: i32, z_in: i32, red: f32, green: f32, blue: f32) bool {
     var x = x_in;
     var y = y_in;
     var z = z_in;
+    const visible = self.visibleSides(b, x, y, z);
+    if (!@reduce(.Or, visible) and Chunk.is_lit) return false;
     self.enable_ao = true;
     var rendered = false;
     var v9 = self.light_value_own;
@@ -1742,6 +1757,10 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
     self.ao_light_value_x_pos = self.brightness(b, x +% 1, y, z);
     self.ao_light_value_y_pos = self.brightness(b, x, y +% 1, z);
     self.ao_light_value_z_pos = self.brightness(b, x, y, z +% 1);
+    if (!@reduce(.Or, visible)) {
+        self.enable_ao = false;
+        return false;
+    }
     self.field_22338_u = self.canBlockGrass(x +% 1, y +% 1, z);
     self.field_22359_ac = self.canBlockGrass(x +% 1, y -% 1, z);
     self.field_22334_y = self.canBlockGrass(x +% 1, y, z +% 1);
@@ -1770,7 +1789,7 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
         tint_bottom = false;
     }
 
-    if (self.render_all_faces or self.sideVisible(b, x, y -% 1, z, 0)) {
+    if (visible[0]) {
         if (self.field_22352_g <= 0) {
             v12 = self.ao_light_value_y_neg;
             v11 = v12;
@@ -1819,7 +1838,7 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
         rendered = true;
     }
 
-    if (self.render_all_faces or self.sideVisible(b, x, y +% 1, z, 1)) {
+    if (visible[1]) {
         if (self.field_22352_g <= 0) {
             v12 = self.ao_light_value_y_pos;
             v11 = v12;
@@ -1869,7 +1888,7 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
     }
 
     var tex: i32 = undefined;
-    if (self.render_all_faces or self.sideVisible(b, x, y, z -% 1, 2)) {
+    if (visible[2]) {
         if (self.field_22352_g <= 0) {
             v12 = self.ao_light_value_z_neg;
             v11 = v12;
@@ -1924,7 +1943,7 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
         rendered = true;
     }
 
-    if (self.render_all_faces or self.sideVisible(b, x, y, z +% 1, 3)) {
+    if (visible[3]) {
         if (self.field_22352_g <= 0) {
             v12 = self.ao_light_value_z_pos;
             v11 = v12;
@@ -1979,7 +1998,7 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
         rendered = true;
     }
 
-    if (self.render_all_faces or self.sideVisible(b, x -% 1, y, z, 4)) {
+    if (visible[4]) {
         if (self.field_22352_g <= 0) {
             v12 = self.ao_light_value_x_neg;
             v11 = v12;
@@ -2034,7 +2053,7 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
         rendered = true;
     }
 
-    if (self.render_all_faces or self.sideVisible(b, x +% 1, y, z, 5)) {
+    if (visible[5]) {
         if (self.field_22352_g <= 0) {
             v12 = self.ao_light_value_x_pos;
             v11 = v12;
