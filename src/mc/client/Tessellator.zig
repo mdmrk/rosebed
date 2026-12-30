@@ -298,11 +298,11 @@ pub fn addVertex(self: *Tessellator, x: f64, y: f64, z: f64) void {
     }
 }
 
-fn at(self: *Tessellator, offset: i32) *i32 {
+inline fn at(self: *Tessellator, offset: i32) *i32 {
     return &self.raw_buffer[@intCast(self.raw_buffer_index +% offset)];
 }
 
-fn floatBits(v: f64) i32 {
+inline fn floatBits(v: f64) i32 {
     return @bitCast(@as(f32, @floatCast(v)));
 }
 

@@ -106,39 +106,39 @@ pub fn initEmpty() RenderBlocks {
     return .{};
 }
 
-fn d(v: i32) f64 {
+inline fn d(v: i32) f64 {
     return @floatFromInt(v);
 }
 
-fn f(v: i32) f32 {
+inline fn f(v: i32) f32 {
     return @floatFromInt(v);
 }
 
-fn dd(v: f32) f64 {
+inline fn dd(v: f32) f64 {
     return v;
 }
 
-fn access(self: *const RenderBlocks) IBlockAccess {
+inline fn access(self: *const RenderBlocks) IBlockAccess {
     return self.block_access.?;
 }
 
-fn blockById(block_id: i32) *Block {
+inline fn blockById(block_id: i32) *Block {
     return Block.blocksList[@intCast(block_id)].?;
 }
 
-fn isBlock(block: *Block, block_id: i32) bool {
+inline fn isBlock(block: *Block, block_id: i32) bool {
     return @as(?*Block, block) == Block.blocksList[@intCast(block_id)];
 }
 
-fn brightness(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) f32 {
+inline fn brightness(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) f32 {
     return oop.virtual(Block, "getBlockBrightness", b, .{ self.access(), x, y, z });
 }
 
-fn sideVisible(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32, face: i32) bool {
+inline fn sideVisible(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32, face: i32) bool {
     return oop.virtual(Block, "shouldSideBeRendered", b, .{ self.access(), x, y, z, face });
 }
 
-fn texture(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32, face: i32) i32 {
+inline fn texture(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32, face: i32) i32 {
     return oop.virtual(Block, "getBlockTexture", b, .{ self.access(), x, y, z, face });
 }
 
@@ -150,15 +150,15 @@ fn textureFromSideAndMetadata(b: *Block, face: i32, meta: i32) i32 {
     return oop.virtual(Block, "getBlockTextureFromSideAndMetadata", b, .{ face, meta });
 }
 
-fn metadata(self: *RenderBlocks, x: i32, y: i32, z: i32) i32 {
+inline fn metadata(self: *RenderBlocks, x: i32, y: i32, z: i32) i32 {
     return self.access().getBlockMetadata(x, y, z);
 }
 
-fn normalCube(self: *RenderBlocks, x: i32, y: i32, z: i32) bool {
+inline fn normalCube(self: *RenderBlocks, x: i32, y: i32, z: i32) bool {
     return self.access().isBlockNormalCube(x, y, z);
 }
 
-fn blockId(self: *RenderBlocks, x: i32, y: i32, z: i32) i32 {
+inline fn blockId(self: *RenderBlocks, x: i32, y: i32, z: i32) i32 {
     return self.access().getBlockId(x, y, z);
 }
 

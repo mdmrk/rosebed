@@ -69,50 +69,50 @@ pub fn from(comptime T: type, impl: *T) IBlockAccess {
 }
 
 /// java: IBlockAccess.getBlockId(III)I
-pub fn getBlockId(self: IBlockAccess, x: i32, y: i32, z: i32) i32 {
+pub inline fn getBlockId(self: IBlockAccess, x: i32, y: i32, z: i32) i32 {
     return self.vtable.getBlockId(self.ptr, x, y, z);
 }
 
 /// java: IBlockAccess.getBlockTileEntity(III)LTileEntity;
-pub fn getBlockTileEntity(self: IBlockAccess, x: i32, y: i32, z: i32) ?*TileEntity {
+pub inline fn getBlockTileEntity(self: IBlockAccess, x: i32, y: i32, z: i32) ?*TileEntity {
     return self.vtable.getBlockTileEntity(self.ptr, x, y, z);
 }
 
 /// java: IBlockAccess.getBrightness(IIII)F
-pub fn getBrightness(self: IBlockAccess, x: i32, y: i32, z: i32, min_light: i32) f32 {
+pub inline fn getBrightness(self: IBlockAccess, x: i32, y: i32, z: i32, min_light: i32) f32 {
     if (comptime !client) unreachable;
     return self.vtable.getBrightness(self.ptr, x, y, z, min_light);
 }
 
 /// java: IBlockAccess.getLightBrightness(III)F
-pub fn getLightBrightness(self: IBlockAccess, x: i32, y: i32, z: i32) f32 {
+pub inline fn getLightBrightness(self: IBlockAccess, x: i32, y: i32, z: i32) f32 {
     if (comptime !client) unreachable;
     return self.vtable.getLightBrightness(self.ptr, x, y, z);
 }
 
 /// java: IBlockAccess.getBlockMetadata(III)I
-pub fn getBlockMetadata(self: IBlockAccess, x: i32, y: i32, z: i32) i32 {
+pub inline fn getBlockMetadata(self: IBlockAccess, x: i32, y: i32, z: i32) i32 {
     return self.vtable.getBlockMetadata(self.ptr, x, y, z);
 }
 
 /// java: IBlockAccess.getBlockMaterial(III)LMaterial;
-pub fn getBlockMaterial(self: IBlockAccess, x: i32, y: i32, z: i32) *Material {
+pub inline fn getBlockMaterial(self: IBlockAccess, x: i32, y: i32, z: i32) *Material {
     return self.vtable.getBlockMaterial(self.ptr, x, y, z);
 }
 
 /// java: IBlockAccess.isBlockOpaqueCube(III)Z
-pub fn isBlockOpaqueCube(self: IBlockAccess, x: i32, y: i32, z: i32) bool {
+pub inline fn isBlockOpaqueCube(self: IBlockAccess, x: i32, y: i32, z: i32) bool {
     if (comptime !client) unreachable;
     return self.vtable.isBlockOpaqueCube(self.ptr, x, y, z);
 }
 
 /// java: IBlockAccess.isBlockNormalCube(III)Z
-pub fn isBlockNormalCube(self: IBlockAccess, x: i32, y: i32, z: i32) bool {
+pub inline fn isBlockNormalCube(self: IBlockAccess, x: i32, y: i32, z: i32) bool {
     return self.vtable.isBlockNormalCube(self.ptr, x, y, z);
 }
 
 /// java: IBlockAccess.getWorldChunkManager()LWorldChunkManager;
-pub fn getWorldChunkManager(self: IBlockAccess) *WorldChunkManager {
+pub inline fn getWorldChunkManager(self: IBlockAccess) *WorldChunkManager {
     if (comptime !client) unreachable;
     return self.vtable.getWorldChunkManager(self.ptr);
 }
