@@ -565,6 +565,7 @@ fn buildAndroid(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.l
         .name = "main",
         .root_module = if (arch == .arm) armClientModule(b, client_mod, modules, target, optimize, sdl_lib_dir, libc_file) else client_mod,
     });
+    if (arch != .arm) client.lto = ltoMode(target, optimize);
 
     androidPatchSdl(modules.sdl3_mod, libc_file);
 
