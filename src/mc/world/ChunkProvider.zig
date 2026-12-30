@@ -52,7 +52,7 @@ pub fn iface(self: *ChunkProvider) IChunkProvider {
 }
 
 /// java: ChunkProvider.chunkExists(II)Z
-pub fn chunkExists(self: *ChunkProvider, x: i32, z: i32) bool {
+pub inline fn chunkExists(self: *ChunkProvider, x: i32, z: i32) bool {
     return self.chunk_map.containsKey(ChunkCoordIntPair.chunkXZ2Int(x, z));
 }
 
@@ -93,7 +93,7 @@ pub fn prepareChunk(self: *ChunkProvider, gpa: std.mem.Allocator, x: i32, z: i32
     return chunk;
 }
 
-pub fn loadedChunk(self: *ChunkProvider, x: i32, z: i32) ?*Chunk {
+pub inline fn loadedChunk(self: *ChunkProvider, x: i32, z: i32) ?*Chunk {
     return self.chunk_map.get(ChunkCoordIntPair.chunkXZ2Int(x, z));
 }
 

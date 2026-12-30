@@ -500,7 +500,7 @@ pub fn func_650_a(self: *World, stage: i32) anyerror!bool {
     }
 }
 
-pub fn inBounds(x: i32, z: i32) bool {
+pub inline fn inBounds(x: i32, z: i32) bool {
     return x >= -32000000 and z >= -32000000 and x < 32000000 and z <= 32000000;
 }
 
@@ -545,9 +545,14 @@ pub fn checkChunksExist(self: *World, x0: i32, y0: i32, z0: i32, x1: i32, y1: i3
 }
 
 /// java: World.chunkExists(II)Z
-fn chunkExists(self: *World, x: i32, z: i32) bool {
+inline fn chunkExists(self: *World, x: i32, z: i32) bool {
     const chunks = self.chunk_provider orelse return false;
     return chunks.chunkExists(x, z);
+}
+
+inline fn existingChunk(self: *World, x: i32, z: i32) ?*Chunk {
+    if (self.light_hooks == null) if (self.chunk_provider) |chunks| if (chunks.loadedChunk(x, z)) |chunk| return chunk;
+    return if (self.chunkExists(x, z)) self.getChunkFromChunkCoords(x, z) else null;
 }
 
 /// java: World.getChunkFromBlockCoords(II)LChunk;
@@ -556,7 +561,7 @@ pub fn getChunkFromBlockCoords(self: *World, x: i32, z: i32) *Chunk {
 }
 
 /// java: World.getChunkFromChunkCoords(II)LChunk;
-pub fn getChunkFromChunkCoords(self: *World, x: i32, z: i32) *Chunk {
+pub inline fn getChunkFromChunkCoords(self: *World, x: i32, z: i32) *Chunk {
     if (self.light_hooks) |h| return h.vtable.getChunkFromChunkCoords(h.ptr, x, z);
     const chunks = self.chunk_provider.?;
     if (chunks.loadedChunk(x, z)) |chunk| return chunk;
@@ -757,8 +762,7 @@ pub fn canExistingBlockSeeTheSky(self: *World, x: i32, y: i32, z: i32) bool {
     if (!inBounds(x, z)) return false;
     if (y < 0) return false;
     if (y >= 128) return true;
-    if (!self.chunkExists(x >> 4, z >> 4)) return false;
-    const chunk = self.getChunkFromChunkCoords(x >> 4, z >> 4);
+    const chunk = self.existingChunk(x >> 4, z >> 4) orelse return false;
     return oop.virtual(Chunk, "canBlockSeeTheSky", chunk, .{ x & 15, y, z & 15 });
 }
 
@@ -766,8 +770,8 @@ pub fn canExistingBlockSeeTheSky(self: *World, x: i32, y: i32, z: i32) bool {
 pub fn getHeightValue(self: *World, x: i32, z: i32) i32 {
     if (self.hooks) |h| return h.vtable.getHeightValue(h.ptr, x, z);
     if (!inBounds(x, z)) return 0;
-    if (!self.chunkExists(x >> 4, z >> 4)) return 0;
-    return oop.virtual(Chunk, "getHeightValue", self.getChunkFromChunkCoords(x >> 4, z >> 4), .{ x & 15, z & 15 });
+    const chunk = self.existingChunk(x >> 4, z >> 4) orelse return 0;
+    return oop.virtual(Chunk, "getHeightValue", chunk, .{ x & 15, z & 15 });
 }
 
 /// java: World.neighborLightPropagationChanged(LEnumSkyBlock;IIII)V
@@ -798,8 +802,7 @@ pub fn getSavedLightValue(self: *World, kind: EnumSkyBlock, x: i32, y_in: i32, z
     if (y >= 128) y = 127;
 
     if (y >= 0 and y < 128 and inBounds(x, z)) {
-        if (!self.chunkExists(x >> 4, z >> 4)) return 0;
-        const chunk = self.getChunkFromChunkCoords(x >> 4, z >> 4);
+        const chunk = self.existingChunk(x >> 4, z >> 4) orelse return 0;
         return oop.virtual(Chunk, "getSavedLightValue", chunk, .{ kind, x & 15, y, z & 15 });
     } else {
         return kind.fields().default_light_value;
@@ -810,8 +813,7 @@ pub fn getSavedLightValue(self: *World, kind: EnumSkyBlock, x: i32, y_in: i32, z
 pub fn setLightValue(self: *World, kind: EnumSkyBlock, x: i32, y: i32, z: i32, value: i32) void {
     if (self.light_hooks) |h| return h.vtable.setLightValue(h.ptr, kind, x, y, z, value);
     if (inBounds(x, z) and y >= 0 and y < 128) {
-        if (self.chunkExists(x >> 4, z >> 4)) {
-            const chunk = self.getChunkFromChunkCoords(x >> 4, z >> 4);
+        if (self.existingChunk(x >> 4, z >> 4)) |chunk| {
             oop.virtual(Chunk, "setLightValue", chunk, .{ kind, x & 15, y, z & 15, value });
 
             for (self.world_accesses.items) |access| {
@@ -1938,7 +1940,7 @@ fn stopPrecipitation(self: *World) void {
     self.worldInfo().setThundering(false);
 }
 
-fn nextRandomPos(self: *World) i32 {
+inline fn nextRandomPos(self: *World) i32 {
     self.field_9437_g = self.field_9437_g *% 3 +% 1013904223;
     return self.field_9437_g >> 2;
 }

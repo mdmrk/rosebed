@@ -21,7 +21,7 @@ pub fn ChunkMap(comptime K: type, comptime Context: type) type {
             self.map.deinit(gpa);
         }
 
-        fn slot(self: *Self, key: K) *?Recent {
+        inline fn slot(self: *Self, key: K) *?Recent {
             const bits: u32 = @bitCast(Context.hashCode(key));
             return &self.recent[(bits >> 16) % side * side + bits % side];
         }

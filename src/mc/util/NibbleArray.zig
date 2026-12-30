@@ -21,14 +21,14 @@ pub fn deinit(self: *NibbleArray, gpa: std.mem.Allocator) void {
 }
 
 /// java: NibbleArray.getNibble(III)I
-pub fn getNibble(self: NibbleArray, x: i32, y: i32, z: i32) i32 {
+pub inline fn getNibble(self: NibbleArray, x: i32, y: i32, z: i32) i32 {
     const index = (x << 11) | (z << 7) | y;
     const byte: i32 = self.data[@intCast(index >> 1)];
     return if (index & 1 == 0) byte & 15 else (byte >> 4) & 15;
 }
 
 /// java: NibbleArray.setNibble(IIII)V
-pub fn setNibble(self: NibbleArray, x: i32, y: i32, z: i32, value: i32) void {
+pub inline fn setNibble(self: NibbleArray, x: i32, y: i32, z: i32, value: i32) void {
     const index = (x << 11) | (z << 7) | y;
     const i: usize = @intCast(index >> 1);
     const byte: i32 = self.data[i];

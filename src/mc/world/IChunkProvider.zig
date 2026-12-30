@@ -58,19 +58,19 @@ pub fn from(comptime T: type, impl: *T) IChunkProvider {
 }
 
 /// java: IChunkProvider.chunkExists(II)Z
-pub fn chunkExists(self: IChunkProvider, x: i32, z: i32) bool {
+pub inline fn chunkExists(self: IChunkProvider, x: i32, z: i32) bool {
     return self.vtable.chunkExists(self.ptr, x, z);
 }
 
 // What provideChunk would give, or null when only provideChunk can tell. An error union goes through
 // memory, which costs more than the lookup.
-pub fn loadedChunk(self: IChunkProvider, x: i32, z: i32) ?*Chunk {
+pub inline fn loadedChunk(self: IChunkProvider, x: i32, z: i32) ?*Chunk {
     const loaded = self.loaded orelse return null;
     return loaded(self.ptr, x, z);
 }
 
 /// java: IChunkProvider.provideChunk(II)LChunk;
-pub fn provideChunk(self: IChunkProvider, gpa: std.mem.Allocator, x: i32, z: i32) anyerror!*Chunk {
+pub inline fn provideChunk(self: IChunkProvider, gpa: std.mem.Allocator, x: i32, z: i32) anyerror!*Chunk {
     return self.vtable.provideChunk(self.ptr, gpa, x, z);
 }
 

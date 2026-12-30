@@ -51,7 +51,7 @@ pub fn iface(self: *ChunkProviderClient) IChunkProvider {
 }
 
 /// java: ChunkProviderClient.chunkExists(II)Z
-pub fn chunkExists(_: *ChunkProviderClient, _: i32, _: i32) bool {
+pub inline fn chunkExists(_: *ChunkProviderClient, _: i32, _: i32) bool {
     return true;
 }
 
@@ -89,7 +89,7 @@ pub fn prepareChunk(self: *ChunkProviderClient, _: std.mem.Allocator, x: i32, z:
     return var5;
 }
 
-pub fn loadedChunk(self: *ChunkProviderClient, x: i32, z: i32) ?*Chunk {
+pub inline fn loadedChunk(self: *ChunkProviderClient, x: i32, z: i32) ?*Chunk {
     return self.chunk_mapping.get(.init(x, z));
 }
 

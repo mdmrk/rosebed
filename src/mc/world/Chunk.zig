@@ -107,19 +107,19 @@ fn release(self: *Chunk) void {
     gpa.free(self.height_map);
 }
 
-fn blockIndex(x: i32, y: i32, z: i32) usize {
+inline fn blockIndex(x: i32, y: i32, z: i32) usize {
     return @intCast(int.ishl(x, 11) | int.ishl(z, 7) | y);
 }
 
-fn columnIndex(x: i32, z: i32) usize {
+inline fn columnIndex(x: i32, z: i32) usize {
     return @intCast(int.ishl(z, 4) | x);
 }
 
-fn heightAt(self: *const Chunk, x: i32, z: i32) i32 {
+inline fn heightAt(self: *const Chunk, x: i32, z: i32) i32 {
     return @as(i32, self.height_map[columnIndex(x, z)]) & 255;
 }
 
-fn opacityAt(self: *const Chunk, index: usize) i32 {
+inline fn opacityAt(self: *const Chunk, index: usize) i32 {
     return Block.lightOpacity[@as(u8, @bitCast(self.blocks[index]))];
 }
 
@@ -286,7 +286,7 @@ fn relightBlock(self: *Chunk, x: i32, y: i32, z: i32) void {
 }
 
 /// java: Chunk.getBlockID(III)I
-pub fn getBlockID(self: *Chunk, x: i32, y: i32, z: i32) i32 {
+pub inline fn getBlockID(self: *Chunk, x: i32, y: i32, z: i32) i32 {
     return @as(i32, self.blocks[blockIndex(x, y, z)]) & 255;
 }
 
@@ -359,7 +359,7 @@ pub fn setBlockID(self: *Chunk, x: i32, y: i32, z: i32, id: i32) bool {
 }
 
 /// java: Chunk.getBlockMetadata(III)I
-pub fn getBlockMetadata(self: *Chunk, x: i32, y: i32, z: i32) i32 {
+pub inline fn getBlockMetadata(self: *Chunk, x: i32, y: i32, z: i32) i32 {
     return self.data.getNibble(x, y, z);
 }
 
@@ -370,7 +370,7 @@ pub fn setBlockMetadata(self: *Chunk, x: i32, y: i32, z: i32, meta: i32) void {
 }
 
 /// java: Chunk.getSavedLightValue(LEnumSkyBlock;III)I
-pub fn getSavedLightValue(self: *Chunk, kind: EnumSkyBlock, x: i32, y: i32, z: i32) i32 {
+pub inline fn getSavedLightValue(self: *Chunk, kind: EnumSkyBlock, x: i32, y: i32, z: i32) i32 {
     return switch (kind) {
         .sky => self.skylight_map.getNibble(x, y, z),
         .block => self.blocklight_map.getNibble(x, y, z),
@@ -445,7 +445,7 @@ pub fn removeEntityAtIndex(self: *Chunk, entity: *Entity, index: i32) void {
 }
 
 /// java: Chunk.canBlockSeeTheSky(III)Z
-pub fn canBlockSeeTheSky(self: *Chunk, x: i32, y: i32, z: i32) bool {
+pub inline fn canBlockSeeTheSky(self: *Chunk, x: i32, y: i32, z: i32) bool {
     return y >= self.heightAt(x, z);
 }
 
