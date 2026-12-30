@@ -132,6 +132,16 @@ fn distanceCode(distance: u16) u16 {
     return 2 * @as(u16, n) + ((distance >> (n - 1)) & 1);
 }
 
+fn commonLength(a: *const [max_match]u8, b: *const [max_match]u8) usize {
+    var at: usize = 0;
+    while (at + 8 <= max_match) : (at += 8) {
+        const differ = std.mem.readInt(u64, a[at..][0..8], .little) ^ std.mem.readInt(u64, b[at..][0..8], .little);
+        if (differ != 0) return at + @ctz(differ) / 8;
+    }
+    while (at < max_match and a[at] == b[at]) at += 1;
+    return at;
+}
+
 const State = struct {
     input: []const u8,
     output: []u8,
@@ -224,7 +234,7 @@ const State = struct {
         while (true) {
             const match = s.window[at..][0..max_match];
             if (match[found.len] == scan[found.len] and match[found.len - 1] == scan[found.len - 1]) {
-                const len = std.mem.indexOfDiff(u8, match, scan) orelse max_match;
+                const len = commonLength(match, scan);
                 if (len > found.len) {
                     found = .{ .start = at, .len = len };
                     if (len >= nice) break;
