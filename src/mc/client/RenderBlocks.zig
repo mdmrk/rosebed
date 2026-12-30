@@ -1731,6 +1731,23 @@ fn visibleSides(self: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) @Vector(
     };
 }
 
+const Neighbors = struct {
+    x: i32,
+    y: i32,
+    z: i32,
+    known: [27]bool = @splat(false),
+    values: [27]f32 = undefined,
+
+    fn at(near: *Neighbors, blocks: *RenderBlocks, b: *Block, x: i32, y: i32, z: i32) f32 {
+        const i: usize = @intCast((x -% near.x +% 1) * 9 + (y -% near.y +% 1) * 3 + (z -% near.z +% 1));
+        if (!near.known[i]) {
+            near.values[i] = blocks.brightness(b, x, y, z);
+            near.known[i] = true;
+        }
+        return near.values[i];
+    }
+};
+
 /// java: RenderBlocks.renderStandardBlockWithAmbientOcclusion(LBlock;IIIFFF)Z
 pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x_in: i32, y_in: i32, z_in: i32, red: f32, green: f32, blue: f32) bool {
     var x = x_in;
@@ -1738,6 +1755,7 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
     var z = z_in;
     const visible = self.visibleSides(b, x, y, z);
     if (!@reduce(.Or, visible) and Chunk.is_lit) return false;
+    var near: Neighbors = .{ .x = x, .y = y, .z = z };
     self.enable_ao = true;
     var rendered = false;
     var v9 = self.light_value_own;
@@ -1750,13 +1768,13 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
     var tint_west = true;
     var tint_north = true;
     var tint_south = true;
-    self.light_value_own = self.brightness(b, x, y, z);
-    self.ao_light_value_x_neg = self.brightness(b, x -% 1, y, z);
-    self.ao_light_value_y_neg = self.brightness(b, x, y -% 1, z);
-    self.ao_light_value_z_neg = self.brightness(b, x, y, z -% 1);
-    self.ao_light_value_x_pos = self.brightness(b, x +% 1, y, z);
-    self.ao_light_value_y_pos = self.brightness(b, x, y +% 1, z);
-    self.ao_light_value_z_pos = self.brightness(b, x, y, z +% 1);
+    self.light_value_own = near.at(self, b, x, y, z);
+    self.ao_light_value_x_neg = near.at(self, b, x -% 1, y, z);
+    self.ao_light_value_y_neg = near.at(self, b, x, y -% 1, z);
+    self.ao_light_value_z_neg = near.at(self, b, x, y, z -% 1);
+    self.ao_light_value_x_pos = near.at(self, b, x +% 1, y, z);
+    self.ao_light_value_y_pos = near.at(self, b, x, y +% 1, z);
+    self.ao_light_value_z_pos = near.at(self, b, x, y, z +% 1);
     if (!@reduce(.Or, visible)) {
         self.enable_ao = false;
         return false;
@@ -1797,32 +1815,32 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
             v9 = v12;
         } else {
             y -%= 1;
-            self.field_22376_n = self.brightness(b, x -% 1, y, z);
-            self.field_22374_p = self.brightness(b, x, y, z -% 1);
-            self.field_22373_q = self.brightness(b, x, y, z +% 1);
-            self.field_22371_s = self.brightness(b, x +% 1, y, z);
+            self.field_22376_n = near.at(self, b, x -% 1, y, z);
+            self.field_22374_p = near.at(self, b, x, y, z -% 1);
+            self.field_22373_q = near.at(self, b, x, y, z +% 1);
+            self.field_22371_s = near.at(self, b, x +% 1, y, z);
             if (!self.field_22361_ab and !self.field_22357_ad) {
                 self.field_22377_m = self.field_22376_n;
             } else {
-                self.field_22377_m = self.brightness(b, x -% 1, y, z -% 1);
+                self.field_22377_m = near.at(self, b, x -% 1, y, z -% 1);
             }
 
             if (!self.field_22355_ae and !self.field_22357_ad) {
                 self.field_22375_o = self.field_22376_n;
             } else {
-                self.field_22375_o = self.brightness(b, x -% 1, y, z +% 1);
+                self.field_22375_o = near.at(self, b, x -% 1, y, z +% 1);
             }
 
             if (!self.field_22361_ab and !self.field_22359_ac) {
                 self.field_22372_r = self.field_22371_s;
             } else {
-                self.field_22372_r = self.brightness(b, x +% 1, y, z -% 1);
+                self.field_22372_r = near.at(self, b, x +% 1, y, z -% 1);
             }
 
             if (!self.field_22355_ae and !self.field_22359_ac) {
                 self.field_22370_t = self.field_22371_s;
             } else {
-                self.field_22370_t = self.brightness(b, x +% 1, y, z +% 1);
+                self.field_22370_t = near.at(self, b, x +% 1, y, z +% 1);
             }
 
             y +%= 1;
@@ -1846,32 +1864,32 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
             v9 = v12;
         } else {
             y +%= 1;
-            self.field_22368_v = self.brightness(b, x -% 1, y, z);
-            self.field_22364_z = self.brightness(b, x +% 1, y, z);
-            self.field_22366_x = self.brightness(b, x, y, z -% 1);
-            self.field_22362_a = self.brightness(b, x, y, z +% 1);
+            self.field_22368_v = near.at(self, b, x -% 1, y, z);
+            self.field_22364_z = near.at(self, b, x +% 1, y, z);
+            self.field_22366_x = near.at(self, b, x, y, z -% 1);
+            self.field_22362_a = near.at(self, b, x, y, z +% 1);
             if (!self.field_22339_t and !self.field_22337_v) {
                 self.field_22369_u = self.field_22368_v;
             } else {
-                self.field_22369_u = self.brightness(b, x -% 1, y, z -% 1);
+                self.field_22369_u = near.at(self, b, x -% 1, y, z -% 1);
             }
 
             if (!self.field_22339_t and !self.field_22338_u) {
                 self.field_22365_y = self.field_22364_z;
             } else {
-                self.field_22365_y = self.brightness(b, x +% 1, y, z -% 1);
+                self.field_22365_y = near.at(self, b, x +% 1, y, z -% 1);
             }
 
             if (!self.field_22336_w and !self.field_22337_v) {
                 self.field_22367_w = self.field_22368_v;
             } else {
-                self.field_22367_w = self.brightness(b, x -% 1, y, z +% 1);
+                self.field_22367_w = near.at(self, b, x -% 1, y, z +% 1);
             }
 
             if (!self.field_22336_w and !self.field_22338_u) {
                 self.field_22360_b = self.field_22364_z;
             } else {
-                self.field_22360_b = self.brightness(b, x +% 1, y, z +% 1);
+                self.field_22360_b = near.at(self, b, x +% 1, y, z +% 1);
             }
 
             y -%= 1;
@@ -1896,32 +1914,32 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
             v9 = v12;
         } else {
             z -%= 1;
-            self.field_22358_c = self.brightness(b, x -% 1, y, z);
-            self.field_22374_p = self.brightness(b, x, y -% 1, z);
-            self.field_22366_x = self.brightness(b, x, y +% 1, z);
-            self.field_22356_d = self.brightness(b, x +% 1, y, z);
+            self.field_22358_c = near.at(self, b, x -% 1, y, z);
+            self.field_22374_p = near.at(self, b, x, y -% 1, z);
+            self.field_22366_x = near.at(self, b, x, y +% 1, z);
+            self.field_22356_d = near.at(self, b, x +% 1, y, z);
             if (!self.field_22335_x and !self.field_22361_ab) {
                 self.field_22377_m = self.field_22358_c;
             } else {
-                self.field_22377_m = self.brightness(b, x -% 1, y -% 1, z);
+                self.field_22377_m = near.at(self, b, x -% 1, y -% 1, z);
             }
 
             if (!self.field_22335_x and !self.field_22339_t) {
                 self.field_22369_u = self.field_22358_c;
             } else {
-                self.field_22369_u = self.brightness(b, x -% 1, y +% 1, z);
+                self.field_22369_u = near.at(self, b, x -% 1, y +% 1, z);
             }
 
             if (!self.field_22363_aa and !self.field_22361_ab) {
                 self.field_22372_r = self.field_22356_d;
             } else {
-                self.field_22372_r = self.brightness(b, x +% 1, y -% 1, z);
+                self.field_22372_r = near.at(self, b, x +% 1, y -% 1, z);
             }
 
             if (!self.field_22363_aa and !self.field_22339_t) {
                 self.field_22365_y = self.field_22356_d;
             } else {
-                self.field_22365_y = self.brightness(b, x +% 1, y +% 1, z);
+                self.field_22365_y = near.at(self, b, x +% 1, y +% 1, z);
             }
 
             z +%= 1;
@@ -1951,32 +1969,32 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
             v9 = v12;
         } else {
             z +%= 1;
-            self.field_22354_e = self.brightness(b, x -% 1, y, z);
-            self.field_22353_f = self.brightness(b, x +% 1, y, z);
-            self.field_22373_q = self.brightness(b, x, y -% 1, z);
-            self.field_22362_a = self.brightness(b, x, y +% 1, z);
+            self.field_22354_e = near.at(self, b, x -% 1, y, z);
+            self.field_22353_f = near.at(self, b, x +% 1, y, z);
+            self.field_22373_q = near.at(self, b, x, y -% 1, z);
+            self.field_22362_a = near.at(self, b, x, y +% 1, z);
             if (!self.field_22333_z and !self.field_22355_ae) {
                 self.field_22375_o = self.field_22354_e;
             } else {
-                self.field_22375_o = self.brightness(b, x -% 1, y -% 1, z);
+                self.field_22375_o = near.at(self, b, x -% 1, y -% 1, z);
             }
 
             if (!self.field_22333_z and !self.field_22336_w) {
                 self.field_22367_w = self.field_22354_e;
             } else {
-                self.field_22367_w = self.brightness(b, x -% 1, y +% 1, z);
+                self.field_22367_w = near.at(self, b, x -% 1, y +% 1, z);
             }
 
             if (!self.field_22334_y and !self.field_22355_ae) {
                 self.field_22370_t = self.field_22353_f;
             } else {
-                self.field_22370_t = self.brightness(b, x +% 1, y -% 1, z);
+                self.field_22370_t = near.at(self, b, x +% 1, y -% 1, z);
             }
 
             if (!self.field_22334_y and !self.field_22336_w) {
                 self.field_22360_b = self.field_22353_f;
             } else {
-                self.field_22360_b = self.brightness(b, x +% 1, y +% 1, z);
+                self.field_22360_b = near.at(self, b, x +% 1, y +% 1, z);
             }
 
             z -%= 1;
@@ -2006,32 +2024,32 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
             v9 = v12;
         } else {
             x -%= 1;
-            self.field_22376_n = self.brightness(b, x, y -% 1, z);
-            self.field_22358_c = self.brightness(b, x, y, z -% 1);
-            self.field_22354_e = self.brightness(b, x, y, z +% 1);
-            self.field_22368_v = self.brightness(b, x, y +% 1, z);
+            self.field_22376_n = near.at(self, b, x, y -% 1, z);
+            self.field_22358_c = near.at(self, b, x, y, z -% 1);
+            self.field_22354_e = near.at(self, b, x, y, z +% 1);
+            self.field_22368_v = near.at(self, b, x, y +% 1, z);
             if (!self.field_22335_x and !self.field_22357_ad) {
                 self.field_22377_m = self.field_22358_c;
             } else {
-                self.field_22377_m = self.brightness(b, x, y -% 1, z -% 1);
+                self.field_22377_m = near.at(self, b, x, y -% 1, z -% 1);
             }
 
             if (!self.field_22333_z and !self.field_22357_ad) {
                 self.field_22375_o = self.field_22354_e;
             } else {
-                self.field_22375_o = self.brightness(b, x, y -% 1, z +% 1);
+                self.field_22375_o = near.at(self, b, x, y -% 1, z +% 1);
             }
 
             if (!self.field_22335_x and !self.field_22337_v) {
                 self.field_22369_u = self.field_22358_c;
             } else {
-                self.field_22369_u = self.brightness(b, x, y +% 1, z -% 1);
+                self.field_22369_u = near.at(self, b, x, y +% 1, z -% 1);
             }
 
             if (!self.field_22333_z and !self.field_22337_v) {
                 self.field_22367_w = self.field_22354_e;
             } else {
-                self.field_22367_w = self.brightness(b, x, y +% 1, z +% 1);
+                self.field_22367_w = near.at(self, b, x, y +% 1, z +% 1);
             }
 
             x +%= 1;
@@ -2061,32 +2079,32 @@ pub fn renderStandardBlockWithAmbientOcclusion(self: *RenderBlocks, b: *Block, x
             v9 = v12;
         } else {
             x +%= 1;
-            self.field_22371_s = self.brightness(b, x, y -% 1, z);
-            self.field_22356_d = self.brightness(b, x, y, z -% 1);
-            self.field_22353_f = self.brightness(b, x, y, z +% 1);
-            self.field_22364_z = self.brightness(b, x, y +% 1, z);
+            self.field_22371_s = near.at(self, b, x, y -% 1, z);
+            self.field_22356_d = near.at(self, b, x, y, z -% 1);
+            self.field_22353_f = near.at(self, b, x, y, z +% 1);
+            self.field_22364_z = near.at(self, b, x, y +% 1, z);
             if (!self.field_22359_ac and !self.field_22363_aa) {
                 self.field_22372_r = self.field_22356_d;
             } else {
-                self.field_22372_r = self.brightness(b, x, y -% 1, z -% 1);
+                self.field_22372_r = near.at(self, b, x, y -% 1, z -% 1);
             }
 
             if (!self.field_22359_ac and !self.field_22334_y) {
                 self.field_22370_t = self.field_22353_f;
             } else {
-                self.field_22370_t = self.brightness(b, x, y -% 1, z +% 1);
+                self.field_22370_t = near.at(self, b, x, y -% 1, z +% 1);
             }
 
             if (!self.field_22338_u and !self.field_22363_aa) {
                 self.field_22365_y = self.field_22356_d;
             } else {
-                self.field_22365_y = self.brightness(b, x, y +% 1, z -% 1);
+                self.field_22365_y = near.at(self, b, x, y +% 1, z -% 1);
             }
 
             if (!self.field_22338_u and !self.field_22334_y) {
                 self.field_22360_b = self.field_22353_f;
             } else {
-                self.field_22360_b = self.brightness(b, x, y +% 1, z +% 1);
+                self.field_22360_b = near.at(self, b, x, y +% 1, z +% 1);
             }
 
             x -%= 1;
