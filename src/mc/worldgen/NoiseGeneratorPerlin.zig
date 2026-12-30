@@ -27,13 +27,13 @@ pub fn init(rand: *java.Random) NoiseGeneratorPerlin {
     return self;
 }
 
-fn permutation(self: *const NoiseGeneratorPerlin, i: i32) i32 {
+inline fn permutation(self: *const NoiseGeneratorPerlin, i: i32) i32 {
     return self.permutations[@intCast(i)];
 }
 
 const Axis = struct { cell: i32, at: f64, fade: f64 };
 
-fn axis(value: f64) Axis {
+inline fn axis(value: f64) Axis {
     var floor = java.int.d2i(value);
     if (value < @as(f64, @floatFromInt(floor))) floor -%= 1;
     const at = value - @as(f64, @floatFromInt(floor));
@@ -67,12 +67,12 @@ pub fn generateNoise(self: *const NoiseGeneratorPerlin, x: f64, y: f64, z: f64) 
 }
 
 /// java: NoiseGeneratorPerlin.lerp(DDD)D
-pub fn lerp(t: f64, a: f64, b: f64) f64 {
+pub inline fn lerp(t: f64, a: f64, b: f64) f64 {
     return a + t * (b - a);
 }
 
 /// java: NoiseGeneratorPerlin.func_4110_a(IDD)D
-pub fn grad2D(hash: i32, x: f64, z: f64) f64 {
+pub inline fn grad2D(hash: i32, x: f64, z: f64) f64 {
     const h = hash & 15;
     const u = @as(f64, @floatFromInt(1 - ((h & 8) >> 3))) * x;
     const v = if (h < 4) 0.0 else if (h != 12 and h != 14) z else x;
@@ -80,7 +80,7 @@ pub fn grad2D(hash: i32, x: f64, z: f64) f64 {
 }
 
 /// java: NoiseGeneratorPerlin.grad(IDDD)D
-pub fn grad(hash: i32, x: f64, y: f64, z: f64) f64 {
+pub inline fn grad(hash: i32, x: f64, y: f64, z: f64) f64 {
     const h = hash & 15;
     const u = if (h < 8) x else y;
     const v = if (h < 4) y else if (h != 12 and h != 14) z else x;

@@ -42,18 +42,18 @@ pub fn init(rand: *java.Random) NoiseGenerator2 {
 }
 
 /// java: NoiseGenerator2.wrap(D)I
-fn wrap(value: f64) i32 {
+inline fn wrap(value: f64) i32 {
     return if (value > 0.0) java.int.d2i(value) else java.int.d2i(value) -% 1;
 }
 
 /// java: NoiseGenerator2.func_4156_a([IDD)D
-fn grad(table: [3]i32, x: f64, z: f64) f64 {
+inline fn grad(table: [3]i32, x: f64, z: f64) f64 {
     return @as(f64, @floatFromInt(table[0])) * x + @as(f64, @floatFromInt(table[1])) * z;
 }
 
 const Corner = struct { gi: usize, at: f64, other: f64 };
 
-fn corner(gi: usize, at: f64, other: f64) Corner {
+inline fn corner(gi: usize, at: f64, other: f64) Corner {
     return .{ .gi = gi, .at = at, .other = other };
 }
 
@@ -103,7 +103,7 @@ pub fn populateNoiseArray(self: *const NoiseGenerator2, out: []f64, x: f64, z: f
     }
 }
 
-fn falloff(c: Corner) f64 {
+inline fn falloff(c: Corner) f64 {
     var t = 0.5 - c.at * c.at - c.other * c.other;
     if (t < 0.0) return 0.0;
     t *= t;
