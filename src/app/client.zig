@@ -10,6 +10,8 @@ const touch = @import("touch.zig");
 const web = @import("web.zig");
 const Window = @import("Window.zig");
 
+const debug = builtin.mode == .debug and !web.active;
+
 fn crashed(_: *Minecraft, throwable: Minecraft.UnexpectedThrowable) void {
     std.log.err("{s}: {t}", .{ throwable.description, throwable.cause });
     if (@errorReturnTrace()) |trace| std.debug.dumpErrorReturnTrace(trace);
@@ -56,7 +58,11 @@ fn platformDir() ![]const u8 {
 }
 
 fn run(init: sdl3.Init) !void {
-    const gpa = init.gpa;
+    var debug_allocator: std.heap.DebugAllocator(.{ .stack_trace_frames = 0 }) = .init;
+    defer if (debug) {
+        _ = debug_allocator.deinit();
+    };
+    const gpa = if (debug) debug_allocator.allocator() else init.gpa;
     const io = if (web.active) web.withDirRead(init.io) else init.io;
     const arena = init.arena.allocator();
     const environment: sdl3.Environment = try .init(true);
